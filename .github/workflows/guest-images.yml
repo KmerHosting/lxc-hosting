@@ -44,7 +44,7 @@ concurrency:
 
 jobs:
   plan:
-    runs-on: [self-hosted, kh-ubuntu-24.04]
+    runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
@@ -83,8 +83,8 @@ jobs:
   image:
     needs: plan
     name: ${{ matrix.image }} on ${{ matrix.host }}
-    runs-on: [self-hosted, "kh-${{ matrix.host }}"]
-    timeout-minutes: 60  # includes waiting for the other test on the same host
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 60
     # Known failures still run and show their result, without blocking the workflow.
     continue-on-error: ${{ matrix.known_issue }}
     strategy:
@@ -103,10 +103,8 @@ jobs:
       - name: Install LXD 5.21 (the channel install.sh uses)
         run: |
           set -Eeuo pipefail
-          # Two runners share each host: install only when missing, one job at a time.
-          command -v sshpass >/dev/null || flock /tmp/guest-image-apt.lock \
-            sh -c 'sudo apt-get update -qq && sudo apt-get install -y -qq sshpass'
-          # The self-hosted runners keep LXD between jobs: install and initialise it only once.
+          # GitHub-hosted Ubuntu 24.04 runner: a fresh machine for every job.
+          command -v sshpass >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq sshpass; }
           snap list lxd >/dev/null 2>&1 || sudo snap install lxd --channel=5.21/stable
           sudo lxd waitready
           if ! sudo lxc network show lxdbr0 >/dev/null 2>&1; then
