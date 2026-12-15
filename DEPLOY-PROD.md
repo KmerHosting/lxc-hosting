@@ -1,5 +1,9 @@
 # Production cutover: lxc.kmerhosting.com (real mode)
 
+> **New server from zero:** follow `NEW-SERVER.md` in the private `KmerHosting/kmerhosting-supabase`
+> (what runs where, ports, DNS, values to copy, final checks). This file covers the switch on the
+> current server.
+
 Moves the LXC portal from the TypeScript app under PM2 (`lxc.kmerhosting.com` on 3050 and
 `lxc.kmerhosting.com-terminal` on 3051) to the Rust binary under systemd (`lxc-hosting` and
 `lxc-hosting-terminal`, same ports), in **real mode**: orders, payments, provisioning, billing,
