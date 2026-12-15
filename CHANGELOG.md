@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.77.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.77.0...v1.77.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **install:** take the Supabase schema from KmerHosting/kmerhosting-supabase ([2cf6b4d](https://github.com/KmerHosting/lxc-hosting-rust/commit/2cf6b4d3e326f7b9bb39229b4694acb7a7d08586))
+
 ## [1.77.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.76.0...v1.77.0) (2026-12-15)
 
 
