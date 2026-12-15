@@ -56,6 +56,7 @@ The Supabase schema stays in `KmerHosting/lxc-hosting`; this repository has no m
 `install.sh` sets up a new host and `ops/deploy.sh` ships updates (details in
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)). [DEPLOY-TEST.md](DEPLOY-TEST.md) runs a read-only
 copy on `lxc-test.kmerhosting.com`.
+[DEPLOY-PROD.md](DEPLOY-PROD.md) is the step-by-step switch of production to this version, with rollback.
 
 ## License
 
