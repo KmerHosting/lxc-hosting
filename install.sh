@@ -3,9 +3,10 @@ set -Eeuo pipefail
 
 APP_DIR="${YTS_APP_DIR:-/var/www/lxc.kmerhosting.com}"
 REPOSITORY="${YTS_REPOSITORY:-https://github.com/KmerHosting/lxc-hosting-rust.git}"
-# The Supabase schema (bootstrap.sql and migrations) stays in the TypeScript repository; only its
-# supabase/ folder is checked out, next to the application.
-SCHEMA_REPOSITORY="${YTS_SCHEMA_REPOSITORY:-https://github.com/KmerHosting/lxc-hosting.git}"
+# The Supabase schema (bootstrap.sql and migrations) is in lxc/supabase of the private
+# KmerHosting/kmerhosting-supabase. Only that folder is checked out, into $APP_DIR/.schema. The host
+# needs read access to it: a deploy key, or a read-only token in the URL given as YTS_SCHEMA_REPOSITORY.
+SCHEMA_REPOSITORY="${YTS_SCHEMA_REPOSITORY:-https://github.com/KmerHosting/kmerhosting-supabase.git}"
 SCHEMA_REF="${YTS_SCHEMA_REF:-main}"
 LXD_PROJECT="${LXD_PROJECT:-lxc-vps-hosting}"
 LXD_PORT="9443"
@@ -368,13 +369,17 @@ else
 fi
 SCHEMA_DIR="$APP_DIR/.schema"
 if [[ -d "$SCHEMA_DIR/.git" ]]; then
+  # An older install checked out KmerHosting/lxc-hosting here: switch it to the schema repository.
+  git -C "$SCHEMA_DIR" remote set-url origin "$SCHEMA_REPOSITORY"
+  git -C "$SCHEMA_DIR" sparse-checkout set lxc
   git -C "$SCHEMA_DIR" fetch --depth 1 origin "$SCHEMA_REF"
   git -C "$SCHEMA_DIR" checkout -q FETCH_HEAD
 else
   git clone --depth 1 --branch "$SCHEMA_REF" --filter=blob:none --sparse "$SCHEMA_REPOSITORY" "$SCHEMA_DIR"
-  git -C "$SCHEMA_DIR" sparse-checkout set supabase
+  git -C "$SCHEMA_DIR" sparse-checkout set lxc
 fi
-[[ -f "$SCHEMA_DIR/supabase/bootstrap.sql" ]] || die "The schema checkout has no supabase/bootstrap.sql ($SCHEMA_REPOSITORY)"
+SCHEMA_SQL="$SCHEMA_DIR/lxc/supabase"
+[[ -f "$SCHEMA_SQL/bootstrap.sql" ]] || die "The schema checkout has no lxc/supabase/bootstrap.sql ($SCHEMA_REPOSITORY)"
 
 log "Writing application configuration"
 YTS_SESSION_SECRET="$(env_or_default YTS_SESSION_SECRET "$(openssl rand -hex 32)")"
@@ -420,7 +425,7 @@ log "Initializing Supabase schema"
 SCHEMA_EXISTS="$(psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -Atqc "select to_regclass('public.yts_users') is not null")"
 SCHEMA_BOOTSTRAPPED=false
 if [[ "$SCHEMA_EXISTS" != "t" ]]; then
-  psql --single-transaction -v ON_ERROR_STOP=1 -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -f "$SCHEMA_DIR/supabase/bootstrap.sql"
+  psql --single-transaction -v ON_ERROR_STOP=1 -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -f "$SCHEMA_SQL/bootstrap.sql"
   SCHEMA_BOOTSTRAPPED=true
 fi
 
@@ -451,7 +456,7 @@ if [[ "$SCHEMA_BOOTSTRAPPED" == true || "$CURRENT_SCHEMA" == "t" ]]; then
   done
 fi
 
-for migration in "$SCHEMA_DIR"/supabase/migrations/*.sql; do
+for migration in "$SCHEMA_SQL"/migrations/*.sql; do
   migration_name="$(basename "$migration")"
   migration_applied="$(psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -Atqc \
     "select exists(select 1 from public.yts_schema_migrations where version = '$migration_name')")"

@@ -4,7 +4,7 @@ Source: [KmerHosting/lxc-hosting](https://github.com/KmerHosting/lxc-hosting) (T
 
 Status words: **ported** (same behaviour, checked by tests or by reading both sides), **partial** (ported with a known gap or a deviation listed below), **not ported**.
 
-Supabase schema and Edge Functions remain in KmerHosting/lxc-hosting. They are not copied here.
+Supabase schema and Edge Functions are not in this repository: the schema is in `lxc/supabase` of the private KmerHosting/kmerhosting-supabase.
 
 ## JSON API
 

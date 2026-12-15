@@ -23,5 +23,5 @@ node_modules
 .live
 .releases/
 
-# Supabase schema checkout made by install.sh (from KmerHosting/lxc-hosting)
+# Supabase schema checkout made by install.sh (lxc/ of KmerHosting/kmerhosting-supabase)
 /.schema/

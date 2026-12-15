@@ -2,9 +2,7 @@ name: Smoke
 
 # Is the LXC VPS app (lxc.kmerhosting.com) up and answering as expected? Light: curl only, under a minute.
 # Checks list: .github/smoke-checks.txt
-# While lxc.kmerhosting.com still runs the TypeScript app (KmerHosting/lxc-hosting), these checks test
-# that app and not this port, so this runs on demand only. Once the Rust app is deployed, add the
-# schedule and the push trigger back, as in KmerHosting/lxc-hosting:
+# Runs on demand. A schedule can be added later:
 #   schedule: - cron: "17 */6 * * *"     push: branches: [main]  (the 240 s wait step below goes with it)
 
 on:

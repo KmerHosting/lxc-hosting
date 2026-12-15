@@ -3,7 +3,8 @@ set -Eeuo pipefail
 
 APP_DIR="${YTS_APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 MIGRATION="${1:-}"
-# The migrations stay in the TypeScript repository; install.sh checks its supabase/ folder out here.
+# The migrations are in lxc/supabase/migrations of the private KmerHosting/kmerhosting-supabase;
+# install.sh checks that folder out into .schema. Refresh it with: git -C .schema pull
 SCHEMA_DIR="${YTS_SCHEMA_DIR:-$APP_DIR/.schema}"
 
 [[ -f "$APP_DIR/.env" ]] || { echo "Missing $APP_DIR/.env" >&2; exit 1; }
@@ -27,7 +28,7 @@ if [[ -n "$MIGRATION" ]]; then
   [[ -f "$MIGRATION" ]] || { echo "Migration not found: $MIGRATION" >&2; exit 1; }
   apply_migration "$MIGRATION"
 else
-  for file in "$SCHEMA_DIR"/supabase/migrations/*.sql; do
+  for file in "$SCHEMA_DIR"/lxc/supabase/migrations/*.sql; do
     apply_migration "$file"
   done
 fi

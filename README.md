@@ -48,7 +48,7 @@ cp ../.env.example .env                    # then fill it in
 ./target/release/lxc-hosting serve
 ```
 
-The Supabase schema stays in `KmerHosting/lxc-hosting`; this repository has no migrations.
+The Supabase schema is in `lxc/supabase` of the private `KmerHosting/kmerhosting-supabase`; `install.sh` checks it out into `.schema`.
 
 ## Production
 

@@ -1,5 +1,5 @@
 //! KmerHosting LXC hosting server: the Rust port of the TanStack Start server of
-//! KmerHosting/lxc-hosting. See README.md and PORTING.md at the repository root.
+//! the original TypeScript app. See README.md and PORTING.md at the repository root.
 
 pub mod app;
 pub mod app_installers;
