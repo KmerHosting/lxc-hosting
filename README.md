@@ -15,7 +15,7 @@
 [![SolidJS 1.9](https://img.shields.io/badge/SolidJS-1.9-2c4f7c.svg?logo=solid&logoColor=white)](https://www.solidjs.com)
 [![Ubuntu 24.04](https://img.shields.io/badge/CI-Ubuntu%2024.04-e95420.svg?logo=ubuntu&logoColor=white)](.github/workflows/ci.yml)
 
-[Live](https://lxc.kmerhosting.com) · [Development](docs/DEVELOPMENT.md) · [Porting notes](PORTING.md) · [Test deployment](DEPLOY-TEST.md)
+[Live](https://lxc.kmerhosting.com) · [Development](docs/DEVELOPMENT.md) · [Production](DEPLOY-PROD.md)
 
 </div>
 
@@ -29,8 +29,7 @@ uses the central KmerHosting credit, and sign-in the central account.
 ## Highlights
 
 - **One binary, three commands:** `serve` (API, pages, workers), `terminal-gateway` (WebSocket terminal) and `guest-bootstrap` (guest scripts for tests).
-- **Same contract** as the TypeScript portal: URLs, JSON API, cookies, tables, RPCs and host commands.
-- **Read-only test mode:** `serve --test-mode` refuses every change, so a copy can run on the production database.
+- **Read-only mode:** `serve --test-mode` refuses every change, for a safe copy on the production database.
 - **Tested on real LXD:** guest images and smoke checks run in CI on Ubuntu 24.04.
 
 ```
@@ -51,12 +50,11 @@ cp ../.env.example .env                    # then fill it in
 
 The Supabase schema stays in `KmerHosting/lxc-hosting`; this repository has no migrations.
 
-## Deploy
+## Production
 
-`install.sh` sets up a new host and `ops/deploy.sh` ships updates (details in
-[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)). [DEPLOY-TEST.md](DEPLOY-TEST.md) runs a read-only
-copy on `lxc-test.kmerhosting.com`.
-[DEPLOY-PROD.md](DEPLOY-PROD.md) is the step-by-step switch of production to this version, with rollback.
+Serves [lxc.kmerhosting.com](https://lxc.kmerhosting.com). `install.sh` sets up a new host and
+`ops/deploy.sh` ships updates (details in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
+[DEPLOY-PROD.md](DEPLOY-PROD.md) covers deployment, real-mode checks and rollback.
 
 ## License
 
