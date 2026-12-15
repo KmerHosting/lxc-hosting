@@ -39,6 +39,12 @@ Same `.env` names as the TypeScript app (`DATABASE_URL` or `PG*`, `APP_URL`, `YT
 is no longer read: `YTS_OTP_SECRET` (sign-in moved to the central account). `YTS_TEST_MODE` must be
 absent or `false`.
 
+`DASHBOARD_SSO_EXCHANGE_URL` may be absent, as on production today. Both versions then use the
+same built-in value, the `dashboard-sso-exchange` function of the production Supabase project
+(`https://igihzeyfgwhnuiflamvn.supabase.co/functions/v1/dashboard-sso-exchange`), and both turn
+an old `.../dash-sso-exchange` value into `.../dashboard-sso-exchange`. So leaving it out keeps
+the sign-in from `dash.kmerhosting.com` working as before. Set it only to point at another project.
+
 ## 0. Check the ports (nothing is changed)
 
 The Rust units listen on 3050 (web, API) and 3051 (terminal), the ports the guide expects the
@@ -51,6 +57,8 @@ pm2 jlist | python3 -c 'import json,sys; [print(p["name"], p["pm2_env"].get("POR
 ss -ltnp | grep -E ':(3050|3051) '                    # both held by the PM2 node processes, nothing else
 site=$(readlink -f "$(grep -Rl 'server_name.*lxc.kmerhosting.com' /etc/nginx/sites-enabled/ /etc/nginx/conf.d/ | head -n1)"); echo "$site"
 grep -n proxy_pass "$site"                            # 3050 and 3051 only
+systemctl list-timers --all | grep -iE 'lxc|deploy'   # the old auto-deploy timer, see step 3
+grep -E '^DASHBOARD_SSO_EXCHANGE_URL=' /var/www/lxc.kmerhosting.com/.env || echo "not set: the default is used, see Environment"
 ```
 
 nginx is not changed by this cutover: the Rust services take over the same two ports.
@@ -119,6 +127,17 @@ psql ${DATABASE_URL:+"$DATABASE_URL"} -tAc "select 'jobs processing', count(*) f
   union all select 'emails sending', count(*) from yts_email_outbox where status='sending'"   # both 0
 ```
 
+Turn off the old auto-deploy first. `lxc.kmerhosting.com-auto-deploy.timer` runs every few
+minutes and calls `/usr/local/sbin/lxc-kmerhosting-deploy`, which runs
+`pm2 startOrRestart ecosystem.config.cjs`: left on, it would start the TypeScript app again next
+to Rust, both in real mode (double billing and provisioning).
+
+```sh
+systemctl disable --now lxc.kmerhosting.com-auto-deploy.timer
+systemctl is-active lxc.kmerhosting.com-auto-deploy.service   # "inactive": no deploy is running; if "activating", wait and check again
+systemctl list-timers --all | grep -i auto-deploy             # no lxc line left
+```
+
 Then:
 
 ```sh
@@ -132,7 +151,8 @@ same ports. Then:
 
 ```sh
 curl -fsS http://127.0.0.1:3050/healthz                  # {"ok":true,"testMode":false}
-ss -ltn | grep -E ':(3050|3051) '                          # both listening
+ss -ltnp | grep -E ':(3050|3051) '                         # both held by lxc-hosting, no node
+pm2 jlist | grep -c '"name":"lxc.kmerhosting.com' || true  # 0: no TypeScript process left
 curl -fsS https://lxc.kmerhosting.com/healthz
 journalctl -u lxc-hosting -u lxc-hosting-terminal -n 80 --no-pager
 ```
@@ -155,14 +175,18 @@ journalctl -u lxc-hosting -u lxc-hosting-terminal -n 80 --no-pager
 ```sh
 systemctl disable --now lxc-hosting lxc-hosting-terminal
 cd /var/www/lxc.kmerhosting.com && pm2 start ecosystem.config.cjs && pm2 save
+systemctl enable --now lxc.kmerhosting.com-auto-deploy.timer   # the old auto-deploy, back on
 curl -fsS https://lxc.kmerhosting.com/
 ```
 
-The TypeScript folder, its `.env` and its build were not touched, so PM2 starts it as before.
+Stop the Rust services before PM2 starts, and turn the auto-deploy timer back on only after:
+never both versions at once. The TypeScript folder, its `.env` and its build were not touched, so PM2 starts it as before.
 
 ## 5. Finish (after 48 hours without problems)
 
-Keep `/var/www/lxc.kmerhosting.com` a few more weeks for a rollback, then archive it. Updates come
+Keep `/var/www/lxc.kmerhosting.com` a few more weeks for a rollback, then archive it. Leave
+`lxc.kmerhosting.com-auto-deploy.timer` disabled for good (it only serves the TypeScript app);
+remove it when the folder is archived. Updates come
 from GitHub releases (the jobs and e-mails of the two services restart in a few seconds, as with
 PM2):
 
