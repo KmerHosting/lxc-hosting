@@ -134,6 +134,37 @@ fn exec_sh(name: &str, script: &str) -> Vec<String> {
     args!["exec", name, "--project", LXD_PROJECT, "--", "sh", "-lc", script]
 }
 
+/// Sets root's password inside the container. The password never reaches an error: a failure
+/// names the command without its script, so it stays out of events, API answers and logs.
+async fn set_root_password(name: &str, password: &str, unlock: bool, timeout_ms: u64) -> Result<()> {
+    let args = exec_sh(name, &guest::root_password_script(password, unlock));
+    match exec_file("bash", &["-lc".to_string(), lxc_command_line(&args)], timeout_ms).await {
+        Ok(_) => Ok(()),
+        Err(e) => Err(redact_root_password_error(e, name, password).into()),
+    }
+}
+
+const REDACTED: &str = "[redacted]";
+
+fn redact_root_password_error(e: CommandError, name: &str, password: &str) -> CommandError {
+    // The password as typed, as the shell quotes it, and each run between quotes or backslashes
+    // (what is left of it once quoted inside the script).
+    let mut forms = vec![password.to_string(), shell_quote(password), password.replace('\'', "'\\''")];
+    forms.extend(password.split(['\'', '"', '\\']).filter(|part| part.chars().count() >= 4).map(str::to_string));
+    forms.retain(|form| !form.is_empty());
+    forms.sort_by_key(|form| std::cmp::Reverse(form.len()));
+    let scrub = |s: &str| forms.iter().fold(s.to_string(), |s, form| s.replace(form.as_str(), REDACTED));
+    let stdout = scrub(&e.stdout);
+    let stderr = scrub(&e.stderr);
+    let message = if e.message.starts_with("Command failed:") {
+        let shown = lxc_command_line(&exec_sh(name, "[root password script redacted]"));
+        format!("Command failed: bash -lc {shown}\n{stderr}")
+    } else {
+        scrub(&e.message)
+    };
+    CommandError { message, code: e.code, stdout, stderr }
+}
+
 // The welcome message is cosmetic: it must never fail a deployment.
 async fn apply_default_motd(name: &str) {
     if let Err(e) = lxc_t(exec_sh(name, guest::MOTD_BOOTSTRAP), 60_000).await {
@@ -385,7 +416,7 @@ where
     lxc_t(exec_sh(name, &guest::network_bootstrap(&ipv4)), 60_000).await?;
     lxc_t(exec_sh(name, guest::SSH_BOOTSTRAP), 240_000).await?;
     apply_default_motd(name).await;
-    lxc(exec_sh(name, &guest::root_password_script(&password, true))).await?;
+    set_root_password(name, &password, true, 120_000).await?;
     if let Some(key) = options.ssh_public_key.filter(|k| !k.is_empty()) {
         lxc(exec_sh(
             name,
@@ -445,7 +476,7 @@ pub async fn delete_managed_instance(name: &str, ssh_port: Option<i64>) -> Resul
 }
 
 pub async fn change_instance_root_password(name: &str, password: &str) -> Result<()> {
-    lxc_t(exec_sh(name, &guest::root_password_script(password, false)), 60_000).await.map(|_| ())
+    set_root_password(name, password, false, 60_000).await
 }
 
 const AUTHORIZED_KEYS: &str = "/root/.ssh/authorized_keys";
@@ -746,7 +777,7 @@ pub async fn provision_order(state: &AppState, order_id: &str) -> Result<String>
         lxc_t(exec_sh(&lxd_name, &guest::network_bootstrap(&private_ipv4)), 60_000).await?;
         lxc_t(exec_sh(&lxd_name, guest::SSH_BOOTSTRAP), 240_000).await?;
         apply_default_motd(&lxd_name).await;
-        lxc(exec_sh(&lxd_name, &guest::root_password_script(&password, true))).await?;
+        set_root_password(&lxd_name, &password, true, 120_000).await?;
         if let Some(key) = order.get("ssh_public_key").and_then(Value::as_str).filter(|k| !k.is_empty()) {
             lxc(exec_sh(
                 &lxd_name,
@@ -916,6 +947,33 @@ pub async fn cleanup_failed_provisioning(state: &AppState, order_id: &str) -> Re
 
 #[cfg(test)]
 mod tests {
+    #[tokio::test]
+    async fn a_failed_root_password_change_never_shows_the_password() {
+        let password = "It's-S3cret pass";
+        let script = guest::root_password_script(password, false);
+        // The real command line, run so that it fails (no container): what the error would carry.
+        let failing = format!("printf '%s\\n' {} >&2; echo {} ; exit 3", shell_quote(&script), shell_quote(password));
+        let e = exec_file("bash", &["-lc".to_string(), failing], 10_000).await.expect_err("the command fails");
+        assert!(e.message.contains("S3cret"), "the raw error shows the password, which is why it is redacted");
+        let redacted = redact_root_password_error(e, "kh-test", password);
+        let error: Error = redacted.clone().into();
+        for text in [&redacted.message, &redacted.stdout, &redacted.stderr, &error.message, &error.stderr, &error.to_string()] {
+            assert!(!text.contains("S3cret"), "password leaked: {text}");
+        }
+        assert!(redacted.message.starts_with("Command failed: bash -lc lxc 'exec' 'kh-test'"));
+        assert!(redacted.message.contains("[root password script redacted]"));
+        assert_eq!(redacted.code, Some(3));
+    }
+
+    #[test]
+    fn redaction_also_covers_timeouts_and_other_messages() {
+        let password = "another-S3cret";
+        let timeout = CommandError::new(format!("Command failed: bash -lc lxc 'exec' 'kh' -- {password}\n"));
+        assert!(!redact_root_password_error(timeout, "kh", password).message.contains("S3cret"));
+        let other = CommandError::new(format!("stdout maxBuffer length exceeded {password}"));
+        assert!(!redact_root_password_error(other, "kh", password).message.contains("S3cret"));
+    }
+
     use super::*;
 
     #[test]

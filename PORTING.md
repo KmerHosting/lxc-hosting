@@ -111,10 +111,10 @@ CI also runs: actionlint, ShellCheck, gitleaks, `cargo audit`, and a check that 
 - Hardening: database allowlist entries can no longer inject nftables syntax; `is_ip` rejects IPv6 zone ids; `safeInternalPath` rejects backslashes.
 - The reinstall lock is released when the reinstall fails to start.
 - Request bodies are limited to 4 MiB.
+- A failed root password change or setup no longer carries the password: the source put the whole command, password included, in the error, and so in the reinstall failure event's metadata and in the logs. The error now names the command without its script (`lxd::set_root_password`).
 - Date strings assume UTC where the source used the server's local `Date.toString`.
 
 ## Kept as in the source (worth a look)
 
-- The root-password failure event stores the password in its metadata, as the source does.
 - Dead one-time-code helpers remain unused, as in the source.
 - The sitemap still uses the source's `SITE_URL`.
