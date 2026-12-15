@@ -268,7 +268,14 @@ $kh-switch: '.cds--content-switcher:not(.cds--content-switcher--icon-only)';
 .cds--content-switcher-btn::before,
 .cds--content-switcher-btn::after { display: none; }
 
-#{$kh-switch} .cds--content-switcher-btn:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+// No ring or border on a single item: the sliding thumb already shows where you are, as on the
+// Sign in / Create account switch. Keyboard focus only softens the track around the thumb.
+#{$kh-switch} .cds--content-switcher-btn:focus,
+#{$kh-switch} .cds--content-switcher-btn:focus-visible { outline: 0; box-shadow: none !important; }
+
+.cds--content-switcher:has(.cds--content-switcher-btn:focus-visible) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cds-focus) 35%, transparent);
+}
 
 #{$kh-switch} .cds--content-switcher-btn:not(.cds--content-switcher--selected):not(:disabled):hover {
   color: var(--cds-text-primary);
