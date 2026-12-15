@@ -10,6 +10,7 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 
 use hickory_resolver::TokioResolver;
+use hickory_resolver::proto::rr::RData;
 use regex::Regex;
 use serde_json::{Value, json};
 
@@ -55,7 +56,7 @@ static RESOLVER: LazyLock<Option<TokioResolver>> = LazyLock::new(|| {
     options.attempts = 2;
     options.cache_size = 0;
     options.use_hosts_file = hickory_resolver::config::ResolveHosts::Never;
-    Some(builder.build())
+    builder.build().ok()
 });
 
 fn fqdn(name: &str) -> String {
@@ -67,7 +68,8 @@ pub fn resolve4() -> Lookup {
         Box::pin(async move {
             let resolver = RESOLVER.as_ref().ok_or(())?;
             let found = resolver.ipv4_lookup(fqdn(&name)).await.map_err(|_| ())?;
-            Ok(found.iter().map(|a| a.0.to_string()).collect())
+            // Only the A records of the answer (a CNAME chain may come with them).
+            Ok(found.answers().iter().filter_map(|r| if let RData::A(a) = &r.data { Some(a.0.to_string()) } else { None }).collect())
         })
     })
 }
@@ -77,7 +79,8 @@ pub fn resolve6() -> Lookup {
         Box::pin(async move {
             let resolver = RESOLVER.as_ref().ok_or(())?;
             let found = resolver.ipv6_lookup(fqdn(&name)).await.map_err(|_| ())?;
-            Ok(found.iter().map(|a| a.0.to_string()).collect())
+            // Only the AAAA records of the answer (a CNAME chain may come with them).
+            Ok(found.answers().iter().filter_map(|r| if let RData::AAAA(a) = &r.data { Some(a.0.to_string()) } else { None }).collect())
         })
     })
 }
