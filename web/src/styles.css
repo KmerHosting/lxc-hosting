@@ -891,9 +891,9 @@ select:focus {
 input:disabled,
 select:disabled,
 textarea:disabled {
-  background: #f7f7f7;
-  border-bottom-color: #cdcdcd;
-  color: #666;
+  background: var(--cds-field, #f7f7f7);
+  border-bottom-color: var(--cds-border-disabled, #cdcdcd);
+  color: var(--cds-text-disabled, #666);
   cursor: not-allowed;
 }
 

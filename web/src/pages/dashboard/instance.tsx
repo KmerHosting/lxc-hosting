@@ -1880,6 +1880,9 @@ export default function InstanceDetails() {
                 <PasswordInput
                   id="new-root-password"
                   label={detailCopy().newPassword}
+                  hideLabel
+                  placeholder={detailCopy().newPassword}
+                  leadingIcon={<Icon icon={Password16} size={16} />}
                   minLength={10}
                   maxLength={128}
                   value={newRootPassword()}
@@ -1889,6 +1892,9 @@ export default function InstanceDetails() {
                 <PasswordInput
                   id="confirm-root-password"
                   label={detailCopy().confirmPassword}
+                  hideLabel
+                  placeholder={detailCopy().confirmPassword}
+                  leadingIcon={<Icon icon={Password16} size={16} />}
                   minLength={10}
                   maxLength={128}
                   value={confirmRootPassword()}

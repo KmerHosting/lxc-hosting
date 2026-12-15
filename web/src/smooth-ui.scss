@@ -392,3 +392,43 @@ $kh-switch: '.cds--content-switcher:not(.cds--content-switcher--icon-only)';
   column-gap: 1rem;
   row-gap: 0.25rem;
 }
+
+// ---- Fields with a leading icon instead of a long label (the label stays for screen readers) ----
+.kh-field--icon .cds--text-input__field-wrapper { position: relative; }
+.kh-field--icon .kh-field-icon {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  inset-block-start: 50%;
+  inset-inline-start: 1rem;
+  color: var(--cds-icon-secondary);
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: color 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+.kh-field--icon .kh-field-icon svg { fill: currentColor; }
+.kh-field--icon:focus-within .kh-field-icon { color: var(--cds-icon-primary); }
+.kh-field--icon .cds--text-input { padding-inline-start: 2.75rem; }
+.kh-field--icon .cds--text-input::placeholder { color: var(--cds-text-placeholder); opacity: 1; }
+
+// ---- Password fields: the show/hide eye is always there, at the end of the field ----
+.cds--password-input-wrapper .cds--text-input__field-wrapper { position: relative; }
+.cds--password-input-wrapper .cds--toggle-password-tooltip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  block-size: 100%;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  visibility: visible;
+  opacity: 1;
+}
+.cds--password-input-wrapper .cds--text-input--password__visibility__toggle.cds--tooltip__trigger {
+  position: static;
+  display: flex;
+  block-size: 100%;
+  inline-size: 2.5rem;
+  visibility: visible;
+  opacity: 1;
+}
+.cds--password-input-wrapper .cds--password-input { padding-inline-end: 2.5rem; }

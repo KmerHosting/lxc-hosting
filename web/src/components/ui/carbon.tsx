@@ -1043,18 +1043,27 @@ export function PasswordInput(props: {
   maxLength?: number;
   autocomplete?: string;
   disabled?: boolean;
+  hideLabel?: boolean;
+  placeholder?: string;
+  leadingIcon?: JSX.Element;
 }) {
   const id = props.id ?? createUniqueId();
   const [shown, setShown] = createSignal(false);
   return (
-    <div class="cds--form-item cds--text-input-wrapper cds--password-input-wrapper">
-      <label for={id} class="cds--label">
+    <div class={`cds--form-item cds--text-input-wrapper cds--password-input-wrapper${props.leadingIcon ? " kh-field--icon" : ""}`}>
+      <label for={id} class={`cds--label${props.hideLabel ? " cds--visually-hidden" : ""}`}>
         {props.label}
       </label>
       <div class="cds--text-input__field-outer-wrapper">
         <div class="cds--text-input__field-wrapper">
+          <Show when={props.leadingIcon}>
+            <span class="kh-field-icon" aria-hidden="true">
+              {props.leadingIcon}
+            </span>
+          </Show>
           <input
             id={id}
+            placeholder={props.placeholder}
             type={shown() ? "text" : "password"}
             class="cds--text-input cds--password-input cds--text-input--md cds--layout--size-md"
             value={props.value}

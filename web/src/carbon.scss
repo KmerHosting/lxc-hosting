@@ -22,18 +22,12 @@
 // KmerHosting brand blue replaces Carbon's #0f62fe in every Theme zone.
 .cds--white,
 .cds--g10 {
-  @include theme(brand.$light);
-  @each $token, $value in brand.$light {
-    --cds-#{$token}: #{$value};
-  }
+  @include brand.tokens(brand.$light);
 }
 
 .cds--g90,
 .cds--g100 {
-  @include theme(brand.$dark);
-  @each $token, $value in brand.$dark {
-    --cds-#{$token}: #{$value};
-  }
+  @include brand.tokens(brand.$dark);
 }
 
 // Scoped reset: undo the Vanilla element styles that would otherwise leak into Carbon areas.
@@ -1144,7 +1138,8 @@
 .kd-root {
   .kd-sidenav.cds--side-nav,
   .kd-sidenav .cds--side-nav__navigation {
-    @include theme(kh-brand-theme());
+    @include theme(themes.$g100);
+    @include brand.tokens(kh-brand-theme());
     color-scheme: dark;
   }
 
@@ -1162,8 +1157,8 @@
 }
 
 // The account menu opens from the blue header but keeps the page theme.
-.cds--white .kd-account-panel { @include theme(themes.$white); @include theme(brand.$light); color-scheme: light; }
-.cds--g100 .kd-account-panel { @include theme(themes.$g100); @include theme(brand.$dark); color-scheme: dark; }
+.cds--white .kd-account-panel { @include theme(themes.$white); @include brand.tokens(brand.$light); color-scheme: light; }
+.cds--g100 .kd-account-panel { @include theme(themes.$g100); @include brand.tokens(brand.$dark); color-scheme: dark; }
 
 // ---- Smooth motion ---------------------------------------------------------------
 // Smooth in-page scrolling, page blocks that rise in one after another when a page

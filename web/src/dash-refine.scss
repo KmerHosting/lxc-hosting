@@ -131,13 +131,13 @@ $fields: ".cds--text-input, .cds--password-input, .cds--text-area, .cds--select-
 // ---- 3. Dashboard sidebar follows the theme ----------------------------------------------
 .kd-root.cds--white :is(.kd-sidenav.cds--side-nav, .kd-sidenav .cds--side-nav__navigation) {
   @include carbon-theme.theme(carbon-themes.$white);
-  @include carbon-theme.theme(brand.$light);
+  @include brand.tokens(brand.$light);
   color-scheme: light;
   background-color: var(--cds-background);
 }
 .kd-root#{$dark} :is(.kd-sidenav.cds--side-nav, .kd-sidenav .cds--side-nav__navigation) {
   @include carbon-theme.theme(carbon-themes.$g100);
-  @include carbon-theme.theme(brand.$dark);
+  @include brand.tokens(brand.$dark);
   color-scheme: dark;
   background-color: var(--cds-background);
 }

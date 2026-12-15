@@ -240,7 +240,7 @@ fn build_details(payload: &Map<String, Value>) -> String {
 }
 
 pub fn render_email(template: &str, payload: &Map<String, Value>) -> String {
-    let (title, message, tone) = template_content(template, payload);
+    let (title, message, _tone) = template_content(template, payload);
     let app_url = env("APP_URL").unwrap_or_else(|| "https://yourtinyserver.kmerhosting.com".into());
     let raw_name = payload.get("customerName").filter(|v| crate::util::truthy(v)).map(js_string).unwrap_or_else(|| "customer".into());
     let name = if raw_name.trim().is_empty() { "customer".to_string() } else { raw_name.trim().to_string() };
@@ -254,7 +254,7 @@ pub fn render_email(template: &str, payload: &Map<String, Value>) -> String {
         r#"<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title></head>
 <body style="margin:0;padding:24px;background:#f7f7f7;color:#111;font-family:Arial,Helvetica,sans-serif">
-  <div style="max-width:620px;margin:0 auto;background:#fff;border-top:4px solid {tone}">
+  <div style="max-width:620px;margin:0 auto;background:#fff;border-top:6px solid #1a73e8">
     <div style="padding:28px 32px 20px;border-bottom:1px solid #d9d9d9">
       <div style="font-size:22px;font-weight:700">KmerHosting</div>
       <div style="margin-top:4px;color:#666;font-size:13px">YourTinyServer</div>
@@ -264,7 +264,7 @@ pub fn render_email(template: &str, payload: &Map<String, Value>) -> String {
       <p style="margin:0 0 14px;line-height:1.6">Hello {name},</p>
       <p style="margin:0 0 22px;line-height:1.6">{message}</p>
       {table}
-      <a href="{url}/dashboard/instances" style="display:inline-block;background:#0e8420;color:#fff;text-decoration:none;padding:11px 18px;font-weight:600">Open customer portal</a>
+      <a href="{url}/dashboard/instances" style="display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;padding:11px 18px;font-weight:600">Open customer portal</a>
       <p style="margin:24px 0 0;color:#666;font-size:13px;line-height:1.5">Need help? Contact <a href="mailto:support@kmerhosting.com" style="color:#111">support@kmerhosting.com</a>.</p>
     </div>
     <div style="padding:18px 32px;background:#f2f2f2;color:#666;font-size:12px">KmerHosting LLC, transactional service notification</div>

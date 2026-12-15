@@ -1,7 +1,8 @@
+@use 'sass:meta';
 // KmerHosting brand blue as Carbon's interactive colour.
 // One token block, identical in the website, dash and lxc-hosting repos. The raw hex values
-// live only here; every other Sass file includes theme.theme(brand.$light) / brand.$dark
-// right after the canonical Carbon theme so every Carbon component switches together.
+// live only here; every other Sass file includes brand.tokens(brand.$light) / brand.$dark
+// (with the tokens() mixin below) right after the canonical Carbon theme.
 $brand: #1a73e8;
 $brand-hover: #1765cc;
 $brand-active: #185abc;
@@ -35,6 +36,12 @@ $light: (
   tag-color-blue: $brand-active,
   tag-hover-blue: #d2e3fc,
   tag-border-blue: $brand,
+  // Disabled buttons: a calm grey that still reads (Carbon's default text is about 1.7:1).
+  button-disabled: #e0e0e0,
+  text-on-color-disabled: #6f6f6f,
+  icon-on-color-disabled: #6f6f6f,
+  text-disabled: #a8a8a8,
+  icon-disabled: #a8a8a8,
 );
 
 // Dark themes (g90, g100): lighter blue for links, focus and icons; buttons keep the brand blue.
@@ -61,4 +68,23 @@ $dark: (
   tag-color-blue: $brand-on-dark-active,
   tag-hover-blue: $brand-active,
   tag-border-blue: $brand-on-dark,
+  // Disabled buttons in the dark themes: dark grey with light grey text, about 4.9:1.
+  button-disabled: #393939,
+  text-on-color-disabled: #a8a8a8,
+  icon-on-color-disabled: #a8a8a8,
+  text-disabled: #8d8d8d,
+  icon-disabled: #8d8d8d,
 );
+
+// Brand tokens as plain custom properties. Do not pass these maps to Carbon's theme() mixin:
+// a partial map matches no Carbon theme, so theme() would also re-emit every component token
+// (buttons, tags, notifications, content switcher...) with the white theme's values, which
+// made disabled buttons, tags and notifications light-coloured in the dark themes.
+@mixin tokens($map) {
+  @each $token, $value in $map {
+    // Type tokens are maps (font-size, line-height...); Carbon's own theme emits those.
+    @if meta.type-of($value) != map {
+      --cds-#{$token}: #{$value};
+    }
+  }
+}
