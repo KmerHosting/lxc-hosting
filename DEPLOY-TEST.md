@@ -50,7 +50,7 @@ Tests: `test_mode_refuses_every_change_but_sign_in` and
 - The server where `lxc.kmerhosting.com` runs (it has the database settings and the `lxc`
   client). On another server the pages still open, but server status cannot be read.
 - DNS: `lxc-test.kmerhosting.com` points to that server.
-- Rust stable (1.85 or later) and Bun 1.4 or later.
+- Rust stable (1.88 or later) and Bun 1.4 or later.
 
 ## Build
 
