@@ -1,0 +1,142 @@
+// Promotional banner set from the admin console (components/site/PromoBanner.tsx).
+// One slim line at every width; the text scrolls only when it does not fit.
+.promo-banner {
+  position: fixed;
+  z-index: 8100;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  block-size: 2.25rem;
+  padding-inline: 1rem 0.25rem;
+  overflow: hidden;
+  background: #111111;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.promo-banner__viewport {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.promo-banner__viewport.is-scrolling {
+  justify-content: flex-start;
+  mask-image: linear-gradient(90deg, transparent, #000000 1rem, #000000 calc(100% - 1rem), transparent);
+}
+
+.promo-banner__track {
+  display: inline-flex;
+  gap: 3rem;
+}
+
+.promo-banner__viewport.is-scrolling .promo-banner__track {
+  animation: kh-promo-marquee 18s linear infinite;
+}
+
+.promo-banner:hover .promo-banner__track {
+  animation-play-state: paused;
+}
+
+.promo-banner__text strong {
+  color: #ffcc00;
+}
+
+@keyframes kh-promo-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 1.5rem)); }
+}
+
+.promo-banner .promo-banner__action.cds--btn {
+  flex: none;
+  min-block-size: 1.75rem;
+  block-size: 1.75rem;
+  padding-block: 0;
+  padding-inline: 0.5rem 2rem;
+  color: #ffcc00;
+  font-size: 0.8125rem;
+}
+
+.promo-banner .promo-banner__action.cds--btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.promo-banner__close {
+  flex: none;
+}
+
+.promo-banner .promo-banner__close .cds--btn {
+  min-block-size: 1.75rem;
+  block-size: 1.75rem;
+  inline-size: 1.75rem;
+  padding: 0;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.promo-banner .promo-banner__close .cds--btn svg {
+  fill: #ffffff;
+}
+
+.promo-banner .promo-banner__close .cds--btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+body {
+  padding-block-start: var(--kh-promo-offset, 0px);
+}
+
+.cds--header {
+  inset-block-start: var(--kh-promo-offset, 0px);
+}
+
+// Everything Carbon pins under the header (side nav, its overlay, header panels) starts under
+// the banner too, so the banner never covers the menu's close button. `html:root` lifts this
+// over Carbon's own rules, such as `.cds--header ~ .cds--side-nav`, whatever the CSS order.
+html:root :is(.cds--side-nav, .cds--side-nav__overlay, .cds--header-panel) {
+  inset-block-start: calc(3rem + var(--kh-promo-offset, 0px));
+}
+
+// Carbon sizes the side nav as the viewport minus the header; take the banner off as well so
+// its last links stay on screen.
+html:root .cds--side-nav {
+  block-size: calc(100% - 3rem - var(--kh-promo-offset, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-banner__viewport.is-scrolling .promo-banner__track {
+    animation: none;
+  }
+
+  .promo-banner__viewport.is-scrolling .promo-banner__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 42rem) {
+  .promo-banner {
+    padding-inline-start: 0.5rem;
+  }
+
+  .promo-banner .promo-banner__action.cds--btn {
+    padding-inline-end: 0.5rem;
+  }
+
+  .promo-banner .promo-banner__action.cds--btn svg {
+    display: none;
+  }
+}
+
+.promo-banner .promo-banner__action.cds--btn:focus:not(:focus-visible) {
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}

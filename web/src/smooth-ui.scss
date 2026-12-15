@@ -1,0 +1,387 @@
+// ---- Smooth UI layer -------------------------------------------------------------------
+// Owner-approved look shared by the KmerHosting Dashboard, LXC and kmerhosting.com, taken
+// from the redesigned auth pages: rounded controls and cards, soft focus rings, pill
+// switchers, light press feedback and smooth transitions. Colours stay Carbon tokens.
+// Every transition and transform is switched off for reduced-motion users.
+
+:root {
+  --kh-radius-sm: 0.5rem;
+  --kh-radius: 0.75rem;
+  --kh-radius-lg: 1rem;
+  --kh-ease: ease-out;
+  --kh-fast: 160ms;
+  --kh-slow: 260ms;
+}
+
+// Buttons: rounded, smooth colour change and a light press.
+.cds--btn {
+  align-items: center;
+  border-radius: var(--kh-radius);
+  transition:
+    background-color var(--kh-fast) var(--kh-ease),
+    border-color var(--kh-fast) var(--kh-ease),
+    color var(--kh-fast) var(--kh-ease),
+    transform var(--kh-fast) var(--kh-ease);
+}
+
+.cds--btn:not(:disabled):active { transform: scale(0.985); }
+
+// Buttons glued to a container edge keep the container's shape.
+.cds--modal-footer .cds--btn,
+.cds--btn-set .cds--btn,
+.cds--search .cds--btn,
+.cds--number__controls .cds--btn,
+.cds--tabs .cds--btn { border-radius: 0; }
+
+// Header: text buttons (Sign in, Dashboard, Get started) become rounded buttons that sit
+// inside the bar; icon actions and nav links get a rounded hover area.
+.cds--header .cds--btn:not(.cds--header__action):not(.cds--header__menu-trigger) {
+  align-self: center;
+  block-size: 2.25rem;
+  min-block-size: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  margin-inline: 0.25rem;
+  padding-block: 0;
+  border-radius: var(--kh-radius);
+}
+
+// :where() keeps this at zero specificity, so round avatars and other shapes keep theirs.
+:where(.cds--header__action, .cds--header__menu-trigger, .cds--header__menu-item) {
+  border-radius: var(--kh-radius);
+  transition: background-color var(--kh-fast) var(--kh-ease), color var(--kh-fast) var(--kh-ease);
+}
+
+// Contained tabs: rounded top corners.
+.cds--tabs--contained .cds--tabs__nav-item { border-start-start-radius: var(--kh-radius); border-start-end-radius: var(--kh-radius); }
+
+// Older Vanilla buttons (LXC pages) and link cards follow the same shape.
+.p-button,
+[class*='p-button--'] {
+  border-radius: var(--kh-radius);
+  transition: background-color var(--kh-fast) var(--kh-ease), border-color var(--kh-fast) var(--kh-ease), transform var(--kh-fast) var(--kh-ease);
+}
+
+.p-button:active,
+[class*='p-button--']:active { transform: scale(0.985); }
+
+.trust-standards__item { border-radius: var(--kh-radius-lg); }
+
+.cds--btn-set {
+  overflow: hidden;
+  border-radius: var(--kh-radius);
+}
+
+// Fields: full soft outline instead of a bottom line, rounded, with a clear focus ring.
+.cds--text-input,
+.cds--password-input,
+.cds--text-area,
+.cds--select-input,
+.cds--date-picker__input,
+.cds--search-input,
+.cds--number input[type='number'],
+.cds--list-box {
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: var(--kh-radius);
+  transition:
+    border-color var(--kh-fast) var(--kh-ease),
+    background-color var(--kh-fast) var(--kh-ease),
+    outline-color var(--kh-fast) var(--kh-ease);
+}
+
+.cds--text-input:hover,
+.cds--password-input:hover,
+.cds--text-area:hover,
+.cds--select-input:hover,
+.cds--list-box:hover { border-color: var(--cds-border-strong-01); }
+
+.cds--text-input:focus,
+.cds--password-input:focus,
+.cds--text-area:focus,
+.cds--select-input:focus,
+.cds--date-picker__input:focus,
+.cds--search-input:focus,
+.cds--number input[type='number']:focus,
+.cds--list-box--expanded,
+.cds--list-box:focus-within {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.cds--list-box__menu {
+  border-radius: var(--kh-radius);
+  margin-block-start: 0.25rem;
+}
+
+.cds--checkbox-label::before { border-radius: 0.25rem; }
+
+// Cards and surfaces: rounded corners and a smooth hover.
+.cds--tile,
+.cds--layer__with-background,
+.dash-section,
+.kd-panel,
+.kd-kpi,
+.kh-card,
+.cds--data-table-container,
+.cds--accordion__item .cds--accordion__content,
+.cds--code-snippet {
+  border-radius: var(--kh-radius-lg);
+}
+
+.cds--inline-notification,
+.cds--toast-notification,
+.cds--actionable-notification { overflow: hidden; }
+
+// Notifications keep Carbon's square corners. Toasts are square on every side; inline notices
+// carry a coloured bar on their left edge, so that edge stays square and only the far side is
+// softened.
+.cds--toast-notification { border-radius: 0; }
+
+.cds--inline-notification,
+.cds--actionable-notification {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: var(--kh-radius-lg);
+  border-end-end-radius: var(--kh-radius-lg);
+}
+
+// Low-contrast notices: readable in both themes. A soft tint of the notice colour over the
+// surface, normal text colour, and no full-width top/bottom lines (Carbon's ::before frame).
+.cds--inline-notification.cds--inline-notification--low-contrast.cds--inline-notification--low-contrast,
+.cds--actionable-notification.cds--actionable-notification--low-contrast.cds--actionable-notification--low-contrast {
+  --kh-notice: var(--cds-support-info);
+  background: color-mix(in srgb, var(--kh-notice) 12%, var(--cds-layer-01));
+  color: var(--cds-text-primary);
+  border-inline-start: 3px solid var(--kh-notice);
+
+  &::before { display: none; }
+
+  .cds--inline-notification__title,
+  .cds--inline-notification__subtitle,
+  .cds--actionable-notification__title,
+  .cds--actionable-notification__subtitle { color: var(--cds-text-primary); }
+}
+
+.cds--inline-notification--low-contrast.cds--inline-notification--success,
+.cds--actionable-notification--low-contrast.cds--actionable-notification--success { --kh-notice: var(--cds-support-success); }
+.cds--inline-notification--low-contrast.cds--inline-notification--warning,
+.cds--inline-notification--low-contrast.cds--inline-notification--warning-alt,
+.cds--actionable-notification--low-contrast.cds--actionable-notification--warning { --kh-notice: var(--cds-support-warning); }
+.cds--inline-notification--low-contrast.cds--inline-notification--error,
+.cds--actionable-notification--low-contrast.cds--actionable-notification--error { --kh-notice: var(--cds-support-error); }
+
+// Inner panels and notes inside cards.
+.hosting-order-card__layout,
+.hosting-order-card__resources,
+.hosting-order-card__configuration,
+.hosting-order-card__summary,
+.domain-detail__header,
+.free-hosting-included,
+.email-order-card__plan-note,
+.cds--contained-list {
+  border-radius: var(--kh-radius);
+}
+
+.hosting-order-card__layout,
+.hosting-order-card__resources,
+.cds--contained-list { overflow: hidden; }
+
+.cds--contained-list__header { border-start-start-radius: var(--kh-radius); border-start-end-radius: var(--kh-radius); }
+
+.cds--tab-content { border-end-start-radius: var(--kh-radius); border-end-end-radius: var(--kh-radius); }
+
+// Line tabs: no square focus box, a soft rounded one instead.
+.cds--tabs .cds--tabs__nav-link { border-start-start-radius: var(--kh-radius-sm); border-start-end-radius: var(--kh-radius-sm); }
+
+.cds--tile,
+.cds--layer__with-background,
+.dash-section,
+.kd-panel,
+.kd-kpi {
+  transition:
+    background-color var(--kh-fast) var(--kh-ease),
+    border-color var(--kh-fast) var(--kh-ease),
+    transform var(--kh-slow) var(--kh-ease);
+}
+
+.cds--tile--clickable:hover,
+a:hover > .cds--tile { transform: none; } /* cards never move on hover */
+
+// Content always stays inside its card: buttons can shrink and wrap their label.
+.cds--tile,
+.dash-section,
+.kd-panel { min-inline-size: 0; }
+
+.cds--tile .cds--btn,
+.dash-section .cds--btn,
+.kd-panel .cds--btn { max-inline-size: 100%; }
+
+// Tables sit inside rounded containers.
+.cds--data-table-container { overflow: hidden; }
+
+// Modals, menus and side panels.
+.cds--modal-container {
+  overflow: hidden;
+  border-radius: var(--kh-radius-lg);
+}
+
+.cds--overflow-menu-options,
+.cds--menu,
+.cds--popover-content,
+.cds--tooltip-content { border-radius: var(--kh-radius); }
+
+.cds--overflow-menu-options { overflow: hidden; }
+
+.cds--header-panel { border-end-start-radius: var(--kh-radius-lg); }
+
+// Content switcher as a pill, like Sign in / Create account. Every corner is round, and a
+// rounded thumb slides under the selected option instead of the highlight jumping from one
+// button to the next. The thumb is drawn here from --kh-thumb-x / --kh-thumb-w, which the
+// switcher-thumbs script keeps on the selected button; until it has measured, the selected
+// button keeps its own background. The button selectors start with
+// .cds--content-switcher:not(.cds--content-switcher--icon-only) to outrank Carbon's
+// first/last-child rules, which otherwise leave the outer corners square.
+$kh-switch: '.cds--content-switcher:not(.cds--content-switcher--icon-only)';
+
+.cds--content-switcher {
+  --kh-switch-pad: 0.125rem;
+  position: relative;
+  isolation: isolate;
+  gap: 0.125rem;
+  padding: var(--kh-switch-pad);
+  border-radius: 999px;
+  background: var(--cds-layer-01);
+  outline: 0;
+}
+
+#{$kh-switch} .cds--content-switcher-btn,
+#{$kh-switch} .cds--content-switcher-btn:first-child,
+#{$kh-switch} .cds--content-switcher-btn:last-child {
+  border: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  box-shadow: none !important;
+  transition: background-color var(--kh-fast) var(--kh-ease), color var(--kh-fast) var(--kh-ease);
+}
+
+.cds--content-switcher-btn::before,
+.cds--content-switcher-btn::after { display: none; }
+
+#{$kh-switch} .cds--content-switcher-btn:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+
+#{$kh-switch} .cds--content-switcher-btn:not(.cds--content-switcher--selected):not(:disabled):hover {
+  color: var(--cds-text-primary);
+}
+
+#{$kh-switch} .cds--content-switcher-btn.cds--content-switcher--selected {
+  background-color: var(--cds-background);
+  color: var(--cds-text-primary);
+  font-weight: 600;
+}
+
+// The sliding thumb, once the script has measured the selected button.
+.cds--content-switcher.kh-switch-ready::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: var(--kh-switch-pad);
+  left: 0;
+  inline-size: var(--kh-thumb-w, 0);
+  transform: translateX(var(--kh-thumb-x, 0));
+  border-radius: 999px;
+  background: var(--cds-background);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  transition: transform 220ms var(--kh-ease), inline-size 220ms var(--kh-ease);
+}
+
+.cds--content-switcher.kh-switch-instant::before { transition: none; }
+
+#{$kh-switch}.kh-switch-ready .cds--content-switcher-btn.cds--content-switcher--selected,
+#{$kh-switch}.kh-switch-ready .cds--content-switcher-btn.cds--content-switcher--selected:first-child,
+#{$kh-switch}.kh-switch-ready .cds--content-switcher-btn.cds--content-switcher--selected:last-child {
+  background-color: transparent;
+}
+
+// Tags and progress bars: fully rounded.
+.cds--tag { border-radius: 999px; }
+.cds--progress-bar__track,
+.cds--progress-bar__bar { border-radius: 999px; }
+
+// Side navigation: rounded highlight inside the bar.
+.cds--side-nav__link,
+.cds--side-nav__submenu {
+  transition: background-color var(--kh-fast) var(--kh-ease), color var(--kh-fast) var(--kh-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cds--btn,
+  .cds--tile,
+  .cds--layer__with-background,
+  .dash-section,
+  .kd-panel,
+  .kd-kpi,
+  .cds--content-switcher-btn,
+  .cds--content-switcher::before,
+  .cds--text-input,
+  .cds--list-box { transition: none; }
+
+  .cds--btn:not(:disabled):active,
+  .cds--tile--clickable:hover,
+  a:hover > .cds--tile { transform: none; }
+}
+
+// ---- Skeletons stay pure Carbon -----------------------------------------------------------
+// The rounded corners, colour transitions and press/hover effects above are for live controls.
+// Loading skeletons keep Carbon's own look: square, flat, static and using only skeleton tokens.
+.cds--skeleton,
+.cds--skeleton__text,
+.cds--skeleton__heading,
+.cds--skeleton__placeholder,
+.cds--icon--skeleton,
+.cds--btn.cds--skeleton,
+.cds--btn.cds--skeleton:hover,
+.cds--btn.cds--skeleton:focus,
+.cds--btn.cds--skeleton:active,
+.cds--data-table-container.cds--skeleton {
+  border-radius: 0;
+  transform: none;
+  transition: none;
+  box-shadow: none;
+  outline: none;
+  background-color: var(--cds-skeleton-background);
+}
+
+.cds--skeleton::before,
+.cds--skeleton__text::before,
+.cds--skeleton__heading::before,
+.cds--skeleton__placeholder::before,
+.cds--icon--skeleton::before,
+.cds--btn.cds--skeleton::before {
+  border-radius: 0;
+  background: var(--cds-skeleton-element);
+}
+
+// Plain panels that are not Carbon Tiles keep the same corner as the cards beside them.
+.kd-code-block,
+.kh-note {
+  border-radius: var(--kh-radius);
+}
+
+// ---- Boxes with a coloured bar on their left edge keep that edge square ---------------------
+// Like the notifications: the bar runs straight down the left side, and only the right corners
+// are round (the danger zone of an instance, notes inside long texts).
+.kd-panel.kd-panel--danger,
+.kh-prose .kh-note {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+// Short facts on one line, separated by space rather than a "·" character.
+.kd-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1rem;
+  row-gap: 0.25rem;
+}

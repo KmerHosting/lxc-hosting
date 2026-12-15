@@ -94,10 +94,55 @@ async fn fallback(State(state): State<AppState>, request: Request) -> Response {
     match static_file(&state, "/index.html").await {
         Some(mut response) => {
             response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+            // The page of an unknown address still loads (it shows the not-found screen), with the
+            // 404 status the server-rendered TypeScript app answered.
+            if !is_client_route(&path) {
+                *response.status_mut() = StatusCode::NOT_FOUND;
+            }
             response
         }
         None => error_page(404),
     }
+}
+
+/// The routes of web/src/main.tsx (src/routes/*.tsx of the TypeScript app).
+pub fn is_client_route(path: &str) -> bool {
+    let path = if path.len() > 1 { path.trim_end_matches('/') } else { path };
+    const PAGES: &[&str] = &[
+        "/",
+        "/about",
+        "/contact",
+        "/pricing",
+        "/lxc",
+        "/lxc-vs-kvm",
+        "/distributions",
+        "/deploy",
+        "/checkout",
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/reset-password",
+        "/legal/terms",
+        "/legal/privacy",
+        "/legal/abuse",
+        "/dashboard",
+        "/dashboard/instances",
+        "/dashboard/databases",
+        "/dashboard/databases/new",
+        "/dashboard/billing",
+        "/dashboard/history",
+        "/dashboard/profile",
+        "/dashboard/free-vps",
+    ];
+    if PAGES.contains(&path) {
+        return true;
+    }
+    let segments: Vec<&str> = path.split('/').skip(1).collect();
+    let id = |s: &str| !s.is_empty();
+    matches!(
+        segments.as_slice(),
+        ["dashboard", "instances", a] | ["dashboard", "databases", a] | ["dashboard", "custom", a] if id(a)
+    ) || matches!(segments.as_slice(), ["dashboard", "instances", a, "terminal"] if id(a))
 }
 
 /// A file of the interface: from `LXC_WEB_DIR` when set, else the copy embedded at build time.
@@ -188,6 +233,25 @@ mod tests {
 
     async fn call(method: &str, uri: &str) -> Response {
         app().oneshot(HttpRequest::builder().method(method).uri(uri).body(Body::empty()).unwrap()).await.unwrap()
+    }
+
+    #[test]
+    fn client_routes_match_the_router_of_the_interface() {
+        for path in [
+            "/",
+            "/deploy",
+            "/checkout",
+            "/legal/terms/",
+            "/dashboard",
+            "/dashboard/instances/7f3",
+            "/dashboard/instances/7f3/terminal",
+            "/dashboard/custom/abc",
+        ] {
+            assert!(is_client_route(path), "{path}");
+        }
+        for path in ["/nope", "/dashboard/instances//x", "/dashboard/instances/a/b", "/legal", "/dashboard/custom"] {
+            assert!(!is_client_route(path), "{path}");
+        }
     }
 
     #[tokio::test]

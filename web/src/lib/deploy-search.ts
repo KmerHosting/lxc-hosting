@@ -1,0 +1,132 @@
+// Search parameters of /deploy and /checkout links. Same rules as the zod schema of the source
+// (src/lib/deploy-search.ts there): values are read the way TanStack Router read them (JSON when it
+// parses, else the raw string), an unknown plan or an over-long app slug is an error, and an
+// unexpected `free` value is ignored instead of breaking the page.
+export const DEPLOY_PLANS = ["t512", "t1g", "t2g", "t4g", "t8g", "t12g", "t16g"] as const;
+export type DeployPlan = (typeof DEPLOY_PLANS)[number];
+export type DeploySearch = { plan?: DeployPlan; free?: boolean; app?: string };
+
+export class SearchError extends Error {
+  status = 400;
+}
+
+/** TanStack's parseSearchWith(JSON.parse) for one value. */
+export function searchValue(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return raw;
+  }
+}
+
+export function searchObject(query: string | URLSearchParams): Record<string, unknown> {
+  const params = typeof query === "string" ? new URLSearchParams(query.startsWith("?") ? query.slice(1) : query) : query;
+  const out: Record<string, unknown> = {};
+  params.forEach((value, key) => {
+    out[key] = searchValue(value);
+  });
+  return out;
+}
+
+export function parseDeploySearch(search: Record<string, unknown>): DeploySearch {
+  const out: DeploySearch = {};
+  if (search.plan !== undefined) {
+    if (typeof search.plan !== "string" || !(DEPLOY_PLANS as readonly string[]).includes(search.plan)) throw new SearchError("Invalid plan");
+    out.plan = search.plan as DeployPlan;
+  }
+  if (search.free !== undefined) {
+    // free=1 comes from the dashboard pop-up for a free offer; checkout applies it.
+    const value = search.free;
+    const known = value === true || value === false || value === 0 || value === 1 || ["1", "0", "true", "false"].includes(value as string);
+    out.free = known ? value === true || value === 1 || value === "1" || value === "true" : undefined;
+  }
+  if (search.app !== undefined) {
+    // app=<slug> preselects an app from the catalog (links from app pages).
+    if (typeof search.app !== "string" || search.app.length > 40) throw new SearchError("Invalid app");
+    out.app = search.app;
+  }
+  return out;
+}
+
+export type CheckoutSearch = {
+  plan: string;
+  region: string;
+  distro: string;
+  hostname: string;
+  sshKey: string;
+  months: 1 | 3 | 6 | 12;
+  managed: boolean;
+  free: boolean;
+  app?: string;
+  appDomain?: string;
+};
+
+/** The checkout route's zod schema (validateSearch), field by field; an invalid value is a 400. */
+export function parseCheckoutSearch(search: Record<string, unknown>): CheckoutSearch {
+  const text = (key: string, fallback: string, max?: number) => {
+    const value = search[key];
+    if (value === undefined) return fallback;
+    if (typeof value !== "string" || (max !== undefined && value.length > max)) throw new SearchError(`Invalid ${key}`);
+    return value;
+  };
+  const optional = (key: string, max: number) => {
+    const value = search[key];
+    if (value === undefined) return undefined;
+    if (typeof value !== "string" || value.length > max) throw new SearchError(`Invalid ${key}`);
+    return value;
+  };
+  let months: CheckoutSearch["months"] = 1;
+  if (search.months !== undefined) {
+    const value = Number(search.months);
+    if (![1, 3, 6, 12].includes(value)) throw new SearchError("Invalid months");
+    months = value as CheckoutSearch["months"];
+  }
+  let managed = false;
+  if (search.managed !== undefined) {
+    const value = search.managed;
+    if (typeof value === "boolean") managed = value;
+    else if (value === "true" || value === "false") managed = value === "true";
+    else throw new SearchError("Invalid managed");
+  }
+  let free = false;
+  if (search.free !== undefined) {
+    const value = search.free;
+    if (typeof value === "boolean") free = value;
+    else if (value === 0 || value === 1) free = value === 1;
+    else if (value === "1" || value === "0" || value === "true" || value === "false") free = value === "1" || value === "true";
+    else throw new SearchError("Invalid free");
+  }
+  return {
+    plan: text("plan", "t2g"),
+    region: text("region", "DE-FRA"),
+    distro: text("distro", "Ubuntu 24.04 LTS"),
+    hostname: text("hostname", ""),
+    sshKey: text("sshKey", ""),
+    months,
+    managed,
+    free,
+    app: optional("app", 40),
+    appDomain: optional("appDomain", 253),
+  };
+}
+
+/** TanStack Router's search serializer: JSON for values that are not plain strings, strings as is
+ * unless they would parse as JSON. Checkout reads them back with searchObject(). */
+export function stringifySearch(search: Record<string, unknown>) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(search)) {
+    if (value === undefined) continue;
+    if (typeof value === "string") {
+      let parses = false;
+      try {
+        JSON.parse(value);
+        parses = true;
+      } catch {
+        parses = false;
+      }
+      params.set(key, parses ? JSON.stringify(value) : value);
+    } else params.set(key, JSON.stringify(value));
+  }
+  const text = params.toString();
+  return text ? `?${text}` : "";
+}

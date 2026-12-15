@@ -1,0 +1,4 @@
+/* Google Sans Flex and Roboto Mono, as the TanStack root route loaded them. */
+@import "@fontsource-variable/google-sans-flex/index.css";
+@import "@fontsource/roboto-mono/400.css";
+@import "@fontsource/roboto-mono/500.css";

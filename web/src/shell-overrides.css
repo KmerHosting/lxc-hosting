@@ -1,0 +1,161 @@
+/* Focused shell accessibility/layout fixes for the public LXC site and dashboard. */
+
+/* Dashboard: keep secondary buttons and labels readable on the light shell. */
+.yts-dashboard-main .p-button,
+.yts-dashboard-main button.p-button {
+  background: #ffffff !important;
+  border: 1px solid #8d8d8d !important;
+  color: #161616 !important;
+}
+
+.yts-dashboard-main .p-button:hover,
+.yts-dashboard-main .p-button:focus,
+.yts-dashboard-main button.p-button:hover,
+.yts-dashboard-main button.p-button:focus {
+  background: #e8e8e8 !important;
+  border-color: #525252 !important;
+  color: #161616 !important;
+}
+
+.yts-dashboard-main .p-button--positive,
+.yts-dashboard-main button.p-button--positive,
+.yts-dashboard-main a.p-button--positive {
+  background: #1a73e8 !important;
+  border-color: #1a73e8 !important;
+  color: #ffffff !important;
+}
+
+.yts-dashboard-main .p-button--positive:hover,
+.yts-dashboard-main .p-button--positive:focus,
+.yts-dashboard-main button.p-button--positive:hover,
+.yts-dashboard-main button.p-button--positive:focus,
+.yts-dashboard-main a.p-button--positive:hover,
+.yts-dashboard-main a.p-button--positive:focus {
+  background: #1765cc !important;
+  border-color: #1765cc !important;
+  color: #ffffff !important;
+}
+
+/* Instance controls: all action variants must share the same geometry. */
+.yts-instance-toolbar > .p-button,
+.yts-instance-toolbar > .p-button--positive,
+.yts-instance-toolbar > .p-button--negative {
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-inline-size: 6.75rem;
+  min-block-size: 2.5rem;
+  margin: 0 !important;
+  padding: 0.5rem 1rem !important;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.yts-instance-toolbar > .p-button svg,
+.yts-instance-toolbar > .p-button--positive svg,
+.yts-instance-toolbar > .p-button--negative svg {
+  flex: 0 0 auto;
+}
+
+.yts-dashboard-main label,
+.yts-dashboard-main th,
+.yts-dashboard-main .p-form__label,
+.yts-dashboard-main .p-card__title {
+  color: #161616;
+}
+
+.yts-dashboard-main .p-form-help-text,
+.yts-dashboard-main .yts-muted-small,
+.yts-dashboard-sidebar__section {
+  color: #525252;
+}
+
+/* Dashboard sidebar: active entries use a light background, so text/icons must stay dark. */
+.yts-dashboard-sidebar__nav a.is-active,
+.yts-dashboard-sidebar__nav a.is-active:link,
+.yts-dashboard-sidebar__nav a.is-active:visited,
+.yts-dashboard-sidebar__nav a.is-active:hover,
+.yts-dashboard-sidebar__nav a.is-active:focus,
+.yts-dashboard-sidebar__nav a[aria-current="page"],
+.yts-dashboard-sidebar__nav a[aria-current="page"]:hover,
+.yts-dashboard-sidebar__nav a[aria-current="page"]:focus {
+  color: #161616 !important;
+}
+
+.yts-dashboard-sidebar__nav a.is-active span,
+.yts-dashboard-sidebar__nav a.is-active svg,
+.yts-dashboard-sidebar__nav a[aria-current="page"] span,
+.yts-dashboard-sidebar__nav a[aria-current="page"] svg {
+  color: #161616 !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+}
+
+/* Deploy page: give stacked labels and help text room to breathe. */
+.yts-compact-card {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.yts-compact-card > *,
+.yts-compact-card .p-form-help-text {
+  margin: 0;
+  padding: 0;
+}
+
+.yts-compact-card code {
+  justify-self: start;
+}
+
+.yts-distro-select .yts-select-details {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.yts-distro-select .yts-select-details > p,
+.yts-distro-select .yts-select-details .p-form-help-text {
+  margin: 0;
+  padding: 0;
+}
+
+/* KmerHosting brand: primary actions and "recommended" badges use the KmerHosting
+   blue instead of Vanilla's green. */
+.p-button--positive,
+a.p-button--positive,
+a.p-button--positive:visited,
+button.p-button--positive {
+  background-color: #1a73e8 !important;
+  border-color: #1a73e8 !important;
+  color: #ffffff !important;
+}
+
+.p-button--positive:hover,
+.p-button--positive:focus,
+a.p-button--positive:hover,
+button.p-button--positive:hover {
+  background-color: #1765cc !important;
+  border-color: #1765cc !important;
+}
+
+.p-button--positive:active,
+button.p-button--positive:active {
+  background-color: #185abc !important;
+  border-color: #185abc !important;
+}
+
+.p-status-label--positive {
+  background-color: #1a73e8;
+  color: #ffffff;
+}
+
+/* Buttons that are links never get the link underline on hover or focus; only text links do. */
+a.cds--btn,
+a.cds--btn:hover,
+a.cds--btn:focus,
+a.cds--btn:visited,
+a.cds--btn:active,
+a[role="button"]:hover {
+  text-decoration: none;
+}

@@ -1,0 +1,2228 @@
+import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, type JSX } from "solid-js";
+import { useParams } from "@solidjs/router";
+import {
+  ActionableNotification,
+  Button,
+  CarbonLink,
+  CodeSnippet,
+  ContentSwitcher,
+  InlineNotification,
+  Modal,
+  NumberInput,
+  PasswordInput,
+  ProgressBar,
+  ProgressIndicator,
+  Select,
+  SkeletonText,
+  Tabs,
+  Tag,
+  TextArea,
+  TextInput,
+} from "@/components/ui/carbon";
+import { Icon } from "@/components/ui/icon";
+import ChevronRight14 from "@carbon/icons/es/chevron--right/16";
+import Calendar16 from "@carbon/icons/es/calendar/16";
+import Camera16 from "@carbon/icons/es/camera/16";
+import Chip20 from "@carbon/icons/es/chip/20";
+import DataBase16 from "@carbon/icons/es/data--base/16";
+import DataBase20 from "@carbon/icons/es/data--base/20";
+import Earth16 from "@carbon/icons/es/earth/16";
+import Earth20 from "@carbon/icons/es/earth/20";
+import Checkmark16 from "@carbon/icons/es/checkmark/16";
+import Close16 from "@carbon/icons/es/close/16";
+import Edit16 from "@carbon/icons/es/edit/16";
+import Launch16 from "@carbon/icons/es/launch/16";
+import Meter20 from "@carbon/icons/es/meter/20";
+import Network20 from "@carbon/icons/es/network--3/20";
+import Password16 from "@carbon/icons/es/password/16";
+import Pause16 from "@carbon/icons/es/pause/16";
+import Play16 from "@carbon/icons/es/play/16";
+import Power16 from "@carbon/icons/es/power/16";
+import Renew16 from "@carbon/icons/es/renew/16";
+import Reset16 from "@carbon/icons/es/reset/16";
+import Restart16 from "@carbon/icons/es/restart/16";
+import Terminal16 from "@carbon/icons/es/terminal/16";
+import TrashCan16 from "@carbon/icons/es/trash-can/16";
+import Upgrade16 from "@carbon/icons/es/upgrade/16";
+import Application16 from "@carbon/icons/es/application/16";
+import Application20 from "@carbon/icons/es/application/20";
+import Login16 from "@carbon/icons/es/login/16";
+import { FeedbackToasts, Kpi, PageHeader, Panel, SimpleTable, StatusDot, StatusTag, KpiRowSkeleton, PanelSkeleton, PageBreadcrumb } from "@/components/dashboard/ui";
+import { LineChart } from "@/components/dashboard/LineChart";
+import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
+import { billingPeriods, billingTotal, distributions, FREE_VPS, managedMonthlyPrice, plans, supportLabel, type BillingMonths } from "@/data/plans";
+import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
+import { interpolateInstance, currentInstanceCopy } from "@/lxc-instance-i18n";
+import { currentMiscCopy } from "@/lxc-misc-i18n";
+import { regionLabel } from "@/lib/region";
+import { AppCatalogPicker, AppChoiceDetails, AppLogo, isAppSelectable } from "@/components/apps/AppCatalogPicker";
+import { DomainChoice, DomainDnsField, OwnDomainSteps, dnsCheck } from "@/components/apps/DomainChoice";
+import { appAddressUpdate, appFit, findApp, formatDisk } from "@/data/apps";
+import { appLogoUrl } from "@/data/app-logos";
+import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
+import { LxcStatusScreen } from "@/components/site/PlatformGate";
+
+type Metric = {
+  sampledAt: string;
+  status: string;
+  cpuPercent: number;
+  memoryUsedBytes: number;
+  memoryTotalBytes: number;
+  diskUsedBytes: number;
+  diskTotalBytes: number;
+  networkRxBps: number;
+  networkTxBps: number;
+  processes: number;
+  uptimeSeconds: number;
+};
+
+type Confirm = {
+  kind: "action" | "snapshot-delete" | "snapshot-restore" | "subscription" | "domain-delete" | "ssh-key-delete" | "app-uninstall";
+  value: string;
+  title: string;
+  description: string;
+};
+
+function bytes(value: number, rate = false) {
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let amount = Number(value || 0);
+  let unit = 0;
+  while (amount >= 1024 && unit < units.length - 1) {
+    amount /= 1024;
+    unit += 1;
+  }
+  return `${amount >= 10 || unit === 0 ? amount.toFixed(0) : amount.toFixed(1)} ${units[unit]}${rate ? "/s" : ""}`;
+}
+
+function uptime(seconds: number, notRunning = "Not running") {
+  if (!seconds) return notRunning;
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return [days ? `${days}d` : "", hours ? `${hours}h` : "", `${minutes}m`].filter(Boolean).join(" ");
+}
+
+const row = (label: JSX.Element, value: JSX.Element) => (
+  <div>
+    <dt>{label}</dt>
+    <dd>{value}</dd>
+  </div>
+);
+
+export default function InstanceDetails() {
+  const params = useParams();
+  const id = () => params.id ?? "";
+  const copy = () => currentDashboardCopy();
+  const detailCopy = () => currentInstanceCopy();
+  const misc = () => currentMiscCopy();
+  const ui = () => currentDashboardUiCopy();
+  const appsCopy = () => currentAppsCopy();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [payload, setPayload] = createSignal<any>(null);
+  const [metrics, setMetrics] = createSignal<Metric[]>([]);
+  const [range, setRange] = createSignal<"1h" | "6h" | "24h">("24h");
+  const [loading, setLoading] = createSignal(true);
+  const [loadStatus, setLoadStatus] = createSignal<number | null>(null);
+  const [error, setError] = createSignal<string | null>(null);
+  const [message, setMessage] = createSignal<string | null>(null);
+  const [pending, setPending] = createSignal<string | null>(null);
+  const [snapshotName, setSnapshotName] = createSignal("");
+  const [confirm, setConfirm] = createSignal<Confirm | null>(null);
+  const [reinstallOpen, setReinstallOpen] = createSignal(false);
+  const [reinstallDistro, setReinstallDistro] = createSignal("");
+  const [upgradeTarget, setUpgradeTarget] = createSignal("");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [upgradeQuote, setUpgradeQuote] = createSignal<any>(null);
+  const [upgradeOpen, setUpgradeOpen] = createSignal(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [storageQuote, setStorageQuote] = createSignal<any>(null);
+  const [rootPasswordOpen, setRootPasswordOpen] = createSignal(false);
+  const [newRootPassword, setNewRootPassword] = createSignal("");
+  const [confirmRootPassword, setConfirmRootPassword] = createSignal("");
+  const [renewalMonths, setRenewalMonths] = createSignal<BillingMonths>(1);
+  const [domainName, setDomainName] = createSignal("");
+  const [domainPort, setDomainPort] = createSignal<number | null>(null);
+  const [editingDomainId, setEditingDomainId] = createSignal<string | null>(null);
+  // The Web domains form starts on the free KmerHosting subdomain; the customer can switch to their own domain.
+  const [freeSubdomain, setFreeSubdomain] = createSignal(true);
+  const [appPickerOpen, setAppPickerOpen] = createSignal(false);
+  const [appChoice, setAppChoice] = createSignal<string | null>(null);
+  // The install dialog has two steps so the address choice cannot be missed: 1 app, 2 address.
+  const [appStep, setAppStep] = createSignal<1 | 2>(1);
+  const [appOwnDomain, setAppOwnDomain] = createSignal(false);
+  const [appDomain, setAppDomain] = createSignal("");
+  const [moveTarget, setMoveTarget] = createSignal<{ id: string; slug: string; name: string; domain: string } | null>(null);
+  const [moveOwnDomain, setMoveOwnDomain] = createSignal(false);
+  const [moveDomain, setMoveDomain] = createSignal("");
+  const dnsEndpoint = () => `/api/instances/${id()}/domains/check`;
+  const webDns = dnsCheck(dnsEndpoint());
+  const appDns = dnsCheck(dnsEndpoint());
+  const moveDns = dnsCheck(dnsEndpoint());
+  const [credentials, setCredentials] = createSignal<{ app: string; text: string } | null>(null);
+  const [sshKeys, setSshKeys] = createSignal<{ type: string; fingerprint: string; comment: string }[] | null>(null);
+  const [sshKeyInput, setSshKeyInput] = createSignal("");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [extraEvents, setExtraEvents] = createSignal<any[]>([]);
+  const [eventsCursor, setEventsCursor] = createSignal<string | null | undefined>(undefined);
+  const [inlinePortId, setInlinePortId] = createSignal<string | null>(null);
+  const [inlinePort, setInlinePort] = createSignal(80);
+
+  async function load(quiet = false) {
+    const instanceId = id();
+    try {
+      const [detailResponse, metricsResponse] = await Promise.all([fetch(`/api/instances/${instanceId}`), fetch(`/api/instances/${instanceId}/metrics?range=${range()}`)]);
+      if (detailResponse.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+      if (!detailResponse.ok) setLoadStatus(detailResponse.status);
+      if (!detailResponse.ok) throw new Error((await detailResponse.json()).error || detailCopy().serverNotCreated);
+      setLoadStatus(null);
+      setPayload(await detailResponse.json());
+      if (metricsResponse.ok) setMetrics((await metricsResponse.json()).metrics || []);
+      setError(null);
+    } catch (err) {
+      if (!quiet) setError(err instanceof Error ? err.message : "Unable to load instance");
+    } finally {
+      if (!quiet) setLoading(false);
+    }
+  }
+
+  // Reload now and every 10 seconds, again whenever the instance or the chart range changes.
+  createEffect(
+    on([id, range], () => {
+      void load();
+      const timer = setInterval(() => void load(true), 10_000);
+      onCleanup(() => clearInterval(timer));
+    }),
+  );
+
+  const instance = () => payload()?.instance;
+  createEffect(
+    on([() => instance()?.id, () => instance()?.billingMonths], ([, months]) => {
+      if (months) setRenewalMonths(months);
+    }),
+  );
+
+  const runAction = async (action: string) => {
+    setPending(action);
+    setMessage(null);
+    setError(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/actions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || detailCopy().serverNotCreated);
+      setMessage(`${detailCopy().status}: ${action}`);
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Action failed");
+    } finally {
+      setPending(null);
+      setConfirm(null);
+    }
+  };
+
+  const createSnapshot = async () => {
+    const name = snapshotName().trim();
+    if (!/^[a-z0-9][a-z0-9-]{0,47}$/.test(name)) {
+      setError(detailCopy().snapshotHelp);
+      return;
+    }
+    setPending("snapshot-create");
+    setError(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/snapshots`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to create snapshot");
+      setMessage(`Snapshot ${result.name} created.`);
+      setSnapshotName("");
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to create snapshot");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const deleteSnapshot = async (name: string) => {
+    setPending(`delete-${name}`);
+    setError(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/snapshots`, {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to delete snapshot");
+      setMessage(`Snapshot ${name} deleted.`);
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete snapshot");
+    } finally {
+      setPending(null);
+      setConfirm(null);
+    }
+  };
+
+  const restoreSnapshot = async (name: string) => {
+    setPending(`restore-${name}`);
+    setMessage(null);
+    setError(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/snapshots`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to restore snapshot");
+      setMessage(`Snapshot ${name} restoration started. The instance will refresh automatically.`);
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to restore snapshot");
+    } finally {
+      setPending(null);
+      setConfirm(null);
+    }
+  };
+
+  const reinstallOperatingSystem = async () => {
+    const distribution = reinstallDistro();
+    if (!distribution) return;
+    setPending("reinstall");
+    setMessage(null);
+    setError(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/reinstall`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ distribution }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to reinstall the operating system");
+      setMessage(`${distribution} installation started. Network and SSH access will be restored automatically.`);
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to reinstall the operating system");
+    } finally {
+      setPending(null);
+      setReinstallOpen(false);
+    }
+  };
+
+  const updateSubscription = async (action: "schedule_cancel" | "resume") => {
+    setPending(action);
+    setMessage(null);
+    setError(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/subscription`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update subscription");
+      setMessage(
+        action === "schedule_cancel" ? `Cancellation scheduled for ${new Date(result.cancelAt).toLocaleDateString()}.` : "Scheduled cancellation removed. Automatic renewal is active.",
+      );
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update subscription");
+    } finally {
+      setPending(null);
+      setConfirm(null);
+    }
+  };
+
+  const updateBillingPeriod = async () => {
+    const months = renewalMonths();
+    setPending("billing-period");
+    setMessage(null);
+    setError(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/subscription`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "set_billing_period", billingMonths: months }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update the billing period");
+      setMessage(`Future renewals will cover ${months} month${months > 1 ? "s" : ""}.`);
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update the billing period");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const reviewUpgrade = async (targetPlan: string) => {
+    setPending("upgrade-quote");
+    setError(null);
+    setUpgradeQuote(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/upgrade?plan=${encodeURIComponent(targetPlan)}`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to calculate upgrade price");
+      setUpgradeTarget(targetPlan);
+      setUpgradeQuote(result.quote);
+      setUpgradeOpen(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to calculate upgrade price");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const submitUpgrade = async () => {
+    const targetPlan = upgradeTarget();
+    if (!targetPlan) return;
+    setPending("upgrade");
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/upgrade`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ targetPlan }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to start upgrade");
+      setMessage(`Upgrade started. $${Number(result.amount).toFixed(2)} was charged from account credit.`);
+      setUpgradeOpen(false);
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to start upgrade");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const reviewStorageAddon = async () => {
+    setPending("storage-quote");
+    setError(null);
+    setStorageQuote(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/storage-addon?blocks=1`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to calculate storage add-on price");
+      setStorageQuote(result.quote);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to calculate storage add-on price");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const purchaseStorageAddon = async () => {
+    setPending("storage-addon");
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/storage-addon`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ blocks: 1, idempotencyKey: crypto.randomUUID() }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to add storage");
+      setMessage(
+        result.status === "queued"
+          ? `Storage expansion queued. ${Number(result.amount).toFixed(2)} was charged from account credit; the server will update automatically.`
+          : `30 GB added. ${Number(result.amount).toFixed(2)} was charged from account credit.`,
+      );
+      setStorageQuote(null);
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to add storage");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const retryProvisioning = async () => {
+    setPending("retry-provisioning");
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/retry-provisioning`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to retry provisioning");
+      setMessage("Provisioning was queued again. This page will update automatically.");
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to retry provisioning");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const rotateRootPassword = async () => {
+    if (newRootPassword().length < 10) {
+      setError("Use at least 10 characters for the root password.");
+      return;
+    }
+    if (newRootPassword() !== confirmRootPassword()) {
+      setError("Root password confirmation does not match.");
+      return;
+    }
+    setPending("root-password");
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/root-password`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password: newRootPassword() }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to change the root password");
+      setMessage("Root password changed inside the instance. KmerHosting does not store it.");
+      setNewRootPassword("");
+      setConfirmRootPassword("");
+      setRootPasswordOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to change the root password");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const addDomain = async () => {
+    const editing = editingDomainId();
+    setPending(editing ? "domain-edit" : "domain-add");
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/domains`, {
+        method: editing ? "PATCH" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(
+          editing
+            ? { id: editing, targetPort: domainPort() }
+            : freeSubdomain()
+              ? { free: true, targetPort: domainPort() }
+              : { domain: domainName(), targetPort: domainPort() },
+        ),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to configure the web domain");
+      setMessage(editing ? `${result.domain.domain} routing updated.` : interpolateApps(appsCopy().freeSubdomainReady, { domain: result.domain.domain }));
+      setDomainName("");
+      setDomainPort(null);
+      setEditingDomainId(null);
+      webDns.reset();
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to configure the web domain");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  // "Retry" on a failed route fills the form again: an own domain goes back through the DNS check.
+  const retryDomain = (domain: { domain: string; targetPort: number; generated?: boolean }) => {
+    setEditingDomainId(null);
+    setDomainPort(domain.targetPort);
+    if (domain.generated) {
+      setFreeSubdomain(true);
+      setDomainName("");
+    } else {
+      setFreeSubdomain(false);
+      setDomainName(domain.domain);
+      void webDns.run(domain.domain);
+    }
+    document.getElementById("web-domain-add-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const loadSshKeys = async () => {
+    try {
+      const response = await fetch(`/api/instances/${id()}/ssh-keys`);
+      const result = await response.json();
+      setSshKeys(response.ok ? result.keys : null);
+    } catch {
+      setSshKeys(null);
+    }
+  };
+
+  const instanceRunning = createMemo(() => instance()?.status === "running");
+  createEffect(
+    on([instanceRunning, id], ([running]) => {
+      if (running) void loadSshKeys();
+    }),
+  );
+
+  const addSshKey = async () => {
+    setPending("ssh-key-add");
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/ssh-keys`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ publicKey: sshKeyInput() }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to add the SSH key");
+      setMessage("SSH key added.");
+      setSshKeyInput("");
+      await Promise.all([loadSshKeys(), load(true)]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to add the SSH key");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const removeSshKey = async (fingerprint: string) => {
+    setPending("ssh-key-remove");
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/ssh-keys`, {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ fingerprint }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to remove the SSH key");
+      setMessage("SSH key removed.");
+      setConfirm(null);
+      await Promise.all([loadSshKeys(), load(true)]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to remove the SSH key");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const nextEventsCursor = () => (eventsCursor() !== undefined ? eventsCursor() : (payload()?.eventsNextBefore ?? null));
+
+  const loadMoreEvents = async () => {
+    const cursor = nextEventsCursor();
+    if (!cursor) return;
+    setPending("events-more");
+    setError(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/events?limit=20&before=${cursor}`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to load more activity");
+      setExtraEvents((current) => [...current, ...result.events]);
+      setEventsCursor(result.nextBefore);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load more activity");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const saveDomainPort = async (domainId: string) => {
+    setPending(`domain-port-${domainId}`);
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/domains`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: domainId, targetPort: inlinePort() }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update the internal port");
+      setMessage(`${result.domain.domain} routing updated.`);
+      setInlinePortId(null);
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update the internal port");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const deleteDomain = async (domainId: string) => {
+    setPending(`domain-delete-${domainId}`);
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/domains`, {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: domainId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to remove the web domain");
+      setMessage("Web domain removed.");
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to remove the web domain");
+    } finally {
+      setPending(null);
+      setConfirm(null);
+    }
+  };
+
+  const appRequest = async (key: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown>, success: (name: string) => string) => {
+    setPending(key);
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/apps`, {
+        method,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update the app");
+      setMessage(success(findApp(result.app?.slug)?.name || ""));
+      await load(true);
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update the app");
+      return false;
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const installApp = async () => {
+    const slug = appChoice();
+    if (!slug) return;
+    if (appOwnDomain() && !appDns.verified(appDomain())) return;
+    const ok = await appRequest("app-install", "POST", appOwnDomain() ? { slug, domain: appDomain().trim() } : { slug }, (name) =>
+      interpolateApps(appsCopy().queuedMessage, { app: name }),
+    );
+    if (ok) {
+      setAppPickerOpen(false);
+      setAppStep(1);
+      setAppChoice(null);
+      setAppOwnDomain(false);
+      setAppDomain("");
+      appDns.reset();
+    }
+  };
+
+  const openMoveDialog = (app: { id: string; slug: string; domain: string }, name: string) => {
+    setMoveTarget({ id: app.id, slug: app.slug, name, domain: app.domain });
+    setMoveOwnDomain(false);
+    setMoveDomain("");
+    moveDns.reset();
+  };
+
+  const changeAppAddress = async () => {
+    const target = moveTarget();
+    if (!target) return;
+    if (moveOwnDomain() && !moveDns.verified(moveDomain())) return;
+    const ok = await appRequest(
+      `app-move-${target.id}`,
+      "PATCH",
+      moveOwnDomain() ? { id: target.id, action: "domain", domain: moveDomain().trim() } : { id: target.id, action: "domain", free: true },
+      (name) => interpolateApps(appsCopy().moveQueued, { app: name }),
+    );
+    if (ok) setMoveTarget(null);
+  };
+
+  const retryApp = (appId: string) => appRequest(`app-retry-${appId}`, "PATCH", { id: appId }, (name) => interpolateApps(appsCopy().retryMessage, { app: name }));
+
+  const uninstallApp = async (appId: string) => {
+    await appRequest(`app-uninstall-${appId}`, "DELETE", { id: appId }, (name) => interpolateApps(appsCopy().uninstallMessage, { app: name }));
+    setConfirm(null);
+  };
+
+  const showCredentials = async (appId: string, name: string) => {
+    setPending(`app-credentials-${appId}`);
+    setError(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/apps?credentials=${encodeURIComponent(appId)}`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to read the sign-in details");
+      setCredentials({ app: name, text: String(result.credentials || "").trim() || "-" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to read the sign-in details");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  const latest = () => metrics().at(-1);
+  const chart = createMemo(() =>
+    metrics().map((metric) => ({
+      time: new Date(metric.sampledAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      cpu: Number(metric.cpuPercent),
+      memory: metric.memoryTotalBytes ? Number(((metric.memoryUsedBytes / metric.memoryTotalBytes) * 100).toFixed(2)) : 0,
+      rx: Number(metric.networkRxBps),
+      tx: Number(metric.networkTxBps),
+      uptimeHours: Number((Number(metric.uptimeSeconds || 0) / 3600).toFixed(2)),
+    })),
+  );
+
+  // Values derived from the loaded instance; the main view renders only once it is there.
+  const status = () => String(instance()?.status).toLowerCase();
+  const busy = () => Boolean(pending()) || status() === "deploying";
+  const ssh = () => (instance()?.sshPort ? `ssh -p ${instance().sshPort} root@${instance().sshHost}` : "SSH will be available after provisioning.");
+  const currentPlan = () => plans.find((plan) => plan.code === instance()?.planCode);
+  // The Free VPS is not in the price list: every paid plan is larger.
+  const availableUpgrades = () => {
+    const current = currentPlan();
+    return instance()?.planCode === "free" ? plans : current ? plans.filter((plan) => plan.price > current.price && plan.vcpu >= current.vcpu) : [];
+  };
+  const showUpgradeRow = () => availableUpgrades().length > 0 && instance()?.billingStatus === "active" && Boolean(instance()?.autoRenew || instance()?.freeUpgrade);
+  const upgradeRow = () => (
+    <div class="kd-action-row">
+      <div>
+        <h3>{detailCopy().upgradePlan}</h3>
+        <p>{instance().freeUpgrade ? detailCopy().freeUpgradeHelp : detailCopy().upgradeHelp}</p>
+      </div>
+      <div class="kd-action-row__controls">
+        <Select
+          id="upgrade-plan"
+          label={detailCopy().chooseLarger}
+          hideLabel
+          value={upgradeTarget()}
+          onChange={setUpgradeTarget}
+          options={[
+            { value: "", text: detailCopy().chooseLarger },
+            ...availableUpgrades().map((plan) => ({
+              value: plan.code,
+              text: `${plan.name} - $${managedMonthlyPrice(plan.price, instance().managed).toFixed(2)}/mo - ${plan.vcpu} vCPU, ${plan.ram} RAM, ${plan.ssd} SSD`,
+            })),
+          ]}
+        />
+        <Button icon={Upgrade16} disabled={busy() || !upgradeTarget()} onClick={() => void reviewUpgrade(upgradeTarget())}>
+          {pending() === "upgrade-quote" ? detailCopy().calculating : detailCopy().reviewUpgrade}
+        </Button>
+      </div>
+    </div>
+  );
+  const billingBlocked = () => instance()?.billingStatus === "suspended" || instance()?.billingStatus === "cancelled";
+  const domainLimitReached = () => (payload()?.domains?.length || 0) >= 10;
+  const storageAddonBlocks = () => Number(instance()?.storageAddonBlocks || 0);
+  const storageAddonGb = () => storageAddonBlocks() * 30;
+  const currentStorageGb = () => Number(instance()?.diskGb || 0) + storageAddonGb();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const apps = (): any[] => payload()?.apps || [];
+  const usedDiskGb = () => Number(latest()?.diskUsedBytes || 0) / 1024 ** 3;
+  const appResources = () => ({
+    ramMb: Number(instance()?.ramMb || 0),
+    diskGb: currentStorageGb(),
+    freeDiskGb: usedDiskGb() > 0 ? Math.max(0, currentStorageGb() - usedDiskGb()) : null,
+  });
+  const chosenApp = () => findApp(appChoice());
+  const chosenSelectable = () => {
+    const app = chosenApp();
+    return Boolean(app && isAppSelectable(app.slug, appResources(), instance()?.distribution));
+  };
+  const planPrice = () => Number(currentPlan()?.price ?? instance()?.planPrice ?? 0);
+  const currentMonthlyPrice = () => managedMonthlyPrice(planPrice(), instance()?.managed) + storageAddonBlocks();
+  const trafficUsed = () => Number(payload()?.traffic?.rxBytes || 0) + Number(payload()?.traffic?.txBytes || 0);
+  const trafficQuota = () => Math.max(1, Number(payload()?.traffic?.quotaBytes || 0));
+  const trafficPercent = () => Math.min(100, (trafficUsed() / trafficQuota()) * 100);
+  const retryable = () => status() === "failed" && ["failed", "refunded"].includes(instance()?.orderStatus);
+  const billingTagStatus = () =>
+    instance()?.billingStatus === "active" ? "running" : instance()?.billingStatus === "past_due" || instance()?.billingStatus === "cancellation_scheduled" ? "stopped" : "failed";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const allEvents = (): any[] => {
+    const events = payload()?.events || [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return [...events, ...extraEvents().filter((event: any) => !events.some((known: any) => known.id === event.id))];
+  };
+  const hiddenActions = () => <span class="cds--visually-hidden">{detailCopy().actions}</span>;
+  const chartEmpty = () => <p class="kd-chart-empty">{detailCopy().chartEmpty}</p>;
+
+  const overviewPanel = () => (
+    <>
+      <div class="kd-kpis">
+        <Kpi icon={<Icon icon={Chip20} size={20} />} label="CPU" value={`${Number(latest()?.cpuPercent || 0).toFixed(1)}%`} meta={`${instance().vcpu} vCPU`} />
+        <Kpi
+          icon={<Icon icon={Meter20} size={20} />}
+          label="Memory"
+          value={bytes(latest()?.memoryUsedBytes || 0)}
+          meta={`of ${bytes(latest()?.memoryTotalBytes || instance().ramMb * 1024 ** 2)}`}
+        />
+        <Kpi icon={<Icon icon={DataBase20} size={20} />} label="Disk" value={bytes(latest()?.diskUsedBytes || 0)} meta={`of ${currentStorageGb()} GB`} />
+        <Kpi
+          icon={<Icon icon={Network20} size={20} />}
+          label={detailCopy().traffic}
+          value={`↓ ${bytes(latest()?.networkRxBps || 0, true)}`}
+          meta={`↑ ${bytes(latest()?.networkTxBps || 0, true)}`}
+        />
+      </div>
+
+      <Panel
+        title={detailCopy().monthlyTraffic}
+        description={interpolateInstance(detailCopy().cycleEnds, { date: new Date(payload().traffic.periodEnd).toLocaleDateString() })}
+        aside={
+          <strong>
+            {bytes(trafficUsed())} / {bytes(trafficQuota())}
+          </strong>
+        }
+      >
+        <ProgressBar
+          label={`${detailCopy().monthlyTraffic} ${detailCopy().used}`}
+          hideLabel
+          value={trafficPercent()}
+          max={100}
+          status={trafficPercent() >= 100 ? "error" : "active"}
+          helperText={`${detailCopy().downloaded} ${bytes(Number(payload().traffic.rxBytes || 0))}, ${detailCopy().uploaded} ${bytes(Number(payload().traffic.txBytes || 0))}, ${trafficPercent().toFixed(1)}% ${detailCopy().used}`}
+        />
+      </Panel>
+
+      <div class="kd-split">
+        <Panel
+          title={misc().cpuMemoryChart}
+          aside={
+            <Select
+              id="metrics-range"
+              label={misc().timeRange}
+              hideLabel
+              size="sm"
+              value={range()}
+              onChange={(value) => setRange(value as "1h" | "6h" | "24h")}
+              options={[
+                { value: "1h", text: misc().range1h },
+                { value: "6h", text: misc().range6h },
+                { value: "24h", text: misc().range24h },
+              ]}
+            />
+          }
+        >
+          <div class="kd-chart" aria-label="CPU and memory usage chart">
+            <Show when={chart().length} fallback={chartEmpty()}>
+              <LineChart
+                data={chart()}
+                domain={[0, 100]}
+                unit="%"
+                series={[
+                  { key: "cpu", name: "CPU", color: "var(--cds-support-success)" },
+                  { key: "memory", name: "Memory", color: "var(--cds-link-primary)" },
+                ]}
+              />
+            </Show>
+          </div>
+        </Panel>
+        <Panel title={detailCopy().runtime}>
+          <dl class="kd-dl">
+            {row(detailCopy().uptime, uptime(latest()?.uptimeSeconds || 0, misc().notRunning))}
+            {row(detailCopy().processes, latest()?.processes || 0)}
+            {row(detailCopy().status, <StatusTag status={status()} />)}
+          </dl>
+        </Panel>
+      </div>
+
+      <div class="kd-split">
+        <Panel title={misc().networkThroughput} aside={bytes(latest()?.networkRxBps || 0, true)}>
+          <div class="kd-chart" aria-label={misc().networkThroughput}>
+            <Show when={chart().length} fallback={chartEmpty()}>
+              <LineChart
+                data={chart()}
+                yWidth={64}
+                format={(value) => bytes(value, true)}
+                series={[
+                  { key: "rx", name: misc().networkDown, color: "var(--cds-link-primary)" },
+                  { key: "tx", name: misc().networkUp, color: "var(--cds-support-success)" },
+                ]}
+              />
+            </Show>
+          </div>
+        </Panel>
+        <Panel title={detailCopy().uptime} aside={uptime(latest()?.uptimeSeconds || 0, misc().notRunning)}>
+          <div class="kd-chart" aria-label={detailCopy().uptime}>
+            <Show when={chart().length} fallback={chartEmpty()}>
+              <LineChart data={chart()} unit="h" series={[{ key: "uptimeHours", name: detailCopy().uptime, color: "var(--cds-link-primary)", step: true }]} />
+            </Show>
+          </div>
+        </Panel>
+      </div>
+    </>
+  );
+
+  const accessPanel = () => (
+    <>
+      <div class="kd-halves">
+        <Panel title={detailCopy().sshCommand}>
+          <CodeSnippet type="single" feedback="Copied" class="kd-snippet" code={ssh()} />
+          <Show when={instance().sshPort && !String(instance().planCode).startsWith("db")}>
+            <p class="kd-muted">{interpolateInstance(detailCopy().udpPort, { port: instance().sshPort })}</p>
+          </Show>
+          <Show
+            when={instance().extraPorts}
+            fallback={
+              <Show when={instance().planCode === "free" && instance().sshPort}>
+                <p class="kd-muted">{detailCopy().extraPortsFree}</p>
+              </Show>
+            }
+          >
+            <div class="kd-extra-ports">
+              <h3>{detailCopy().extraPorts}</h3>
+              <CodeSnippet type="single" feedback="Copied" class="kd-snippet" code={`${instance().sshHost}:${instance().extraPorts.start}-${instance().extraPorts.end}`} />
+              <p class="kd-muted">
+                {interpolateInstance(detailCopy().extraPortsRange, { count: instance().extraPorts.count })}. {detailCopy().extraPortsHelp}
+              </p>
+            </div>
+          </Show>
+          <Show when={status() === "running" && !billingBlocked()}>
+            <div>
+              <Button kind="tertiary" size="md" icon={Password16} disabled={busy()} onClick={() => setRootPasswordOpen(true)}>
+                {detailCopy().changeRoot}
+              </Button>
+            </div>
+          </Show>
+        </Panel>
+        <Panel title={detailCopy().accessSpecs}>
+          <dl class="kd-dl">
+            {row(detailCopy().plan, instance().planName)}
+            {row(detailCopy().resources, `${instance().vcpu} vCPU, ${instance().ramMb} MB RAM, ${instance().diskGb} GB SSD`)}
+            {row(
+              detailCopy().traffic,
+              `${instance().trafficTb < 1 ? `${Math.round(instance().trafficTb * 1000)} GB` : `${instance().trafficTb} TB`}, ${instance().bandwidthMbit} Mbit/s`,
+            )}
+            {row(detailCopy().sharedIpv4, <code>{instance().sshHost || instance().ipv4 || "Shared"}</code>)}
+            {row(detailCopy().sharedIpv6, <code>{instance().ipv6 || "Unavailable"}</code>)}
+            {row(detailCopy().renews, new Date(instance().renewsAt).toLocaleDateString())}
+          </dl>
+        </Panel>
+      </div>
+      <Panel title={misc().sshKeysTitle} description={misc().sshKeysHelp} aside={`${sshKeys()?.length ?? 0} / 20`}>
+        <Show when={status() === "running"} fallback={<p>{misc().sshKeysNeedRunning}</p>}>
+          <form
+            class="kd-form-row"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void addSshKey();
+            }}
+          >
+            <TextArea
+              id="ssh-key-input"
+              label={misc().sshKeyLabel}
+              placeholder="ssh-ed25519 AAAA… name@host"
+              rows={2}
+              maxLength={1024}
+              value={sshKeyInput()}
+              onValue={setSshKeyInput}
+              disabled={busy() || billingBlocked()}
+            />
+            <Button type="submit" kind="primary" size="md" disabled={busy() || billingBlocked() || !sshKeyInput().trim()}>
+              {pending() === "ssh-key-add" ? detailCopy().working : misc().addSshKey}
+            </Button>
+          </form>
+          <SimpleTable
+            label={misc().sshKeysTitle}
+            columns={[
+              { key: "type", header: misc().sshKeyType },
+              { key: "fingerprint", header: misc().sshKeyFingerprint },
+              { key: "comment", header: misc().sshKeyComment },
+              { key: "actions", header: hiddenActions(), align: "end" },
+            ]}
+            rows={(sshKeys() || []).map((key) => ({
+              id: key.fingerprint,
+              cells: {
+                type: key.type,
+                fingerprint: <code>{key.fingerprint}</code>,
+                comment: key.comment,
+                actions: (
+                  <Button
+                    kind="ghost"
+                    size="sm"
+                    iconOnly
+                    icon={TrashCan16}
+                    label={misc().removeSshKey}
+                    disabled={busy() || billingBlocked()}
+                    onClick={() =>
+                      setConfirm({
+                        kind: "ssh-key-delete",
+                        value: key.fingerprint,
+                        title: misc().removeSshKey,
+                        description: interpolateInstance(misc().removeSshKeyHelp, { fingerprint: key.fingerprint }),
+                      })
+                    }
+                  />
+                ),
+              },
+            }))}
+            empty={misc().noSshKeys}
+          />
+        </Show>
+      </Panel>
+    </>
+  );
+
+  const domainSubmitLabel = () =>
+    pending() === "domain-add"
+      ? detailCopy().configuring
+      : pending() === "domain-edit"
+        ? detailCopy().saveRouting
+        : editingDomainId()
+          ? detailCopy().saveRouting
+          : freeSubdomain()
+            ? appsCopy().createSubdomain
+            : detailCopy().addDomain;
+
+  const domainsPanel = () => (
+    <Panel
+      title={
+        <>
+          <Icon icon={Earth20} size={20} /> {detailCopy().webDomains}
+        </>
+      }
+      description={detailCopy().webDomainDescription}
+      aside={`${payload().domains?.length || 0} / 10`}
+    >
+      <section class="kd-domain-add" aria-labelledby="web-domain-add-title">
+        <p class="kd-domain-add__title" id="web-domain-add-title">
+          {appsCopy().addAddressTitle}
+        </p>
+        <Show when={!editingDomainId()}>
+          <div class="kd-domain-mode">
+            <ContentSwitcher
+              size="md"
+              selected={freeSubdomain() ? "free" : "own"}
+              onChange={(name) => setFreeSubdomain(name === "free")}
+              label={appsCopy().domainModeLabel}
+              items={[
+                { name: "free", text: appsCopy().modeFree, disabled: busy() || billingBlocked() },
+                { name: "own", text: appsCopy().modeOwn, disabled: busy() || billingBlocked() },
+              ]}
+            />
+            <Show
+              when={freeSubdomain()}
+              fallback={
+                <>
+                  <OwnDomainSteps copy={appsCopy()} ip={instance().sshHost || ""} lastStep={appsCopy().ownStep3Domains} />
+                  <DomainDnsField
+                    id="web-domain"
+                    copy={appsCopy()}
+                    domain={domainName()}
+                    onDomainChange={setDomainName}
+                    dns={webDns}
+                    disabled={busy() || billingBlocked()}
+                    label={appsCopy().ownDomainLabel}
+                  />
+                </>
+              }
+            >
+              <p class="kd-domain-mode__help">{appsCopy().freeModeHelp}</p>
+            </Show>
+          </div>
+        </Show>
+        <form
+          class="kd-form-row kd-domain-add__form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void addDomain();
+          }}
+        >
+          <NumberInput
+            id="web-domain-port"
+            label={appsCopy().appPort}
+            helper={appsCopy().appPortHelp}
+            placeholder="3000"
+            min={1}
+            max={65535}
+            value={domainPort() ?? ""}
+            onValue={(value) => {
+              const port = Number(value);
+              setDomainPort(value === "" || !Number.isInteger(port) || port < 1 || port > 65535 ? null : port);
+            }}
+            disabled={busy() || billingBlocked()}
+            required
+          />
+          <Button
+            type="submit"
+            icon={Earth16}
+            disabled={
+              busy() || billingBlocked() || !domainPort() || (!editingDomainId() && domainLimitReached()) || (!freeSubdomain() && !editingDomainId() && !webDns.verified(domainName()))
+            }
+          >
+            {domainSubmitLabel()}
+          </Button>
+          <Show when={editingDomainId()}>
+            <Button
+              type="button"
+              kind="secondary"
+              onClick={() => {
+                setEditingDomainId(null);
+                setDomainName("");
+                setDomainPort(null);
+              }}
+              disabled={busy()}
+            >
+              {detailCopy().cancelButton}
+            </Button>
+          </Show>
+          <p class="kd-domain-add__help" aria-hidden="true">
+            {appsCopy().appPortHelp}
+          </p>
+        </form>
+      </section>
+
+      <SimpleTable
+        label={detailCopy().webDomains}
+        columns={[
+          { key: "domain", header: detailCopy().domain },
+          { key: "port", header: detailCopy().internalPort },
+          { key: "status", header: detailCopy().status },
+          { key: "certificate", header: misc().certificate },
+          { key: "actions", header: hiddenActions(), align: "end" },
+        ]}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        rows={(payload().domains || []).map((domain: any) => ({
+          id: domain.id,
+          cells: {
+            domain: (
+              <div class="kd-cell-stack">
+                <CarbonLink href={`https://${domain.domain}`} target="_blank" rel="noreferrer" icon={Launch16}>
+                  {domain.domain}
+                </CarbonLink>
+                <Show when={domain.appOwned || domain.generated}>
+                  <span>
+                    <Tag size="sm" type={domain.appOwned ? "purple" : "blue"}>
+                      {domain.appOwned ? appsCopy().appRouteTag : appsCopy().freeSubdomainTag}
+                    </Tag>
+                    <Show when={domain.appOwned}>
+                      <span> {appsCopy().appRouteHelp}</span>
+                    </Show>
+                  </span>
+                </Show>
+                <Show when={domain.errorMessage}>
+                  <span class="kd-error-text">{domain.errorMessage}</span>
+                </Show>
+              </div>
+            ),
+            port: (
+              <Show when={inlinePortId() === domain.id} fallback={domain.targetPort}>
+                <div class="kd-row-actions">
+                  <NumberInput
+                    id={`domain-port-${domain.id}`}
+                    label={detailCopy().internalPort}
+                    hideLabel
+                    size="sm"
+                    min={1}
+                    max={65535}
+                    value={inlinePort()}
+                    onValue={(value) => setInlinePort(Number(value))}
+                    disabled={busy()}
+                  />
+                  <Button
+                    kind="ghost"
+                    size="sm"
+                    iconOnly
+                    icon={Checkmark16}
+                    label={misc().savePort}
+                    disabled={busy() || !Number.isInteger(inlinePort()) || inlinePort() < 1 || inlinePort() > 65535}
+                    onClick={() => void saveDomainPort(domain.id)}
+                  />
+                  <Button kind="ghost" size="sm" iconOnly icon={Close16} label={detailCopy().cancelButton} disabled={busy()} onClick={() => setInlinePortId(null)} />
+                </div>
+              </Show>
+            ),
+            certificate: (
+              <div class="kd-cell-stack">
+                <StatusDot tone={domain.certificateName && domain.activatedAt ? "positive" : "neutral"}>
+                  {domain.certificateName && domain.activatedAt ? misc().certIssued : misc().certPending}
+                </StatusDot>
+                <Show when={domain.certificateName}>
+                  <span>{domain.certificateName}</span>
+                </Show>
+                <Show when={domain.activatedAt}>
+                  <span>{interpolateInstance(misc().activatedOn, { date: new Date(domain.activatedAt).toLocaleString() })}</span>
+                </Show>
+              </div>
+            ),
+            status: <StatusTag status={domain.status === "active" ? "running" : domain.status === "failed" ? "failed" : "stopped"} label={domain.status} />,
+            actions: domain.appOwned ? null : (
+              <div class="kd-row-actions">
+                <Show when={domain.status === "failed"}>
+                  <Button kind="ghost" size="sm" icon={Renew16} disabled={busy()} onClick={() => retryDomain(domain)}>
+                    {detailCopy().retry}
+                  </Button>
+                </Show>
+                <Show when={domain.status === "active"}>
+                  <Button
+                    kind="ghost"
+                    size="sm"
+                    icon={Edit16}
+                    disabled={busy() || billingBlocked()}
+                    onClick={() => {
+                      setInlinePortId(domain.id);
+                      setInlinePort(domain.targetPort);
+                    }}
+                  >
+                    {misc().editPort}
+                  </Button>
+                </Show>
+                <Button
+                  kind="ghost"
+                  size="sm"
+                  iconOnly
+                  icon={TrashCan16}
+                  label={detailCopy().removeDomain}
+                  disabled={busy()}
+                  onClick={() =>
+                    setConfirm({
+                      kind: "domain-delete",
+                      value: domain.id,
+                      title: detailCopy().removeDomain,
+                      description: interpolateInstance(detailCopy().removeDomainHelp, { domain: domain.domain }),
+                    })
+                  }
+                />
+              </div>
+            ),
+          },
+        }))}
+        empty={detailCopy().noDomains}
+      />
+    </Panel>
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const appStatusLabel = (app: any) =>
+    app.status === "installed"
+      ? appsCopy().installed
+      : app.status === "failed"
+        ? appsCopy().failed
+        : app.status === "uninstalling"
+          ? appsCopy().uninstalling
+          : app.status === "moving"
+            ? appsCopy().moving
+            : app.status === "installing"
+              ? appsCopy().installing
+              : appsCopy().queued;
+
+  const appsPanel = () => (
+    <Panel
+      title={
+        <>
+          <Icon icon={Application20} size={20} /> {appsCopy().panelTitle}
+        </>
+      }
+      description={appsCopy().panelDescriptionOwn}
+      aside={
+        <Button
+          size="sm"
+          icon={Application16}
+          disabled={busy() || billingBlocked() || status() !== "running" || apps().length >= 5}
+          onClick={() => {
+            setAppChoice(null);
+            setAppOwnDomain(false);
+            setAppDomain("");
+            appDns.reset();
+            setAppStep(1);
+            setAppPickerOpen(true);
+          }}
+        >
+          {appsCopy().installApp}
+        </Button>
+      }
+    >
+      <Show when={status() !== "running"}>
+        <InlineNotification kind="info" lowContrast hideCloseButton title={appsCopy().tabApps} subtitle={appsCopy().appsNeedRunning} />
+      </Show>
+      <Show when={apps().some((app) => app.status === "moving")}>
+        <InlineNotification kind="info" lowContrast hideCloseButton title={appsCopy().moving} subtitle={appsCopy().movingHelp} />
+      </Show>
+      <Show when={apps().some((app) => app.status === "queued" || app.status === "installing")}>
+        <InlineNotification kind="info" lowContrast hideCloseButton title={appsCopy().installing} subtitle={appsCopy().installHelp} />
+      </Show>
+      <div class="kd-apps-table">
+        <SimpleTable
+          label={appsCopy().panelTitle}
+          columns={[
+            { key: "app", header: appsCopy().summaryApp },
+            { key: "address", header: appsCopy().address },
+            { key: "status", header: appsCopy().status },
+            { key: "actions", header: hiddenActions(), align: "end" },
+          ]}
+          rows={apps().map((app) => {
+            const catalog = findApp(app.slug);
+            const name = catalog?.name || app.slug;
+            const working = app.status === "queued" || app.status === "installing" || app.status === "uninstalling" || app.status === "moving";
+            const live = app.status === "installed" || app.status === "moving";
+            return {
+              id: app.id,
+              cells: {
+                app: (
+                  <div class="kd-app-cell">
+                    <AppLogo slug={app.slug} name={name} />
+                    <div class="kd-cell-stack">
+                      <strong>{name}</strong>
+                      <Show when={catalog}>{(entry) => <span>{interpolateApps(appsCopy().byProvider, { provider: entry().provider })}</span>}</Show>
+                      <span>
+                        {interpolateApps(appsCopy().version, { version: app.version })}
+                        {catalog ? `, ${interpolateApps(appsCopy().disk, { size: formatDisk(catalog.diskGb) })}` : ""}
+                      </span>
+                    </div>
+                  </div>
+                ),
+                address: (
+                  <div class="kd-cell-stack">
+                    <Show when={live} fallback={<span>{app.domain}</span>}>
+                      <CarbonLink href={`https://${app.domain}`} target="_blank" rel="noreferrer" icon={Launch16}>
+                        {app.domain}
+                      </CarbonLink>
+                    </Show>
+                    <Show when={app.status === "moving" && app.pendingDomain}>
+                      <span class="kd-app-moving-to">
+                        <Icon icon={ChevronRight14} size={14} />
+                        {interpolateApps(appsCopy().movingTo, { domain: app.pendingDomain })}
+                      </span>
+                    </Show>
+                    <span>
+                      {detailCopy().internalPort}: {app.port}
+                    </span>
+                    <Show when={live}>
+                      <Button
+                        kind="ghost"
+                        size="sm"
+                        icon={Edit16}
+                        class="kd-app-address-change"
+                        disabled={busy() || working || billingBlocked() || status() !== "running"}
+                        onClick={() => openMoveDialog(app, name)}
+                      >
+                        {appsCopy().changeAddress}
+                      </Button>
+                    </Show>
+                  </div>
+                ),
+                status: (
+                  <div class="kd-cell-stack">
+                    <StatusTag status={app.status === "installed" ? "running" : app.status === "failed" ? "failed" : "deploying"} label={appStatusLabel(app)} />
+                    <Show when={app.status === "queued" && status() !== "running"}>
+                      <span>{appsCopy().waitingForServer}</span>
+                    </Show>
+                    <Show when={app.errorMessage}>
+                      <span class="kd-error-text kd-app-error">{app.errorMessage}</span>
+                    </Show>
+                  </div>
+                ),
+                actions: (
+                  <div class="kh-app-row-actions">
+                    <Show when={live}>
+                      <Button kind="ghost" size="sm" icon={Launch16} href={`https://${app.domain}`} target="_blank" rel="noreferrer">
+                        {appsCopy().openApp}
+                      </Button>
+                      <Button kind="ghost" size="sm" icon={Login16} disabled={busy() || working || status() !== "running"} onClick={() => void showCredentials(app.id, name)}>
+                        {appsCopy().signIn}
+                      </Button>
+                    </Show>
+                    <Show when={app.status === "failed"}>
+                      <Button kind="ghost" size="sm" icon={Renew16} disabled={busy() || billingBlocked()} onClick={() => void retryApp(app.id)}>
+                        {appsCopy().retry}
+                      </Button>
+                    </Show>
+                    <Button
+                      kind="ghost"
+                      size="sm"
+                      iconOnly
+                      icon={TrashCan16}
+                      label={appsCopy().uninstall}
+                      disabled={busy() || working}
+                      onClick={() =>
+                        setConfirm({
+                          kind: "app-uninstall",
+                          value: app.id,
+                          title: interpolateApps(appsCopy().uninstallTitle, { app: name }),
+                          description: interpolateApps(appsCopy().uninstallHelp, { app: name, domain: app.domain }),
+                        })
+                      }
+                    />
+                  </div>
+                ),
+              },
+            };
+          })}
+          empty={appsCopy().noApps}
+        />
+      </div>
+    </Panel>
+  );
+
+  const snapshotsFull = () => payload().snapshots.length >= instance().snapshots;
+  const snapshotsPanel = () => (
+    <Panel title={detailCopy().snapshots} aside={`${payload().snapshots.length} / ${instance().snapshots}`}>
+      <form
+        class="kd-form-row kd-form-row--helper"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void createSnapshot();
+        }}
+      >
+        <TextInput
+          id="snapshot-name"
+          label={detailCopy().snapshotName}
+          helper={detailCopy().snapshotHelp}
+          value={snapshotName()}
+          onValue={(value) => setSnapshotName(value.toLowerCase())}
+          pattern="[a-z0-9][a-z0-9-]{0,47}"
+          maxLength={48}
+          placeholder="before-nginx-update"
+          disabled={busy() || snapshotsFull()}
+          required
+        />
+        <Button type="submit" size="md" icon={Camera16} disabled={busy() || snapshotsFull()}>
+          {pending() === "snapshot-create" ? detailCopy().working : detailCopy().createSnapshot}
+        </Button>
+      </form>
+      <SimpleTable
+        label={detailCopy().snapshots}
+        columns={[
+          { key: "name", header: detailCopy().name },
+          { key: "created", header: detailCopy().created },
+          { key: "actions", header: detailCopy().actions, align: "end" },
+        ]}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        rows={payload().snapshots.map((snapshot: any) => ({
+          id: snapshot.name,
+          cells: {
+            name: <code>{snapshot.name}</code>,
+            created: snapshot.createdAt ? new Date(snapshot.createdAt).toLocaleString() : "Unknown",
+            actions: (
+              <div class="kd-row-actions">
+                <Button
+                  kind="ghost"
+                  size="sm"
+                  icon={Restart16}
+                  disabled={busy()}
+                  onClick={() =>
+                    setConfirm({
+                      kind: "snapshot-restore",
+                      value: snapshot.name,
+                      title: detailCopy().restoreSnapshotTitle,
+                      description: interpolateInstance(detailCopy().restoreSnapshotHelp, { name: snapshot.name }),
+                    })
+                  }
+                >
+                  {detailCopy().restore}
+                </Button>
+                <Button
+                  kind="ghost"
+                  size="sm"
+                  iconOnly
+                  icon={TrashCan16}
+                  label={detailCopy().delete}
+                  disabled={busy()}
+                  onClick={() =>
+                    setConfirm({
+                      kind: "snapshot-delete",
+                      value: snapshot.name,
+                      title: detailCopy().deleteSnapshotTitle,
+                      description: interpolateInstance(detailCopy().deleteSnapshotHelp, { name: snapshot.name }),
+                    })
+                  }
+                />
+              </div>
+            ),
+          },
+        }))}
+        empty={detailCopy().noSnapshots}
+      />
+    </Panel>
+  );
+
+  const periodTotal = (months: BillingMonths) => billingTotal(planPrice(), months, instance().managed) + storageAddonBlocks() * months;
+
+  const billingPanel = () => (
+    <Show
+      when={instance().planCode !== "free"}
+      fallback={
+        <>
+          <FreeVpsRenewal
+            id={id()}
+            renewsAt={instance().renewsAt}
+            billingStatus={String(instance().billingStatus)}
+            deleteAt={instance().deleteAt || null}
+            onDone={() => load(true)}
+          />
+          <Show when={showUpgradeRow()}>
+            <Panel title={detailCopy().upgradePlan}>{upgradeRow()}</Panel>
+          </Show>
+        </>
+      }
+    >
+      <Panel
+        title={detailCopy().subscription}
+        description={detailCopy().prepaidBilling}
+        aside={<StatusTag status={billingTagStatus()} label={String(instance().billingStatus).replaceAll("_", " ")} />}
+      >
+        <dl class="kd-dl">
+          {row(detailCopy().currentPlan, `${instance().planName} ($${currentMonthlyPrice().toFixed(2)}/month)`)}
+          {row("Storage", `${currentStorageGb()} GB${storageAddonGb() ? ` (${storageAddonGb()} GB add-on)` : ""}`)}
+          {row(detailCopy().management, instance().managed ? "Managed LXC (+20%)" : "Self-managed")}
+          {row(
+            detailCopy().renewalPeriod,
+            `${instance().billingMonths} month${instance().billingMonths > 1 ? "s" : ""} for $${periodTotal(instance().billingMonths).toFixed(2)}`,
+          )}
+          {row(detailCopy().nextRenewal, new Date(instance().renewsAt).toLocaleString())}
+          {row(detailCopy().automaticRenewal, instance().autoRenew ? detailCopy().enabled : detailCopy().disabled)}
+          <Show when={instance().graceEndsAt}>{row(detailCopy().gracePeriod, new Date(instance().graceEndsAt).toLocaleString())}</Show>
+          <Show when={instance().deleteAt}>{row(detailCopy().permanentDeletion, new Date(instance().deleteAt).toLocaleString())}</Show>
+        </dl>
+
+        <Show when={instance().billingStatus === "active" && instance().autoRenew}>
+          <div class="kd-action-row">
+            <div>
+              <h3>{detailCopy().renewalPeriod}</h3>
+              <p>{detailCopy().renewalChangeHelp}</p>
+            </div>
+            <div class="kd-action-row__controls">
+              <Select
+                id="renewal-period"
+                label={detailCopy().renewalPeriod}
+                hideLabel
+                value={String(renewalMonths())}
+                onChange={(value) => setRenewalMonths(Number(value) as BillingMonths)}
+                options={billingPeriods.map((period) => ({ value: String(period.months), text: `${period.label} - $${periodTotal(period.months).toFixed(2)}` }))}
+              />
+              <Button icon={Calendar16} disabled={busy() || renewalMonths() === instance().billingMonths} onClick={() => void updateBillingPeriod()}>
+                {pending() === "billing-period" ? detailCopy().saving : detailCopy().save}
+              </Button>
+            </div>
+          </div>
+        </Show>
+
+        <Show when={instance().billingStatus === "active" && instance().autoRenew && storageAddonBlocks() < 10}>
+          <div class="kd-action-row">
+            <div>
+              <h3>{misc().extraStorage}</h3>
+              <p>Current storage: {currentStorageGb()} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.</p>
+              <Show when={storageQuote()}>
+                {(quote) => (
+                  <p class="kd-muted">
+                    Charge now: <strong>${Number(quote().amount).toFixed(2)}</strong>. New total: {quote().totalStorageGb} GB. Storage add-on at next {quote().billingMonths}-month renewal: $
+                    {Number(quote().nextRenewalStorageAddonAmount).toFixed(2)}
+                  </p>
+                )}
+              </Show>
+            </div>
+            <div class="kd-action-row__controls">
+              <Show
+                when={storageQuote()}
+                fallback={
+                  <Button kind="tertiary" icon={DataBase16} disabled={busy()} onClick={() => void reviewStorageAddon()}>
+                    {pending() === "storage-quote" ? detailCopy().calculating : "Review +30 GB"}
+                  </Button>
+                }
+              >
+                {(quote) => (
+                  <Button icon={DataBase16} disabled={busy()} onClick={() => void purchaseStorageAddon()}>
+                    {pending() === "storage-addon" ? detailCopy().working : `Add 30 GB for $${Number(quote().amount).toFixed(2)} now`}
+                  </Button>
+                )}
+              </Show>
+            </div>
+          </div>
+        </Show>
+
+        <Show when={showUpgradeRow()}>{upgradeRow()}</Show>
+
+        <div class="kd-action-row">
+          <div>
+            <h3>{detailCopy().cancellation}</h3>
+            <p>
+              {instance().billingStatus === "cancellation_scheduled"
+                ? interpolateInstance(detailCopy().cancellationScheduledHelp, { date: new Date(instance().cancelAt).toLocaleDateString() })
+                : detailCopy().cancellationHelp}
+            </p>
+          </div>
+          <div class="kd-action-row__controls">
+            <Show
+              when={instance().billingStatus === "cancellation_scheduled"}
+              fallback={
+                <Show when={!billingBlocked()}>
+                  <Button
+                    kind="danger--tertiary"
+                    disabled={busy()}
+                    onClick={() =>
+                      setConfirm({
+                        kind: "subscription",
+                        value: "schedule_cancel",
+                        title: detailCopy().scheduleCancellationTitle,
+                        description: interpolateInstance(detailCopy().scheduleCancellationHelp, { date: new Date(instance().renewsAt).toLocaleString() }),
+                      })
+                    }
+                  >
+                    {detailCopy().scheduleCancellation}
+                  </Button>
+                </Show>
+              }
+            >
+              <Button kind="tertiary" icon={Calendar16} disabled={busy()} onClick={() => void updateSubscription("resume")}>
+                {detailCopy().keepServer}
+              </Button>
+            </Show>
+          </div>
+        </div>
+      </Panel>
+    </Show>
+  );
+
+  const settingsPanel = () => (
+    <Panel title={ui().dangerZone} class="kd-panel--danger">
+      <div class="kd-action-row kd-action-row--first">
+        <div>
+          <h3>{detailCopy().reinstall}</h3>
+          <p>{detailCopy().reinstallHelp}</p>
+        </div>
+        <div class="kd-action-row__controls">
+          <Button
+            kind="danger"
+            icon={Reset16}
+            disabled={busy() || status() === "deploying" || billingBlocked()}
+            onClick={() => {
+              const current = distributions.some((distribution) => distribution.name === instance().distribution)
+                ? instance().distribution
+                : distributions.find((distribution) => distribution.support === "Recommended")?.name || distributions[0].name;
+              setReinstallDistro(current);
+              setReinstallOpen(true);
+            }}
+          >
+            {detailCopy().reinstallOs}
+          </Button>
+        </div>
+      </div>
+    </Panel>
+  );
+
+  const activityPanel = () => (
+    <Panel title={detailCopy().recentActivity}>
+      <SimpleTable
+        label={detailCopy().recentActivity}
+        columns={[
+          { key: "time", header: detailCopy().time },
+          { key: "event", header: detailCopy().event },
+          { key: "level", header: detailCopy().level },
+        ]}
+        rows={allEvents().map((event) => ({
+          id: String(event.id),
+          cells: { time: new Date(event.createdAt).toLocaleString(), event: event.message, level: event.level },
+        }))}
+        empty={detailCopy().noActivity}
+      />
+      <Show when={nextEventsCursor()}>
+        <Button kind="tertiary" size="sm" disabled={pending() === "events-more"} onClick={() => void loadMoreEvents()}>
+          {pending() === "events-more" ? detailCopy().working : misc().loadMore}
+        </Button>
+      </Show>
+    </Panel>
+  );
+
+  const confirmPrimaryText = () => {
+    const kind = confirm()?.kind;
+    if (pending()) return detailCopy().working;
+    if (kind === "snapshot-restore") return detailCopy().restoreSnapshot;
+    if (kind === "subscription") return detailCopy().scheduleCancellation;
+    if (kind === "domain-delete") return detailCopy().removeDomain;
+    if (kind === "ssh-key-delete") return misc().removeSshKey;
+    if (kind === "app-uninstall") return appsCopy().uninstall;
+    return detailCopy().confirm;
+  };
+
+  const confirmSubmit = () => {
+    const current = confirm();
+    if (current?.kind === "action") void runAction(current.value);
+    else if (current?.kind === "snapshot-delete") void deleteSnapshot(current.value);
+    else if (current?.kind === "snapshot-restore") void restoreSnapshot(current.value);
+    else if (current?.kind === "subscription") void updateSubscription("schedule_cancel");
+    else if (current?.kind === "domain-delete") void deleteDomain(current.value);
+    else if (current?.kind === "ssh-key-delete") void removeSshKey(current.value);
+    else if (current?.kind === "app-uninstall") void uninstallApp(current.value);
+  };
+
+  const moveUpdate = (slug: string) => appAddressUpdate(slug);
+
+  return (
+    <Switch
+      fallback={
+        <>
+          <PageHeader
+            back={
+              <PageBreadcrumb
+                trail={[
+                  { label: copy().instances, to: "/dashboard/instances" },
+                  { label: instance().hostname },
+                ]}
+              />
+            }
+            title={instance().hostname}
+            lead={
+              <div class="kd-instance-meta">
+                <StatusTag status={status()} />{" "}
+                <span class="kd-meta">
+                  <span>{instance().distribution}</span>
+                  <span>{regionLabel(instance().region)}</span>
+                </span>
+              </div>
+            }
+            actions={
+              <div class="kd-toolbar" aria-label={detailCopy().controls} role="group">
+                <Show when={status() === "stopped" || status() === "frozen"}>
+                  <Button size="md" icon={Play16} disabled={busy() || billingBlocked()} onClick={() => void runAction("start")}>
+                    {status() === "frozen" ? detailCopy().unfreeze : detailCopy().start}
+                  </Button>
+                </Show>
+                <Show when={status() === "running" && !billingBlocked()}>
+                  <Button size="md" href={`/dashboard/instances/${id()}/terminal`} icon={Terminal16}>
+                    {detailCopy().terminal}
+                  </Button>
+                </Show>
+                <Show when={status() === "running"}>
+                  <Button
+                    size="md"
+                    kind="tertiary"
+                    icon={Restart16}
+                    disabled={busy() || billingBlocked()}
+                    onClick={() => setConfirm({ kind: "action", value: "restart", title: detailCopy().restart, description: detailCopy().restartHelp })}
+                  >
+                    {detailCopy().restart}
+                  </Button>
+                  <Button size="md" kind="tertiary" icon={Pause16} disabled={busy() || billingBlocked()} onClick={() => void runAction("freeze")}>
+                    {detailCopy().freeze}
+                  </Button>
+                </Show>
+                <Show when={status() === "running" || status() === "frozen"}>
+                  <Button
+                    size="md"
+                    kind="danger--tertiary"
+                    icon={Power16}
+                    disabled={busy() || billingBlocked()}
+                    onClick={() => setConfirm({ kind: "action", value: "stop", title: detailCopy().stop, description: detailCopy().stopHelp })}
+                  >
+                    {detailCopy().stop}
+                  </Button>
+                </Show>
+                <Button size="md" kind="ghost" iconOnly icon={Renew16} label={detailCopy().refresh} disabled={busy()} onClick={() => void load()} />
+              </div>
+            }
+          />
+
+          <FeedbackToasts message={message()} error={error()} onClearMessage={() => setMessage(null)} onClearError={() => setError(null)} />
+
+          <Show when={instance().billingStatus === "past_due"}>
+            <InlineNotification
+              kind="warning"
+              lowContrast
+              hideCloseButton
+              title={interpolateInstance(detailCopy().pastDue, { date: new Date(instance().graceEndsAt).toLocaleString() })}
+            />
+          </Show>
+          <Show when={instance().billingStatus === "suspended"}>
+            <InlineNotification kind="error" lowContrast hideCloseButton title={interpolateInstance(detailCopy().suspended, { date: new Date(instance().deleteAt).toLocaleString() })} />
+          </Show>
+          <Show when={instance().billingStatus === "cancellation_scheduled"}>
+            <InlineNotification
+              kind="info"
+              lowContrast
+              hideCloseButton
+              title={interpolateInstance(detailCopy().cancellation, { date: new Date(instance().cancelAt).toLocaleString() })}
+            />
+          </Show>
+          <Show when={retryable()}>
+            {/* Not a dialog: Carbon's default "alertdialog" role moved focus to the button on every
+                render and trapped it, so the page could not be used with the keyboard. */}
+            <ActionableNotification
+              kind="error"
+              role="status"
+              lowContrast
+              hideCloseButton
+              inline
+              title={detailCopy().provisioningFailed}
+              subtitle={`${instance().provisioningError || detailCopy().serverNotCreated} ${instance().compensatedAt ? detailCopy().chargeReturned : ""}`}
+              actionLabel={pending() === "retry-provisioning" ? detailCopy().queue : detailCopy().retryProvisioning}
+              onAction={() => {
+                if (!busy()) void retryProvisioning();
+              }}
+            />
+          </Show>
+          <Show when={instance().trafficStatus === "blocked"}>
+            <InlineNotification
+              kind="error"
+              lowContrast
+              hideCloseButton
+              title={detailCopy().trafficQuota}
+              subtitle={interpolateInstance(detailCopy().networkLimited, { date: new Date(payload().traffic.periodEnd).toLocaleString() })}
+            />
+          </Show>
+
+          <Tabs
+            label={instance().hostname}
+            class="kd-tabs"
+            panelClass="kd-tabs-panel"
+            tabs={[ui().tabOverview, ui().tabAccess, ui().tabDomains, appsCopy().tabApps, ui().tabSnapshots, ui().tabBilling, ui().tabSettings, ui().tabActivity]}
+            panels={[overviewPanel(), accessPanel(), domainsPanel(), appsPanel(), snapshotsPanel(), billingPanel(), settingsPanel(), activityPanel()]}
+          />
+
+          <Show when={rootPasswordOpen()}>
+            <Modal
+              heading={detailCopy().changePassword}
+              primaryText={pending() === "root-password" ? detailCopy().working : detailCopy().changePassword}
+              secondaryText={detailCopy().cancelButton}
+              primaryDisabled={busy() || newRootPassword().length < 10 || newRootPassword() !== confirmRootPassword()}
+              onClose={() => {
+                if (!busy()) setRootPasswordOpen(false);
+              }}
+              onPrimary={() => void rotateRootPassword()}
+              size="sm"
+            >
+              <p>{detailCopy().passwordHelp}</p>
+              <div class="kd-modal-fields">
+                <PasswordInput
+                  id="new-root-password"
+                  label={detailCopy().newPassword}
+                  minLength={10}
+                  maxLength={128}
+                  value={newRootPassword()}
+                  onValue={setNewRootPassword}
+                  autocomplete="new-password"
+                />
+                <PasswordInput
+                  id="confirm-root-password"
+                  label={detailCopy().confirmPassword}
+                  minLength={10}
+                  maxLength={128}
+                  value={confirmRootPassword()}
+                  onValue={setConfirmRootPassword}
+                  autocomplete="new-password"
+                />
+              </div>
+            </Modal>
+          </Show>
+
+          <Show when={appPickerOpen()}>
+            <Modal
+              heading={appsCopy().installTitle}
+              primaryText={
+                appStep() === 1
+                  ? appsCopy().nextChooseAddress
+                  : pending() === "app-install"
+                    ? detailCopy().working
+                    : interpolateApps(appsCopy().installNamed, { app: chosenApp()?.name || "" })
+              }
+              secondaryText={appStep() === 1 ? detailCopy().cancelButton : appsCopy().backStep}
+              primaryDisabled={busy() || !chosenSelectable() || (appStep() === 2 && appOwnDomain() && !appDns.verified(appDomain()))}
+              onClose={() => {
+                if (!busy()) setAppPickerOpen(false);
+              }}
+              onSecondary={() => {
+                if (busy()) return;
+                if (appStep() === 2) setAppStep(1);
+                else setAppPickerOpen(false);
+              }}
+              onPrimary={() => {
+                if (appStep() === 1) setAppStep(2);
+                else void installApp();
+              }}
+              size="lg"
+              class="kd-app-picker-modal"
+            >
+              <ProgressIndicator
+                class="kd-app-steps"
+                steps={[appsCopy().stepChooseApp, appsCopy().stepChooseAddress]}
+                current={appStep() - 1}
+                spaceEqually
+                canSelect={(index) => index === 0 || Boolean(chosenApp())}
+                onSelect={(index) => {
+                  if (busy()) return;
+                  if (index === 0) setAppStep(1);
+                  else if (chosenSelectable()) setAppStep(2);
+                }}
+              />
+              <Show
+                when={appStep() === 2}
+                fallback={
+                  <>
+                    <p class="kd-modal-lead">{appsCopy().sectionHelp}</p>
+                    <AppCatalogPicker
+                      copy={appsCopy()}
+                      value={appChoice()}
+                      onChange={setAppChoice}
+                      resources={appResources()}
+                      distribution={instance().distribution}
+                      showNone={false}
+                      exclude={apps().map((app) => app.slug)}
+                    />
+                    <Show when={chosenSelectable() && chosenApp()}>
+                      {(app) => (
+                        <div class="kd-app-picker-choice">
+                          <AppChoiceDetails app={app()} copy={appsCopy()} fit={appFit(app(), appResources())} />
+                        </div>
+                      )}
+                    </Show>
+                  </>
+                }
+              >
+                <Show when={chosenApp()}>
+                  {(app) => (
+                    <>
+                      <div class="kd-app-step-summary">
+                        <Show when={appLogoUrl(app().slug)}>{(logo) => <img src={logo()} alt="" width={32} height={32} />}</Show>
+                        <div>
+                          <strong>{app().name}</strong>
+                          <span>{interpolateApps(appsCopy().byProvider, { provider: app().provider })}</span>
+                        </div>
+                        <Button kind="ghost" size="sm" onClick={() => setAppStep(1)} disabled={busy()}>
+                          {appsCopy().changeApp}
+                        </Button>
+                      </div>
+                      <div class="kd-app-address">
+                        <p class="kd-app-address__title">{appsCopy().appAddressTitle}</p>
+                        <p class="kd-modal-lead">{interpolateApps(appsCopy().addressStepLead, { app: app().name })}</p>
+                        <DomainChoice
+                          idPrefix="app-install"
+                          copy={appsCopy()}
+                          own={appOwnDomain()}
+                          onOwnChange={setAppOwnDomain}
+                          domain={appDomain()}
+                          onDomainChange={setAppDomain}
+                          dns={appDns}
+                          ip={instance().sshHost || ""}
+                          freeHelp={appsCopy().appFreeHelp}
+                          ownLastStep={appsCopy().ownStep3App}
+                          disabled={busy()}
+                        />
+                      </div>
+                    </>
+                  )}
+                </Show>
+              </Show>
+            </Modal>
+          </Show>
+
+          <Show when={moveTarget()}>
+            {(target) => (
+              <Modal
+                heading={interpolateApps(appsCopy().moveTitle, { app: target().name })}
+                primaryText={pending()?.startsWith("app-move-") ? detailCopy().working : appsCopy().changeAddress}
+                secondaryText={detailCopy().cancelButton}
+                primaryDisabled={busy() || (moveOwnDomain() && !moveDns.verified(moveDomain()))}
+                onClose={() => {
+                  if (!busy()) setMoveTarget(null);
+                }}
+                onPrimary={() => void changeAppAddress()}
+                size="md"
+                class="kd-app-move-modal"
+              >
+                <p class="kd-modal-lead">{interpolateApps(appsCopy().moveCurrent, { domain: target().domain })}</p>
+                <DomainChoice
+                  idPrefix="app-move"
+                  copy={appsCopy()}
+                  own={moveOwnDomain()}
+                  onOwnChange={setMoveOwnDomain}
+                  domain={moveDomain()}
+                  onDomainChange={setMoveDomain}
+                  dns={moveDns}
+                  ip={instance().sshHost || ""}
+                  freeHelp={appsCopy().moveFreeHelp}
+                  ownLastStep={appsCopy().ownStep3App}
+                  disabled={busy()}
+                />
+                <InlineNotification
+                  kind={moveUpdate(target().slug) === "manual" ? "warning" : "info"}
+                  lowContrast
+                  hideCloseButton
+                  title={appsCopy().moveWhatHappens}
+                  subtitle={`${interpolateApps(
+                    moveUpdate(target().slug) === "auto" ? appsCopy().addressAuto : moveUpdate(target().slug) === "none" ? appsCopy().addressNone : appsCopy().addressManual,
+                    { app: target().name },
+                  )} ${interpolateApps(appsCopy().moveOldRemoved, { domain: target().domain })}`}
+                />
+              </Modal>
+            )}
+          </Show>
+
+          <Show when={credentials()}>
+            {(details) => (
+              <Modal passive heading={interpolateApps(appsCopy().signInTitle, { app: details().app })} onClose={() => setCredentials(null)} size="md">
+                <p class="kd-modal-lead">{appsCopy().signInHelp}</p>
+                <pre class="kh-app-credentials">{details().text}</pre>
+              </Modal>
+            )}
+          </Show>
+
+          <Show when={confirm()}>
+            {(current) => (
+              <Modal
+                heading={current().title}
+                danger={current().kind !== "action" || current().value === "stop"}
+                primaryText={confirmPrimaryText()}
+                secondaryText={detailCopy().cancelButton}
+                primaryDisabled={busy()}
+                onClose={() => {
+                  if (!busy()) setConfirm(null);
+                }}
+                onPrimary={confirmSubmit}
+                size="sm"
+              >
+                <p>{current().description}</p>
+              </Modal>
+            )}
+          </Show>
+
+          <Show when={upgradeOpen()}>
+            <Modal
+              heading={detailCopy().reviewUpgrade}
+              primaryText={pending() === "upgrade" ? detailCopy().starting : interpolateInstance(detailCopy().payAndUpgrade, { amount: Number(upgradeQuote()?.amount || 0).toFixed(2) })}
+              secondaryText={detailCopy().cancelButton}
+              primaryDisabled={busy() || !upgradeQuote()}
+              onClose={() => {
+                if (!busy()) setUpgradeOpen(false);
+              }}
+              onPrimary={() => void submitUpgrade()}
+            >
+              <p>{upgradeQuote()?.newCycle ? interpolateInstance(detailCopy().freeUpgradeNote, { amount: Number(upgradeQuote().amount).toFixed(2) }) : detailCopy().upgradeReviewHelp}</p>
+              <Show when={upgradeQuote()}>
+                {(quote) => (
+                  <dl class="kd-dl kd-modal-fields">
+                    {row(detailCopy().currentPlan, `${quote().fromPlan.name} ($${Number(quote().fromPlan.price).toFixed(2)}/mo)`)}
+                    {row(detailCopy().newPlan, `${quote().toPlan.name} ($${Number(quote().toPlan.price).toFixed(2)}/mo)`)}
+                    {row(quote().newCycle ? detailCopy().freeUpgradeCharge : detailCopy().proratedCharge, <strong>${Number(quote().amount).toFixed(2)}</strong>)}
+                    {row("Renewal period", `${quote().billingMonths} month${quote().billingMonths > 1 ? "s" : ""}`)}
+                    {row(
+                      detailCopy().nextRenewalTotal,
+                      `$${(billingTotal(Number(quote().toPlan.price), quote().billingMonths) + storageAddonBlocks() * quote().billingMonths).toFixed(2)}`,
+                    )}
+                    {row("Next renewal", new Date(quote().renewsAt).toLocaleString())}
+                  </dl>
+                )}
+              </Show>
+              <p class="kd-muted kd-modal-note">{detailCopy().accountCreditCharge}</p>
+            </Modal>
+          </Show>
+
+          <Show when={reinstallOpen()}>
+            <Modal
+              danger
+              heading={`${detailCopy().reinstall}?`}
+              primaryText={pending() === "reinstall" ? detailCopy().starting : detailCopy().eraseAndReinstall}
+              secondaryText={detailCopy().cancelButton}
+              primaryDisabled={busy() || !reinstallDistro()}
+              onClose={() => {
+                if (!busy()) setReinstallOpen(false);
+              }}
+              onPrimary={() => void reinstallOperatingSystem()}
+            >
+              <p>{detailCopy().eraseDataHelp}</p>
+              <div class="kd-modal-fields">
+                <Select
+                  id="reinstall-distribution"
+                  label={detailCopy().newDistribution}
+                  value={reinstallDistro()}
+                  onChange={setReinstallDistro}
+                  disabled={busy()}
+                  options={distributions.map((distribution) => ({
+                    value: distribution.name,
+                    text: `${distribution.name} - ${distribution.release} - ${supportLabel(distribution.support)}`,
+                  }))}
+                />
+                <InlineNotification kind="warning" lowContrast hideCloseButton title={detailCopy().cannotUndo} />
+              </div>
+            </Modal>
+          </Show>
+        </>
+      }
+    >
+      <Match when={loading()}>
+        <header class="kd-page-header" aria-busy="true">
+          <SkeletonText width="12%" />
+          <SkeletonText heading width="30%" />
+          <SkeletonText width="45%" />
+        </header>
+        <SkeletonText width="60%" />
+        <KpiRowSkeleton />
+        <PanelSkeleton lines={2} />
+        <div class="kd-split">
+          <PanelSkeleton lines={6} />
+          <PanelSkeleton lines={3} />
+        </div>
+      </Match>
+      <Match when={!instance() && loadStatus()}>
+        {(code) => <LxcStatusScreen status={code()} fullPage={false} onRetry={() => void load()} />}
+      </Match>
+      <Match when={!instance()}>
+        <PageHeader
+          back={
+            <CarbonLink href="/dashboard/instances" size="sm">
+              {copy().instances}
+            </CarbonLink>
+          }
+          title={`${copy().instances}: ${copy().noFilter}`}
+          lead={error()}
+        />
+      </Match>
+    </Switch>
+  );
+}
+
+// Free VPS: no billing, renewed for free in the last days of the month (or while stopped).
+function FreeVpsRenewal(props: { id: string; renewsAt: string; billingStatus: string; deleteAt: string | null; onDone: () => void | Promise<void> }) {
+  const [busy, setBusy] = createSignal(false);
+  const [note, setNote] = createSignal<{ kind: "success" | "error"; text: string } | null>(null);
+  const stopped = () => props.billingStatus === "suspended";
+  const daysLeft = () => Math.ceil((new Date(props.renewsAt).getTime() - Date.now()) / 86400_000);
+  const canRenew = () => stopped() || daysLeft() <= FREE_VPS.renewWindowDays;
+  async function renew() {
+    setBusy(true);
+    setNote(null);
+    const response = await fetch(`/api/instances/${props.id}/subscription`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "renew_free" }),
+    }).catch(() => null);
+    const result = response ? await response.json().catch(() => ({})) : {};
+    if (response?.ok) {
+      setNote({ kind: "success", text: `Renewed for free until ${new Date(result.renewsAt).toLocaleDateString()}.` });
+      await props.onDone();
+    } else {
+      setNote({ kind: "error", text: result.error || "Unable to renew the Free VPS" });
+    }
+    setBusy(false);
+  }
+  return (
+    <Panel
+      title="Free VPS"
+      description="Free while you use it. No credit is charged."
+      aside={<StatusTag status={stopped() ? "stopped" : "running"} label={stopped() ? "stopped" : "active"} />}
+    >
+      <dl class="kd-dl">
+        <div>
+          <dt>Price</dt>
+          <dd>$0.00</dd>
+        </div>
+        <div>
+          <dt>{stopped() ? "Stopped since" : "Free until"}</dt>
+          <dd>{new Date(props.renewsAt).toLocaleString()}</dd>
+        </div>
+        <Show when={stopped() && props.deleteAt}>
+          <div>
+            <dt>Deleted on</dt>
+            <dd>{new Date(props.deleteAt!).toLocaleString()}</dd>
+          </div>
+        </Show>
+      </dl>
+      <div class="kd-action-row">
+        <div>
+          <h3>Renew for free</h3>
+          <p>
+            {stopped()
+              ? "This server stopped because it was not renewed. Renew it to restart it and keep your data."
+              : canRenew()
+                ? "Renew now to keep your server for one more month."
+                : `Renewal opens ${FREE_VPS.renewWindowDays} days before the end of the month (${new Date(new Date(props.renewsAt).getTime() - FREE_VPS.renewWindowDays * 86400_000).toLocaleDateString()}). We send a reminder 3 days before.`}
+          </p>
+          <Show when={note()}>{(current) => <InlineNotification kind={current().kind} lowContrast hideCloseButton title={current().text} />}</Show>
+        </div>
+        <div class="kd-action-row__controls">
+          <Button icon={Renew16} disabled={busy() || !canRenew()} onClick={() => void renew()}>
+            {busy() ? "Renewing..." : "Renew for free"}
+          </Button>
+        </div>
+      </div>
+    </Panel>
+  );
+}

@@ -1,0 +1,6 @@
+// Canonical's Vanilla framework 4.24.0, the stylesheet the source loaded from
+// assets.ubuntu.com. It is compiled into the bundle here so the cascade keeps the source's order
+// (app styles, then Vanilla, then the shell overrides and Carbon), which a separate CDN <link>
+// cannot do once Vite merges the local stylesheets into one file.
+@use 'vanilla-framework' as *;
+@include vanilla;

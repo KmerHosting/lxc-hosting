@@ -1,0 +1,234 @@
+import { For, Show, createMemo, createSignal } from "solid-js";
+import { useNavigate } from "@solidjs/router";
+import { ActionableNotification, Button, CarbonLink } from "@/components/ui/carbon";
+import { Icon } from "@/components/ui/icon";
+import {
+  DocumentStatusTag,
+  DownloadButton,
+  FeedbackToasts,
+  Kpi,
+  KpiRowSkeleton,
+  PageHeader,
+  Panel,
+  PanelSkeleton,
+  SimpleTable,
+  StatusTag,
+  money,
+  signedMoney,
+} from "@/components/dashboard/ui";
+import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
+import { currentDeployInstanceLabel } from "@/lxc-deploy-i18n";
+import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
+import { plans } from "@/data/plans";
+import { freeGrants } from "@/lib/free-grants";
+import { currentOfferCopy } from "@/lib/offer-copy";
+import Activity20 from "@carbon/icons/es/activity/20";
+import AddLarge16 from "@carbon/icons/es/add--large/16";
+import Receipt20 from "@carbon/icons/es/receipt/20";
+import VirtualMachine20 from "@carbon/icons/es/virtual-machine/20";
+import Wallet16 from "@carbon/icons/es/wallet/16";
+import Wallet20 from "@carbon/icons/es/wallet/20";
+
+const CENTRAL_CREDIT_URL = "https://dash.kmerhosting.com/?view=credit";
+
+function FreeOfferBanner() {
+  const offer = () => currentOfferCopy();
+  const navigate = useNavigate();
+  const grants = freeGrants();
+  const grant = () => grants()?.find((item) => plans.some((p) => p.code === item.planCode));
+  return (
+    <Show when={grant()}>
+      {(current) => {
+        const plan = () => plans.find((p) => p.code === current().planCode)!;
+        return (
+          <ActionableNotification
+            kind="success"
+            lowContrast
+            inline
+            hideCloseButton
+            title={offer().freeOfferAvailable.replace("{{plan}}", plan().name).replace("{{months}}", String(current().freeMonths))}
+            actionLabel={offer().useFreeOffer}
+            onAction={() => navigate(`/deploy?plan=${encodeURIComponent(plan().code)}&free=true`)}
+          />
+        );
+      }}
+    </Show>
+  );
+}
+
+type Billing = { balance: number; ledger: any[]; documents: any[] };
+
+export default function Overview() {
+  const copy = () => currentDashboardCopy();
+  const ui = () => currentDashboardUiCopy();
+  const [user, setUser] = createSignal<any | null>(null);
+  const [instances, setInstances] = createSignal<any[]>([]);
+  const [billing, setBilling] = createSignal<Billing>({ balance: 0, ledger: [], documents: [] });
+  const [loading, setLoading] = createSignal(true);
+  const [error, setError] = createSignal<string | null>(null);
+
+  Promise.all([
+    fetch("/api/auth/me").then((response) => response.json()),
+    fetch("/api/instances").then(async (response) => {
+      if (response.status === 401) window.location.href = "/login";
+      if (!response.ok) throw new Error("Unable to load instances");
+      return response.json();
+    }),
+    fetch("/api/billing").then(async (response) => {
+      if (response.status === 401) window.location.href = "/login";
+      if (!response.ok) throw new Error("Unable to load billing");
+      return response.json();
+    }),
+  ])
+    .then(([mePayload, instancesPayload, billingPayload]) => {
+      setUser(mePayload.user || null);
+      setInstances(instancesPayload.instances || []);
+      setBilling({ balance: Number(billingPayload.balance || 0), ledger: billingPayload.ledger || [], documents: billingPayload.documents || [] });
+    })
+    .catch((err) => setError(err instanceof Error ? err.message : "Unable to load dashboard"))
+    .finally(() => setLoading(false));
+
+  const stats = createMemo(() => {
+    const running = instances().filter((i) => String(i.status).toLowerCase() === "running").length;
+    const stopped = instances().filter((i) => String(i.status).toLowerCase() === "stopped").length;
+    const monthlySpend = instances().reduce((sum, i) => sum + Number(i.price || 0), 0);
+    const paidDocs = billing().documents.filter((doc) => doc.status === "paid").length;
+    return { running, stopped, monthlySpend, paidDocs };
+  });
+
+  const displayName = () => user()?.fullName || user()?.email?.split("@")[0] || "there";
+
+  return (
+    <>
+      <PageHeader
+        title={copy().overview}
+        lead={copy().welcome.replace("{name}", displayName())}
+        actions={
+          <>
+            <Button href="/deploy" icon={AddLarge16}>
+              {currentDeployInstanceLabel()}
+            </Button>
+            <Button kind="tertiary" href={CENTRAL_CREDIT_URL} icon={Wallet16}>
+              {copy().addCredit}
+            </Button>
+          </>
+        }
+      />
+
+      <FeedbackToasts error={error()} onClearError={() => setError(null)} />
+      <FreeOfferBanner />
+      <Show
+        when={!loading()}
+        fallback={
+          <>
+            <KpiRowSkeleton />
+            <div class="kd-split">
+              <PanelSkeleton table={{ columns: 5, rows: 3 }} />
+              <PanelSkeleton lines={4} />
+            </div>
+            <PanelSkeleton table={{ columns: 6, rows: 2 }} />
+          </>
+        }
+      >
+        <div class="kd-kpis">
+          <Kpi
+            icon={<Icon icon={Wallet20} size={20} />}
+            label={copy().creditBalance}
+            value={money(billing().balance)}
+            meta={
+              <CarbonLink href={CENTRAL_CREDIT_URL} size="sm">
+                {copy().requestTopup}
+              </CarbonLink>
+            }
+          />
+          <Kpi
+            icon={<Icon icon={VirtualMachine20} size={20} />}
+            label={copy().instances}
+            value={instances().length}
+            meta={
+              <CarbonLink href="/dashboard/instances" size="sm">
+                {copy().manage}
+              </CarbonLink>
+            }
+          />
+          <Kpi icon={<Icon icon={Activity20} size={20} />} label={copy().runningNow} value={stats().running} meta={`${stats().stopped} stopped`} />
+          <Kpi icon={<Icon icon={Receipt20} size={20} />} label={copy().monthlySpend} value={money(stats().monthlySpend)} meta={`${stats().paidDocs} paid documents`} />
+        </div>
+
+        <div class="kd-split">
+          <Panel title={copy().liveInstances} aside={<CarbonLink href="/dashboard/instances">{copy().viewAll}</CarbonLink>}>
+            <SimpleTable
+              label={copy().liveInstances}
+              columns={[
+                { key: "host", header: copy().hostname },
+                { key: "plan", header: copy().plan },
+                { key: "status", header: copy().status },
+                { key: "ssh", header: copy().ssh },
+                { key: "renews", header: copy().renews },
+              ]}
+              rows={instances()
+                .slice(0, 5)
+                .map((i) => ({
+                  id: i.id,
+                  cells: {
+                    host: <CarbonLink href={`/dashboard/instances/${i.id}`}>{i.hostname}</CarbonLink>,
+                    plan: i.planName,
+                    status: <StatusTag status={i.status} />,
+                    ssh: <code>{i.sshPort ? `${i.sshHost}:${i.sshPort}` : "Pending"}</code>,
+                    renews: i.renewsAt ? new Date(i.renewsAt).toLocaleDateString() : "Pending",
+                  },
+                }))}
+              empty={copy().noServers}
+            />
+          </Panel>
+
+          <Panel title={copy().creditActivity}>
+            <Show when={billing().ledger.length} fallback={<p class="kd-muted">{copy().noCredit}</p>}>
+              <ul class="kd-list">
+                <For each={billing().ledger.slice(0, 5)}>
+                  {(item) => (
+                    <li>
+                      <div class="kd-list__row">
+                        <span>{item.description}</span>
+                        <strong class={Number(item.amount) >= 0 ? "kd-positive" : undefined}>{signedMoney(item.amount)}</strong>
+                      </div>
+                      <span class="kd-muted">{new Date(item.createdAt).toLocaleString()}</span>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </Show>
+          </Panel>
+        </div>
+
+        <Panel title={copy().latestInvoices} aside={<CarbonLink href="/dashboard/billing">{copy().openBilling}</CarbonLink>}>
+          <SimpleTable
+            label={copy().latestInvoices}
+            columns={[
+              { key: "number", header: ui().number },
+              { key: "kind", header: "Type" },
+              { key: "description", header: "Description" },
+              { key: "amount", header: "Amount", align: "end" },
+              { key: "status", header: copy().status },
+              { key: "download", header: <span class="cds--visually-hidden">{copy().downloadPdf}</span>, align: "end" },
+            ]}
+            rows={billing()
+              .documents.slice(0, 4)
+              .map((doc) => ({
+                id: doc.id,
+                cells: {
+                  number: <code>{doc.number}</code>,
+                  kind: doc.kind,
+                  description: doc.description,
+                  amount: money(doc.amount),
+                  status: <DocumentStatusTag status={doc.status} />,
+                  download: <DownloadButton href={`/api/billing/documents/${doc.id}/download`} label={copy().downloadPdf} />,
+                },
+              }))}
+            empty={copy().latestInvoices}
+          />
+        </Panel>
+      </Show>
+    </>
+  );
+}

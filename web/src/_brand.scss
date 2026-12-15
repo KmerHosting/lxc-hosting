@@ -1,0 +1,64 @@
+// KmerHosting brand blue as Carbon's interactive colour.
+// One token block, identical in the website, dash and lxc-hosting repos. The raw hex values
+// live only here; every other Sass file includes theme.theme(brand.$light) / brand.$dark
+// right after the canonical Carbon theme so every Carbon component switches together.
+$brand: #1a73e8;
+$brand-hover: #1765cc;
+$brand-active: #185abc;
+$brand-tint: #e8f0fe;
+$brand-on-dark: #8ab4f8;
+$brand-on-dark-hover: #aecbfa;
+$brand-on-dark-active: #d2e3fc;
+$brand-dark-tint: #174ea6;
+
+// Light themes (white, g10): white text on $brand is about 4.5:1.
+$light: (
+  button-primary: $brand,
+  button-primary-hover: $brand-hover,
+  button-primary-active: $brand-active,
+  button-tertiary: $brand,
+  button-tertiary-hover: $brand-hover,
+  button-tertiary-active: $brand-active,
+  interactive: $brand,
+  link-primary: $brand,
+  link-primary-hover: $brand-hover,
+  link-secondary: $brand-hover,
+  link-inverse: $brand-on-dark,
+  link-inverse-hover: $brand-on-dark-hover,
+  link-inverse-active: $brand-on-dark-active,
+  border-interactive: $brand,
+  focus: $brand,
+  icon-interactive: $brand,
+  background-brand: $brand,
+  highlight: $brand-tint,
+  tag-background-blue: $brand-tint,
+  tag-color-blue: $brand-active,
+  tag-hover-blue: #d2e3fc,
+  tag-border-blue: $brand,
+);
+
+// Dark themes (g90, g100): lighter blue for links, focus and icons; buttons keep the brand blue.
+$dark: (
+  button-primary: $brand,
+  button-primary-hover: $brand-hover,
+  button-primary-active: $brand-active,
+  button-tertiary: $brand-on-dark,
+  button-tertiary-hover: $brand-hover,
+  button-tertiary-active: $brand-active,
+  interactive: $brand-on-dark,
+  link-primary: $brand-on-dark,
+  link-primary-hover: $brand-on-dark-hover,
+  link-secondary: $brand-on-dark-hover,
+  link-inverse: $brand-hover,
+  link-inverse-hover: $brand-active,
+  link-inverse-active: $brand-active,
+  border-interactive: $brand-on-dark,
+  focus: $brand-on-dark,
+  icon-interactive: $brand-on-dark,
+  background-brand: $brand,
+  highlight: $brand-dark-tint,
+  tag-background-blue: $brand-dark-tint,
+  tag-color-blue: $brand-on-dark-active,
+  tag-hover-blue: $brand-active,
+  tag-border-blue: $brand-on-dark,
+);

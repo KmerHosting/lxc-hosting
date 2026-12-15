@@ -1,0 +1,526 @@
+// Same refinements as the main dashboard (dash.kmerhosting.com, December 2026):
+// 1. Rounded hover highlights instead of square boxes.
+// 2. Fields like the sign-in fields: page-coloured background, a thin border, litePanel focus outline.
+// 3. The dashboard sidebar follows the theme: white in light, dark in dark (no blue bar).
+// 4. Google Sans Flex for text, Roboto Mono for code (no IBM Plex).
+// 5. Loading skeletons in the litePanel style: rounded grey blocks with a soft shimmer.
+// Loaded after carbon.scss. Removing the stylesheet link in __root.tsx undoes all of it.
+@use '@carbon/styles/scss/theme' as carbon-theme;
+@use '@carbon/styles/scss/themes' as carbon-themes;
+@use 'brand';
+
+$dark: ":is(.cds--g90, .cds--g100)";
+
+:root,
+.cds--white {
+  --kh-font: "Google Sans Flex Variable", "Google Sans Flex", "Google Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --kh-mono: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+  --kh-hover-radius: 0.5rem;
+  --kh-field-radius: 0.75rem;
+  --kh-field-border: #c6c6c6;
+  --kh-field-hover: #8d8d8d;
+  --kh-brand: #1a73e8;
+  --kh-skel: #e0e0e0;
+  --kh-skel-shine: rgba(255, 255, 255, 0.55);
+}
+#{$dark} {
+  --kh-field-border: #525252;
+  --kh-field-hover: #6f6f6f;
+  --kh-skel: #393939;
+  --kh-skel-shine: rgba(22, 22, 22, 0.45);
+}
+
+// ---- 4. Type ----------------------------------------------------------------------
+body,
+body :where(*:not(svg, svg *)) { font-family: var(--kh-font); }
+body :is(code, pre, kbd, samp, .cds--snippet, .cds--snippet *, .xterm, .xterm *) { font-family: var(--kh-mono); }
+
+// ---- 1. Rounded hover highlights -----------------------------------------------------
+// Open sidebar: rounded highlights. Collapsed rail: Carbon's own square items with the blue bar
+// on the left edge of the current page, like the main dashboard.
+.kd-root .kd-sidenav.cds--side-nav--expanded :is(a.cds--side-nav__link, .cds--side-nav__submenu) {
+  margin-inline: 0.5rem;
+  inline-size: calc(100% - 1rem);
+  border-radius: var(--kh-hover-radius);
+}
+.kd-root .kd-sidenav.cds--side-nav--expanded a.cds--side-nav__link::before { display: none; }
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(a.cds--side-nav__link, .cds--side-nav__submenu) {
+  margin-inline: 0.25rem;
+  inline-size: calc(100% - 0.5rem);
+}
+
+// Groups as in the main dashboard: quiet group titles when open, one group icon per row in the
+// collapsed rail, short dividers between groups.
+.kd-root .kd-sidenav :is(.cds--side-nav__link, .cds--side-nav__submenu) { min-block-size: 2rem; block-size: 2rem; font-size: 0.8125rem; }
+.kd-root .kd-sidenav.cds--side-nav--expanded .cds--side-nav__submenu {
+  min-block-size: 0;
+  block-size: auto;
+  padding-block: 1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.32px;
+  opacity: 0.82;
+}
+.kd-root .kd-sidenav.cds--side-nav--expanded .cds--side-nav__submenu .cds--side-nav__submenu-title { font-weight: 400; }
+.kd-root .kd-sidenav.cds--side-nav--expanded .cds--side-nav__submenu-chevron { display: none; }
+.kd-root .kd-sidenav.cds--side-nav--expanded .cds--side-nav__submenu > .cds--side-nav__icon:not(.cds--side-nav__submenu-chevron) { display: none; }
+.kd-root .kd-sidenav.cds--side-nav--expanded .cds--side-nav__menu a.cds--side-nav__link {
+  min-block-size: 2rem;
+  padding-inline-start: 1rem !important;
+  font-weight: 600;
+}
+.kd-root .kd-sidenav .cds--side-nav__divider { margin-block: 0.5rem; }
+.kd-root .kd-sidenav .cds--side-nav__items { padding-block-start: 1rem; }
+.kd-sidenav-item { display: inline-flex; align-items: center; gap: 0.75rem; min-inline-size: 0; }
+.kd-sidenav-item > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kd-sidenav-item__icon { flex: none; fill: currentColor; }
+
+// Softer, slower open and close of the sidebar.
+.kd-root .kd-sidenav.cds--side-nav,
+.kd-root .kd-sidenav .cds--side-nav__navigation {
+  transition: inline-size 280ms ease-in-out, transform 280ms ease-in-out, box-shadow 280ms ease-in-out;
+}
+.kd-root .kd-sidenav :is(.cds--side-nav__link-text, .kd-sidenav__title, .kd-sidenav-footer) {
+  transition: opacity 220ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-root .kd-sidenav.cds--side-nav,
+  .kd-root .kd-sidenav .cds--side-nav__navigation,
+  .kd-root .kd-sidenav :is(.cds--side-nav__link-text, .kd-sidenav__title, .kd-sidenav-footer) { transition: none; }
+}
+.kd-root .cds--header :is(.cds--header__action, .cds--header__menu-trigger) { border-radius: 999px; }
+.kd-root .cds--header :is(.cds--header__action, .cds--header__menu-trigger)::before,
+.kd-root .cds--header :is(.cds--header__action, .cds--header__menu-trigger)::after { border-radius: 999px; }
+:is(.cds--overflow-menu, .cds--overflow-menu__trigger, .cds--btn--icon-only, .cds--btn--ghost) { border-radius: var(--kh-hover-radius); }
+.cds--overflow-menu-options,
+.cds--list-box__menu { padding: 0.25rem; }
+:is(.cds--overflow-menu-options__option, .cds--overflow-menu-options__btn, .cds--menu-item, .cds--list-box__menu-item, .cds--list-box__menu-item__option, .cds--contained-list-item--clickable) { border-radius: var(--kh-hover-radius); }
+.cds--list-box__menu-item__option { border-block-start-color: transparent; }
+.cds--tabs .cds--tabs__nav-link { border-radius: var(--kh-hover-radius) var(--kh-hover-radius) 0 0; }
+.cds--data-table tbody tr td:first-child { border-start-start-radius: var(--kh-hover-radius); border-end-start-radius: var(--kh-hover-radius); }
+.cds--data-table tbody tr td:last-child { border-start-end-radius: var(--kh-hover-radius); border-end-end-radius: var(--kh-hover-radius); }
+
+// ---- 2. Fields: like the sign-in screen, everywhere, light and dark ------------------
+$fields: ".cds--text-input, .cds--password-input, .cds--text-area, .cds--select-input, .cds--date-picker__input, .cds--search-input, .cds--number input[type='number'], .cds--list-box";
+
+:is(#{$fields}, .cds--combo-box .cds--text-input) {
+  background-color: var(--cds-background);
+  border: 1px solid var(--kh-field-border);
+  border-radius: var(--kh-field-radius);
+}
+:is(#{$fields}):hover {
+  background-color: var(--cds-background);
+  border-color: var(--kh-field-hover);
+}
+:is(.cds--text-input, .cds--password-input, .cds--text-area, .cds--select-input, .cds--date-picker__input, .cds--search-input, .cds--number input[type='number']):focus,
+.cds--list-box--expanded,
+.cds--list-box:focus-within {
+  outline: none;
+  border-color: var(--kh-brand);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--kh-brand) 25%, transparent);
+}
+:is(.cds--list-box__field, .cds--search-close, .cds--number__controls, .cds--number__control-btn) { background-color: transparent; }
+.cds--list-box__field:focus { outline: none; }
+.cds--combo-box.cds--list-box .cds--text-input { border: 0; }
+.cds--combo-box.cds--list-box .cds--text-input:focus { box-shadow: none; }
+:is(.cds--text-input, .cds--text-area, .cds--select-input, .cds--list-box)[data-invalid],
+.cds--text-input__field-wrapper[data-invalid] .cds--text-input,
+.cds--text-area__wrapper[data-invalid] .cds--text-area,
+.cds--select-input__wrapper[data-invalid] .cds--select-input { border-color: var(--cds-support-error); }
+
+// ---- 3. Dashboard sidebar follows the theme ----------------------------------------------
+.kd-root.cds--white :is(.kd-sidenav.cds--side-nav, .kd-sidenav .cds--side-nav__navigation) {
+  @include carbon-theme.theme(carbon-themes.$white);
+  @include carbon-theme.theme(brand.$light);
+  color-scheme: light;
+  background-color: var(--cds-background);
+}
+.kd-root#{$dark} :is(.kd-sidenav.cds--side-nav, .kd-sidenav .cds--side-nav__navigation) {
+  @include carbon-theme.theme(carbon-themes.$g100);
+  @include carbon-theme.theme(brand.$dark);
+  color-scheme: dark;
+  background-color: var(--cds-background);
+}
+.kd-root .kd-sidenav.cds--side-nav {
+  border-inline-end: 0;
+  border-start-end-radius: 0;
+}
+.kd-root .kd-sidenav .cds--side-nav__navigation { border-start-end-radius: 0; }
+.kd-root .kd-sidenav :is(a.cds--side-nav__link--current, a.cds--side-nav__link[aria-current='page']) {
+  background-color: var(--cds-layer-selected-01, var(--cds-layer-hover-01));
+  color: var(--cds-text-primary);
+}
+
+// ---- 5. Skeletons: litePanel style --------------------------------------------------------
+.cds--skeleton,
+.cds--skeleton__text,
+.cds--skeleton__heading,
+.cds--skeleton__placeholder,
+.cds--icon--skeleton,
+.cds--btn.cds--skeleton,
+.cds--btn.cds--skeleton:hover,
+.cds--btn.cds--skeleton:focus,
+.cds--btn.cds--skeleton:active {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--kh-field-radius);
+  background: var(--kh-skel);
+}
+.cds--skeleton__text,
+.cds--skeleton__heading { border-radius: 0.375rem; }
+.cds--skeleton::before,
+.cds--skeleton__text::before,
+.cds--skeleton__heading::before,
+.cds--skeleton__placeholder::before,
+.cds--icon--skeleton::before,
+.cds--btn.cds--skeleton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--kh-skel-shine), transparent);
+  transform: translateX(-100%);
+  animation: kh-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes kh-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cds--skeleton::before,
+  .cds--skeleton__text::before,
+  .cds--skeleton__heading::before,
+  .cds--skeleton__placeholder::before,
+  .cds--icon--skeleton::before,
+  .cds--btn.cds--skeleton::before { animation: none; display: none; }
+}
+
+// The page slides with the sidebar instead of jumping.
+.kd-main { transition: padding-inline-start 280ms ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .kd-main { transition: none; } }
+
+// Select menus: in the dark theme the option list stays dark with light text, and the selected
+// option is a soft highlight instead of white on white.
+:is(.cds--select-input, select) option,
+.cds--select-option { background-color: var(--cds-layer-01); color: var(--cds-text-primary); }
+:is(.cds--select-input, select) option:checked { background-color: var(--cds-layer-selected-01); color: var(--cds-text-primary); }
+.cds--list-box__menu-item--active,
+.cds--list-box__menu-item--active:hover,
+.cds--list-box__menu-item--highlighted { background-color: var(--cds-layer-selected-01); color: var(--cds-text-primary); }
+.cds--list-box__menu-item--active .cds--list-box__menu-item__option,
+.cds--list-box__menu-item--highlighted .cds--list-box__menu-item__option { color: var(--cds-text-primary); }
+.cds--g100, .cds--g90 { color-scheme: dark; }
+
+// ---- Server order: steps, plan tiles and system tiles with real logos ----------------------
+.kd-steps { margin-block-end: 0.5rem; }
+.kd-steps .cds--progress-step-button { cursor: pointer; }
+.kd-plan-grid > .cds--fieldset,
+.kd-plan-grid { margin: 0; }
+.kd-plan-grid,
+.kd-os-grid { display: grid; gap: 0.75rem; }
+.kd-plan-grid > div,
+.kd-plan-grid .cds--tile-group > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.75rem; }
+.kd-os-grid > div,
+.kd-os-grid .cds--tile-group > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.75rem; margin-block-end: 1rem; }
+.kd-plan-tile.cds--tile,
+.kd-os-tile.cds--tile { min-block-size: 0; margin: 0; border-radius: var(--kh-field-radius); }
+.kd-plan-tile .cds--tile-content { display: grid; gap: 0.25rem; }
+.kd-plan-tile__name { font-size: 1rem; }
+.kd-plan-tile__price { font-size: 1.25rem; font-weight: 600; }
+.kd-os-tile .cds--tile-content { display: flex; align-items: center; gap: 0.75rem; }
+.kd-os-tile__logo { inline-size: 2rem; block-size: 2rem; object-fit: contain; flex: none; }
+.cds--g90 .kd-os-tile__logo--mono,
+.cds--g100 .kd-os-tile__logo--mono { filter: brightness(0) invert(1); }
+.kd-steps-nav { display: flex; justify-content: space-between; gap: 0.75rem; }
+// Tile groups: no fieldset frame or visible legend, tiles fill their grid cell.
+:is(.kd-plan-grid, .kd-os-grid),
+:is(.kd-plan-grid, .kd-os-grid) fieldset { margin: 0; padding: 0; border: 0; background: transparent; min-inline-size: 0; }
+:is(.kd-plan-grid, .kd-os-grid) legend {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+:is(.kd-plan-grid, .kd-os-grid) label.cds--tile { inline-size: 100%; max-inline-size: none; color: var(--cds-text-primary); background: var(--cds-layer-02, var(--cds-layer-01)); }
+:is(.kd-plan-grid, .kd-os-grid) label.cds--tile.cds--tile--is-selected { outline: 2px solid var(--kh-brand); outline-offset: -2px; }
+// ---- Sidebar open / close button (top left, panel icon) and smoother motion --------------------
+.kd-sidenav-toggle { flex: none; padding: 0.5rem 0.5rem 0; }
+.kd-sidenav-toggle__btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kh-hover-radius);
+  background: transparent;
+  color: var(--cds-icon-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.kd-sidenav-toggle__btn:hover { background: var(--cds-layer-hover-01); color: var(--cds-icon-primary); }
+.kd-sidenav-toggle__btn:focus-visible { outline: 2px solid var(--kh-brand); outline-offset: -2px; }
+.kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) .kd-sidenav-toggle { padding-inline: 0.375rem; }
+.kd-root .kd-sidenav .cds--side-nav__items { padding-block-start: 0.5rem; }
+
+// One curve for the sidebar width, the page and the labels: starts fast, lands softly.
+$kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
+.kd-root .kd-sidenav.cds--side-nav,
+.kd-root .kd-sidenav .cds--side-nav__navigation {
+  transition: inline-size 360ms $kh-nav-ease, transform 360ms $kh-nav-ease, box-shadow 360ms $kh-nav-ease;
+  will-change: inline-size;
+}
+.kd-main { transition: padding-inline-start 360ms $kh-nav-ease; }
+.kd-root .kd-sidenav :is(.cds--side-nav__link-text, .cds--side-nav__submenu-title, .kd-sidenav-item > span) {
+  transition: opacity 240ms $kh-nav-ease;
+}
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(.cds--side-nav__submenu-title, .kd-sidenav-item > span) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .kd-root .kd-sidenav.cds--side-nav,
+  .kd-root .kd-sidenav .cds--side-nav__navigation,
+  .kd-main,
+  .kd-root .kd-sidenav :is(.cds--side-nav__link-text, .cds--side-nav__submenu-title, .kd-sidenav-item > span) { transition: none; }
+}
+
+// Group buttons: plain left-aligned titles (the portal's global button style is not wanted here).
+.kd-root .kd-sidenav button.cds--side-nav__submenu {
+  justify-content: flex-start;
+  background: transparent;
+  text-align: start;
+  box-shadow: none;
+}
+.kd-root .kd-sidenav button.cds--side-nav__submenu:hover { background: var(--cds-layer-hover-01); }
+.kd-root .kd-sidenav.cds--side-nav--expanded button.cds--side-nav__submenu:hover { background: transparent; cursor: default; }
+.kd-root .kd-sidenav .kd-sidenav-toggle__btn { background: transparent; box-shadow: none; }
+.kd-root .kd-sidenav .kd-sidenav-toggle__btn:hover { background: var(--cds-layer-hover-01); }
+.kd-root .kd-sidenav .cds--side-nav__divider { margin-inline: 1rem; }
+.kd-root .kd-sidenav .cds--side-nav__divider hr { border-color: var(--cds-border-subtle-01); }
+
+// Collapsed rail: only the centered group icon, as in the main dashboard.
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) {
+  button.cds--side-nav__submenu {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  button.cds--side-nav__submenu > .cds--side-nav__icon:not(.cds--side-nav__submenu-chevron) { margin-inline-end: 0; }
+  :is(.cds--side-nav__submenu-title, .cds--side-nav__submenu-chevron) { display: none; }
+  .cds--side-nav__divider { margin-inline: 0.75rem; }
+}
+
+// ---- Database Hosting -------------------------------------------------------------------------
+.kd-db-engine { display: inline-flex; align-items: center; gap: 0.5rem; }
+.kd-db-engine img { flex: none; }
+.kd-db-engines .cds--tile-group > div,
+.kd-db-engines > div { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.kd-db-tile.cds--tile { display: grid; gap: 0.375rem; align-content: start; padding: 1rem; }
+.kd-db-tile img { inline-size: 2rem; block-size: 2rem; }
+.kd-db-tile .kd-muted { font-size: 0.8125rem; line-height: 1.35; }
+.kd-secret { display: inline-flex; align-items: center; gap: 0.25rem; }
+.kd-secret code { word-break: break-all; }
+.kd-subtitle { margin: 1rem 0 0.5rem; font-size: 0.875rem; font-weight: 600; }
+.kd-grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); align-items: start; }
+.kd-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.kd-actions--end { justify-content: flex-end; }
+.kd-empty { display: grid; justify-items: start; gap: 0.75rem; padding: 1rem 0; }
+.kd-order-warning { max-inline-size: none; }
+.kd-panel .cds--radio-button-group + .cds--form-item,
+.kd-panel .cds--radio-button-group ~ .cds--btn { margin-block-start: 1rem; }
+.kd-db-tile.cds--tile .cds--tile-content,
+.kd-db-tile.cds--tile > span:not(.cds--tile__checkmark) {
+  display: grid;
+  justify-items: start;
+  gap: 0.375rem;
+  text-align: start;
+}
+.kd-panel :is(fieldset.cds--fieldset, .cds--radio-button-group, .cds--form-item) { background: transparent; }
+.kd-panel .cds--radio-button-group ~ .cds--form-item { margin-block: 1rem 0; }
+.kd-panel .cds--form-item + .cds--btn,
+.kd-panel .cds--radio-button-group + .cds--btn { margin-block-start: 1rem; }
+// Dark logos (MariaDB seal, SQLite feather) drawn white in the dark theme.
+:is(.cds--g90, .cds--g100) :is(.kd-db-tile, .kd-db-engine) img:is([src$="mariadb.svg"], [src$="sqlite.svg"]) { filter: brightness(0) invert(1); }
+// Order summary: checkout button looks disabled until every step is done (still clickable to warn).
+.kd-order-cta.kd-order-cta--locked,
+.kd-order-cta.kd-order-cta--locked:hover {
+  background-color: var(--cds-button-disabled);
+  color: var(--cds-text-on-color-disabled);
+  cursor: not-allowed;
+}
+.kd-steps-nav .cds--btn[aria-disabled='true'] { background-color: var(--cds-button-disabled); color: var(--cds-text-on-color-disabled); cursor: not-allowed; }
+.kd-order-aside .cds--inline-notification { margin-block-start: 0.75rem; max-inline-size: none; }
+.kd-order-aside .cds--inline-notification--warning {
+  border-inline-start-color: var(--cds-support-warning);
+  background: color-mix(in srgb, var(--cds-support-warning) 14%, var(--cds-layer-01));
+}
+
+// ---- Text areas and selects keep the full rounded field border --------------------------------
+// styles.css has global textarea/select rules with border-bottom only (!important); with the
+// rounded corners that drew a curved bottom line, blue on focus. Same field look as inputs.
+.kh-carbon :is(textarea.cds--text-area, select.cds--select-input) {
+  border: 1px solid var(--kh-field-border) !important;
+  border-radius: var(--kh-field-radius) !important;
+  background-color: var(--cds-background) !important;
+  box-shadow: none !important;
+}
+.kh-carbon :is(textarea.cds--text-area, select.cds--select-input):hover { border-color: var(--kh-field-hover) !important; }
+.kh-carbon :is(textarea.cds--text-area, select.cds--select-input):focus {
+  outline: none !important;
+  border-color: var(--kh-brand) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--kh-brand) 25%, transparent) !important;
+}
+.kh-carbon .cds--text-area__wrapper[data-invalid] textarea.cds--text-area,
+.kh-carbon .cds--select-input__wrapper[data-invalid] select.cds--select-input { border-color: var(--cds-support-error) !important; }
+
+// Native dropdown lists (select options) follow the theme: no white text on a light list in dark.
+.kh-carbon select :is(option, optgroup) { background-color: #ffffff !important; color: #161616 !important; }
+.kh-carbon select option:checked { background-color: #e0e0e0 !important; }
+:is(.cds--g90, .cds--g100) select :is(option, optgroup),
+.kh-carbon:is(.cds--g90, .cds--g100) select :is(option, optgroup) { background-color: #262626 !important; color: #f4f4f4 !important; }
+:is(.cds--g90, .cds--g100) select option:checked,
+.kh-carbon:is(.cds--g90, .cds--g100) select option:checked { background-color: #393939 !important; }
+
+// ---- Sidebar toggle on the right (like ChatGPT) and centred marks in the collapsed rail -------------
+.kd-root .kd-sidenav .kd-sidenav-toggle { display: flex; justify-content: flex-end; padding-inline: 0.5rem; }
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) .kd-sidenav-toggle { justify-content: center; padding-inline: 0; }
+// Collapsed: icon centred in each item, so the active and hover backgrounds sit evenly around it.
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(a.cds--side-nav__link, .cds--side-nav__submenu) {
+  justify-content: center;
+  padding-inline: 0;
+}
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(a.cds--side-nav__link, .cds--side-nav__submenu) .cds--side-nav__icon { margin-inline: 0; }
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(.cds--side-nav__link-text, .cds--side-nav__submenu-title, .cds--side-nav__submenu-chevron) { display: none; }
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(a.cds--side-nav__link, .cds--side-nav__submenu)::before { display: none; }
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) a.cds--side-nav__link--current { box-shadow: none; border-inline-start: 0; }
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(a.cds--side-nav__link, .cds--side-nav__submenu)::before { display: none; }
+.kd-root .kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) :is(a.cds--side-nav__link, .cds--side-nav__submenu) { border-radius: 0.5rem; }
+.kd-db-version { margin-block-start: 1rem; max-inline-size: 22rem; }
+.kd-free-vps__list { display: grid; gap: 0.5rem; margin: 0; padding-inline-start: 1.25rem; list-style: disc; color: var(--cds-text-secondary); }
+.kd-free-vps__list li { line-height: 1.45; }
+
+// ---- Dark theme: tertiary buttons keep a white label on hover/active ------------------------------
+.kh-carbon :is(.cds--btn--tertiary, a.cds--btn--tertiary) {
+  &:hover, &:active, &:focus-visible { color: var(--cds-text-on-color); }
+  &:hover svg, &:active svg, &:focus-visible svg, &:hover .cds--btn__icon path, &:active .cds--btn__icon path { fill: var(--cds-text-on-color); }
+}
+
+// ---- Focus ring only for the keyboard: a mouse click leaves no ring behind --------------------------
+.kh-carbon, .kd-root {
+  :is(
+    .cds--btn, a.cds--btn, a.cds--side-nav__link, .cds--side-nav__submenu,
+    a.cds--header__menu-item, .cds--header__action, a.cds--header__name,
+    .cds--tile--clickable, .cds--tile--selectable, .cds--radio-tile, .cds--tabs .cds--tabs__nav-link,
+    a.cds--link, .cds--overflow-menu, .cds--accordion__heading, a.cds--switcher__item-link
+  ):focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+  .cds--btn--primary:focus:not(:focus-visible):not(:hover):not(:active) { border-color: var(--cds-button-primary); }
+  .cds--btn--secondary:focus:not(:focus-visible):not(:hover):not(:active) { border-color: var(--cds-button-secondary); }
+  .cds--btn--danger:focus:not(:focus-visible):not(:hover):not(:active) { border-color: var(--cds-button-danger-primary); }
+  .cds--btn--tertiary:focus:not(:focus-visible):not(:hover):not(:active) {
+    border-color: var(--cds-button-tertiary);
+    background-color: transparent;
+    color: var(--cds-button-tertiary);
+  }
+  .cds--btn--danger--tertiary:focus:not(:focus-visible):not(:hover):not(:active) {
+    border-color: var(--cds-button-danger-secondary);
+    background-color: transparent;
+    color: var(--cds-button-danger-secondary);
+  }
+  .cds--btn--ghost:focus:not(:focus-visible):not(:hover):not(:active) { border-color: transparent; }
+}
+.kd-root a:focus:not(:focus-visible),
+.kd-root .p-button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+
+// ---- Clickable cards: light background change on hover only ---------------------------------------
+.kd-root .cds--tile--clickable:hover,
+.kd-root .cds--tile--selectable:hover { background-color: var(--cds-layer-hover-01); }
+.kd-root :is(.cds--tile--clickable, .cds--tile--selectable, .kh-app-card):hover { transform: none; box-shadow: none; text-decoration: none; }
+
+// ---- Nav items: no ring or border after a mouse click, anywhere (public header, dashboard, legacy nav) ----
+:is(a, button, [role='menuitem'], [tabindex]):focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+:is(a.cds--header__menu-item, .cds--header__menu-title, .cds--header__action, a.cds--header__name, a.cds--side-nav__link, .cds--side-nav__submenu, .yts-dashboard-sidebar__nav a):focus:not(:focus-visible) {
+  border-color: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+// ---- "Most popular" plan: own background and a diagonal ribbon, no outline ------------------------
+.kh-card--recommended.cds--tile,
+.kh-card--recommended {
+  position: relative;
+  overflow: hidden;
+  box-shadow: none;
+  border-color: transparent;
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--kh-brand, #1a73e8) 22%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--kh-brand, #1a73e8) 10%, var(--cds-layer-01)), var(--cds-layer-01));
+}
+.kh-card--recommended :is(.kh-card__header, .kh-plan__header) { padding-inline-end: 3.5rem; }
+.kh-ribbon {
+  position: absolute;
+  inset-block-start: 1.6rem;
+  inset-inline-end: -3.1rem;
+  inline-size: 12rem;
+  transform: rotate(45deg);
+  padding-block: 0.3rem;
+  background: linear-gradient(90deg, var(--kh-brand, #1a73e8), color-mix(in srgb, var(--kh-brand, #1a73e8) 70%, #7c4dff));
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+[dir='rtl'] .kh-ribbon { transform: rotate(-45deg); }
+
+// ---- Breadcrumb: plain muted links separated by chevrons -----------------------------------------
+.kd-breadcrumb .cds--breadcrumb-item { margin-inline-end: 0; font-size: 0.8125rem; }
+.kd-breadcrumb .cds--breadcrumb-item::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  margin-inline: 0.375rem;
+  background-color: var(--cds-text-helper);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3l5 5-5 5' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.kd-breadcrumb .cds--breadcrumb-item:last-child::after { display: none; }
+[dir="rtl"] .kd-breadcrumb .cds--breadcrumb-item::after { transform: scaleX(-1); }
+.kd-breadcrumb .cds--breadcrumb-item a { color: var(--cds-text-secondary); text-decoration: none; }
+.kd-breadcrumb .cds--breadcrumb-item a:hover { color: var(--cds-text-primary); text-decoration: none; }
+.kd-breadcrumb .cds--breadcrumb-item span { color: var(--cds-text-primary); }
+.kd-breadcrumb .cds--breadcrumb-item a span { color: inherit; }
+
+// ---- States: a coloured dot and the name, no filled badge ----------------------------------------
+.kd-status { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; font-weight: 400; line-height: 1.25rem; white-space: nowrap; color: var(--cds-text-primary); }
+.kd-status__dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--cds-text-helper); }
+.kd-status__label { display: inline-block; }
+.kd-status__label::first-letter { text-transform: uppercase; }
+.kd-status--positive .kd-status__dot { background: var(--cds-support-success); }
+.kd-status--caution .kd-status__dot { background: var(--cds-support-warning); }
+.kd-status--information .kd-status__dot,
+.kd-status--info .kd-status__dot { background: var(--cds-support-info); }
+.kd-status--negative .kd-status__dot { background: var(--cds-support-error); }
+
+// ---- Deploy on small screens: nothing wider than the screen ----------------------------------------
+.kd-order, .kd-order > .kd-stack { min-inline-size: 0; max-inline-size: 100%; }
+.kd-plan-grid > div,
+.kd-plan-grid .cds--tile-group > div { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+.kd-steps {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.kd-steps::-webkit-scrollbar { display: none; }
+@media (max-width: 41.98rem) {
+  .kd-steps.cds--progress--space-equal .cds--progress-step { min-inline-size: 5.5rem; }
+  .kd-plan-grid label.cds--tile { padding: 0.75rem; }
+}
+
+// ---- Buttons whose hover changes the background drop their outline on hover/active -----------------
+// Primary, secondary, tertiary, danger, danger tertiary, ghost and icon-only buttons all change colour
+// on hover in Carbon, so the border adds nothing. Transparent keeps the box size (no shift). Disabled,
+// locked (aria-disabled), skeleton and keyboard-focused buttons are left alone: no background change
+// there, or the focus ring must stay.
+.cds--btn:not(:disabled):not(.cds--btn--disabled):not([aria-disabled='true']):not(.cds--skeleton):not(:focus-visible):is(:hover, :active) {
+  border-color: transparent;
+}

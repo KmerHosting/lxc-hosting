@@ -1,0 +1,210 @@
+import { For, Show, createSignal } from "solid-js";
+import { useParams } from "@solidjs/router";
+import { Button, Checkbox, InlineNotification, Select, TextArea, TextInput } from "@/components/ui/carbon";
+import { PageHeader, Panel } from "@/components/dashboard/ui";
+import { CUSTOM_PLAN_PORTS } from "@/data/custom-plans";
+import { billingPeriods, billingTotal, distributions, type BillingMonths } from "@/data/plans";
+import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
+
+// Order page of a custom plan, opened from "Custom plan" in the KmerHosting dashboard.
+// The order goes through POST /api/orders with the offer's plan code and is paid from account credit.
+type Offer = {
+  code: string;
+  name: string;
+  price: number;
+  vcpu: number;
+  ramMb: number;
+  diskGb: number;
+  trafficTb: number;
+  snapshots: number;
+  features: string[];
+  ordered: boolean;
+};
+
+const BILLING_FIELDS = [
+  ["fullName", "Full name"],
+  ["addressLine1", "Address"],
+  ["city", "City"],
+  ["postalCode", "Postal code"],
+  ["country", "Country"],
+] as const;
+type Billing = Record<(typeof BILLING_FIELDS)[number][0] | "addressLine2", string>;
+const emptyBilling: Billing = { fullName: "", addressLine1: "", addressLine2: "", city: "", postalCode: "", country: "" };
+
+export default function CustomPlanOrder() {
+  const params = useParams();
+  const idempotencyKey = crypto.randomUUID();
+  const hostname = `vps-${crypto.randomUUID().replace(/-/g, "").slice(0, 6)}`;
+  const [offer, setOffer] = createSignal<Offer | null>(null);
+  const [missing, setMissing] = createSignal(false);
+  const [billing, setBilling] = createSignal<Billing>(emptyBilling);
+  const [distro, setDistro] = createSignal(distributions.find((item) => item.name === "Ubuntu 24.04 LTS")?.name || distributions[0]?.name || "");
+  const [months, setMonths] = createSignal<BillingMonths>(1);
+  const [sshKey, setSshKey] = createSignal("");
+  const [accepted, setAccepted] = createSignal(false);
+  const [submitting, setSubmitting] = createSignal(false);
+  const [error, setError] = createSignal<{ text: string; needsTopup?: boolean } | null>(null);
+
+  fetch(`/api/custom-offers/${encodeURIComponent(params.id ?? "")}`)
+    .then(async (response) => {
+      if (response.status === 401) window.location.href = "/login";
+      if (!response.ok) return setMissing(true);
+      setOffer(((await response.json()) as { offer: Offer }).offer);
+    })
+    .catch(() => setMissing(true));
+  fetch("/api/profile")
+    .then((response) => (response.ok ? response.json() : {}))
+    .then((payload: { billingProfile?: Partial<Billing> | null }) => {
+      const saved = payload.billingProfile;
+      if (saved)
+        setBilling((current) => Object.fromEntries(Object.entries(current).map(([key, value]) => [key, saved[key as keyof Billing] || value])) as Billing);
+    })
+    .catch(() => undefined);
+
+  const billingComplete = () => BILLING_FIELDS.every(([key]) => billing()[key].trim().length >= (key === "postalCode" ? 1 : 2));
+
+  async function order() {
+    const current = offer();
+    if (!current) return;
+    setSubmitting(true);
+    setError(null);
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        plan: current.code,
+        region: "DE-FRA",
+        distro: distro(),
+        hostname,
+        sshKey: sshKey().trim() || undefined,
+        billingMonths: months(),
+        managed: false,
+        idempotencyKey,
+        billing: billing(),
+      }),
+    }).catch(() => null);
+    const payload = response ? await response.json().catch(() => ({})) : {};
+    if (response?.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+    if (!response?.ok) {
+      setError({ text: payload.error || "The server could not be ordered. Try again in a moment.", needsTopup: Boolean(payload.needsTopup) });
+      setSubmitting(false);
+      return;
+    }
+    window.location.href = payload.redirectUrl || "/dashboard/instances";
+  }
+
+  return (
+    <Show
+      when={!missing()}
+      fallback={
+        <InlineNotification
+          kind="warning"
+          lowContrast
+          hideCloseButton
+          title="This offer is not available"
+          subtitle="It may have been withdrawn or expired. Contact KmerHosting support for a new one."
+        />
+      }
+    >
+      <Show when={offer()} fallback={<p class="kd-muted">Loading your offer...</p>}>
+        {(current) => {
+          const total = () => billingTotal(current().price, months());
+          return (
+            <>
+              <PageHeader title={current().name} lead="A server built for your account." />
+              <div class="kd-split kd-free-vps">
+                <div class="kd-stack">
+                  <Show
+                    when={!current().ordered}
+                    fallback={
+                      <>
+                        <InlineNotification kind="info" lowContrast hideCloseButton title="You already ordered this plan" />
+                        <div>
+                          <Button href="/dashboard/instances" icon={ChevronRight16}>
+                            Open my servers
+                          </Button>
+                        </div>
+                      </>
+                    }
+                  >
+                    <Panel title="Your server">
+                      <div class="kd-stack">
+                        <Select
+                          id="custom-distro"
+                          label="Operating system"
+                          value={distro()}
+                          onChange={setDistro}
+                          options={distributions.map((item) => ({ value: item.name, text: item.name }))}
+                        />
+                        <Select
+                          id="custom-period"
+                          label="Billing period"
+                          value={String(months())}
+                          onChange={(value) => setMonths(Number(value) as BillingMonths)}
+                          helper="Automatic renewals use this period. You can change it before the next renewal."
+                          options={billingPeriods.map((period) => ({
+                            value: String(period.months),
+                            text: `${period.label} - $${billingTotal(current().price, period.months).toFixed(2)}`,
+                          }))}
+                        />
+                        <TextArea id="custom-ssh" label="SSH public key (optional)" rows={3} value={sshKey()} onValue={setSshKey} />
+                      </div>
+                    </Panel>
+                    <Panel title="Billing details">
+                      <div class="kd-stack">
+                        <For each={BILLING_FIELDS}>
+                          {([key, label]) => (
+                            <TextInput id={`custom-${key}`} label={label} value={billing()[key]} onValue={(value) => setBilling((prev) => ({ ...prev, [key]: value }))} />
+                          )}
+                        </For>
+                        <Checkbox
+                          id="custom-rules"
+                          label="I will not use this server for mining, spam, attacks, phishing or anything illegal. Abuse ends the server without notice."
+                          checked={accepted()}
+                          onChange={setAccepted}
+                        />
+                        <Show when={error()}>
+                          {(failure) => (
+                            <InlineNotification
+                              kind="error"
+                              lowContrast
+                              hideCloseButton
+                              title={failure().text}
+                              subtitle={failure().needsTopup ? "Add credit on dash.kmerhosting.com, then order again." : ""}
+                            />
+                          )}
+                        </Show>
+                        <div>
+                          <Button icon={ChevronRight16} disabled={submitting() || !accepted() || !billingComplete()} onClick={() => void order()}>
+                            {submitting() ? "Ordering..." : `Pay $${total().toFixed(2)} from credit`}
+                          </Button>
+                        </div>
+                      </div>
+                    </Panel>
+                  </Show>
+                </div>
+                <aside class="kd-stack">
+                  <Panel title="What you get">
+                    <ul class="kd-free-vps__list">
+                      <li>${current().price.toFixed(2)} per month</li>
+                      <li>{current().vcpu} vCPU</li>
+                      <li>{Number((current().ramMb / 1024).toFixed(2))} GB RAM</li>
+                      <li>{current().diskGb} GB NVMe storage</li>
+                      <li>{current().trafficTb} TB traffic per month</li>
+                      <li>{CUSTOM_PLAN_PORTS} extra ports, TCP and UDP</li>
+                      <li>{current().snapshots} snapshots</li>
+                      <For each={current().features}>{(feature) => <li>{feature}</li>}</For>
+                    </ul>
+                  </Panel>
+                </aside>
+              </div>
+            </>
+          );
+        }}
+      </Show>
+    </Show>
+  );
+}

@@ -1,6 +1,7 @@
 //! Source contracts: the checks of the TypeScript tests that read the server's own source
 //! (tests/instance-safety, promo-once-per-account, central-account-sync, central-debit-reversal,
-//! internal-api, reseller-pools, reinstall-root-disk, network-isolation, session-revocation),
+//! internal-api, reseller-pools, reinstall-root-disk, network-isolation, session-revocation,
+//! renewal-notices),
 //! applied to the Rust sources. Each one guards a rule that a careless edit could drop silently.
 
 use std::fs;
@@ -179,4 +180,19 @@ fn database_allowlists_never_reach_nftables_unchecked() {
     has(&databases, "check_entry(e) == Ok(6)", "databases.rs");
     // Container scripts go on stdin, never through a host shell.
     has(&databases, r#".args(["exec", lxd_name, "--project", LXD_PROJECT, "--", "bash", "-s"])"#, "databases.rs");
+}
+
+// tests/renewal-notices: reminders come from the central dash job, not from this billing job;
+// a failed renewal is emailed on attempts 1 and 3 only.
+#[test]
+fn renewal_notices_come_from_the_central_job_and_failures_mail_twice() {
+    let subscriptions = source("src/subscriptions.rs");
+    lacks(&subscriptions, "'renewal-reminder:'", "subscriptions.rs");
+    lacks(&subscriptions, "Upcoming renewal - ", "subscriptions.rs");
+    has(&subscriptions, "deletion-reminder:", "subscriptions.rs");
+    has(&subscriptions, "let email = (attempt != 2).then(|| Email {\n            template: \"renewal-failed\"", "subscriptions.rs");
+    let banner = source("../web/src/components/dashboard/RenewalCreditBanner.tsx");
+    has(&banner, "renewalWarningDays(instance.billingMonths)", "RenewalCreditBanner.tsx");
+    lacks(&banner, "WINDOW_MS", "RenewalCreditBanner.tsx");
+    has(&banner, "raw.signature === shortfall.signature", "RenewalCreditBanner.tsx");
 }

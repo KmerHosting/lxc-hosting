@@ -1,0 +1,75 @@
+import { For } from "solid-js";
+import { Button, Tag, Tile } from "@/components/ui/carbon";
+import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { distributions, supportLabel } from "@/data/plans";
+import { CarbonPage, PageHero, PageSection } from "@/components/site/Page";
+import { publicSeo } from "@/lib/seo";
+import { currentPublicCopy } from "@/lxc-public-i18n";
+import Add16 from "@carbon/icons/es/add/16";
+import { setHead } from "@/lib/head";
+export default function DistributionsPage() {
+  setHead(publicSeo({
+      title: "Available Linux distributions — YourTinyServer",
+      description:
+        "Linux container images available on YourTinyServer with release details, LXD aliases and common use cases.",
+      path: "/distributions",
+    }));
+  const copy = () => currentPublicCopy().copy;
+  const c = () => copy().distributions;
+  return (
+    <>
+      <SiteHeader />
+      <CarbonPage>
+        <PageHero title={c().title} lead={c().lead}>
+          <div class="kh-actions">
+            <Button href="/deploy" icon={Add16}>
+              {c().deploy}
+            </Button>
+          </div>
+        </PageHero>
+        <PageSection>
+          <div class="kh-card-grid">
+            <For each={distributions}>{(distribution) => (
+              <Tile class="kh-card">
+                <div class="kh-card__header">
+                  <h3>{distribution.name}</h3>
+                  <Tag type={distribution.support === "Recommended" ? "green" : "gray"}>
+                    {supportLabel(distribution.support)}
+                  </Tag>
+                </div>
+                <p>{distribution.description}</p>
+                <dl class="kh-card__facts">
+                  <div>
+                    <dt>{c().release}</dt>
+                    <dd>{distribution.release}</dd>
+                  </div>
+                  <div>
+                    <dt>{c().variant}</dt>
+                    <dd>{distribution.variant}</dd>
+                  </div>
+                  <div>
+                    <dt>{c().alias}</dt>
+                    <dd>
+                      <code>{distribution.alias}</code>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{c().source}</dt>
+                    <dd>{distribution.source}</dd>
+                  </div>
+                </dl>
+                <h4>{c().useCases}</h4>
+                <ul>
+                  <For each={distribution.useCases}>{(useCase) => (
+                    <li>{useCase}</li>
+                  )}</For>
+                </ul>
+              </Tile>
+            )}</For>
+          </div>
+        </PageSection>
+      </CarbonPage>
+      <SiteFooter />
+    </>
+  );
+}

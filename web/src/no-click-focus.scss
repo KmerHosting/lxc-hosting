@@ -1,0 +1,74 @@
+/* No focus outline after a mouse click.
+ *
+ * Clicking a link, button, menu item, tab, tile, toggle... must not leave a ring (or Carbon's blue
+ * border or inset shadow) behind. Keyboard focus keeps its ring: everything below applies to
+ * `:focus:not(:focus-visible)` only. Text fields (input, textarea, select) are not touched.
+ * Load this file after every other stylesheet. `:root:root` raises the specificity above Carbon's
+ * deepest focus selectors (tabs, notifications, content switcher) without !important. */
+
+/* 1. Anything interactive that has focus but not keyboard focus. */
+:root:root :is(a, button, summary, [role='button'], [role='link'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='tab'], [role='option'], [role='switch'], [role='treeitem'], [tabindex]):not(input, textarea, select, [contenteditable='true']):focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* 2. Carbon components that draw their focus ring with an outline or an inset shadow. */
+:root:root :is(
+  .cds--btn, .cds--header__action, .cds--header__name, .cds--header__menu-item, .cds--header__menu-title, .cds--header__menu-trigger,
+  .cds--side-nav__link, .cds--side-nav__submenu, .cds--switcher__item-link,
+  .cds--overflow-menu, .cds--overflow-menu__trigger, .cds--overflow-menu-options__btn,
+  button.cds--list-box__field, .cds--list-box__selection, .cds--list-box__menu-item__option,
+  .cds--tabs__nav-link, .cds--tab--overflow-nav-button, .cds--tabs__nav-item--close-icon,
+  .cds--tile--clickable, .cds--tile--selectable, .cds--tile--expandable--interactive, .cds--tile__chevron--interactive, .cds--radio-tile,
+  .cds--accordion__heading, .cds--modal-close, .cds--dialog__close, .cds--link, .cds--menu-item,
+  .cds--content-switcher-btn, .cds--table-sort, .cds--table-expand__button, .cds--toolbar-action,
+  .cds--pagination__button, .cds--pagination-nav__page, .cds--copy-btn, .cds--snippet-btn--expand,
+  .cds--tag__close-icon, .cds--tag--interactive, .cds--tag--selectable, .cds--tag--operational,
+  .cds--search-close, .cds--number__control-btn, .cds--toggletip-button, .cds--definition-term,
+  .cds--card--clickable, .cds--contained-list-item__content, .cds--toggle__button, .p-button
+):focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+/* 3. Carbon turns the border blue on focus for these; put the invisible border back. */
+:root:root :is(
+  .cds--header__action, .cds--header__name, .cds--header__menu-item, .cds--header__menu-title, .cds--header__menu-trigger,
+  .cds--modal-close, .cds--dialog__close,
+  .cds--btn--primary, .cds--btn--secondary, .cds--btn--danger, .cds--btn--ghost, .cds--btn--danger--ghost
+):focus:not(:focus-visible) {
+  border-color: transparent;
+}
+
+/* 4. Rings drawn on a neighbour or a pseudo-element of the focused control. */
+:root:root .cds--tile-input:focus:not(:focus-visible) + .cds--tile {
+  outline: none;
+}
+:root:root .cds--checkbox:focus:not(:focus-visible) + .cds--checkbox-label::before {
+  outline: none;
+}
+:root:root .cds--radio-button:focus:not(:focus-visible) + .cds--radio-button__label .cds--radio-button__appearance {
+  outline: none;
+  box-shadow: none;
+}
+:root:root .cds--toggle__button:focus:not(:focus-visible) + .cds--toggle__label .cds--toggle__switch,
+:root:root .cds--toggle__button:focus:not(:focus-visible) + .cds--toggle__label .cds--toggle__switch::after,
+:root:root .cds--toggle:not(.cds--toggle--disabled):active .cds--toggle__switch::after {
+  outline: none;
+  box-shadow: none;
+}
+:root:root .cds--content-switcher-btn:focus:not(:focus-visible)::after,
+:root:root .cds--contained-list-item--clickable .cds--contained-list-item__content:focus:not(:focus-visible)::after {
+  outline: none;
+  box-shadow: none;
+}
+/* A pressed tab shows the same ring as a focused one. */
+:root:root .cds--tabs .cds--tabs__nav-link:active:not(:focus-visible) {
+  outline: none;
+}
+
+/* 5. Containers that code focuses on purpose (dialogs, open menus, popups): no ring at all,
+ * they are not controls. Their content and the controls inside keep keyboard focus. */
+:root:root :is(.cds--modal, .cds--modal-container, .cds--dialog, [role='dialog'], [role='alertdialog'], .cds--menu, .cds--list-box__menu, .cds--overflow-menu-options, .cds--popover-content):focus {
+  outline: none;
+  box-shadow: none;
+}

@@ -1,0 +1,2475 @@
+// Carbon Design System for the public site chrome (header, footer) and the home page.
+// The rest of the app still uses the Vanilla framework, so Carbon's global reset and
+// body styles are off: Carbon only styles `.cds--*` elements and `.kh-carbon` areas.
+@use '@carbon/styles' with (
+  $css--reset: false,
+  $css--body: false,
+  $css--default-type: false,
+  // No IBM Plex: Carbon's font faces are off; Google Sans Flex and Roboto Mono load from __root.tsx.
+  $css--font-face: false
+);
+@use 'sass:map';
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/colors';
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/theme' as *;
+@use '@carbon/styles/scss/type' as *;
+@use '@carbon/styles/scss/breakpoint' as *;
+@use '@carbon/styles/scss/components/button/tokens' as button;
+@use 'brand';
+@use 'smooth-ui';
+
+// KmerHosting brand blue replaces Carbon's #0f62fe in every Theme zone.
+.cds--white,
+.cds--g10 {
+  @include theme(brand.$light);
+  @each $token, $value in brand.$light {
+    --cds-#{$token}: #{$value};
+  }
+}
+
+.cds--g90,
+.cds--g100 {
+  @include theme(brand.$dark);
+  @each $token, $value in brand.$dark {
+    --cds-#{$token}: #{$value};
+  }
+}
+
+// Scoped reset: undo the Vanilla element styles that would otherwise leak into Carbon areas.
+.kh-carbon {
+  @include font-family('sans');
+  @include type-style('body-01');
+  color: $text-primary;
+  background: $background;
+  -webkit-font-smoothing: antialiased;
+
+  // :where() keeps these at one-class specificity, so they beat the global element styles
+  // but lose to later component classes (.kh-section-heading, .kh-body-long, …).
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, li, figure, table) {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    font-family: inherit;
+  }
+
+  :where(ul, ol) { list-style: none; }
+
+  :where(th, td) { border-top: 0; }
+  :where(button, input, select) { margin-bottom: 0; }
+  :where(code, pre) { padding: 0; border: 0; background: none; color: inherit; }
+
+  // Vanilla pulls a paragraph up by 0.5rem after another one and pads headings after a
+  // paragraph, with selectors that outrank the reset above. Cancel both here; Carbon areas
+  // space siblings with bottom margins instead.
+  p:not([class*=p-heading--]):not([class*=p-muted-heading]) + p { margin-top: 0; }
+  p:not([class*=p-heading--]):not([class*=p-muted-heading]) + :is(h1, h2, h3, h4, h5, h6) { padding-top: 0; }
+
+  // styles.css styles every input/select globally (select with !important),
+  // which outranks Carbon's single-class field selectors. Keep the smooth-ui outline
+  // (full soft border, rounded) so text fields match number fields and selects.
+  // Search fields too: without them the Billing and Ctrl+K search stayed a light, square
+  // Vanilla box in dark mode.
+  .cds--text-input,
+  .cds--select-input,
+  .cds--search-input {
+    min-block-size: 0 !important;
+    border: 1px solid var(--cds-border-subtle-01) !important;
+    border-radius: var(--kh-radius);
+    background-color: $field !important;
+    color: $text-primary;
+    transition: none;
+  }
+
+  .cds--text-input:hover:not(:disabled, :focus),
+  .cds--select-input:hover:not(:disabled, :focus) { border-color: var(--cds-border-strong-01) !important; }
+
+  .cds--text-input { padding: 0 $spacing-05; }
+  .cds--select-input { padding: 0 $spacing-08 0 $spacing-05 !important; }
+  .cds--text-input--invalid { outline: 2px solid $support-error; outline-offset: -2px; }
+}
+
+// Vanilla and styles.css colour every `a` and `a:visited` with selectors that outrank
+// Carbon's single-class rules, so restate the colours of Carbon elements rendered as links.
+.kh-carbon {
+  a.cds--btn--primary,
+  a.cds--btn--secondary {
+    &, &:visited, &:hover, &:focus, &:active { color: $text-on-color; }
+  }
+
+  a.cds--btn--tertiary {
+    &, &:visited { color: button.$button-tertiary; }
+    &:hover, &:active { color: $text-on-color; }
+    &:focus-visible { color: $text-on-color; }
+    &:focus:not(:focus-visible):not(:hover):not(:active) { color: button.$button-tertiary; }
+  }
+
+  a.cds--btn--ghost {
+    &, &:visited, &:hover, &:focus, &:active { color: $link-primary; }
+  }
+
+  a.cds--btn--ghost.cds--btn--icon-only {
+    &, &:visited, &:hover, &:focus, &:active { color: $icon-primary; }
+  }
+
+  a.cds--link {
+    &, &:visited { color: $link-primary; }
+    &:hover { color: $link-primary-hover; }
+  }
+
+  a.cds--header__name {
+    &, &:visited, &:hover, &:focus { color: $text-primary; }
+  }
+
+  a.cds--header__menu-item {
+    &, &:visited { color: $text-secondary; }
+    &:hover, &:focus, &[aria-current='page'] { color: $text-primary; }
+  }
+}
+
+// ---- Header ------------------------------------------------------------
+.kh-header {
+  .cds--header__name--prefix { font-weight: 600; }
+
+  .kh-header__language .cds--select-input {
+    block-size: 3rem;
+    border-block-end: 0 !important;
+    background-color: transparent !important;
+    color: $text-primary;
+  }
+
+  .kh-header__language .cds--select-input:hover { background-color: $background-hover !important; }
+
+  .kh-header__account {
+    display: flex;
+    align-items: center;
+    gap: $spacing-03;
+    padding-inline: $spacing-03;
+  }
+
+  .kh-header__account .cds--btn { min-block-size: 2rem; }
+
+  // The menu button is shorter than the header, so centre it like the account actions.
+  .kh-header__language {
+    display: flex;
+    align-items: center;
+  }
+}
+
+// Language menu: every language visible at once, in two columns.
+.kh-language-menu-options {
+  inline-size: min(26rem, calc(100vw - #{$spacing-06}));
+  min-inline-size: 0;
+  max-block-size: calc(100vh - #{$spacing-10});
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 10001;
+}
+
+.kh-language-menu-options.cds--overflow-menu-options--open {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+.kh-language-menu-options .cds--overflow-menu-options__btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+// Header actions collapse into the side nav on small screens.
+@include breakpoint-down('lg') {
+  .kh-header .kh-header__account,
+  .kh-header .kh-header__language { display: none; }
+}
+
+.kh-side-nav__extras {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-05;
+  padding: $spacing-05;
+  border-block-start: 1px solid $border-subtle;
+}
+
+// ---- Page layout ---------------------------------------------------------
+.kh-header-spacer { block-size: 3rem; }
+
+.kh-band {
+  padding-block: $spacing-10;
+  background: $background;
+
+  @include breakpoint(lg) { padding-block: $spacing-12; }
+}
+
+.kh-band--layer { background: $layer-01; }
+
+.kh-section-heading {
+  @include type-style('productive-heading-05');
+  margin-block-end: $spacing-07;
+}
+
+.kh-eyebrow {
+  @include type-style('label-01');
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.32px;
+  margin-block-end: $spacing-03;
+}
+
+.kh-body-long { @include type-style('body-02'); color: $text-secondary; }
+.kh-body-long:not(:last-child) { margin-block-end: $spacing-05; }
+
+.kh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-05;
+  margin-block-start: $spacing-07;
+}
+
+// ---- Hero ------------------------------------------------------------
+.kh-hero {
+  padding-block: $spacing-10 $spacing-11;
+  text-align: center;
+
+  @include breakpoint(lg) { padding-block: $spacing-12 $spacing-13; }
+
+  h1 {
+    @include type-style('fluid-display-02', true);
+    max-inline-size: 52rem;
+    margin-inline: auto;
+    margin-block-end: $spacing-06;
+  }
+
+  .kh-hero__lead {
+    @include type-style('fluid-heading-03', true);
+    color: $text-secondary;
+    max-inline-size: 40rem;
+    margin-inline: auto;
+  }
+
+  .kh-hero__lead + .kh-hero__price {
+    @include type-style('heading-compact-02');
+    margin-block-start: $spacing-06;
+  }
+
+  .kh-actions { justify-content: center; }
+}
+
+// Home hero: text on the left, the Dashboard on the right in three layered frames.
+.kh-hero--split {
+  overflow: hidden;
+  text-align: start;
+  padding-block: $spacing-09 $spacing-10;
+
+  @include breakpoint(lg) { padding-block: $spacing-11; }
+
+  h1 {
+    @include type-style('fluid-display-01', true);
+    max-inline-size: none;
+    margin-inline: 0;
+  }
+
+  // The gap sits on the lead's bottom margin: Vanilla's paragraph rules zero the price's top margin.
+  .kh-hero__lead { max-inline-size: 34rem; margin-inline: 0; margin-block-end: $spacing-09; }
+
+  // The price stands apart from the lead: its own line with an accent bar, room above and below.
+  .kh-hero__lead + .kh-hero__price {
+    @include type-style('productive-heading-04');
+    display: inline-block;
+    margin-block: 0 $spacing-07;
+    padding-inline-start: $spacing-05;
+    border-inline-start: 3px solid $border-interactive;
+    color: $text-primary;
+  }
+
+  .kh-actions { justify-content: flex-start; }
+
+  .kh-hero__copy { align-self: center; }
+
+  .kh-hero__shots {
+    position: relative;
+    margin-block-start: $spacing-09;
+    aspect-ratio: 1600 / 1100;
+
+    @include breakpoint(lg) { margin-block-start: 0; }
+  }
+
+  .kh-hero__shot {
+    position: absolute;
+    display: block;
+    block-size: auto;
+    border-radius: 0.75rem;
+    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 10%);
+    background: #161616;
+  }
+
+  .kh-hero__shot--overview { inset-inline-start: 0; inset-block-start: 14%; inline-size: 82%; z-index: 3; }
+  .kh-hero__shot--terminal { inset-inline-end: 0; inset-block-end: 0; inline-size: 56%; z-index: 4; }
+  .kh-hero__shot--instance { inset-inline-end: 2%; inset-block-start: 0; inline-size: 56%; z-index: 2; opacity: 0.9; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kh-hero__shot { animation: kh-hero-rise 600ms cubic-bezier(0, 0, 0.3, 1) both; }
+    .kh-hero__shot--instance { animation-delay: 0ms; }
+    .kh-hero__shot--overview { animation-delay: 120ms; }
+    .kh-hero__shot--terminal { animation-delay: 240ms; }
+  }
+}
+
+@keyframes kh-hero-rise {
+  from { opacity: 0; transform: translateY(1rem); }
+}
+
+// ---- Inner page header and long-form text -----------------------------------------------------
+.kh-page-hero {
+  padding-block: $spacing-10 $spacing-07;
+  background: $background;
+
+  @include breakpoint(lg) { padding-block: $spacing-11 $spacing-08; }
+
+  h1 { @include type-style('fluid-display-01', true); margin-block-end: $spacing-05; }
+
+  .kh-page-hero__lead {
+    @include type-style('fluid-heading-03', true);
+    color: $text-secondary;
+    max-inline-size: 40rem;
+  }
+
+  .kh-actions { margin-block-start: $spacing-06; }
+}
+
+.kh-prose {
+  max-inline-size: 44rem;
+
+  > * + * { margin-block-start: $spacing-05; }
+
+  h2 { @include type-style('heading-04'); margin-block-start: $spacing-08; }
+  h3 { @include type-style('heading-03'); margin-block-start: $spacing-07; }
+  p, li { @include type-style('body-02'); color: $text-secondary; }
+  p strong, li strong { color: $text-primary; font-weight: 600; }
+  ul { list-style: disc; padding-inline-start: $spacing-06; display: grid; gap: $spacing-03; }
+  ol { list-style: decimal; padding-inline-start: $spacing-06; display: grid; gap: $spacing-03; }
+
+  a, a:visited { color: $link-primary; text-decoration: none; }
+  a:hover { color: $link-primary-hover; text-decoration: underline; }
+
+  .kh-prose__meta { @include type-style('label-01'); color: $text-helper; }
+}
+
+// Cards laid out on an even grid with real gaps.
+.kh-card-grid {
+  display: grid;
+  gap: $spacing-05;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.kh-card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+  block-size: 100%;
+
+  h3 { @include type-style('heading-03'); }
+  p, li { @include type-style('body-01'); color: $text-secondary; }
+  ul { display: grid; gap: $spacing-02; }
+  a { color: $link-primary; }
+}
+
+.kh-card--recommended { box-shadow: inset 0 0 0 2px $border-interactive; }
+
+.kh-card__list li {
+  padding-block: $spacing-03;
+  border-block-end: 1px solid $border-subtle;
+}
+
+.kh-card__facts { display: grid; gap: $spacing-03; margin: 0; }
+.kh-card__facts div { display: flex; justify-content: space-between; gap: $spacing-04; }
+.kh-card__facts dt { @include type-style('label-01'); color: $text-secondary; }
+.kh-card__facts dd { @include type-style('body-compact-01'); margin: 0; text-align: end; }
+
+// ---- Tiles ------------------------------------------------------------
+.kh-tile-grid {
+  display: grid;
+  gap: $spacing-05;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.kh-feature {
+  block-size: 100%;
+
+  svg { margin-block-end: $spacing-07; fill: $icon-primary; }
+  h3 { @include type-style('heading-compact-02'); margin-block-end: $spacing-03; }
+  p { @include type-style('body-01'); color: $text-secondary; }
+}
+
+.kh-plan {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  gap: $spacing-05;
+
+  .kh-plan__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $spacing-03;
+  }
+
+  h3 { @include type-style('heading-03'); }
+
+  .kh-plan__price { @include type-style('heading-05'); }
+  .kh-plan__price span { @include type-style('body-01'); color: $text-secondary; }
+
+  .kh-plan__specs li {
+    @include type-style('body-01');
+    padding-block: $spacing-03;
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .cds--btn { margin-block-start: auto; max-inline-size: none; inline-size: 100%; }
+}
+
+.kh-split-tile {
+  block-size: 100%;
+
+  h3 { @include type-style('heading-03'); margin-block-end: $spacing-05; }
+  p { color: $text-secondary; }
+}
+
+.kh-notice { margin-block-start: $spacing-07; max-inline-size: none; }
+
+.kh-table { margin-block-end: $spacing-06; }
+.kh-table + .cds--link { margin-block-start: $spacing-02; }
+
+// ---- Call to action band --------------------------------------------------
+.kh-cta {
+  h2 { @include type-style('fluid-heading-05', true); margin-block-end: $spacing-05; }
+  p { @include type-style('body-02'); color: $text-secondary; }
+}
+
+// ---- Footer (mirrors kmerhosting.com) -----------------------------------
+// Same rules as the website footer (KmerHosting/website: globals.scss, footer-alignment.scss,
+// motion-effects.scss, dash-look.scss and dash-density.scss), under kh-footer class names.
+.kh-footer {
+  overflow: hidden;
+  padding-block-start: $spacing-10;
+  background: $background;
+  border-block-start: 1px solid var(--cds-border-subtle-01);
+  // Inherited type as on the website (.kh-carbon would set a taller line and another family,
+  // which the wordmark would pick up).
+  font-family: var(--kh-font);
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: normal;
+
+  // The website drops Carbon's letter spacing everywhere except on the large wordmark.
+  :not(.kh-footer__mark) { letter-spacing: 0 !important; }
+
+  .kh-footer__groups { padding-block-start: $spacing-10; }
+  .kh-footer__brand { display: flex; flex-direction: column; align-items: flex-start; gap: $spacing-07; }
+  .kh-footer__logo { display: inline-flex; }
+  .kh-footer__logo img { display: block; inline-size: 2.25rem; block-size: 2.25rem; margin: 0; object-fit: contain; }
+  .kh-footer__newsletter { inline-size: 100%; max-inline-size: 18rem; }
+  .kh-footer__newsletter-title { @include type-style('heading-compact-01'); margin-block-end: $spacing-03; }
+  .kh-footer__newsletter-copy { @include type-style('body-compact-01'); color: $text-secondary; margin-block-end: $spacing-05; }
+  .kh-footer__form { display: grid; gap: $spacing-03; margin: 0; }
+  .kh-footer__form .cds--btn { inline-size: 100%; max-inline-size: none; margin: 0; }
+  // The page colour inside the outline, as on the website, not the grey field of the panel.
+  .kh-footer__form .cds--text-input { background-color: $background !important; }
+  .kh-footer__form .cds--text-input:focus {
+    border-color: transparent !important;
+    box-shadow: none;
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+  // Vanilla draws a grey border around hovered buttons and its own outline around focused ones.
+  .kh-footer__form .cds--btn:is(:hover, :active) { border-color: transparent; }
+  .kh-footer__form .cds--btn:focus-visible { border-color: $focus; outline: none; }
+
+  .kh-footer__brand-meta { display: grid; gap: $spacing-04; margin-block-start: $spacing-07; }
+  .kh-footer__socials { display: flex; flex-wrap: wrap; gap: $spacing-02; }
+
+  .kh-footer__socials a {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 999px;
+    background: $layer-01;
+    transition: background-color 160ms ease-out;
+    &, &:visited, &:hover, &:focus { color: $icon-primary; }
+    &:hover { background: $layer-hover-01; }
+    svg { fill: currentColor; }
+  }
+
+  .kh-footer__copyright { @include type-style('label-01'); color: $text-secondary; }
+
+  .kh-footer__columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: $spacing-09; }
+  .kh-footer__stack { display: flex; flex-direction: column; gap: $spacing-09; }
+  .kh-footer__heading { @include type-style('heading-compact-01'); font-size: 0.875rem; margin-block-end: $spacing-04; }
+  .kh-footer__group-mobile { display: none; }
+  // Vanilla paints hovered and open buttons light, which hides the section titles.
+  .cds--accordion__heading:is(button, [aria-expanded='true']) { background-color: transparent; }
+  .cds--accordion__heading:is(button, [aria-expanded='true']):hover { background-color: $layer-hover-01; }
+  .kh-footer__links li { font-size: 0.875rem; margin-block-end: $spacing-04; }
+
+  .kh-footer__links a {
+    @include type-style('body-compact-01');
+    display: inline-flex;
+    inline-size: fit-content;
+    transition: color 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+    &, &:visited { color: $text-secondary; text-decoration: none; }
+    &:hover, &:focus-visible { color: $link-primary; text-decoration: underline; }
+  }
+
+  .kh-footer__status-link { display: inline-flex; align-items: center; gap: $spacing-03; }
+
+  .kh-footer__status-dot {
+    flex: 0 0 auto;
+    inline-size: $spacing-03;
+    block-size: $spacing-03;
+    border-radius: 50%;
+    background: $support-success;
+    animation: kh-footer-status-pulse 1.6s cubic-bezier(0.2, 0, 0.38, 0.9) infinite;
+  }
+
+  // Large wordmark that moves a little slower than the page (--kh-footer-progress, ScrollEffects).
+  .kh-footer__mark {
+    margin-block-start: $spacing-07;
+    padding-inline: $spacing-05;
+    padding-block-end: clamp(1.5rem, 3vw, 3rem);
+    font-size: clamp(4rem, 15vw, 15rem);
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+    color: $layer-01;
+    transform: translateY(calc((1 - var(--kh-footer-progress, 1)) * 30%));
+    user-select: none;
+  }
+}
+
+@keyframes kh-footer-status-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-footer .kh-footer__status-dot { animation: none; }
+  .kh-footer .kh-footer__links a { transition: none; }
+  .kh-footer .kh-footer__mark { transform: none; }
+}
+
+// kmerhosting.com is drawn at 90 % from 672 px, these public pages at 100 %: scale the footer
+// alone so both look the same. The footer holds no floating menu or tooltip that zoom would move.
+// Viewport units are scaled too, so the wordmark divides them by the same factor.
+@media (min-width: 42rem) {
+  .kh-footer {
+    --kh-footer-zoom: 0.9;
+    zoom: var(--kh-footer-zoom);
+
+    .kh-footer__mark {
+      padding-block-end: clamp(1.5rem, calc(3vw / var(--kh-footer-zoom)), 3rem);
+      font-size: clamp(4rem, calc(15vw / var(--kh-footer-zoom)), 15rem);
+    }
+  }
+}
+
+// Vanilla enlarges the root font to 18 px on very wide screens: 90 % of 16 px is 80 % of that.
+@media (min-width: 1681px) {
+  .kh-footer { --kh-footer-zoom: 0.8; }
+}
+
+@include breakpoint-down('md') {
+  .kh-footer {
+    padding-block-start: $spacing-08;
+
+    .kh-footer__groups { padding-block-start: 0; }
+    .kh-footer__brand { padding-block: $spacing-08 $spacing-06; }
+    .kh-footer__logo img { inline-size: $spacing-12; }
+    .kh-footer__newsletter { max-inline-size: 100%; }
+    .kh-footer__columns, .kh-footer__stack { display: block; }
+    .kh-footer__group-desktop { display: none; }
+    .kh-footer__group-mobile { display: block; }
+    .kh-footer__group-mobile .cds--accordion__content { padding-inline: 0; }
+  }
+}
+
+.kh-header .kh-header__logo { display: flex; align-items: center; padding-inline: $spacing-05; img { block-size: 1.75rem; inline-size: auto; } }
+
+// ---- LXC dashboard ---------------------------------------------------------
+// Everything under .kd-root follows the light/dark theme picked in the header.
+.kd-root {
+  min-block-size: 100vh;
+  background: $background;
+  color: $text-primary;
+
+  a { text-decoration: none; }
+  code, .kd-code { @include font-family('mono'); @include type-style('code-02'); }
+  th, td { text-transform: none; letter-spacing: normal; vertical-align: middle; }
+}
+
+.kd-header {
+  .kd-logo {
+    display: flex;
+    align-items: center;
+    padding-inline: $spacing-05;
+    img { block-size: 1.75rem; inline-size: auto; max-inline-size: none; }
+    .kd-logo__mark { display: none; }
+  }
+  .kd-logo { flex: 0 0 auto; }
+
+  // Phones: the K cloud mark only, so the header actions fit.
+  @media (max-width: 41.98rem) {
+    .kd-logo { padding-inline: $spacing-03; }
+    .kd-logo .kd-logo__full { display: none; }
+    .kd-logo .kd-logo__mark { display: block; }
+  }
+
+  .kd-header-link,
+  .kd-header-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $spacing-03;
+    color: $icon-primary;
+    &:visited { color: $icon-primary; }
+    &:hover { background: $background-hover; }
+    svg { fill: $icon-primary; }
+  }
+
+  .kd-header-link {
+    inline-size: auto;
+    padding-inline: $spacing-05;
+    span { @include type-style('body-compact-01'); color: $text-primary; }
+  }
+}
+
+@include breakpoint-down('md') {
+  .kd-header .kd-header-link span { display: none; }
+}
+
+.kd-account-panel {
+  .kd-account-panel__identity {
+    display: grid;
+    gap: $spacing-02;
+    padding: $spacing-05;
+    border-block-end: 1px solid $border-subtle;
+    strong { @include type-style('heading-compact-01'); }
+    span { @include type-style('label-01'); color: $text-secondary; overflow-wrap: anywhere; }
+  }
+  .cds--switcher { padding-block-start: $spacing-03; }
+  .kd-account-panel__signout { display: inline-flex; align-items: center; gap: $spacing-03; }
+}
+
+.kd-sidenav {
+  .kd-sidenav__title {
+    @include type-style('label-01');
+    color: $text-secondary;
+    padding: $spacing-05 $spacing-05 $spacing-03;
+  }
+  .cds--side-nav__divider { margin-block-start: $spacing-03; }
+}
+
+.kd-main {
+  padding-block-start: 3rem;
+  // Desktop: room for the 3rem icon rail, or for the full 16rem sidebar while it is open (kept
+  // open, or opened by hovering the rail), like the main dashboard.
+  @include breakpoint(lg) {
+    padding-inline-start: 3rem;
+    transition: padding-inline-start 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+  }
+}
+
+@include breakpoint(lg) {
+  .kd-root:has(.kd-sidenav.cds--side-nav--expanded) .kd-main { padding-inline-start: 16rem; }
+}
+
+// Sidebar: the links scroll, and the keep-open / automatic switch stays at the bottom.
+.kd-sidenav.cds--side-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.kd-sidenav .cds--side-nav__items {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.kd-sidenav-footer {
+  flex: 0 0 auto;
+  margin-block-start: auto;
+}
+
+.kd-sidenav-pin.cds--btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  max-inline-size: none;
+  min-block-size: 3rem;
+  gap: $spacing-03;
+  padding: 0 $spacing-05;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: $text-secondary;
+  text-align: start;
+
+  &:hover,
+  &:focus-visible {
+    background: $layer-hover-01;
+    color: $text-primary;
+  }
+
+  &[aria-pressed='true'] { color: $icon-primary; }
+}
+
+.kd-sidenav-pin__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The collapsed rail shows icons only: no group titles and no switch label.
+.kd-sidenav.cds--side-nav--rail:not(.cds--side-nav--expanded) {
+  .kd-sidenav__title { visibility: hidden; }
+  .kd-sidenav-pin.cds--btn { justify-content: center; padding-inline: 0; }
+  .kd-sidenav-pin__label { display: none; }
+}
+
+.kd-content {
+  display: grid;
+  gap: $spacing-06;
+  max-inline-size: 99rem;
+  margin-inline: auto;
+  padding: $spacing-07 $spacing-05 $spacing-10;
+  @include breakpoint(md) { padding-inline: $spacing-07; }
+}
+
+// Page header
+.kd-page-header {
+  display: grid;
+  gap: $spacing-04;
+
+  h1 { @include type-style('fluid-heading-05', true); }
+  .kd-page-header__lead { @include type-style('body-02'); color: $text-secondary; margin-block-start: $spacing-03; }
+  .kd-page-header__lead > * + * { margin-block-start: $spacing-03; }
+
+  .kd-page-header__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $spacing-05;
+  }
+
+  .kd-page-header__actions { display: flex; flex-wrap: wrap; gap: $spacing-03; }
+}
+
+// Layout helpers
+.kd-kpis {
+  display: grid;
+  gap: $spacing-05;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.kd-split {
+  display: grid;
+  gap: $spacing-06;
+  align-items: start;
+  @include breakpoint(lg) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+
+.kd-split--stretch { align-items: stretch; }
+
+.kd-halves {
+  display: grid;
+  gap: $spacing-06;
+  align-items: start;
+  @include breakpoint(lg) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.kd-stack { display: grid; gap: $spacing-06; }
+
+// Panels
+.kd-panel {
+  display: grid;
+  gap: $spacing-05;
+  padding: $spacing-06;
+  background: $layer-01;
+  min-inline-size: 0;
+
+  .kd-panel__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $spacing-03 $spacing-05;
+  }
+
+  .kd-panel__title {
+    display: flex;
+    align-items: center;
+    gap: $spacing-03;
+    @include type-style('heading-03');
+    svg { fill: $icon-secondary; }
+  }
+
+  .kd-panel__description { @include type-style('body-01'); color: $text-secondary; margin-block-start: $spacing-02; }
+  .kd-panel__aside { display: flex; align-items: center; gap: $spacing-03; @include type-style('body-compact-01'); color: $text-secondary; }
+  p { @include type-style('body-01'); }
+  p + p { margin-block-start: $spacing-03; }
+}
+
+.kd-panel--danger { box-shadow: inset 3px 0 0 $support-error; }
+
+// KPIs
+.kd-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+  min-block-size: 9rem;
+  padding: $spacing-05;
+  background: $layer-01;
+
+  .kd-kpi__top { display: flex; justify-content: space-between; gap: $spacing-03; }
+  .kd-kpi__label { @include type-style('label-02'); color: $text-secondary; }
+  .kd-kpi__icon svg { fill: $icon-secondary; }
+  .kd-kpi__value { @include type-style('heading-05'); }
+  .kd-kpi__meta { margin-block-start: auto; @include type-style('label-01'); color: $text-secondary; }
+}
+
+// Tables
+.kd-table {
+  min-inline-size: 0;
+  overflow-x: auto;
+  background: transparent;
+  .cds--data-table { min-inline-size: 36rem; }
+  .kd-align-end { text-align: end; }
+  .kd-align-end .cds--table-header-label { text-align: end; }
+  .kd-empty { color: $text-secondary; padding-block: $spacing-06; }
+  code { white-space: nowrap; }
+  table { table-layout: auto; }
+  th, td { overflow: visible; text-overflow: clip; white-space: normal; }
+  .cds--table-header-label { white-space: nowrap; }
+  .cds--link { white-space: nowrap; }
+  .cds--data-table th, .cds--data-table td { padding-block: $spacing-03; }
+  .cds--data-table thead th { padding-block: 0; block-size: 3rem; }
+}
+
+.kd-tag { margin: 0; text-transform: capitalize; }
+.kd-positive { color: $support-success; }
+.kd-muted { color: $text-secondary; @include type-style('label-01'); }
+
+// Lists of label/value pairs
+.kd-dl {
+  display: grid;
+  > div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr);
+    gap: $spacing-05;
+    padding-block: $spacing-04;
+    border-block-end: 1px solid $border-subtle;
+  }
+  > div:last-child { border-block-end: 0; }
+  dt { @include type-style('label-02'); color: $text-secondary; }
+  dd { @include type-style('body-compact-01'); overflow-wrap: anywhere; }
+}
+
+// Rows of label + control (subscription actions, domain rows)
+.kd-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-05;
+  padding-block: $spacing-05;
+  border-block-start: 1px solid $border-subtle;
+
+  > div:first-child { flex: 1 1 18rem; display: grid; gap: $spacing-02; }
+  h3 { @include type-style('heading-compact-02'); }
+  p { color: $text-secondary; }
+}
+
+.kd-action-row__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $spacing-03;
+  .cds--select, .cds--form-item { min-inline-size: 16rem; }
+}
+
+.kd-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $spacing-05;
+  > .cds--form-item, > .cds--text-input-wrapper { flex: 1 1 14rem; }
+}
+
+// A field with helper text is taller than its input, so align the button with
+// the input itself: skip the label (1rem line + $spacing-03 margin).
+.kd-form-row--helper {
+  align-items: flex-start;
+  > .cds--btn { margin-block-start: calc(1rem + #{$spacing-03}); }
+}
+
+.kd-code-block {
+  display: block;
+  padding: $spacing-05;
+  background: $layer-02;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.kd-toolbar { display: flex; flex-wrap: wrap; gap: $spacing-03; }
+
+.kd-list {
+  > li {
+    display: grid;
+    gap: $spacing-02;
+    padding-block: $spacing-04;
+    border-block-end: 1px solid $border-subtle;
+  }
+  > li:last-child { border-block-end: 0; }
+  .kd-list__row { display: flex; justify-content: space-between; gap: $spacing-05; }
+}
+
+.kd-chart {
+  block-size: 18rem;
+  .recharts-cartesian-axis-tick-value { fill: $text-secondary; font-size: 0.75rem; }
+  .recharts-cartesian-grid line { stroke: $border-subtle; }
+  .recharts-default-tooltip { background: $layer-02 !important; border-color: $border-subtle !important; color: $text-primary; }
+  // The Solid port draws the charts itself (components/dashboard/LineChart.tsx), same look.
+  .kd-linechart { position: relative; inline-size: 100%; block-size: 100%; }
+  .kd-linechart__tick { fill: $text-secondary; font-size: 0.75rem; }
+  .kd-linechart__grid { stroke: $border-subtle; stroke-dasharray: 3 3; }
+  .kd-linechart__cursor { stroke: $border-strong; }
+  .kd-linechart__tooltip {
+    position: absolute; inset-block-start: 0; pointer-events: none; min-inline-size: 9rem;
+    padding: 10px; background: $layer-02; border: 1px solid $border-subtle; color: $text-primary;
+    font-size: 0.875rem; white-space: nowrap;
+    p { margin: 0; line-height: 1.5; }
+  }
+}
+
+.kd-chart-empty { display: grid; place-items: center; block-size: 100%; color: $text-secondary; }
+
+.kd-tabs-panel.cds--tab-content { padding: $spacing-06 0 0; display: grid; gap: $spacing-06; }
+.kd-tabs-panel.cds--tab-content[hidden] { display: none; }
+
+.kd-toasts {
+  position: fixed;
+  inset-block-start: calc(3rem + #{$spacing-05});
+  inset-inline-end: $spacing-05;
+  z-index: 9000;
+  display: grid;
+  gap: $spacing-03;
+  max-inline-size: calc(100vw - #{$spacing-07});
+}
+
+.kd-terminal {
+  block-size: calc(100vh - 16rem);
+  min-block-size: 20rem;
+  padding: $spacing-03 $spacing-02 $spacing-02 $spacing-04;
+  border: 1px solid $border-subtle-01;
+  border-radius: var(--kh-radius-lg);
+  overflow: hidden;
+}
+// The page blocks rise in with an animation, which makes each one its own stacking layer: without
+// this the terminal frame paints over the toolbar's tooltips. The margin is the gap above the frame.
+.kd-terminal-page > .kd-page-header { position: relative; z-index: 2; margin-block-end: $spacing-03; }
+.kd-terminal-title { display: inline-flex; flex-wrap: wrap; align-items: center; gap: $spacing-04; }
+.kd-terminal-page--full {
+  position: fixed;
+  inset: 0;
+  z-index: 8500;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: $spacing-05;
+  background: $background;
+
+  .kd-terminal { flex: 1; block-size: auto; }
+}
+.kd-terminal-paste-lines { margin-block-start: $spacing-04; font-weight: 600; }
+.kd-terminal-paste-preview {
+  max-block-size: 16rem;
+  margin-block-start: $spacing-04;
+  padding: $spacing-04;
+  overflow: auto;
+  border-radius: var(--kh-radius);
+  background: $layer-02;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.kd-modal-fields { display: grid; gap: $spacing-05; margin-block-start: $spacing-05; }
+
+.kd-filter { overflow-x: auto; padding: 2px; .cds--content-switcher { min-inline-size: 44rem; } }
+.kd-cell-stack { display: grid; gap: $spacing-02; }
+.kd-muted-body { color: $text-secondary; }
+.kd-terminal .yts-terminal { block-size: 100%; }
+.kd-instance-meta { display: flex; flex-wrap: wrap; align-items: center; gap: $spacing-03; }
+.kd-row-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: $spacing-02; }
+.kd-error-text { @include type-style('label-01'); color: $text-error; }
+.kd-snippet { max-inline-size: none; }
+.kd-action-row--first { border-block-start: 0; padding-block-start: 0; }
+.kd-modal-note { margin-block-start: $spacing-05; }
+.kd-tabs { max-inline-size: 100%; }
+.kd-root .cds--inline-notification, .kd-root .cds--actionable-notification { max-inline-size: none; }
+.kd-table-skeleton { background: transparent; }
+.kd-panel[aria-busy="true"] { gap: $spacing-05; }
+// The scoped reset above clears paragraph margins; skeleton lines need theirs back.
+.kh-carbon .cds--skeleton__text { margin-block-end: $spacing-03; }
+.kh-carbon .kd-kpi .cds--skeleton__text,
+.kh-carbon .kd-page-header .cds--skeleton__text { margin-block-end: 0; }
+
+// Account button: initials on a brand-blue circle, readable in light and dark themes.
+.kd-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: $background-brand;
+  color: $text-on-color;
+  @include type-style('label-02');
+  font-weight: 600;
+}
+
+// Header buttons: Vanilla's global button styles paint them light gray when pressed or
+// open, which hid the white menu/close icon in dark mode. Use Carbon's theme tokens.
+.kd-header,
+.kh-header {
+  .cds--header__menu-trigger,
+  .cds--header__action {
+    margin: 0;
+    border: 0;
+    background-color: transparent;
+  }
+
+  .cds--header__menu-trigger:hover,
+  .cds--header__action:hover {
+    background-color: $background-hover;
+  }
+
+  .cds--header__menu-trigger.cds--header__action--active,
+  .cds--header__action.cds--header__action--active {
+    background-color: $background-selected;
+  }
+
+  .cds--header__menu-trigger svg { fill: $icon-primary; }
+}
+
+// Vertical stack with even spacing (paragraph, notice, link…).
+.kh-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-07;
+
+  > * { margin: 0 !important; }
+  .cds--inline-notification { max-inline-size: none; inline-size: 100%; }
+}
+
+// ---- Borderless shell ----------------------------------------------------------
+// No line under the header (public site and dashboard).
+.kh-header.cds--header,
+.kd-header.cds--header { border-block-end: 0; }
+
+// Dashboard sidebar: no edge line, and space between the header logo and the first item.
+.kd-sidenav.cds--side-nav,
+.kd-sidenav .cds--side-nav__navigation { border-inline-end: 0; }
+.kd-sidenav .cds--side-nav__items { padding-block-start: $spacing-06; }
+
+// Scrollbars stay hidden until the pointer is over the scrollable area
+// (same as the main dashboard).
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+*:hover { scrollbar-color: $border-strong transparent; }
+::-webkit-scrollbar { inline-size: 8px; block-size: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; }
+*:hover::-webkit-scrollbar-thumb { background: $border-strong; }
+
+// Section pages show only their actions, aligned right.
+.kd-page-header--compact {
+  display: flex;
+  justify-content: flex-end;
+
+  &:not(:has(.kd-page-header__actions)) { display: none; }
+}
+
+
+// ---- Brand header and sidebar ------------------------------------------------------
+// The dashboard header and sidebar sit on the KmerHosting primary blue in both light
+// and dark mode (same as the main dashboard). A Carbon theme map recolours text, icons,
+// hover, the current item and focus. The account panel and the page keep the normal theme.
+@function kh-brand-theme() {
+  @return map.merge(themes.$g100, (
+    background: brand.$brand,
+    background-hover: brand.$brand-hover,
+    background-active: brand.$brand-active,
+    background-selected: brand.$brand-hover,
+    background-selected-hover: brand.$brand-active,
+    background-brand: colors.$white,
+    layer: brand.$brand-hover,
+    layer-01: brand.$brand-hover,
+    layer-hover: brand.$brand-hover,
+    layer-hover-01: brand.$brand-hover,
+    layer-active-01: brand.$brand-active,
+    layer-selected: brand.$brand-active,
+    layer-selected-01: brand.$brand-active,
+    layer-selected-hover-01: brand.$brand-active,
+    layer-accent-01: brand.$brand-hover,
+    text-primary: colors.$white,
+    text-secondary: colors.$blue-10,
+    text-helper: colors.$blue-20,
+    text-on-color: brand.$brand,
+    icon-primary: colors.$white,
+    icon-secondary: colors.$blue-10,
+    link-primary: colors.$white,
+    link-primary-hover: colors.$blue-10,
+    border-subtle: colors.$blue-50,
+    border-subtle-00: colors.$blue-50,
+    border-subtle-01: colors.$blue-50,
+    border-strong-01: colors.$blue-30,
+    border-interactive: colors.$white,
+    focus: colors.$white,
+    focus-inset: brand.$brand,
+  ));
+}
+
+.kd-root {
+  .kd-sidenav.cds--side-nav,
+  .kd-sidenav .cds--side-nav__navigation {
+    @include theme(kh-brand-theme());
+    color-scheme: dark;
+  }
+
+  .kd-sidenav.cds--side-nav,
+  .kd-sidenav .cds--side-nav__navigation { background-color: $background; }
+
+  .kd-header .cds--header__menu-trigger { background-color: transparent; }
+
+  // The header is uniform: page colour from edge to edge, the logo right after the menu button.
+  @include breakpoint(lg) {
+    // The wide sidebar starts under the header with a rounded top corner.
+    .kd-sidenav.cds--side-nav,
+    .kd-sidenav .cds--side-nav__navigation { border-start-end-radius: 1rem; }
+  }
+}
+
+// The account menu opens from the blue header but keeps the page theme.
+.cds--white .kd-account-panel { @include theme(themes.$white); @include theme(brand.$light); color-scheme: light; }
+.cds--g100 .kd-account-panel { @include theme(themes.$g100); @include theme(brand.$dark); color-scheme: dark; }
+
+// ---- Smooth motion ---------------------------------------------------------------
+// Smooth in-page scrolling, page blocks that rise in one after another when a page
+// opens, and softer hovers. Off for people who ask for reduced motion.
+html { scroll-behavior: smooth; }
+
+.kd-content > *,
+.kd-content > * > * {
+  animation: kd-rise 240ms cubic-bezier(0, 0, 0.3, 1) both;
+}
+@for $i from 2 through 8 {
+  .kd-content > * > :nth-child(#{$i}) { animation-delay: #{($i - 1) * 45}ms; }
+}
+@keyframes kd-rise {
+  from { opacity: 0; transform: translateY($spacing-05); }
+  to { opacity: 1; transform: none; }
+}
+
+.kd-panel,
+.kd-kpi,
+.kd-root .cds--side-nav__link,
+.kd-root .cds--header__action {
+  transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), color 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .kd-content > *,
+  .kd-content > * > * { animation: none; }
+}
+
+// ---- Auth hand-off pages (login, password recovery) ---------------------------------------
+// Same split screen as the KmerHosting Dashboard auth pages: an animated blue brand side and
+// a centred card. Motion stops for reduced-motion users.
+.kh-auth {
+  display: grid;
+  min-block-size: 100dvh;
+  background: $background;
+  color: $text-primary;
+
+  @include breakpoint(lg) { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+}
+
+.kh-auth__brand {
+  position: relative;
+  isolation: isolate;
+  display: none;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $spacing-07;
+  padding: $spacing-09 clamp(2rem, 5vw, 5rem);
+  color: $text-on-color;
+  background:
+    radial-gradient(60% 50% at 15% 10%, color-mix(in srgb, #{$background-brand} 55%, white) 0%, transparent 70%),
+    radial-gradient(55% 45% at 90% 90%, color-mix(in srgb, #{$background-brand} 60%, black) 0%, transparent 75%),
+    $background-brand;
+
+  @include breakpoint(lg) { display: flex; }
+
+  &::before,
+  &::after {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    content: '';
+    filter: blur(60px);
+    opacity: 0.55;
+    animation: kh-auth-drift 18s ease-in-out infinite alternate;
+  }
+
+  &::before {
+    inset-block-start: -10%;
+    inset-inline-end: -15%;
+    inline-size: 26rem;
+    block-size: 26rem;
+    background: color-mix(in srgb, #{$background-brand} 40%, white);
+  }
+
+  &::after {
+    inset-block-end: -20%;
+    inset-inline-start: -10%;
+    inline-size: 30rem;
+    block-size: 30rem;
+    background: color-mix(in srgb, #{$background-brand} 55%, black);
+    animation-duration: 24s;
+    animation-direction: alternate-reverse;
+  }
+}
+
+.kh-auth__logo { inline-size: 2.75rem; block-size: 2.75rem; }
+
+.kh-auth__brand-copy { margin-block-start: auto; }
+
+.kh-auth__eyebrow {
+  @include type-style('label-02');
+  margin: 0 0 $spacing-04 !important;
+  opacity: 0.85;
+}
+
+.kh-auth__headline {
+  @include type-style('fluid-display-01', true);
+  margin: 0 !important;
+  letter-spacing: -0.02em;
+}
+
+.kh-auth__benefits {
+  display: grid;
+  gap: $spacing-04;
+  margin: 0 0 auto !important;
+  padding: 0;
+  list-style: none;
+
+  li {
+    @include type-style('body-compact-02');
+    display: flex;
+    align-items: center;
+    gap: $spacing-04;
+    margin: 0;
+  }
+
+  svg {
+    flex: none;
+    box-sizing: content-box;
+    padding: $spacing-02;
+    border-radius: 50%;
+    background: color-mix(in srgb, #{$text-on-color} 18%, transparent);
+    fill: currentColor;
+  }
+}
+
+.kh-auth__main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-09 $spacing-06;
+}
+
+.kh-auth__card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-05;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+
+  > * { margin: 0 !important; animation: kh-auth-rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+  @for $i from 1 through 7 {
+    > :nth-child(#{$i}) { animation-delay: #{60 + $i * 55}ms; }
+  }
+
+  h1 {
+    @include type-style('fluid-heading-05', true);
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+}
+
+.kh-auth__mobile-logo img { inline-size: 2.5rem; block-size: 2.5rem; }
+
+@include breakpoint(lg) { .kh-auth__mobile-logo { display: none; } }
+
+.kh-auth__lead {
+  @include type-style('body-02');
+  color: $text-secondary;
+}
+
+.kh-auth__action.cds--btn {
+  inline-size: 100%;
+  max-inline-size: none;
+  border-radius: 0.75rem;
+  transition: background-color 160ms ease, transform 160ms ease;
+
+  &:active { transform: scale(0.985); }
+}
+
+.kh-auth__foot {
+  @include type-style('body-compact-01');
+  display: flex;
+  justify-content: space-between;
+  padding-block-start: $spacing-05 !important;
+  border-block-start: 1px solid $border-subtle;
+
+  a { color: $link-primary; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+}
+
+@keyframes kh-auth-rise {
+  from { opacity: 0; transform: translateY($spacing-05); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes kh-auth-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-3rem, 2.5rem, 0) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-auth__brand::before,
+  .kh-auth__brand::after,
+  .kh-auth__card > * { animation: none; }
+}
+
+// ---- Public site motion (same as kmerhosting.com) -----------------------------------------
+// Header: flush at the top, translucent blur once scrolled, hides on scroll down and comes
+// back on scroll up; thin reading-progress line; content below the fold rises in; language
+// rails with strength tooltips; footer content settles in while a large wordmark rises.
+.kh-header.cds--header {
+  border-block-end-color: transparent;
+  transition: transform 240ms cubic-bezier(0.4, 0.14, 0.3, 1), background-color 150ms ease, border-color 150ms ease;
+}
+
+html.kh-scrolled .kh-header.cds--header {
+  background-color: color-mix(in srgb, #{$background} 80%, transparent);
+  border-block-end: 1px solid $border-subtle;
+}
+
+// The blur sits on a layer behind the header content, so dropdowns opened from the header can blur
+// the page themselves.
+.kh-header.cds--header::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+}
+
+html.kh-scrolled .kh-header.cds--header::before {
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+
+html.kh-nav-hidden .kh-header.cds--header { transform: translateY(-100%); }
+
+// The wheel glide drives scrolling itself, so the CSS smoothing must not fight it.
+html.kh-lerp { scroll-behavior: auto; }
+
+.kh-scroll-progress {
+  position: fixed;
+  z-index: 8001;
+  // --kh-promo-offset is the height of the promotional banner (0 when it is hidden).
+  inset-block-start: calc(3rem + var(--kh-promo-offset, 0px));
+  inset-inline: 0;
+  block-size: 2px;
+  background: $interactive;
+  pointer-events: none;
+  transform: scaleX(var(--kh-scroll-progress, 0));
+  transform-origin: left;
+  transition: inset-block-start 240ms cubic-bezier(0.4, 0.14, 0.3, 1);
+}
+
+html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offset, 0px); }
+
+.kh-reveal {
+  opacity: 0;
+  transform: translateY($spacing-07);
+  transition:
+    opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--kh-reveal-delay, 0ms),
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--kh-reveal-delay, 0ms);
+}
+
+.kh-reveal.kh-revealed { opacity: 1; transform: none; }
+
+.stack-rails {
+  overflow: hidden;
+  background: $background;
+  border-block: 1px solid $border-subtle;
+}
+
+.stack-rails__rail { overflow: hidden; }
+.stack-rails__rail + .stack-rails__rail { border-block-start: 1px solid $border-subtle; }
+
+.stack-rails__track {
+  display: flex;
+  inline-size: max-content;
+  margin: 0 !important;
+  padding: 0;
+  list-style: none;
+  will-change: transform;
+}
+
+.stack-rails__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-04;
+  min-inline-size: clamp(8.5rem, 12vw, 11rem);
+  margin: 0 !important;
+  padding: $spacing-07 $spacing-05;
+  border-inline-end: 1px solid $border-subtle;
+  cursor: default;
+  outline-offset: -2px;
+}
+
+.stack-rails__name {
+  @include type-style('body-compact-01');
+  color: $text-secondary;
+  transition: color 110ms ease;
+}
+
+.stack-rails__item:hover .stack-rails__name { color: $text-primary; }
+
+.stack-rails__tile {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-radius: 1.25rem;
+  background: $layer-01;
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 110ms ease;
+}
+
+.stack-rails__rail:nth-child(2) .stack-rails__tile { border-radius: 50%; }
+
+.stack-rails__item:hover .stack-rails__tile {
+  background: $layer-hover-01;
+}
+
+.stack-rails__logo { display: block; inline-size: 2.5rem; block-size: 2.5rem; object-fit: contain; }
+
+.cds--g90 .stack-rails__logo--mono,
+.cds--g100 .stack-rails__logo--mono,
+[data-theme='dark'] .stack-rails__logo--mono { filter: invert(1); }
+
+.stack-rails__tip {
+  position: fixed;
+  z-index: 9000;
+  display: grid;
+  gap: $spacing-02;
+  max-inline-size: 16rem;
+  padding: $spacing-04 $spacing-05;
+  border-radius: 0.625rem;
+  background: var(--cds-background-inverse, #{$background-inverse});
+  color: var(--cds-text-inverse, #{$text-inverse});
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - #{$spacing-03}));
+  animation: kh-tip-in 110ms ease both;
+
+  strong { @include type-style('heading-compact-01'); }
+  span { @include type-style('body-compact-01'); }
+}
+
+@keyframes kh-tip-in {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-header.cds--header,
+  .kh-scroll-progress,
+  .stack-rails__tile { transition: none; }
+  html.kh-nav-hidden .kh-header.cds--header { transform: none; }
+  .stack-rails__track { flex-wrap: wrap; justify-content: center; inline-size: auto; }
+  .stack-rails__tip { animation: none; }
+}
+
+// The account dropdown uses the header's own colour (white in light mode, dark in dark mode).
+.kd-account-panel.cds--header-panel {
+  background-color: $background;
+  border-inline-start: 1px solid $border-subtle;
+  border-block-end: 1px solid $border-subtle;
+}
+
+
+// Detail page titles (e.g. an instance name) stay modest instead of a large display size.
+.kd-page-header:not(.kd-page-header--compact) h1 {
+  @include type-style('heading-04');
+  overflow-wrap: anywhere;
+}
+
+.kh-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $spacing-03;
+}
+
+.kh-plan-grid {
+  display: grid;
+  gap: $spacing-05;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.kh-card-grid--wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+
+.kh-plan-grid .kh-plan { gap: $spacing-04; }
+
+// Short notice card inside long-form text.
+.kh-prose .kh-note { border-inline-start: 3px solid $border-interactive; }
+.kh-prose .kh-note p { color: $text-primary; }
+
+// ---- Header navigation hover (same as kmerhosting.com) --------------------------------------
+// No grey block: a thin line grows under the label on hover and for the current page.
+.kh-header .cds--header__menu-bar > li > a.cds--header__menu-item {
+  position: relative;
+  background-color: transparent;
+  color: $text-secondary;
+  transition: color 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+
+  &::before {
+    position: absolute;
+    inset-inline: $spacing-05;
+    inset-block-end: $spacing-03;
+    block-size: 2px;
+    background: $interactive;
+    content: '';
+    opacity: 0;
+    transition: opacity 110ms ease;
+  }
+
+  &:hover,
+  &:focus,
+  &[aria-current='page'] {
+    background-color: transparent;
+    color: $text-primary;
+  }
+
+  &:hover::before,
+  &:focus-visible::before,
+  &[aria-current='page']::before { opacity: 1; }
+
+  // Carbon's own line under the current item: keep only ours.
+  &::after { display: none; }
+}
+
+[dir='rtl'] .kh-header .cds--header__menu-bar > li > a.cds--header__menu-item::before { transform-origin: right; }
+
+// ---- Profile menu (same as kmerhosting.com) -------------------------------------------------
+.kh-profile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  block-size: 100%;
+}
+
+.kh-profile__button {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin-inline: $spacing-03;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  // Brand blue like the dashboard avatar: white on the dark header's light link blue was 2.3:1.
+  background: $background-brand;
+  color: $text-on-color;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover { background: button.$button-primary-hover; }
+  &:focus-visible { outline: 2px solid $focus; outline-offset: 2px; }
+}
+
+.kh-profile__panel {
+  position: absolute;
+  z-index: 10000;
+  inset-block-start: calc(100% + #{$spacing-03});
+  inset-inline-end: 0;
+  display: grid;
+  inline-size: min(18rem, calc(100vw - #{$spacing-08}));
+  padding-block: $spacing-03;
+  border: 1px solid $border-subtle;
+  border-radius: 0.75rem;
+  background: $layer-01;
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 18%);
+  color: $text-primary;
+  text-align: start;
+
+  button {
+    @include type-style('body-compact-01');
+    padding: $spacing-04 $spacing-05;
+    border: 0;
+    background: transparent;
+    color: $text-primary;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible { background: $layer-hover-01; }
+    &:focus-visible { outline: 2px solid $focus; outline-offset: -2px; }
+  }
+}
+
+.kh-profile__identity {
+  display: grid;
+  gap: $spacing-02;
+  margin-block-end: $spacing-03;
+  padding: $spacing-04 $spacing-05 $spacing-05;
+  border-block-end: 1px solid $border-subtle;
+
+  span {
+    @include type-style('helper-text-01');
+    color: $text-secondary;
+    overflow-wrap: anywhere;
+  }
+}
+
+.kh-profile__signout {
+  margin-block-start: $spacing-03;
+  border-block-start: 1px solid $border-subtle !important;
+}
+
+// In the mobile side nav the panel opens in the flow instead of floating over the page.
+.kh-side-nav__extras .kh-profile__panel {
+  position: static;
+  margin-block-start: $spacing-03;
+  inline-size: 100%;
+}
+
+// ---- Dropdown panels (profile menu, account panel) -------------------------------------------
+// See-through and borderless: the page shows blurred behind the panel, a soft shadow marks its edge.
+.kh-profile__panel,
+.kd-account-panel.cds--header-panel {
+  border: 0;
+  background: color-mix(in srgb, #{$layer-01} 72%, transparent);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%);
+  -webkit-backdrop-filter: blur(1.25rem) saturate(1.5);
+  backdrop-filter: blur(1.25rem) saturate(1.5);
+}
+.kd-account-panel.cds--header-panel { background: color-mix(in srgb, #{$background} 72%, transparent); }
+
+// ---- Sign-in hand-off: product showcase on a dark gray panel (same as the Dashboard) -----------
+.kh-auth__brand {
+  justify-content: space-between;
+  background: colors.$gray-100;
+  color: colors.$white;
+
+  &::before,
+  &::after { display: none; }
+}
+.kh-auth__logo,
+.kh-auth__copyright { position: relative; z-index: 2; }
+.kh-auth__copyright { margin: 0; color: colors.$gray-30; font-size: 0.75rem; }
+
+.auth-showcase {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, colors.$gray-100 0%, transparent 18%, transparent 72%, colors.$gray-100 100%),
+      linear-gradient(90deg, colors.$gray-100 0%, transparent 12%, transparent 88%, colors.$gray-100 100%);
+    content: '';
+  }
+}
+.auth-showcase__slide { position: absolute; inset: 0; margin: 0; opacity: 0; animation: kh-showcase-fade 21s linear infinite; }
+.auth-showcase__slide--2 { animation-delay: 7s; }
+.auth-showcase__slide--3 { animation-delay: 14s; }
+.auth-showcase__plane {
+  position: absolute;
+  inset-block-start: 14%;
+  inset-inline-start: -8%;
+  inline-size: 118%;
+  transform: rotate(-9deg) skewX(-6deg);
+  animation: kh-showcase-pan 21s linear infinite;
+  animation-delay: inherit;
+}
+.auth-showcase__main,
+.auth-showcase__detail {
+  display: block;
+  block-size: auto;
+  border-radius: 0.75rem;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 45%);
+  user-select: none;
+}
+.auth-showcase__main { inline-size: 100%; }
+.auth-showcase__detail { inline-size: 46%; margin-block-start: -6%; margin-inline-start: 46%; outline: 1px solid rgb(255 255 255 / 8%); }
+.auth-showcase__caption {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 5.5rem;
+  inset-inline-start: clamp(2rem, 5vw, 5rem);
+  color: colors.$gray-30;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@keyframes kh-showcase-fade { 0% { opacity: 0; } 4% { opacity: 1; } 33% { opacity: 1; } 38% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes kh-showcase-pan {
+  0% { transform: rotate(-9deg) skewX(-6deg) translate3d(-8%, -5%, 0) scale(1); }
+  38% { transform: rotate(-9deg) skewX(-6deg) translate3d(6%, 4%, 0) scale(1.08); }
+  100% { transform: rotate(-9deg) skewX(-6deg) translate3d(6%, 4%, 0) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-showcase__slide, .auth-showcase__plane { animation: none; }
+  .auth-showcase__slide--1 { opacity: 1; }
+}
+
+// ---- Dashboard density: downscaled, Stripe-like (same as the Dashboard) -------------------------
+// Body text stays at 14px; titles, control heights, padding, gaps and table rows shrink.
+.kd-content {
+  gap: $spacing-05;
+  max-inline-size: 90rem;
+  padding: $spacing-05 $spacing-05 $spacing-08;
+  @include breakpoint(md) { padding-inline: $spacing-06; }
+}
+.kd-page-header {
+  gap: $spacing-03;
+  h1 { font-size: 1.375rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+  .kd-page-header__lead { font-size: 0.875rem; line-height: 1.43; }
+}
+.kd-content h2 { font-size: 1rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.kd-content h3 { font-size: 0.875rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.kd-content .cds--tile { padding: $spacing-05; min-block-size: 0; }
+.kd-content .cds--css-grid { row-gap: $spacing-04; }
+
+@include breakpoint(md) {
+  .kd-content .cds--btn:not(.cds--btn--icon-only),
+  .kd-root .cds--modal .cds--btn:not(.cds--btn--icon-only):not(.cds--modal-close) {
+    min-block-size: 2rem;
+    block-size: auto;
+    padding-block: 0.375rem;
+    font-size: 0.875rem;
+  }
+  // Carbon places a button icon at an offset meant for 48px buttons; keep it centred.
+  // Ghost buttons already centre their icon in the flow, so they are left alone.
+  .kd-content .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost) .cds--btn__icon,
+  .kd-root .cds--modal .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost):not(.cds--modal-close) .cds--btn__icon {
+    inset-block-start: 50%;
+    margin-block-start: 0;
+    transform: translateY(-50%);
+  }
+  .kd-content .cds--btn--icon-only { min-block-size: 2rem; block-size: 2rem; inline-size: 2rem; min-inline-size: 2rem; padding: 0; }
+  .kd-content :is(.cds--text-input, .cds--select-input, .cds--search-input, .cds--list-box, .cds--list-box__field, .cds--date-picker__input) { block-size: 2rem; }
+  .kd-content .cds--number input[type='number'] { block-size: 2rem; }
+  .kd-content .cds--search { block-size: 2rem; }
+}
+.kd-content .cds--data-table td,
+.kd-content .cds--data-table tbody th { block-size: 2.5rem; padding-block: 0.375rem; }
+.kd-content .cds--data-table thead th { block-size: 2.25rem; font-size: 0.75rem; font-weight: 600; }
+.kd-content .cds--data-table-header { padding: $spacing-04 $spacing-05; }
+.kd-content .cds--tabs { min-block-size: 2.5rem; }
+.kd-content .cds--tabs .cds--tabs__nav-link { block-size: 2.5rem; padding-block: 0; font-size: 0.875rem; }
+.kd-sidenav .cds--side-nav__link { min-block-size: 2rem; block-size: 2rem; font-size: 0.8125rem; }
+.kd-root .cds--modal-header__heading { font-size: 1.125rem; font-weight: 600; }
+
+// No underline on clickable cards and list rows, in any state.
+.kd-root :is(.cds--tile--clickable, .cds--contained-list-item--clickable),
+.kd-root :is(.cds--tile--clickable, .cds--contained-list-item--clickable) :is(*, *:hover, *:focus, *:active),
+.kd-root .cds--tile--clickable:is(:hover, :focus, :focus-visible, :active, :visited) { text-decoration: none; }
+
+// ---- Home hero: light and centred, the Dashboard floating behind ------------------------------
+.kh-hero--float {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: $spacing-11 $spacing-12;
+  background: $background;
+  text-align: center;
+
+  .kh-hero__inner { position: relative; z-index: 1; max-inline-size: 44rem; margin-inline: auto; padding-inline: $spacing-05; }
+
+  h1 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-block-end: $spacing-04;
+  }
+
+  .kh-hero__lead {
+    @include type-style('body-02');
+    max-inline-size: 34rem;
+    margin-inline: auto;
+    margin-block-end: 0;
+    color: $text-secondary;
+  }
+
+  // The price stands on its own line under the lead.
+  .kh-hero__lead + .kh-hero__price,
+  .kh-hero__price {
+    display: inline-block;
+    margin-block: $spacing-05 $spacing-06;
+    padding: $spacing-02 $spacing-04;
+    border-radius: 999px;
+    background: $layer-01;
+    color: $text-primary;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .kh-actions { justify-content: center; }
+}
+
+// Faded screens drifting slowly behind the text.
+.kh-hero__backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 50%, transparent 0%, transparent 28%, #000 70%);
+  mask-image: radial-gradient(ellipse 70% 75% at 50% 50%, transparent 0%, transparent 28%, #000 70%);
+}
+.kh-hero__float {
+  position: absolute;
+  inline-size: clamp(16rem, 34vw, 30rem);
+  block-size: auto;
+  border-radius: 0.75rem;
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 12%);
+  opacity: 0.55;
+  animation: kh-hero-float 14s ease-in-out infinite alternate;
+}
+.kh-hero__float--overview { inset-block-start: 8%; inset-inline-start: -4%; transform: rotate(-6deg); }
+.kh-hero__float--terminal { inset-block-end: 4%; inset-inline-end: -3%; transform: rotate(5deg); animation-duration: 17s; animation-delay: -4s; }
+.kh-hero__float--instance { inset-block-start: 2%; inset-inline-end: 6%; inline-size: clamp(12rem, 22vw, 20rem); transform: rotate(4deg); animation-duration: 19s; animation-delay: -8s; }
+@keyframes kh-hero-float {
+  from { translate: 0 0; }
+  to { translate: 0 -1.25rem; }
+}
+@include breakpoint-down(md) {
+  .kh-hero__float--instance { display: none; }
+  .kh-hero__float { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) { .kh-hero__float { animation: none; } }
+// The site's base `p + p` rule cancels the gap above the price; restate it with enough weight.
+.kh-hero--float .kh-hero__price-row { padding-block: $spacing-06 $spacing-06; }
+.kh-hero--float .kh-hero__price-row .kh-hero__price { margin: 0; }
+.kh-hero--float .kh-hero__inner .kh-actions { margin-block-start: 0; }
+// Hand-off title at the same modest size as the Dashboard sign-in.
+.kh-auth__card h1 { font-size: 2rem; font-weight: 400; line-height: 1.25; }
+
+// Search fields at the same 32px height as the other fields (Carbon's size modifier won before).
+@include breakpoint(md) {
+  .kd-root .kd-content .cds--search .cds--search-input { block-size: 2rem; min-block-size: 2rem; }
+  .kd-root .kd-content .cds--search :is(.cds--search-magnifier, .cds--search-close) { block-size: 2rem; inline-size: 2rem; }
+}
+
+// ---- Account menu: neutral links like the KmerHosting Dashboard -------------------------------
+// The site's base link colour painted the menu entries blue.
+.kd-account-panel .cds--switcher { padding-inline: $spacing-03; }
+.kd-account-panel .cds--switcher__item-link,
+.kd-account-panel .cds--switcher__item-link:is(:link, :visited, :hover, :focus, :active) {
+  color: $text-secondary;
+  text-decoration: none;
+}
+.kd-account-panel .cds--switcher__item-link {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  padding-inline: $spacing-04;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+.kd-account-panel .cds--switcher__item-link:hover {
+  background: $layer-hover-01;
+  color: $text-primary;
+}
+.kd-account-panel .cds--switcher__item-link:focus-visible { outline: 2px solid $focus; outline-offset: -2px; }
+.kd-account-panel .cds--switcher__item-link svg { fill: currentColor; }
+
+// Web terminal toolbar: icon buttons, the "More" menu and Reconnect on one row.
+.kd-terminal-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-02;
+
+  .cds--btn--tertiary { margin-inline-start: $spacing-03; }
+  .kd-terminal-tool--off.cds--btn { cursor: default; }
+  .kd-terminal-tool--off.cds--btn svg { fill: $icon-disabled; }
+  // Switch user: the "More" menu component, wide enough to show the current user name.
+  .kd-terminal-user.cds--overflow-menu { inline-size: auto; min-inline-size: 2rem; padding-inline: $spacing-03; }
+}
+.kd-terminal-user__label {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-02;
+  color: $text-primary;
+  font-size: 0.875rem;
+
+  span { max-inline-size: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  svg { flex: none; fill: currentColor; }
+}
+.kd-terminal-user__item { display: flex; align-items: center; justify-content: space-between; gap: $spacing-03; inline-size: 100%; }
+
+// ---- Same as the customer Dashboard (dash.kmerhosting.com) ---------------------------------------
+// Renewal credit warning: in the content, never a second strip above the header, so it sits well
+// with the campaign banner.
+.kd-renewal-banner.cds--actionable-notification { max-inline-size: none; margin-block-end: 1rem; }
+.kd-renewal-banner__bonus { display: block; margin-block-start: 0.25rem; font-weight: 600; }
+
+// Page path above detail pages.
+.kd-breadcrumb { margin-block-end: 0.25rem; }
+
+// Filter row above a list and the total under it.
+.kd-panel__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.kd-list-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-block-end: 1rem; }
+.kd-list-filters .cds--dropdown__wrapper { min-inline-size: 10rem; }
+.kd-list-filters .cds--search { position: relative; flex: 1 1 14rem; }
+.kd-list-filters .cds--search-magnifier { position: absolute; z-index: 1; inset-block-start: 50%; inset-inline-start: 0.25rem; transform: translateY(-50%); }
+.kd-list-filters .cds--search-input { padding-inline-start: 2.5rem; }
+.kd-list-total { margin-block-start: 0.75rem; color: var(--cds-text-secondary); font-size: 0.75rem; text-align: end; }
+
+// Dashboard search (Ctrl+K / ⌘K).
+.command-palette .cds--modal-container { align-self: flex-start; margin-block-start: 12vh; }
+.command-palette .cds--modal-header { display: none; }
+.command-palette__body.cds--modal-content { margin-block-end: 0; padding: 0.75rem; }
+.command-palette .cds--search { position: relative; }
+.command-palette .cds--search-magnifier { position: absolute; z-index: 1; inset-block-start: 50%; inset-inline-start: 0.75rem; transform: translateY(-50%); }
+.command-palette .cds--search-input { padding-inline-start: 2.75rem; }
+.command-palette__results { max-block-size: 50vh; margin-block-start: 0.5rem; overflow-y: auto; }
+.command-palette__group { padding: 0.5rem 0.5rem 0.25rem; color: var(--cds-text-secondary); font-size: 0.75rem; font-weight: 600; }
+.command-palette__item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; border-radius: 0.5rem; cursor: pointer; }
+.command-palette__item.is-active { background: var(--cds-layer-selected-01); }
+.command-palette__label { font-weight: 600; }
+.command-palette__hint { flex: 1; overflow: hidden; color: var(--cds-text-secondary); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
+.command-palette__item svg { margin-inline-start: auto; fill: var(--cds-link-primary); }
+.command-palette__empty { padding: 1rem 0.5rem; color: var(--cds-text-secondary); }
+.command-palette__keys { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin-block-start: 0.75rem; color: var(--cds-text-secondary); font-size: 0.75rem; }
+.command-palette__keys .cds--tag { margin: 0; }
+
+// ---- Open-source app catalog in the instance page (Apps tab, picker dialog) ------------------
+.kd-domain-mode {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.25rem 0 1rem;
+  max-width: 40rem;
+}
+
+.kd-domain-mode__help {
+  margin: 0;
+  color: var(--cds-text-secondary);
+}
+
+.kd-domain-steps {
+  padding: 1rem;
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: var(--kh-radius, 0.5rem);
+  background: var(--cds-layer-01);
+}
+
+.kd-domain-steps__title {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  color: var(--cds-text-primary);
+}
+
+.kd-domain-steps ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  list-style: decimal;
+  color: var(--cds-text-primary);
+}
+
+.kd-domain-steps__record {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0;
+}
+
+.kd-domain-steps__record dt { color: var(--cds-text-secondary); }
+.kd-domain-steps__record dd { margin: 0; overflow-wrap: anywhere; }
+
+.kd-domain-steps__note {
+  display: block;
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+}
+
+// DNS check of an own domain (Web domains, app install, change of address, deploy page).
+.kd-dns-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.kd-dns-field__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.kd-dns-field__row .cds--form-item {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.kd-dns-field__hint {
+  margin: 0;
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+}
+
+.kd-dns-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: var(--kh-radius, 0.75rem);
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
+
+  > svg {
+    flex: none;
+    margin-top: 0.125rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.kd-dns-result--ok > svg { fill: var(--cds-support-success, #198038); }
+.kd-dns-result--bad > svg { fill: var(--cds-support-warning, #f1c21b); }
+.kd-dns-result--bad { border-color: var(--cds-support-warning, #f1c21b); }
+.kd-dns-result--ok { border-color: var(--cds-support-success, #198038); }
+
+.kd-dns-result__title {
+  font-weight: 600;
+}
+
+.kd-dns-result__table {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+
+  dt { color: var(--cds-text-secondary); }
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.kd-dns-result__wrong {
+  color: var(--cds-text-error, #da1e28);
+}
+
+.kd-dns-result__help {
+  margin-top: 0.5rem !important;
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+}
+
+// Address of a catalog app in the install dialog, and the change of address dialog.
+.kd-app-address {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.kd-app-address__title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--cds-text-primary);
+}
+
+.kd-app-move-modal .kd-domain-mode {
+  max-width: none;
+  margin-bottom: 1rem;
+}
+
+.kd-app-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+// "Add a web address" in the Web domains panel: one card with the switch, the DNS steps and the
+// fields, above the list of routes.
+.kd-domain-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0.25rem 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: var(--kh-radius-lg, 1rem);
+  background: var(--cds-layer-01);
+  min-width: 0;
+
+  .kd-domain-mode {
+    margin: 0;
+    max-width: 44rem;
+  }
+}
+
+.kd-domain-add .kd-domain-add__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cds-text-primary);
+}
+
+.kd-domain-add__form {
+  max-width: 44rem;
+
+  // The port help sits on its own line under the field and the button, so the button lines up
+  // with the input box itself instead of the field's helper text.
+  // Screen readers still get the help from the field itself; it is only hidden on screen.
+  .cds--form__helper-text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  > .kd-domain-add__help {
+    flex: 1 0 100%;
+    margin: calc(-1 * #{$spacing-03}) 0 0;
+    font-size: 0.75rem;
+    line-height: 1.34;
+    color: var(--cds-text-helper, var(--cds-text-secondary));
+  }
+
+  > .cds--form-item { flex: 1 1 14rem; max-width: 22rem; }
+}
+
+// Fields of the address forms have the height of the buttons next to them.
+:is(.kd-domain-add, .kd-app-address, .kd-app-move-modal) {
+  .cds--text-input,
+  .cds--number input[type='number'] { block-size: 2rem; min-block-size: 0; }
+
+  // The switcher fills the width on a phone, with its two labels allowed to wrap.
+  .kd-domain-mode { grid-template-columns: minmax(0, 1fr); }
+  .kd-domain-mode > *, .kd-dns-field > * { min-inline-size: 0; }
+  .kd-dns-field { grid-template-columns: minmax(0, 1fr); }
+  .kd-dns-result > div { flex: 1 1 auto; min-inline-size: 0; }
+  .kd-dns-result__table,
+  .kd-domain-steps__record { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+  .kd-dns-result__table dd > * { min-inline-size: 0; overflow-wrap: anywhere; }
+  .cds--content-switcher { max-width: 32rem; block-size: auto; min-block-size: 2rem; }
+  .cds--content-switcher-btn {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: auto;
+    padding-block: 0.375rem;
+    white-space: normal;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .cds--content-switcher__label {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+
+  // Steps box sits on the card: one step lighter so it reads as its own block.
+  .kd-domain-steps { background: var(--cds-layer-02); }
+  .kd-dns-result { background: var(--cds-layer-02); }
+  .kd-domain-steps__title { font-weight: 600; }
+  :is(.kd-domain-steps__record, .kd-dns-result__table) dt { font-weight: 400; }
+  :is(.kd-domain-steps__record, .kd-dns-result__table) :is(dt, dd) { font-size: inherit; line-height: 1.43; }
+
+  // Inline copy snippet of the IPv4: sized by its text, not as a square icon button.
+  .kd-domain-steps__record .cds--snippet--inline {
+    inline-size: auto;
+    max-inline-size: none;
+    min-block-size: 0;
+    block-size: auto;
+    margin: 0;
+    padding: 0.125rem 0.25rem;
+    border-radius: var(--kh-radius-sm, 0.5rem);
+  }
+}
+
+// Apps tab: new address while an app moves, and "Change address" under the address.
+.kd-app-moving-to {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--cds-text-secondary);
+
+  svg { flex: none; fill: currentColor; }
+}
+
+// On a phone every app is a block (logo and name, address, status, actions) instead of a table
+// row that scrolls sideways; each cell already says what it holds.
+@include breakpoint-down('md') {
+  .kd-apps-table {
+    .cds--data-table thead { display: none; }
+
+    .cds--data-table,
+    .cds--data-table tbody,
+    .cds--data-table tr,
+    .cds--data-table td {
+      display: block;
+      inline-size: 100%;
+      min-inline-size: 0;
+      block-size: auto;
+    }
+
+    .cds--data-table tr {
+      padding: 0.75rem 0;
+      border-block-end: 1px solid var(--cds-border-subtle-01);
+    }
+
+    .cds--data-table td,
+    .cds--data-table td.kd-align-end {
+      padding: 0.25rem 1rem;
+      border: 0;
+      text-align: start;
+    }
+
+    .kd-cell-stack { align-items: flex-start; }
+
+    .kh-app-row-actions {
+      justify-content: flex-start;
+      margin-inline-start: -0.75rem;
+    }
+  }
+}
+
+.kd-cell-stack > .kd-app-address-change.cds--btn {
+  align-self: flex-start;
+  margin-inline-start: -0.75rem;
+}
+
+
+.kd-app-error {
+  max-width: 28rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.kd-modal-lead {
+  color: var(--cds-text-secondary);
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.kd-app-picker-modal .cds--modal-content {
+  padding-bottom: 1.5rem;
+}
+
+.kd-app-picker-choice {
+  border-top: 1px solid var(--cds-border-subtle-01);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+// ---- History page and editable billing address -----------------------------------------------
+.kd-history-filter { margin-block-end: 1rem; max-width: 32rem; }
+.kd-history-change { display: grid; gap: 0.125rem; }
+.kd-history-change span { overflow-wrap: anywhere; }
+.kd-history-more { display: flex; justify-content: center; margin-block-start: 1rem; }
+.kd-billing-form { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.kd-billing-form__wide { grid-column: 1 / -1; }
+.kd-billing-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 1rem; }
+
+// ---- Two-step install dialog (Apps tab) ---------------------------------------------------------
+.kd-app-steps { margin-block-end: 1.25rem; }
+.kd-app-step-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-block-end: 1rem;
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: var(--kh-radius, 0.5rem);
+  background: var(--cds-layer-01);
+}
+.kd-app-step-summary img { flex: none; padding: 0.25rem; border-radius: 0.375rem; background: #fff; }
+.kd-app-step-summary > div { display: grid; flex: 1; min-width: 0; }
+.kd-app-step-summary span { color: var(--cds-text-secondary); font-size: 0.875rem; }
+
+// ---- Deploy and checkout (dashboard look: panels, summary column) -----------------------------
+.kd-order {
+  @include breakpoint(lg) { grid-template-columns: minmax(0, 1fr) 22rem; }
+}
+// Where a step change scrolls to: just under the fixed header and the promo banner, if shown.
+.kd-order > .kd-stack { scroll-margin-block-start: calc(3.75rem + var(--kh-promo-offset, 0px)); }
+// The app list scrolls inside the page here: at its end, the wheel or finger must carry on to the
+// page, or the Next and Back buttons below it cannot be reached from over the list.
+.kd-order .kh-app-grid { overscroll-behavior: auto; }
+.kd-order-aside {
+  min-inline-size: 0;
+  @include breakpoint(lg) { position: sticky; inset-block-start: 4.5rem; }
+}
+// Deploy: from lg up the step buttons are in the pinned summary instead of under the form.
+.kd-order .kd-order-steps { display: none; }
+.kd-order .kd-order-steps__back--hidden { visibility: hidden; }
+.kd-order--summary-steps {
+  --kd-pin: calc(4.5rem + var(--kh-promo-offset, 0px));
+  @include breakpoint(lg) {
+    align-items: start;
+    align-content: start;
+    // Tall enough to reach the start of a short step too, so the pinned buttons do not move.
+    min-block-size: calc(100dvh - var(--kd-pin));
+    > .kd-stack { align-content: start; scroll-margin-block-start: var(--kd-pin); }
+    .kd-steps-nav:not(.kd-steps-nav--cancel), .kd-order-checkout { display: none; }
+    .kd-order-steps { display: grid; }
+    // The buttons are in the summary, away from the warning under the form: on a short window the
+    // warning stays in view at the bottom of the screen instead of scrolling the page.
+    .kd-order-warning { position: sticky; inset-block-end: 1rem; }
+    > .kd-order-aside { inset-block-start: var(--kd-pin); }
+    // Short window: the list of choices scrolls, the price and the buttons stay visible.
+    > .kd-order-aside > .kd-panel { display: flex; flex-direction: column; max-block-size: calc(100dvh - var(--kd-pin) - 0.5rem); }
+    > .kd-order-aside .kd-dl { min-block-size: 3rem; overflow-y: auto; }
+    > .kd-order-aside > .kd-panel > :not(.kd-dl) { flex-shrink: 0; }
+  }
+}
+.kd-order .cds--select,
+.kd-order .cds--select-input__wrapper,
+.kd-order .cds--select-input { inline-size: 100%; max-inline-size: none; }
+.kd-order-choice {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--cds-border-subtle-01, #e0e0e0);
+  border-radius: var(--kh-radius, 0.75rem);
+  background: var(--cds-layer-02, #f4f4f4);
+  p { margin: 0; }
+}
+.kd-order-choice__head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.kd-order-app { gap: 1rem; background: transparent; }
+.kd-order-app__address {
+  display: grid;
+  gap: 0.75rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--cds-border-subtle-01, #e0e0e0);
+  .kd-domain-mode { margin: 0; max-inline-size: none; }
+}
+.kd-order-app__title { font-size: 0.875rem; font-weight: 600; }
+.kd-dl.kd-dl--compact > div { padding-block: 0.5rem; grid-template-columns: minmax(6.5rem, 1fr) minmax(0, 1.6fr); gap: 0.75rem; }
+.kd-order-total { display: grid; gap: 0.125rem; padding-block-start: 0.75rem; border-block-start: 1px solid var(--cds-border-subtle-01, #e0e0e0); }
+.kd-order-total__value { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+.kd-order-cta, .kd-order-actions .cds--btn { inline-size: 100%; max-inline-size: none; }
+.kd-order-cta[aria-disabled='true'] { cursor: not-allowed; opacity: 0.55; }
+.kd-order-actions { display: grid; gap: 0.5rem; }
+.kd-order-blocked {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  color: var(--cds-text-secondary, #525252);
+  font-size: 0.8125rem;
+  svg { flex: none; margin-block-start: 0.125rem; fill: var(--cds-support-warning, #f1c21b); }
+}
+.kd-order-lines {
+  display: grid;
+  gap: 0.375rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--cds-border-subtle-01, #e0e0e0);
+  > div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.875rem; }
+  dt { color: var(--cds-text-secondary, #525252); }
+}
+.kd-order-lines__total {
+  margin-block-start: 0.375rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--cds-border-subtle-01, #e0e0e0);
+  dt, dd { color: var(--cds-text-primary, #161616); font-size: 1.125rem; font-weight: 600; }
+}
+.kd-promo { display: grid; }
+.kd-promo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  > .cds--form-item, > .cds--text-input-wrapper { flex: 1 1 12rem; min-inline-size: 0; }
+  // Same height as the field next to it, so both sit on one line.
+  > .cds--btn { flex: none; margin: 0; block-size: var(--kd-promo-field-h, 2.5rem); min-block-size: 0; padding-block: 0; align-items: center; }
+}
+.kd-order .cds--inline-notification { max-inline-size: none; }
+// One shrinkable column: long chip rows and app cards must not widen the panel on phones.
+.kd-order .kd-panel { grid-template-columns: minmax(0, 1fr); }
+.kd-order .cds--radio-button-group { background: transparent; }
+
+// Dark mode: the Vanilla label and placeholder colours (black / dark grey) leaked into the
+// dashboard. Labels and placeholders follow the Carbon theme tokens instead.
+.kh-carbon .cds--radio-button__label,
+.kh-carbon .cds--checkbox-label { color: $text-primary; }
+.kh-carbon .cds--radio-button__appearance { border-color: $icon-primary; }
+.kh-carbon input::placeholder,
+.kh-carbon textarea::placeholder {
+  // Helper grey: readable on dark panels, still clearly lighter than a typed value.
+  color: $text-helper;
+  opacity: 1;
+}
+
+// Vanilla gives every <label> a 0.375rem top padding. Carbon labels grew taller than the offset
+// the field rows are built on, so a button next to a field with helper text (snapshot name) sat
+// 6 px above the field.
+.kh-carbon .cds--label { padding-block-start: 0; }
+
+// Links in dark mode: styles.css paints `table a` #06c with !important and Vanilla paints every
+// plain `a` #06c, dark blue on the dark panels (hostnames, domains, Manage, "See the change
+// history"). Links in the dashboard follow the Carbon link tokens instead.
+.kh-carbon table {
+  a:not(.cds--btn),
+  a.cds--btn--ghost:not(.cds--btn--icon-only) {
+    &, &:visited { color: $link-primary !important; }
+    &:hover { color: $link-primary-hover !important; }
+  }
+  a.cds--btn--ghost.cds--btn--icon-only {
+    &, &:visited, &:hover { color: $icon-primary !important; }
+  }
+}
+.kd-root a:not([class]) {
+  &, &:visited { color: $link-primary; }
+  &:hover { color: $link-primary-hover; }
+}

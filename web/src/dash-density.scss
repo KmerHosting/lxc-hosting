@@ -1,0 +1,36 @@
+@use 'sass:math';
+
+// ---- Density: the dashboard at 100 % --------------------------------------------------------
+// Same switch as the central dashboard (KmerHosting/dash): looks like the browser zoom at 100 %
+// (user request 2026-12-06: 110 % was still too big; 2026-12-05: 120 % too big, first 90 %). Text, spacing, buttons, fields, tables and panels grow
+// together because they are sized in rem; the root font size (16 px, the browser default) scales them all. No CSS `zoom` (it breaks
+// the position of menus and tooltips).
+//
+// Active only while <html data-density="compact">, which DashboardShell sets on the dashboard
+// pages and removes when leaving them: public pages stay at 100 %.
+// Rollback: set DASHBOARD_DENSITY to null in src/components/dashboard/DashboardShell.tsx.
+//
+// Phones keep 100 %: the screen is too narrow for a larger interface.
+
+$scale: 100%;
+
+@media (min-width: 42rem) {
+  :root[data-density='compact'] {
+    font-size: $scale;
+  }
+
+  // Icons get their size from px width/height attributes (Carbon `size={20}`), which the root
+  // font size does not reach: give them the same size in rem. :where() keeps specificity at 0,
+  // so any rule that sizes an icon still wins.
+  @each $px in (12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 64, 72) {
+    :where(:root[data-density='compact'] :is(svg, img)[width='#{$px}'][height='#{$px}']) {
+      inline-size: #{math.div($px, 16)}rem;
+      block-size: #{math.div($px, 16)}rem;
+    }
+  }
+
+  // Carbon's letter spacing is in px: at a reduced scale it makes text look spread out.
+  :root[data-density='compact'] body * {
+    letter-spacing: 0 !important;
+  }
+}
