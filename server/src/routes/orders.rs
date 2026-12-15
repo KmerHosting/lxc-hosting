@@ -1,0 +1,489 @@
+//! POST /api/orders (src/routes/api.orders.ts): buys a server from account credit (or claims a
+//! Free VPS, a free offer or a custom plan offer) and queues its provisioning.
+
+use axum::extract::State;
+use serde_json::{Map, Value, json};
+
+use crate::billing::{DocumentsInput, LedgerInput, add_ledger_entry, create_billing_documents};
+use crate::billing_profile::{parse_billing_profile, save_billing_profile};
+use crate::capacity::{DEFAULT_HOST_ID, default_host_public_ipv4, reserve_allocation};
+use crate::catalog::{billing_total, catalog, is_custom_plan, js_round, plan_resources};
+use crate::db::{Db, P};
+use crate::error::{Error, Result};
+use crate::http::{ApiResult, Req, error, json as respond};
+use crate::instance_apps::{check_app_eligibility, prepare_own_app_domain};
+use crate::jobs::queue_provision_job;
+use crate::reconcile::allocate_short_instance_name;
+use crate::state::AppState;
+use crate::util::{num_of, str_of, truthy};
+use crate::zod::{self, Check};
+use crate::{auth, params, same_origin};
+
+const PLANS: [&str; 8] = ["t512", "t1g", "t2g", "t4g", "t8g", "t12g", "t16g", "free"];
+
+/// `/^custom-[0-9a-f]{8}$/`
+pub fn is_custom_plan_code(code: &str) -> bool {
+    code.strip_prefix("custom-").is_some_and(|rest| rest.len() == 8 && rest.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
+}
+
+/// `/^[a-z0-9][a-z0-9-]{1,47}$/`
+fn is_order_hostname(value: &str) -> bool {
+    let b = value.as_bytes();
+    (2..=48).contains(&b.len())
+        && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
+        && b[1..].iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'-')
+}
+
+#[derive(Debug, Clone)]
+pub struct OrderInput {
+    pub plan: String,
+    pub region: String,
+    pub distro: String,
+    pub hostname: String,
+    pub ssh_key: Option<String>,
+    pub billing_months: i64,
+    pub managed: bool,
+    pub idempotency_key: String,
+    pub billing: Option<Value>,
+    pub promo_code: Option<String>,
+    pub free_grant: bool,
+    pub app: Option<String>,
+    pub app_domain: Option<String>,
+}
+
+fn opt_bool(obj: &Map<String, Value>, key: &str) -> Check<bool> {
+    match obj.get(key) {
+        None => Ok(false),
+        v => zod::boolean(v),
+    }
+}
+
+/// `orderSchema.safeParse(body)`, answering the first issue's message.
+pub fn parse_order(body: &Value) -> Check<OrderInput> {
+    let obj = zod::object(body)?;
+    // plan: z.union([z.enum([...]), z.string().regex(CUSTOM_PLAN_CODE)])
+    let plan = match obj.get("plan") {
+        Some(Value::String(s)) if PLANS.contains(&s.as_str()) || is_custom_plan_code(s) => s.clone(),
+        Some(Value::String(_)) => return Err("Invalid string: must match pattern /^custom-[0-9a-f]{8}$/".into()),
+        _ => return Err("Invalid input".into()),
+    };
+    if obj.get("region").and_then(Value::as_str) != Some("DE-FRA") {
+        return Err("Invalid input: expected \"DE-FRA\"".into());
+    }
+    let distro = zod::string(obj.get("distro"))?;
+    zod::min_len(distro, 2)?;
+    zod::max_len(distro, 80)?;
+    if !crate::catalog::is_supported_distribution(distro) {
+        return Err("Unsupported Linux distribution".into());
+    }
+    let hostname = zod::string(obj.get("hostname"))?;
+    zod::pattern(is_order_hostname(hostname), "/^[a-z0-9][a-z0-9-]{1,47}$/")?;
+    let ssh_key = zod::opt_string(obj.get("sshKey"))?;
+    if let Some(key) = ssh_key {
+        zod::max_len(key, 2000)?;
+    }
+    let billing_months = match obj.get("billingMonths") {
+        None => 1,
+        Some(v) => match v.as_f64() {
+            Some(n) if [1.0, 3.0, 6.0, 12.0].contains(&n) => n as i64,
+            _ => return Err("Invalid input".into()),
+        },
+    };
+    let managed = opt_bool(obj, "managed")?;
+    let key = zod::string(obj.get("idempotencyKey"))?;
+    zod::uuid(key)?;
+    let billing = match obj.get("billing") {
+        None => None,
+        Some(v) => Some(parse_billing_profile(v)?),
+    };
+    let trimmed_opt = |key: &str, max: usize| -> Check<Option<String>> {
+        match zod::opt_string(obj.get(key))? {
+            None => Ok(None),
+            Some(s) => {
+                let t = s.trim();
+                zod::max_len(t, max)?;
+                Ok(Some(t.to_string()))
+            }
+        }
+    };
+    let promo_code = trimmed_opt("promoCode", 40)?;
+    let free_grant = opt_bool(obj, "freeGrant")?;
+    let app = trimmed_opt("app", 40)?.filter(|a| !a.is_empty() && a != "none");
+    let app_domain = trimmed_opt("appDomain", 253)?.filter(|d| !d.is_empty());
+    Ok(OrderInput {
+        plan,
+        region: "DE-FRA".into(),
+        distro: distro.to_string(),
+        hostname: hostname.to_string(),
+        ssh_key: ssh_key.map(str::to_string),
+        billing_months,
+        managed,
+        idempotency_key: key.to_string(),
+        billing,
+        promo_code,
+        free_grant,
+        app,
+        app_domain,
+    })
+}
+
+/// Errors raised by the promo / grant SQL functions, shown to the customer as is.
+const PROMO_ERRORS: [(&str, u16, &str); 7] = [
+    ("promo_code_invalid", 400, "This promo code is invalid."),
+    ("promo_code_expired", 409, "This promo code has expired."),
+    ("promo_code_not_started", 409, "This promo code is not active yet."),
+    ("promo_code_already_used", 409, "You have already used this promo code."),
+    ("free_grant_not_found", 404, "No free offer is available for this plan on your account."),
+    ("free_grant_already_claimed", 409, "Your free offer has already been used."),
+    ("free_grant_expired", 409, "Your free offer has expired."),
+];
+
+pub fn promo_error(message: &str) -> Option<(u16, Value)> {
+    PROMO_ERRORS.iter().find(|(code, _, _)| message.contains(code)).map(|(code, status, text)| (*status, json!({ "error": text, "code": code })))
+}
+
+pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
+    let user = auth!(state, req);
+    same_origin!(state, req);
+    let mut input = match parse_order(&req.json_or_null()) {
+        Ok(input) => input,
+        Err(message) => return Ok(error(400, if message.is_empty() { "Invalid order" } else { &message })),
+    };
+    let free_vps = input.plan == "free";
+    let custom = is_custom_plan(Some(&input.plan));
+    let extras =
+        input.managed || input.free_grant || input.promo_code.as_deref().is_some_and(|p| !p.is_empty()) || input.app.is_some() || input.app_domain.is_some();
+    if custom && extras {
+        return Ok(error(400, "A custom plan is ordered as offered: no managed option, promo code or app."));
+    }
+    if free_vps {
+        // Free VPS: the plan as is, one month, nothing to pay, no app (256 MB is too small for the catalog).
+        if extras {
+            return Ok(error(400, "The Free VPS is the plan as is: no managed option, promo code or app."));
+        }
+        input.billing_months = 1;
+    } else if input.billing.is_none() {
+        return Ok(error(400, "Billing details are required"));
+    }
+    if let Some(app) = &input.app {
+        let resources = plan_resources(&input.plan);
+        let (ram, disk) = resources.map(|r| (r.ram_mb, r.disk_gb)).unwrap_or((f64::NAN, f64::NAN));
+        if let Err(message) = check_app_eligibility(app, &input.distro, ram, disk, None) {
+            return Ok(respond(400, json!({ "error": message, "code": "app_not_available" })));
+        }
+    }
+    let mut app_domain = None;
+    if let Some(raw) = &input.app_domain {
+        if input.app.is_none() {
+            return Ok(error(400, "Choose an app before entering its domain"));
+        }
+        let Some(public_ipv4) = default_host_public_ipv4(&state).await.ok().flatten() else {
+            return Ok(error(503, "The platform public IPv4 is unavailable"));
+        };
+        match prepare_own_app_domain(&state, raw, &public_ipv4, None).await {
+            Ok(domain) => app_domain = Some(domain),
+            Err(e) => {
+                let message = if e.message.is_empty() { "Invalid domain".to_string() } else { e.message };
+                return Ok(respond(400, json!({ "error": message, "code": "app_domain_not_ready" })));
+            }
+        }
+    }
+    let duplicate = state
+        .db
+        .query("select id,status from public.yts_orders where user_id=$1 and idempotency_key=$2 limit 1", params![&user.id, &input.idempotency_key])
+        .await?;
+    if let Some(row) = duplicate.first() {
+        return Ok(respond(200, json!({ "orderId": row.get("id"), "status": row.get("status"), "redirectUrl": "/dashboard/instances" })));
+    }
+    let client = state.db.connect_client().await?;
+    client.begin().await?;
+    match place_order(&state, &client, &user.id, &user.email, &input, app_domain.as_deref()).await {
+        Ok(order_id) => {
+            client.commit().await?;
+            Ok(respond(202, json!({ "orderId": order_id, "status": "paid", "redirectUrl": "/dashboard/instances" })))
+        }
+        Err(e) => {
+            client.rollback().await;
+            Ok(order_error(&e, free_vps))
+        }
+    }
+}
+
+fn order_error(e: &Error, free_vps: bool) -> axum::response::Response {
+    if e.is("CapacityError") {
+        return respond(409, json!({ "error": e.message, "code": e.code() }));
+    }
+    match e.message.as_str() {
+        "INSUFFICIENT_CREDIT" => return respond(402, json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true })),
+        "PLAN_NOT_FOUND" => return error(404, if free_vps { "The Free VPS is not available right now." } else { "Plan not found" }),
+        "FREE_VPS_ALREADY_USED" => {
+            return respond(
+                409,
+                json!({ "error": "You already have a Free VPS. One per account at a time: a new one can be created once the current one is deleted (7 days after it stops, if it is not renewed).", "code": "free_vps_already_used" }),
+            );
+        }
+        "FREE_VPS_SOLD_OUT" => {
+            return respond(409, json!({ "error": "The Free VPS is out of stock right now. Try again later.", "code": "free_vps_sold_out" }));
+        }
+        "FREE_GRANT_UNMANAGED_ONLY" => return error(400, "The free offer is for the unmanaged plan."),
+        "CUSTOM_OFFER_ORDERED" => return respond(409, json!({ "error": "This custom plan is already ordered.", "code": "custom_offer_ordered" })),
+        _ => {}
+    }
+    if let Some((status, body)) = promo_error(&e.message) {
+        return respond(status, body);
+    }
+    if e.code() == "23505" {
+        return error(409, "This order is already being processed");
+    }
+    tracing::error!("Order transaction failed: {}", e.message);
+    error(500, "Unable to create order")
+}
+
+async fn place_order(state: &AppState, client: &Db, user_id: &str, email: &str, input: &OrderInput, app_domain: Option<&str>) -> Result<String> {
+    let free_vps = input.plan == "free";
+    let custom = is_custom_plan(Some(&input.plan));
+    let mut billing_months = input.billing_months;
+    let mut discount = 0.0;
+    let order_amount;
+    let promo_code = if input.free_grant { None } else { input.promo_code.as_deref().map(str::to_uppercase).filter(|p| !p.is_empty()) };
+    if free_vps {
+        // One Free VPS per account at a time (a stopped one counts until it is deleted).
+        client.query("select pg_advisory_xact_lock(hashtext($1))", params![format!("yts-free-vps:{user_id}")]).await?;
+        let existing = client
+            .query(
+                "select 1 from public.yts_orders o left join public.yts_instances i on i.order_id=o.id
+         where o.user_id=$1 and coalesce(i.plan_code,o.plan_code)='free' and o.status not in ('refunded','cancelled','failed')
+           and coalesce(i.status,'') <> 'deleted' limit 1",
+                params![user_id],
+            )
+            .await?;
+        if existing.first().is_some() {
+            return Err(Error::msg("FREE_VPS_ALREADY_USED"));
+        }
+        if catalog().free_vps.out_of_stock {
+            return Err(Error::msg("FREE_VPS_SOLD_OUT"));
+        }
+        let max = crate::config::env("YTS_FREE_VPS_MAX").map(|v| zod::js_number(&Value::String(v))).unwrap_or(100.0);
+        let count = client.query("select count(*)::text as count from public.yts_instances where plan_code='free' and status <> 'deleted'", params![]).await?;
+        let used = count.first().map(|r| zod::js_number(r.get("count").unwrap_or(&Value::Null))).unwrap_or(0.0);
+        if used >= max {
+            return Err(Error::msg("FREE_VPS_SOLD_OUT"));
+        }
+    }
+    let mut custom_size = None;
+    let plan = if custom {
+        // Same lock as the admin console edits: the offer cannot change or be ordered twice meanwhile.
+        client.query("select pg_advisory_xact_lock(hashtext($1))", params![format!("lxc-custom-offer:{}", input.plan)]).await?;
+        let offer = client
+            .query(
+                r#"select p.code,p.name,p.price,p.vcpu,p.ram_mb as "ramMb",p.disk_gb as "diskGb",
+                public.lxc_custom_offer_ordered(o.code) as ordered
+         from public.lxc_custom_offers o join public.yts_plans p on p.code=o.code
+         where o.code=$1 and o.user_id=$2 and o.status='offered' and (o.expires_at is null or o.expires_at>now())"#,
+                params![&input.plan, user_id],
+            )
+            .await?;
+        let row = offer.into_first().ok_or_else(|| Error::msg("PLAN_NOT_FOUND"))?;
+        if row.get("ordered").is_some_and(truthy) {
+            return Err(Error::msg("CUSTOM_OFFER_ORDERED"));
+        }
+        custom_size = Some((row.get("vcpu").cloned(), row.get("ramMb").cloned(), row.get("diskGb").cloned()));
+        row
+    } else {
+        client
+            .query("select code,name,price from public.yts_plans where code=$1 and active=true", params![&input.plan])
+            .await?
+            .into_first()
+            .ok_or_else(|| Error::msg("PLAN_NOT_FOUND"))?
+    };
+    let plan_code = str_of(&plan, "code");
+    let plan_name = str_of(&plan, "name");
+    let price = num_of(&plan, "price");
+    if input.free_grant {
+        // The grant decides the free months; it is for the plan as is (no managed option).
+        if input.managed {
+            return Err(Error::msg("FREE_GRANT_UNMANAGED_ONLY"));
+        }
+        let claim = client.query("select public.free_grant_claim($1,'lxc',$2,$3) as months", params![user_id, plan_code, &input.idempotency_key]).await?;
+        let months = claim.first().map(|r| zod::js_number(r.get("months").unwrap_or(&Value::Null))).unwrap_or(f64::NAN);
+        if ![1.0, 3.0, 6.0, 12.0].contains(&months) {
+            return Err(Error::msg("FREE_GRANT_PERIOD_UNSUPPORTED"));
+        }
+        billing_months = months as i64;
+        order_amount = 0.0;
+    } else if free_vps {
+        order_amount = 0.0;
+    } else {
+        let mut amount = billing_total(price, billing_months, input.managed);
+        if let Some(code) = &promo_code {
+            // One use per account, checked here too; promo_record_redemption enforces it again under a lock.
+            let promo = client
+                .query(
+                    "select public.promo_discount_micros_for_user($1,'lxc',$2,$3) as discount",
+                    params![code, js_round(amount * 1_000_000.0) as i64, user_id],
+                )
+                .await?;
+            let micros = promo.first().and_then(|r| r.get("discount")).filter(|v| truthy(v)).map(zod::js_number).unwrap_or(0.0);
+            discount = (micros / 10_000.0).floor() / 100.0;
+            amount = js_round((amount - discount) * 100.0) / 100.0;
+        }
+        order_amount = amount;
+    }
+    let hostname = allocate_short_instance_name(client, Some(&input.hostname)).await?;
+    let mut snapshot = input.billing.clone().and_then(|b| b.as_object().cloned()).unwrap_or_default();
+    snapshot.insert("email".into(), json!(email));
+    let snapshot = Value::Object(snapshot);
+    let applied_code = if discount > 0.0 { promo_code.clone() } else { None };
+    let order = client
+        .query(
+            "insert into public.yts_orders
+        (user_id,plan_code,region,distribution,hostname,ssh_public_key,amount,idempotency_key,payment_mode,billing_snapshot,host_id,billing_months,managed,free_grant,promo_code,discount_amount,app_slug)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) returning id",
+            params![
+                user_id,
+                plan_code,
+                &input.region,
+                &input.distro,
+                &hostname,
+                input.ssh_key.as_deref().filter(|k| !k.is_empty()),
+                order_amount,
+                &input.idempotency_key,
+                "credit",
+                P::json(&snapshot),
+                DEFAULT_HOST_ID,
+                billing_months,
+                input.managed,
+                input.free_grant,
+                applied_code.clone(),
+                discount,
+                input.app.clone()
+            ],
+        )
+        .await?;
+    let order_id = order.first().map(|r| str_of(r, "id").to_string()).unwrap_or_default();
+    // Only written when chosen, so orders keep working before the app_domain column exists.
+    // The size on the order is what provisioning applies to the server.
+    if let Some((vcpu, ram, disk)) = custom_size {
+        client.query("update public.yts_orders set vcpu=$1,ram_mb=$2,disk_gb=$3 where id=$4", params![vcpu, ram, disk, &order_id]).await?;
+    }
+    if let Some(domain) = app_domain {
+        client.query("update public.yts_orders set app_domain=$1 where id=$2", params![domain, &order_id]).await?;
+    }
+    if discount > 0.0 {
+        client
+            .query(
+                "select public.promo_record_redemption($1,$2,'lxc',$3,$4,$5)",
+                params![
+                    promo_code.clone(),
+                    user_id,
+                    &order_id,
+                    js_round((order_amount + discount) * 1_000_000.0) as i64,
+                    js_round(discount * 1_000_000.0) as i64
+                ],
+            )
+            .await?;
+    }
+    if let Some(billing) = &input.billing {
+        save_billing_profile(client, user_id, billing, "checkout").await?;
+    }
+    reserve_allocation(client, &order_id, plan_code).await?;
+    let managed_label = if input.managed { "Managed LXC " } else { "" };
+    let code_text = applied_code.as_deref().unwrap_or("");
+    // Central billing refuses a 0 amount: a free grant has nothing to charge.
+    if order_amount > 0.0 {
+        add_ledger_entry(
+            state,
+            Some(client),
+            &LedgerInput {
+                user_id: user_id.into(),
+                order_id: Some(order_id.clone()),
+                kind: "server_purchase".into(),
+                description: format!(
+                    "{plan_name} {managed_label}{billing_months}-month server purchase{}",
+                    if discount > 0.0 { format!(" ({})", promo_code.as_deref().unwrap_or("null")) } else { String::new() }
+                ),
+                amount: -order_amount,
+                idempotency_key: Some(format!("order-charge:{order_id}")),
+                ..Default::default()
+            },
+        )
+        .await?;
+    }
+    let suffix = if input.free_grant {
+        " - free offer".to_string()
+    } else if discount > 0.0 {
+        format!(" - code {} (-${:.2})", promo_code.as_deref().unwrap_or("null"), discount)
+    } else {
+        String::new()
+    };
+    create_billing_documents(
+        state,
+        Some(client),
+        &DocumentsInput {
+            user_id: user_id.into(),
+            order_id: Some(order_id.clone()),
+            payment_id: None,
+            amount: order_amount,
+            description: format!(
+                "{plan_name} - {hostname} - {}{billing_months} month{}{suffix}",
+                if input.managed { "Managed LXC - " } else { "" },
+                if billing_months > 1 { "s" } else { "" }
+            ),
+            metadata: Some(json!({
+                "plan": plan_code, "hostname": hostname, "paymentMode": "credit", "billingMonths": billing_months,
+                "managed": input.managed, "monthlyBasePrice": crate::util::num(price), "freeGrant": input.free_grant,
+                "promoCode": if discount > 0.0 { json!(code_text) } else { Value::Null }, "discountAmount": crate::util::num(discount),
+            })),
+            billing_snapshot: Some(snapshot),
+            idempotency_key: Some(format!("order-documents:{order_id}")),
+        },
+    )
+    .await?;
+    client.query("update public.yts_orders set status='paid',paid_at=now(),updated_at=now() where id=$1", params![&order_id]).await?;
+    queue_provision_job(client, &order_id, false).await?;
+    Ok(order_id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn base() -> Value {
+        json!({ "plan": "t1g", "region": "DE-FRA", "distro": "Debian 12", "hostname": "web1", "idempotencyKey": "123e4567-e89b-12d3-a456-426614174000" })
+    }
+
+    #[test]
+    fn order_schema_messages_match_zod() {
+        let ok = parse_order(&base()).unwrap();
+        assert_eq!(ok.billing_months, 1);
+        assert!(!ok.managed);
+        let with = |k: &str, v: Value| {
+            let mut b = base();
+            b[k] = v;
+            parse_order(&b).err()
+        };
+        assert_eq!(with("plan", json!("x")).unwrap(), "Invalid string: must match pattern /^custom-[0-9a-f]{8}$/");
+        assert_eq!(with("plan", json!(5)).unwrap(), "Invalid input");
+        assert!(with("plan", json!("custom-0a1b2c3d")).is_none());
+        assert_eq!(with("region", json!("US")).unwrap(), "Invalid input: expected \"DE-FRA\"");
+        assert_eq!(with("distro", json!("U")).unwrap(), "Too small: expected string to have >=2 characters");
+        assert_eq!(with("distro", json!("Windows")).unwrap(), "Unsupported Linux distribution");
+        assert_eq!(with("hostname", json!("A")).unwrap(), "Invalid string: must match pattern /^[a-z0-9][a-z0-9-]{1,47}$/");
+        assert_eq!(with("billingMonths", json!(2)).unwrap(), "Invalid input");
+        assert_eq!(with("idempotencyKey", json!("x")).unwrap(), "Invalid UUID");
+        assert_eq!(with("billing", Value::Null).unwrap(), "Invalid input: expected object, received null");
+        assert_eq!(with("app", json!("none")), None);
+        let mut b = base();
+        b["app"] = json!(" none ");
+        assert_eq!(parse_order(&b).unwrap().app, None);
+        assert_eq!(parse_order(&Value::Null).unwrap_err(), "Invalid input: expected object, received null");
+    }
+
+    #[test]
+    fn promo_errors() {
+        assert_eq!(promo_error("ERROR: promo_code_expired").unwrap().0, 409);
+        assert!(promo_error("other").is_none());
+        assert!(is_custom_plan_code("custom-deadbeef"));
+        assert!(!is_custom_plan_code("custom-DEADBEEF"));
+    }
+}

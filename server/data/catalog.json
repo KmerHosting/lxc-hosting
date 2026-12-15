@@ -1,0 +1,1284 @@
+{
+  "plans": [
+    {
+      "code": "t512",
+      "name": "Tiny 512",
+      "price": 1,
+      "vcpu": 1,
+      "ports": 5,
+      "snapshots": 1
+    },
+    {
+      "code": "t1g",
+      "name": "Tiny 1G",
+      "price": 1.99,
+      "vcpu": 1,
+      "ports": 10,
+      "snapshots": 1
+    },
+    {
+      "code": "t2g",
+      "name": "Tiny 2G",
+      "price": 2.99,
+      "vcpu": 1,
+      "ports": 20,
+      "snapshots": 2
+    },
+    {
+      "code": "t4g",
+      "name": "Tiny 4G",
+      "price": 4.99,
+      "vcpu": 2,
+      "ports": 20,
+      "snapshots": 3
+    },
+    {
+      "code": "t8g",
+      "name": "Tiny 8G",
+      "price": 8.99,
+      "vcpu": 4,
+      "ports": 30,
+      "snapshots": 5
+    },
+    {
+      "code": "t12g",
+      "name": "Tiny 12G",
+      "price": 12.99,
+      "vcpu": 6,
+      "ports": 30,
+      "snapshots": 7
+    },
+    {
+      "code": "t16g",
+      "name": "Tiny 16G",
+      "price": 14.99,
+      "vcpu": 8,
+      "ports": 30,
+      "snapshots": 9
+    }
+  ],
+  "distributions": [
+    {
+      "name": "Ubuntu 26.04 LTS",
+      "alias": "ubuntu:26.04"
+    },
+    {
+      "name": "Ubuntu 24.04 LTS",
+      "alias": "ubuntu:24.04"
+    },
+    {
+      "name": "Ubuntu 22.04 LTS",
+      "alias": "ubuntu:22.04"
+    },
+    {
+      "name": "Debian 12",
+      "alias": "images:debian/12"
+    },
+    {
+      "name": "Debian 13",
+      "alias": "images:debian/13"
+    },
+    {
+      "name": "Debian 14 (testing)",
+      "alias": "images:debian/14"
+    },
+    {
+      "name": "Debian Sid",
+      "alias": "images:debian/sid"
+    },
+    {
+      "name": "Alpine 3.24",
+      "alias": "images:alpine/3.24"
+    },
+    {
+      "name": "Alpine 3.23",
+      "alias": "images:alpine/3.23"
+    },
+    {
+      "name": "Alpine 3.22",
+      "alias": "images:alpine/3.22"
+    },
+    {
+      "name": "Alpine 3.21",
+      "alias": "images:alpine/3.21"
+    },
+    {
+      "name": "Alpine Edge",
+      "alias": "images:alpine/edge"
+    },
+    {
+      "name": "Rocky Linux 9",
+      "alias": "images:rockylinux/9"
+    },
+    {
+      "name": "Rocky Linux 8",
+      "alias": "images:rockylinux/8"
+    },
+    {
+      "name": "AlmaLinux 9",
+      "alias": "images:almalinux/9"
+    },
+    {
+      "name": "AlmaLinux 8",
+      "alias": "images:almalinux/8"
+    },
+    {
+      "name": "CentOS Stream 10",
+      "alias": "images:centos/10-Stream"
+    },
+    {
+      "name": "CentOS Stream 9",
+      "alias": "images:centos/9-Stream"
+    },
+    {
+      "name": "Fedora 44",
+      "alias": "images:fedora/44"
+    },
+    {
+      "name": "Fedora 43",
+      "alias": "images:fedora/43"
+    },
+    {
+      "name": "Amazon Linux 2023",
+      "alias": "images:amazonlinux/2023"
+    },
+    {
+      "name": "Arch Linux",
+      "alias": "images:archlinux"
+    },
+    {
+      "name": "Gentoo Linux (systemd)",
+      "alias": "images:gentoo/systemd"
+    },
+    {
+      "name": "Gentoo Linux (OpenRC)",
+      "alias": "images:gentoo/openrc"
+    },
+    {
+      "name": "Oracle Linux 9",
+      "alias": "images:oracle/9"
+    },
+    {
+      "name": "Oracle Linux 8",
+      "alias": "images:oracle/8"
+    },
+    {
+      "name": "openEuler 24.03",
+      "alias": "images:openeuler/24.03"
+    },
+    {
+      "name": "openSUSE 16.0",
+      "alias": "images:opensuse/16.0"
+    },
+    {
+      "name": "openSUSE Tumbleweed",
+      "alias": "images:opensuse/tumbleweed"
+    },
+    {
+      "name": "Devuan Excalibur",
+      "alias": "images:devuan/excalibur"
+    },
+    {
+      "name": "Devuan Daedalus",
+      "alias": "images:devuan/daedalus"
+    },
+    {
+      "name": "Linux Mint 21.3",
+      "alias": "images:mint/21.3"
+    },
+    {
+      "name": "ALT Linux p11",
+      "alias": "images:alt/p11"
+    },
+    {
+      "name": "ALT Linux Sisyphus",
+      "alias": "images:alt/Sisyphus"
+    },
+    {
+      "name": "Slackware Current",
+      "alias": "images:slackware"
+    },
+    {
+      "name": "Void Linux",
+      "alias": "images:voidlinux"
+    },
+    {
+      "name": "OpenWrt 25.12",
+      "alias": "images:openwrt/25.12"
+    },
+    {
+      "name": "OpenWrt Snapshot",
+      "alias": "images:openwrt/snapshot"
+    },
+    {
+      "name": "Kali Linux",
+      "alias": "images:kali"
+    }
+  ],
+  "freeVps": {
+    "outOfStock": true,
+    "renewWindowDays": 7,
+    "keepStoppedDays": 7
+  },
+  "managedPriceMultiplier": 1.2,
+  "extraPorts": {
+    "base": 20000,
+    "slot": 30,
+    "last": 24999,
+    "customPlanPorts": 30
+  },
+  "apps": [
+    {
+      "slug": "wordpress",
+      "name": "WordPress",
+      "provider": "WordPress.org",
+      "category": "websites",
+      "description": "The most used CMS for websites and blogs, with thousands of themes and plugins.",
+      "version": "7.1.5",
+      "license": "GPL-2.0",
+      "website": "https://wordpress.org",
+      "method": "docker-compose",
+      "port": 8101,
+      "diskGb": 1.5,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "Open the link to choose the site title and create the administrator account."
+    },
+    {
+      "slug": "ghost",
+      "name": "Ghost",
+      "provider": "Ghost Foundation",
+      "category": "websites",
+      "description": "Publishing platform for blogs, newsletters and paid memberships.",
+      "version": "6.79.0",
+      "license": "MIT",
+      "website": "https://ghost.org",
+      "method": "docker-compose",
+      "port": 8102,
+      "diskGb": 2,
+      "minRamMb": 1024,
+      "recommendedRamMb": 2048,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "Create the owner account at /ghost on your app address."
+    },
+    {
+      "slug": "joomla",
+      "name": "Joomla",
+      "provider": "Open Source Matters",
+      "category": "websites",
+      "description": "Flexible CMS for websites, portals and community sites.",
+      "version": "6.2.0",
+      "license": "GPL-2.0",
+      "website": "https://www.joomla.org",
+      "method": "docker-compose",
+      "port": 8103,
+      "diskGb": 1.5,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "The database settings are in the sign-in details; the web installer asks for them."
+    },
+    {
+      "slug": "drupal",
+      "name": "Drupal",
+      "provider": "Drupal Association",
+      "category": "websites",
+      "description": "Enterprise CMS for structured content and large websites.",
+      "version": "11.4.14",
+      "license": "GPL-2.0",
+      "website": "https://www.drupal.org",
+      "method": "docker-compose",
+      "port": 8104,
+      "diskGb": 1.5,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "The database settings are in the sign-in details; the web installer asks for them."
+    },
+    {
+      "slug": "nextcloud",
+      "name": "Nextcloud",
+      "provider": "Nextcloud GmbH",
+      "category": "productivity",
+      "description": "Files, calendar, contacts and collaboration in your own cloud.",
+      "version": "35.0.3",
+      "license": "AGPL-3.0",
+      "website": "https://nextcloud.com",
+      "method": "docker-compose",
+      "port": 8105,
+      "diskGb": 3,
+      "minRamMb": 1024,
+      "recommendedRamMb": 2048,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 20,
+      "note": "The administrator account is created for you; see the sign-in details."
+    },
+    {
+      "slug": "classeur",
+      "name": "Classeur",
+      "provider": "Toscani Tenekeu",
+      "category": "productivity",
+      "description": "Web file manager for Linux servers: browse, edit, upload and archive files.",
+      "version": "1.0.2",
+      "license": "MIT",
+      "website": "https://github.com/toscani-tenekeu/classeur",
+      "method": "installer",
+      "port": 7080,
+      "diskGb": 0.5,
+      "minRamMb": 256,
+      "recommendedRamMb": 512,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine",
+        "amazon",
+        "suse",
+        "arch",
+        "mint"
+      ],
+      "installMinutes": 15,
+      "note": "Gives full access to the server files. The first password is in the sign-in details."
+    },
+    {
+      "slug": "balai",
+      "name": "Balai",
+      "provider": "Toscani Tenekeu",
+      "category": "developer",
+      "description": "Server care panel: disk and memory health, package updates, large files and cleanup.",
+      "version": "1.1.0",
+      "license": "MIT",
+      "website": "https://github.com/toscani-tenekeu/balai",
+      "method": "installer",
+      "port": 7070,
+      "diskGb": 0.5,
+      "minRamMb": 256,
+      "recommendedRamMb": 512,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine",
+        "amazon",
+        "suse",
+        "arch",
+        "mint"
+      ],
+      "installMinutes": 15,
+      "note": "Can install updates and delete files on the server. The first password is in the sign-in details."
+    },
+    {
+      "slug": "bookstack",
+      "name": "BookStack",
+      "provider": "Dan Brown",
+      "category": "productivity",
+      "description": "Simple wiki and documentation platform organised in books and pages.",
+      "version": "26.09.3",
+      "license": "MIT",
+      "website": "https://www.bookstackapp.com",
+      "method": "docker-compose",
+      "port": 8131,
+      "diskGb": 1.5,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "Sign in with admin@admin.com and the password \"password\", then change both."
+    },
+    {
+      "slug": "wikijs",
+      "name": "Wiki.js",
+      "provider": "Requarks",
+      "category": "productivity",
+      "description": "Modern wiki with a Markdown editor, search and access control.",
+      "version": "2.5.317",
+      "license": "AGPL-3.0",
+      "website": "https://js.wiki",
+      "method": "docker-compose",
+      "port": 8130,
+      "diskGb": 1.5,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "Open the link to create the administrator account."
+    },
+    {
+      "slug": "vikunja",
+      "name": "Vikunja",
+      "provider": "Vikunja",
+      "category": "productivity",
+      "description": "To-do lists, kanban boards and project planning.",
+      "version": "2.8.0",
+      "license": "AGPL-3.0",
+      "website": "https://vikunja.io",
+      "method": "docker-compose",
+      "port": 8135,
+      "diskGb": 0.5,
+      "minRamMb": 256,
+      "recommendedRamMb": 512,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "Register the first account on the sign-in page."
+    },
+    {
+      "slug": "memos",
+      "name": "Memos",
+      "provider": "Memos",
+      "category": "productivity",
+      "description": "Lightweight note-taking for quick notes and a private timeline.",
+      "version": "26.11.3",
+      "license": "MIT",
+      "website": "https://usememos.com",
+      "method": "docker-compose",
+      "port": 8136,
+      "diskGb": 0.5,
+      "minRamMb": 256,
+      "recommendedRamMb": 512,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "The first account you register becomes the administrator."
+    },
+    {
+      "slug": "freshrss",
+      "name": "FreshRSS",
+      "provider": "FreshRSS",
+      "category": "productivity",
+      "description": "Fast RSS and Atom feed reader that you host yourself.",
+      "version": "1.31.0",
+      "license": "AGPL-3.0",
+      "website": "https://freshrss.org",
+      "method": "docker-compose",
+      "port": 8134,
+      "diskGb": 0.5,
+      "minRamMb": 256,
+      "recommendedRamMb": 512,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "Open the link to finish the setup and create your account."
+    },
+    {
+      "slug": "gitea",
+      "name": "Gitea",
+      "provider": "Gitea",
+      "category": "developer",
+      "description": "Lightweight Git hosting with pull requests, issues and CI.",
+      "version": "28.4.0",
+      "license": "MIT",
+      "website": "https://about.gitea.com",
+      "method": "docker-compose",
+      "port": 8106,
+      "diskGb": 1,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "Open the link to confirm the settings and create the administrator account."
+    },
+    {
+      "slug": "gitlab",
+      "name": "GitLab CE",
+      "provider": "GitLab Inc.",
+      "category": "developer",
+      "description": "Complete DevOps platform: Git, merge requests, CI/CD and registry.",
+      "version": "19.6.2",
+      "license": "MIT",
+      "website": "https://about.gitlab.com",
+      "method": "docker-compose",
+      "port": 8107,
+      "diskGb": 10,
+      "minRamMb": 4096,
+      "recommendedRamMb": 8192,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora"
+      ],
+      "installMinutes": 40,
+      "note": "Takes several minutes to start. The root password is in the sign-in details."
+    },
+    {
+      "slug": "code-server",
+      "name": "code-server",
+      "provider": "Coder",
+      "category": "developer",
+      "description": "VS Code in the browser, running on your server.",
+      "version": "4.146.0",
+      "license": "MIT",
+      "website": "https://coder.com",
+      "method": "docker-compose",
+      "port": 8133,
+      "diskGb": 2,
+      "minRamMb": 1024,
+      "recommendedRamMb": 2048,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "Protected by a generated password, shown in the sign-in details."
+    },
+    {
+      "slug": "portainer",
+      "name": "Portainer CE",
+      "provider": "Portainer.io",
+      "category": "developer",
+      "description": "Web interface to manage Docker containers, images and volumes.",
+      "version": "2.45.4",
+      "license": "Zlib",
+      "website": "https://www.portainer.io",
+      "method": "docker-compose",
+      "port": 8128,
+      "diskGb": 1,
+      "minRamMb": 512,
+      "recommendedRamMb": 512,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "Create the administrator within 5 minutes of the install, or restart Portainer."
+    },
+    {
+      "slug": "coolify",
+      "name": "Coolify",
+      "provider": "coolLabs",
+      "category": "developer",
+      "description": "Self-hosted platform to deploy apps, databases and services.",
+      "version": "4.7.9",
+      "license": "Apache-2.0",
+      "website": "https://coolify.io",
+      "method": "installer",
+      "port": 8000,
+      "diskGb": 8,
+      "minRamMb": 2048,
+      "recommendedRamMb": 4096,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora"
+      ],
+      "installMinutes": 30,
+      "note": "Register the first account right after the install: it becomes the administrator."
+    },
+    {
+      "slug": "supabase",
+      "name": "Supabase",
+      "provider": "Supabase Inc.",
+      "category": "backend",
+      "description": "Postgres backend with auth, storage, realtime, edge functions and Studio.",
+      "version": "1.26.08",
+      "license": "Apache-2.0",
+      "website": "https://supabase.com",
+      "method": "docker-compose",
+      "port": 8111,
+      "diskGb": 10,
+      "minRamMb": 4096,
+      "recommendedRamMb": 8192,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora"
+      ],
+      "installMinutes": 40,
+      "note": "Studio, API keys and the database password are in the sign-in details."
+    },
+    {
+      "slug": "directus",
+      "name": "Directus",
+      "provider": "Monospace Inc.",
+      "category": "backend",
+      "description": "Headless CMS and instant REST and GraphQL API for your data.",
+      "version": "12.7.0",
+      "license": "BSL-1.1",
+      "website": "https://directus.io",
+      "method": "docker-compose",
+      "port": 8113,
+      "diskGb": 1.5,
+      "minRamMb": 1024,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "The administrator account is created for you; see the sign-in details."
+    },
+    {
+      "slug": "nocodb",
+      "name": "NocoDB",
+      "provider": "NocoDB Inc.",
+      "category": "backend",
+      "description": "Airtable-style spreadsheets on top of a real database.",
+      "version": "2026.11.0",
+      "license": "Sustainable Use",
+      "website": "https://nocodb.com",
+      "method": "docker-compose",
+      "port": 8114,
+      "diskGb": 1.5,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "The first account you register becomes the owner."
+    },
+    {
+      "slug": "baserow",
+      "name": "Baserow",
+      "provider": "Baserow B.V.",
+      "category": "backend",
+      "description": "No-code database and application builder.",
+      "version": "2.4.3",
+      "license": "MIT",
+      "website": "https://baserow.io",
+      "method": "docker-compose",
+      "port": 8115,
+      "diskGb": 4,
+      "minRamMb": 2048,
+      "recommendedRamMb": 4096,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 25,
+      "note": "The first account you register becomes the administrator."
+    },
+    {
+      "slug": "appsmith",
+      "name": "Appsmith",
+      "provider": "Appsmith Inc.",
+      "category": "backend",
+      "description": "Build internal tools and admin panels on your APIs and databases.",
+      "version": "2.7.2",
+      "license": "Apache-2.0",
+      "website": "https://www.appsmith.com",
+      "method": "docker-compose",
+      "port": 8116,
+      "diskGb": 6,
+      "minRamMb": 4096,
+      "recommendedRamMb": 8192,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora"
+      ],
+      "installMinutes": 30,
+      "note": "The first account you register becomes the administrator."
+    },
+    {
+      "slug": "n8n",
+      "name": "n8n",
+      "provider": "n8n GmbH",
+      "category": "automation",
+      "description": "Workflow automation with hundreds of integrations and AI nodes.",
+      "version": "2.49.8",
+      "license": "Sustainable Use",
+      "website": "https://n8n.io",
+      "method": "docker-compose",
+      "port": 8108,
+      "diskGb": 2,
+      "minRamMb": 1024,
+      "recommendedRamMb": 2048,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "Open the link to create the owner account."
+    },
+    {
+      "slug": "flowise",
+      "name": "Flowise",
+      "provider": "FlowiseAI",
+      "category": "automation",
+      "description": "Visual builder for AI agents and LLM workflows.",
+      "version": "3.1.4",
+      "license": "Apache-2.0",
+      "website": "https://flowiseai.com",
+      "method": "docker-compose",
+      "port": 8109,
+      "diskGb": 3,
+      "minRamMb": 1024,
+      "recommendedRamMb": 2048,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 20,
+      "note": "Open the link to create the administrator account."
+    },
+    {
+      "slug": "open-webui",
+      "name": "Open WebUI",
+      "provider": "Open WebUI",
+      "category": "automation",
+      "description": "Chat interface for OpenAI-compatible APIs and local models.",
+      "version": "0.13.5",
+      "license": "BSD-3-Clause",
+      "website": "https://openwebui.com",
+      "method": "docker-compose",
+      "port": 8132,
+      "diskGb": 6,
+      "minRamMb": 2048,
+      "recommendedRamMb": 4096,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora"
+      ],
+      "installMinutes": 30,
+      "note": "The first account you register becomes the administrator. Models are not included."
+    },
+    {
+      "slug": "uptime-kuma",
+      "name": "Uptime Kuma",
+      "provider": "Louis Lam",
+      "category": "analytics",
+      "description": "Uptime monitoring for websites, APIs and ports, with status pages.",
+      "version": "2.5.12",
+      "license": "MIT",
+      "website": "https://uptime.kuma.pet",
+      "method": "docker-compose",
+      "port": 8110,
+      "diskGb": 1,
+      "minRamMb": 512,
+      "recommendedRamMb": 512,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "Open the link to create the administrator account."
+    },
+    {
+      "slug": "grafana",
+      "name": "Grafana",
+      "provider": "Grafana Labs",
+      "category": "analytics",
+      "description": "Dashboards and alerts for metrics, logs and databases.",
+      "version": "13.0.2",
+      "license": "AGPL-3.0",
+      "website": "https://grafana.com",
+      "method": "docker-compose",
+      "port": 8124,
+      "diskGb": 1,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "The administrator password is in the sign-in details."
+    },
+    {
+      "slug": "metabase",
+      "name": "Metabase",
+      "provider": "Metabase Inc.",
+      "category": "analytics",
+      "description": "Business intelligence: questions, charts and dashboards on your data.",
+      "version": "0.65.7",
+      "license": "AGPL-3.0",
+      "website": "https://www.metabase.com",
+      "method": "docker-compose",
+      "port": 8123,
+      "diskGb": 2,
+      "minRamMb": 2048,
+      "recommendedRamMb": 4096,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 20,
+      "note": "Open the link to create the administrator account."
+    },
+    {
+      "slug": "plausible",
+      "name": "Plausible CE",
+      "provider": "Plausible Insights",
+      "category": "analytics",
+      "description": "Privacy-friendly web analytics without cookies.",
+      "version": "3.2.2",
+      "license": "AGPL-3.0",
+      "website": "https://plausible.io",
+      "method": "docker-compose",
+      "port": 8117,
+      "diskGb": 4,
+      "minRamMb": 2048,
+      "recommendedRamMb": 4096,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora"
+      ],
+      "installMinutes": 25,
+      "note": "Register the first account to become the owner."
+    },
+    {
+      "slug": "umami",
+      "name": "Umami",
+      "provider": "Umami Software",
+      "category": "analytics",
+      "description": "Simple, privacy-focused web analytics.",
+      "version": "3.5.0",
+      "license": "MIT",
+      "website": "https://umami.is",
+      "method": "docker-compose",
+      "port": 8118,
+      "diskGb": 1.5,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "Sign in with admin and umami, then change the password."
+    },
+    {
+      "slug": "matomo",
+      "name": "Matomo",
+      "provider": "InnoCraft",
+      "category": "analytics",
+      "description": "Full web analytics platform, a Google Analytics alternative.",
+      "version": "5.14.3",
+      "license": "GPL-3.0",
+      "website": "https://matomo.org",
+      "method": "docker-compose",
+      "port": 8119,
+      "diskGb": 2,
+      "minRamMb": 1024,
+      "recommendedRamMb": 2048,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "The database settings are in the sign-in details; the web installer asks for them."
+    },
+    {
+      "slug": "mattermost",
+      "name": "Mattermost",
+      "provider": "Mattermost Inc.",
+      "category": "communication",
+      "description": "Team chat with channels, threads, calls and integrations.",
+      "version": "12.1.0",
+      "license": "AGPL-3.0",
+      "website": "https://mattermost.com",
+      "method": "docker-compose",
+      "port": 8120,
+      "diskGb": 3,
+      "minRamMb": 2048,
+      "recommendedRamMb": 4096,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 20,
+      "note": "The first account you create becomes the system administrator."
+    },
+    {
+      "slug": "rocketchat",
+      "name": "Rocket.Chat",
+      "provider": "Rocket.Chat Technologies",
+      "category": "communication",
+      "description": "Team and customer communication with omnichannel support.",
+      "version": "8.9.1",
+      "license": "MIT",
+      "website": "https://www.rocket.chat",
+      "method": "docker-compose",
+      "port": 8121,
+      "diskGb": 4,
+      "minRamMb": 2048,
+      "recommendedRamMb": 4096,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora"
+      ],
+      "installMinutes": 25,
+      "note": "Open the link to run the setup wizard and create the administrator."
+    },
+    {
+      "slug": "listmonk",
+      "name": "listmonk",
+      "provider": "Zerodha",
+      "category": "communication",
+      "description": "Newsletter and mailing list manager. Bring your own SMTP server.",
+      "version": "6.2.0",
+      "license": "AGPL-3.0",
+      "website": "https://listmonk.app",
+      "method": "docker-compose",
+      "port": 8129,
+      "diskGb": 1,
+      "minRamMb": 512,
+      "recommendedRamMb": 1024,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "Open the link to create the administrator account, then add your SMTP server."
+    },
+    {
+      "slug": "odoo",
+      "name": "Odoo Community",
+      "provider": "Odoo S.A.",
+      "category": "business",
+      "description": "Business apps: CRM, sales, invoicing, inventory, website and more.",
+      "version": "19.0",
+      "license": "LGPL-3.0",
+      "website": "https://www.odoo.com",
+      "method": "docker-compose",
+      "port": 8122,
+      "diskGb": 3,
+      "minRamMb": 2048,
+      "recommendedRamMb": 4096,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 20,
+      "note": "Open the link to create the first database. The master password is in the sign-in details."
+    },
+    {
+      "slug": "vaultwarden",
+      "name": "Vaultwarden",
+      "provider": "Vaultwarden community",
+      "category": "security",
+      "description": "Password manager server compatible with the Bitwarden apps.",
+      "version": "1.37.5",
+      "license": "AGPL-3.0",
+      "website": "https://github.com/dani-garcia/vaultwarden",
+      "method": "docker-compose",
+      "port": 8125,
+      "diskGb": 0.5,
+      "minRamMb": 256,
+      "recommendedRamMb": 512,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 10,
+      "note": "Create your account, then turn off sign-ups from the admin page (token in the sign-in details)."
+    },
+    {
+      "slug": "jellyfin",
+      "name": "Jellyfin",
+      "provider": "Jellyfin project",
+      "category": "media",
+      "description": "Media server for your films, series, music and photos.",
+      "version": "12.4",
+      "license": "GPL-2.0",
+      "website": "https://jellyfin.org",
+      "method": "docker-compose",
+      "port": 8126,
+      "diskGb": 3,
+      "minRamMb": 2048,
+      "recommendedRamMb": 4096,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora",
+        "alpine"
+      ],
+      "installMinutes": 15,
+      "note": "Media files take extra space. No hardware transcoding on LXC plans."
+    },
+    {
+      "slug": "immich",
+      "name": "Immich",
+      "provider": "FUTO",
+      "category": "media",
+      "description": "Photo and video backup with mobile apps, albums and search.",
+      "version": "3.4.2",
+      "license": "AGPL-3.0",
+      "website": "https://immich.app",
+      "method": "docker-compose",
+      "port": 2283,
+      "diskGb": 8,
+      "minRamMb": 4096,
+      "recommendedRamMb": 6144,
+      "families": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "fedora"
+      ],
+      "installMinutes": 30,
+      "note": "Photos take extra space. The first account you register becomes the administrator."
+    }
+  ],
+  "appAddressUpdate": {
+    "wordpress": "auto",
+    "ghost": "auto",
+    "joomla": "none",
+    "drupal": "none",
+    "nextcloud": "auto",
+    "classeur": "auto",
+    "balai": "auto",
+    "bookstack": "auto",
+    "wikijs": "auto",
+    "vikunja": "auto",
+    "memos": "none",
+    "freshrss": "auto",
+    "gitea": "auto",
+    "gitlab": "auto",
+    "code-server": "none",
+    "portainer": "none",
+    "coolify": "manual",
+    "supabase": "auto",
+    "directus": "auto",
+    "nocodb": "auto",
+    "baserow": "auto",
+    "appsmith": "none",
+    "n8n": "auto",
+    "flowise": "auto",
+    "open-webui": "auto",
+    "uptime-kuma": "none",
+    "grafana": "auto",
+    "metabase": "auto",
+    "plausible": "auto",
+    "umami": "none",
+    "matomo": "auto",
+    "mattermost": "auto",
+    "rocketchat": "auto",
+    "listmonk": "auto",
+    "odoo": "none",
+    "vaultwarden": "auto",
+    "jellyfin": "auto",
+    "immich": "none"
+  },
+  "planResources": {
+    "t512": {
+      "ramMb": 512,
+      "diskGb": 10
+    },
+    "t1g": {
+      "ramMb": 1024,
+      "diskGb": 20
+    },
+    "t2g": {
+      "ramMb": 2048,
+      "diskGb": 30
+    },
+    "t4g": {
+      "ramMb": 4096,
+      "diskGb": 50
+    },
+    "t8g": {
+      "ramMb": 8192,
+      "diskGb": 100
+    },
+    "t12g": {
+      "ramMb": 12288,
+      "diskGb": 120
+    },
+    "t16g": {
+      "ramMb": 16384,
+      "diskGb": 150
+    }
+  },
+  "osReservedGb": 2,
+  "databaseEngines": [
+    {
+      "slug": "postgresql",
+      "name": "PostgreSQL",
+      "version": "18",
+      "versions": [
+        "18",
+        "19"
+      ],
+      "minPlan": "db-starter"
+    },
+    {
+      "slug": "mariadb",
+      "name": "MariaDB (MySQL compatible)",
+      "version": "11.8",
+      "versions": null,
+      "minPlan": "db-starter"
+    },
+    {
+      "slug": "mongodb",
+      "name": "MongoDB",
+      "version": "8.0",
+      "versions": null,
+      "minPlan": "db-standard"
+    },
+    {
+      "slug": "redis",
+      "name": "Redis",
+      "version": "7",
+      "versions": null,
+      "minPlan": "db-starter"
+    },
+    {
+      "slug": "sqlite",
+      "name": "SQLite (libSQL)",
+      "version": "libSQL server 0.24",
+      "versions": null,
+      "minPlan": "db-starter"
+    }
+  ],
+  "databasePlans": [
+    {
+      "code": "db-starter",
+      "name": "Starter",
+      "ramMb": 256,
+      "diskGb": 2,
+      "vcpu": 1,
+      "price": 3
+    },
+    {
+      "code": "db-standard",
+      "name": "Standard",
+      "ramMb": 512,
+      "diskGb": 10,
+      "vcpu": 1,
+      "price": 6
+    },
+    {
+      "code": "db-pro",
+      "name": "Pro",
+      "ramMb": 1024,
+      "diskGb": 25,
+      "vcpu": 2,
+      "price": 12
+    }
+  ],
+  "databaseHostname": "db.kmerhosting.com",
+  "dailyBackupsKept": 7,
+  "manualBackupsKept": 3
+}

@@ -1,0 +1,5 @@
+{
+  "supabase": "/opt/kmerhosting-apps/supabase/stack",
+  "plausible": "/opt/kmerhosting-apps/plausible/src",
+  "immich": "/opt/kmerhosting-apps/immich/stack"
+}

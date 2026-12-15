@@ -1,0 +1,311 @@
+//! Transactional emails (src/lib/server/mail.ts): lifecycle notifications sent through Mailtrap,
+//! with the local Mailu container as fallback.
+
+use base64::Engine;
+use serde_json::{Map, Value, json};
+
+use crate::config::env;
+use crate::error::{Error, Result};
+
+struct TransactionalEmail<'a> {
+    to: &'a str,
+    subject: String,
+    html: String,
+    category: String,
+}
+
+fn clean_header(value: &str) -> String {
+    let mut out = String::new();
+    let mut in_break = false;
+    for c in value.chars() {
+        if c == '\r' || c == '\n' {
+            if !in_break {
+                out.push(' ');
+            }
+            in_break = true;
+        } else {
+            in_break = false;
+            out.push(c);
+        }
+    }
+    out.trim().to_string()
+}
+
+fn mime_header(value: &str) -> String {
+    format!("=?UTF-8?B?{}?=", base64::engine::general_purpose::STANDARD.encode(clean_header(value)))
+}
+
+fn sender() -> (String, String) {
+    (env("MAILTRAP_SENDER_EMAIL").unwrap_or_else(|| "support@kmerhosting.com".into()), env("MAILTRAP_SENDER_NAME").unwrap_or_else(|| "KmerHosting".into()))
+}
+
+async fn send_via_local_mailu(input: &TransactionalEmail<'_>) -> Result<Value> {
+    use tokio::io::AsyncWriteExt;
+    let (sender_email, sender_name) = sender();
+    let container = env("MAILU_SMTP_CONTAINER").unwrap_or_else(|| "mailu-smtp-1".into());
+    let message_id = format!("yts-{}@kmerhosting.com", uuid::Uuid::new_v4());
+    let headers = [
+        format!("From: {} <{}>", mime_header(&sender_name), clean_header(&sender_email)),
+        format!("To: <{}>", clean_header(input.to)),
+        format!("Subject: {}", mime_header(&input.subject)),
+        format!("Message-ID: <{message_id}>"),
+        format!("X-YourTinyServer-Category: {}", clean_header(&input.category)),
+        "MIME-Version: 1.0".into(),
+        "Content-Type: text/html; charset=UTF-8".into(),
+        "Content-Transfer-Encoding: base64".into(),
+    ]
+    .join("\r\n");
+    let encoded = base64::engine::general_purpose::STANDARD.encode(input.html.as_bytes());
+    let body = encoded.as_bytes().chunks(76).map(|c| String::from_utf8_lossy(c).into_owned()).collect::<Vec<_>>().join("\r\n");
+    let raw = format!("{headers}\r\n\r\n{body}\r\n");
+    let mut child = tokio::process::Command::new("docker")
+        .args(["exec", "-i", &container, "/usr/sbin/sendmail", "-f", &sender_email, "-t", "-oi"])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .map_err(|e| Error::msg(e.to_string()))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(raw.as_bytes()).await.map_err(|e| Error::msg(e.to_string()))?;
+    }
+    let out = child.wait_with_output().await.map_err(|e| Error::msg(e.to_string()))?;
+    if !out.status.success() {
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        let code = out.status.code().map(|c| c.to_string()).unwrap_or_else(|| "null".into());
+        return Err(Error::msg(format!("Mailu sendmail exited with {code}: {}", crate::util::js_slice(&stderr, 500))));
+    }
+    Ok(json!({ "message_ids": [message_id], "transport": "mailu" }))
+}
+
+async fn send_via_mailtrap(http: &reqwest::Client, input: &TransactionalEmail<'_>) -> Result<Value> {
+    let token = env("MAILTRAP_TOKEN").ok_or_else(|| Error::msg("MAILTRAP_TOKEN is not configured"))?;
+    let (email, name) = sender();
+    let response = http
+        .post("https://send.api.mailtrap.io/api/send")
+        .bearer_auth(token)
+        .json(&json!({
+            "from": { "email": email, "name": name },
+            "to": [{ "email": input.to }],
+            "subject": input.subject,
+            "html": input.html,
+            "category": input.category,
+        }))
+        .send()
+        .await
+        .map_err(|e| Error::msg(e.to_string()))?;
+    let status = response.status();
+    let body: Value = response.json().await.unwrap_or(Value::Null);
+    if !status.is_success() {
+        let errors = body.get("errors").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", "));
+        return Err(Error::msg(errors.filter(|e| !e.is_empty()).unwrap_or_else(|| format!("Request failed with status code {}", status.as_u16()))));
+    }
+    Ok(body)
+}
+
+async fn send_transactional(http: &reqwest::Client, input: TransactionalEmail<'_>) -> Result<Value> {
+    if env("YTS_TEST_MODE").as_deref() == Some("true") {
+        tracing::info!(to = input.to, subject = input.subject, category = input.category, "[YTS_TEST_MODE] email captured");
+        return Ok(json!({ "message_ids": [format!("test-{}", uuid::Uuid::new_v4())], "transport": "test" }));
+    }
+    match send_via_mailtrap(http, &input).await {
+        Ok(v) => Ok(v),
+        Err(mailtrap_error) => {
+            if env("MAILU_LOCAL_FALLBACK").as_deref() == Some("false") {
+                return Err(mailtrap_error);
+            }
+            send_via_local_mailu(&input)
+                .await
+                .map_err(|mailu_error| Error::msg(format!("Mailtrap: {}; Mailu: {}", mailtrap_error.message, mailu_error.message)))
+        }
+    }
+}
+
+fn escape_html(value: &str) -> String {
+    value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#039;")
+}
+
+fn js_string(v: &Value) -> String {
+    match v {
+        Value::Null => String::new(),
+        Value::String(s) => s.clone(),
+        other => crate::util::js_string(Some(other)),
+    }
+}
+
+/// `Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })` + " UTC".
+pub fn format_date(value: Option<&Value>) -> Option<String> {
+    let v = value?;
+    if !crate::util::truthy(v) {
+        return None;
+    }
+    let text = js_string(v);
+    let parsed = chrono::DateTime::parse_from_rfc3339(&text)
+        .map(|d| d.with_timezone(&chrono::Utc))
+        .ok()
+        .or_else(|| v.as_f64().and_then(|ms| chrono::DateTime::from_timestamp_millis(ms as i64)));
+    Some(match parsed {
+        Some(d) => format!("{} UTC", d.format("%b %-d, %Y, %-I:%M %p")),
+        None => text,
+    })
+}
+
+fn template_content(template: &str, payload: &Map<String, Value>) -> (&'static str, String, &'static str) {
+    let hostname = payload.get("hostname").filter(|v| crate::util::truthy(v)).map(js_string).unwrap_or_else(|| "your server".into());
+    match template {
+        "renewal-reminder" => (
+            "Upcoming server renewal",
+            format!("{hostname} will renew automatically from your account credit. Keep enough credit available to avoid interruption."),
+            "#0e8420",
+        ),
+        "renewal-success" => ("Server renewed", format!("{hostname} was renewed successfully and remains active."), "#0e8420"),
+        "renewal-failed" => (
+            "Renewal payment failed",
+            format!("There is not enough credit to renew {hostname}. Add credit before the grace period ends to keep it online."),
+            "#d67700",
+        ),
+        "suspended" => (
+            "Server suspended",
+            format!("{hostname} was stopped because its renewal was not paid. Add credit before the deletion date to restore it automatically."),
+            "#c7162b",
+        ),
+        "deletion-warning" => (
+            "Server deletion warning",
+            format!("{hostname} is scheduled for permanent deletion. Its data and snapshots will not be recoverable afterward."),
+            "#c7162b",
+        ),
+        "cancellation-scheduled" => (
+            "Cancellation scheduled",
+            format!("{hostname} will remain available until the end of its paid period and will not renew automatically."),
+            "#d67700",
+        ),
+        "cancellation-removed" => ("Cancellation removed", format!("Automatic renewal has been restored for {hostname}."), "#0e8420"),
+        "free-reminder" => (
+            "Renew your Free VPS",
+            format!(
+                "{hostname} is free while you use it: renew it for free from your dashboard before the end of the month to keep it running. No credit is charged."
+            ),
+            "#d67700",
+        ),
+        "free-expired" => (
+            "Free VPS stopped",
+            format!(
+                "{hostname} was stopped because it was not renewed. Renew it for free from your dashboard within 7 days to restart it; after that it is deleted with its data."
+            ),
+            "#c7162b",
+        ),
+        "cancelled" => ("Server cancelled", format!("{hostname} reached the end of its paid period and has been stopped."), "#c7162b"),
+        "upgrade-completed" => {
+            ("Server upgrade completed", format!("{hostname} was upgraded successfully. The new monthly price applies at the next renewal."), "#0e8420")
+        }
+        "upgrade-refunded" => (
+            "Server upgrade refunded",
+            format!("The upgrade for {hostname} could not be applied. The prorated charge was returned to your account credit."),
+            "#c7162b",
+        ),
+        _ => ("Email delivery test", "Mailtrap delivery for YourTinyServer lifecycle notifications is configured correctly.".into(), "#0e8420"),
+    }
+}
+
+fn money(v: Option<&Value>) -> Option<String> {
+    let v = v.filter(|v| !v.is_null())?;
+    let n = v.as_f64().or_else(|| v.as_str().and_then(|s| s.trim().parse().ok())).unwrap_or(f64::NAN);
+    Some(if n.is_nan() { "$NaN USD".into() } else { format!("${n:.2} USD") })
+}
+
+fn build_details(payload: &Map<String, Value>) -> String {
+    let plain = |k: &str| payload.get(k).filter(|v| !v.is_null()).map(js_string);
+    let rows: Vec<(&str, Option<String>)> = vec![
+        ("Server", plain("hostname")),
+        ("Plan", plain("planName")),
+        ("Amount", money(payload.get("amount"))),
+        ("Account credit", money(payload.get("balance"))),
+        ("Renewal date", format_date(payload.get("renewsAt"))),
+        ("Next attempt", format_date(payload.get("nextAttempt"))),
+        ("Grace period ends", format_date(payload.get("graceEndsAt"))),
+        ("Cancellation date", format_date(payload.get("cancelAt"))),
+        ("Deletion date", format_date(payload.get("deleteAt"))),
+        ("Previous plan", plain("fromPlan")),
+        ("New plan", plain("toPlan")),
+    ];
+    rows.into_iter()
+        .filter_map(|(label, value)| value.filter(|v| !v.is_empty()).map(|v| (label, v)))
+        .map(|(label, value)| {
+            format!(
+                "<tr><td style=\"padding:9px 12px;color:#666;border-bottom:1px solid #e5e5e5\">{}</td><td style=\"padding:9px 12px;text-align:right;font-weight:600;border-bottom:1px solid #e5e5e5\">{}</td></tr>",
+                escape_html(label),
+                escape_html(&value)
+            )
+        })
+        .collect()
+}
+
+pub fn render_email(template: &str, payload: &Map<String, Value>) -> String {
+    let (title, message, tone) = template_content(template, payload);
+    let app_url = env("APP_URL").unwrap_or_else(|| "https://yourtinyserver.kmerhosting.com".into());
+    let raw_name = payload.get("customerName").filter(|v| crate::util::truthy(v)).map(js_string).unwrap_or_else(|| "customer".into());
+    let name = if raw_name.trim().is_empty() { "customer".to_string() } else { raw_name.trim().to_string() };
+    let details = build_details(payload);
+    let table = if details.is_empty() {
+        String::new()
+    } else {
+        format!("<table role=\"presentation\" style=\"width:100%;border-collapse:collapse;margin:0 0 24px;background:#fafafa\">{details}</table>")
+    };
+    format!(
+        r#"<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title></head>
+<body style="margin:0;padding:24px;background:#f7f7f7;color:#111;font-family:Arial,Helvetica,sans-serif">
+  <div style="max-width:620px;margin:0 auto;background:#fff;border-top:4px solid {tone}">
+    <div style="padding:28px 32px 20px;border-bottom:1px solid #d9d9d9">
+      <div style="font-size:22px;font-weight:700">KmerHosting</div>
+      <div style="margin-top:4px;color:#666;font-size:13px">YourTinyServer</div>
+    </div>
+    <div style="padding:30px 32px">
+      <h1 style="margin:0 0 18px;font-size:26px;line-height:1.2">{t}</h1>
+      <p style="margin:0 0 14px;line-height:1.6">Hello {name},</p>
+      <p style="margin:0 0 22px;line-height:1.6">{message}</p>
+      {table}
+      <a href="{url}/dashboard/instances" style="display:inline-block;background:#0e8420;color:#fff;text-decoration:none;padding:11px 18px;font-weight:600">Open customer portal</a>
+      <p style="margin:24px 0 0;color:#666;font-size:13px;line-height:1.5">Need help? Contact <a href="mailto:support@kmerhosting.com" style="color:#111">support@kmerhosting.com</a>.</p>
+    </div>
+    <div style="padding:18px 32px;background:#f2f2f2;color:#666;font-size:12px">KmerHosting LLC, transactional service notification</div>
+  </div>
+</body></html>"#,
+        t = escape_html(title),
+        name = escape_html(&name),
+        message = escape_html(&message),
+        url = escape_html(&app_url),
+    )
+}
+
+pub async fn send_lifecycle_email(http: &reqwest::Client, to: &str, subject: &str, template: &str, payload: &Map<String, Value>) -> Result<Value> {
+    let prefix = env("EMAIL_SUBJECT_PREFIX").unwrap_or_else(|| "[KmerHosting]".into());
+    send_transactional(
+        http,
+        TransactionalEmail {
+            to,
+            subject: format!("{prefix} {subject}"),
+            html: render_email(template, payload),
+            category: format!("yourtinyserver-{template}"),
+        },
+    )
+    .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dates_and_details() {
+        assert_eq!(format_date(Some(&json!("2026-12-05T00:04:00.000Z"))).unwrap(), "Dec 5, 2026, 12:04 AM UTC");
+        assert_eq!(format_date(Some(&json!("2026-01-15T13:30:00Z"))).unwrap(), "Jan 15, 2026, 1:30 PM UTC");
+        assert_eq!(format_date(Some(&json!("soon"))).unwrap(), "soon");
+        assert_eq!(format_date(Some(&json!(""))), None);
+        let payload = json!({ "hostname": "web<1>", "amount": 4.5, "customerName": "  " });
+        let html = render_email("renewal-success", payload.as_object().unwrap());
+        assert!(html.contains("Hello customer,"));
+        assert!(html.contains("web&lt;1&gt; was renewed successfully"));
+        assert!(html.contains(">$4.50 USD</td>"));
+        assert_eq!(clean_header(" a\r\nb\n\nc "), "a b c");
+    }
+}

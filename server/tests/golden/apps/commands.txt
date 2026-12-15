@@ -1,0 +1,4 @@
+cat /opt/kmerhosting-apps/wordpress/credentials.txt 2>/dev/null || true
+tail -n 15 /var/log/kmerhosting-apps/gitea.log 2>/dev/null || true
+tail -n 200 /var/log/kmerhosting-apps/gitea.log 2>/dev/null || true
+tail -n 1 /var/log/kmerhosting-apps/gitea.log 2>/dev/null || true

@@ -1,0 +1,245 @@
+//! The web server (port 3050): every `/api/*` route of src/routes/api.*.ts, the sitemap, and the
+//! built SolidJS interface (web/dist) with an index.html fallback for the client-side routes.
+//! The background workers src/server.ts started are started by `start_workers`.
+
+use axum::Router;
+use axum::body::Body;
+use axum::extract::{DefaultBodyLimit, Request, State};
+use axum::http::{HeaderValue, Method, StatusCode, header};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post};
+
+use crate::http::error_page;
+use crate::routes::{account, auth, databases, instances, internal, manage, orders};
+use crate::state::AppState;
+
+include!(concat!(env!("OUT_DIR"), "/web_assets.rs"));
+
+/// Request bodies are small JSON documents; anything larger is refused with 413.
+pub const BODY_LIMIT: usize = 4 * 1024 * 1024;
+
+pub fn router(state: AppState) -> Router {
+    let api = Router::new()
+        // Sign-in through the central KmerHosting account; the old local account routes answer 410.
+        .route("/api/auth/kmerhosting", post(auth::kmerhosting))
+        .route("/api/auth/me", get(auth::me))
+        .route("/api/auth/logout", post(auth::logout))
+        .route("/api/auth/login", post(auth::login_retired))
+        .route("/api/auth/login/2fa", post(auth::login_2fa_retired))
+        .route("/api/auth/register", post(auth::register_retired))
+        .route("/api/auth/register/otp", post(auth::register_otp_retired))
+        .route("/api/auth/forgot-password", post(auth::forgot_password_retired).put(auth::forgot_password_retired).patch(auth::forgot_password_retired))
+        .route("/api/profile", get(account::profile).patch(account::profile_retired))
+        .route("/api/profile/password", post(auth::password_retired).patch(auth::password_retired))
+        .route("/api/profile/2fa", get(auth::two_factor_retired).post(auth::two_factor_retired).delete(auth::two_factor_retired))
+        .route("/api/profile/delete-account", post(auth::delete_account_retired).put(auth::delete_account_retired).delete(auth::delete_account_retired))
+        .route("/api/profile/billing", axum::routing::put(account::profile_billing))
+        .route("/api/profile/language", axum::routing::patch(account::language))
+        // Billing, history, promo codes and custom offers.
+        .route("/api/billing", get(account::billing))
+        .route("/api/billing/documents/{id}/download", get(account::document_download))
+        .route("/api/history", get(account::history))
+        .route("/api/promo", get(account::promo_grants).post(account::promo_quote))
+        .route("/api/custom-offers/{id}", get(account::custom_offer))
+        // Orders and servers.
+        .route("/api/orders", post(orders::create))
+        .route("/api/domains/check", get(manage::public_domain_ipv4).post(manage::public_domain_check))
+        .route("/api/instances", get(instances::list))
+        .route("/api/instances/{id}", get(instances::detail))
+        .route("/api/instances/{id}/actions", post(instances::action))
+        .route("/api/instances/{id}/terminal-ticket", post(instances::terminal_ticket))
+        .route("/api/instances/{id}/events", get(instances::events))
+        .route("/api/instances/{id}/metrics", get(instances::metrics))
+        .route("/api/instances/{id}/reinstall", post(instances::reinstall))
+        .route("/api/instances/{id}/retry-provisioning", post(instances::retry_provisioning))
+        .route("/api/instances/{id}/root-password", axum::routing::patch(instances::root_password))
+        .route(
+            "/api/instances/{id}/snapshots",
+            get(instances::snapshots_list).post(instances::snapshots_create).put(instances::snapshots_restore).delete(instances::snapshots_delete),
+        )
+        .route("/api/instances/{id}/linux-users", get(instances::linux_users_list).post(instances::linux_users_create))
+        .route("/api/instances/{id}/ssh-keys", get(instances::ssh_keys_list).post(instances::ssh_keys_add).delete(instances::ssh_keys_remove))
+        .route("/api/instances/{id}/subscription", axum::routing::patch(manage::subscription))
+        .route("/api/instances/{id}/upgrade", get(manage::upgrade_quote).post(manage::upgrade_purchase))
+        .route("/api/instances/{id}/storage-addon", get(manage::storage_quote).post(manage::storage_purchase))
+        .route("/api/instances/{id}/apps", get(manage::apps_list).post(manage::apps_install).patch(manage::apps_patch).delete(manage::apps_uninstall))
+        .route(
+            "/api/instances/{id}/domains",
+            get(manage::domains_list).post(manage::domains_create).patch(manage::domains_update).delete(manage::domains_delete),
+        )
+        .route("/api/instances/{id}/domains/check", post(manage::instance_domain_check))
+        // Database Hosting.
+        .route("/api/databases", get(databases::list).post(databases::create))
+        .route("/api/databases/{id}", get(databases::detail).post(databases::action))
+        .route("/api/databases/{id}/backups/{backup_id}", get(databases::download_backup))
+        // The dash's signed API gateway (one path; the target is in the signed headers).
+        .route("/api/internal", get(internal::pool_only).delete(internal::pool_only).post(internal::post))
+        .route("/sitemap.xml", get(account::sitemap));
+    api.fallback(fallback).layer(DefaultBodyLimit::max(BODY_LIMIT)).with_state(state)
+}
+
+/// Anything that is not an API route: a file of the built interface, else its index.html (the
+/// client-side router renders the page, its own not-found page included).
+async fn fallback(State(state): State<AppState>, request: Request) -> Response {
+    let path = request.uri().path().to_string();
+    if path == "/api" || path.starts_with("/api/") {
+        return error_page(404);
+    }
+    if request.method() != Method::GET && request.method() != Method::HEAD {
+        return error_page(405);
+    }
+    if let Some(response) = static_file(&state, &path).await {
+        return response;
+    }
+    match static_file(&state, "/index.html").await {
+        Some(mut response) => {
+            response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+            response
+        }
+        None => error_page(404),
+    }
+}
+
+/// A file of the interface: from `LXC_WEB_DIR` when set, else the copy embedded at build time.
+async fn static_file(state: &AppState, path: &str) -> Option<Response> {
+    if path.contains("..") || path.contains('\0') || path.contains('\\') {
+        return None;
+    }
+    let path = if path == "/" { "/index.html" } else { path };
+    let bytes: Vec<u8> = match &state.config.web_dir {
+        Some(dir) => {
+            let file = std::path::Path::new(dir).join(path.trim_start_matches('/'));
+            let meta = tokio::fs::metadata(&file).await.ok()?;
+            if !meta.is_file() {
+                return None;
+            }
+            tokio::fs::read(&file).await.ok()?
+        }
+        None => WEB_ASSETS.iter().find(|(route, _)| *route == path).map(|(_, data)| data.to_vec())?,
+    };
+    let mut response = Body::from(bytes).into_response();
+    *response.status_mut() = StatusCode::OK;
+    let headers = response.headers_mut();
+    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type(path)));
+    let cache = if path.starts_with("/assets/") { "public, max-age=31536000, immutable" } else { "public, max-age=3600" };
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
+    Some(response)
+}
+
+pub fn content_type(path: &str) -> &'static str {
+    let ext = path.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
+    match ext.as_str() {
+        "html" => "text/html; charset=utf-8",
+        "js" | "mjs" => "text/javascript; charset=utf-8",
+        "css" => "text/css; charset=utf-8",
+        "json" | "map" => "application/json",
+        "webmanifest" => "application/manifest+json",
+        "svg" => "image/svg+xml",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "avif" => "image/avif",
+        "ico" => "image/x-icon",
+        "woff" => "font/woff",
+        "woff2" => "font/woff2",
+        "ttf" => "font/ttf",
+        "otf" => "font/otf",
+        "txt" => "text/plain; charset=utf-8",
+        "xml" => "application/xml",
+        "pdf" => "application/pdf",
+        "wasm" => "application/wasm",
+        _ => "application/octet-stream",
+    }
+}
+
+/// The loops src/server.ts started when the server module loaded.
+pub fn start_workers(state: &AppState) {
+    crate::metrics::start_metrics_collector(state);
+    crate::subscriptions::start_billing_collector(state);
+    crate::email_outbox::start_email_dispatcher(state);
+    crate::jobs::start_provisioning_worker(state);
+    crate::domain_proxy::start_domain_proxy_collector(state);
+    crate::instance_apps::start_app_install_worker(state);
+    crate::reconcile::start_network_isolation_sweep(state);
+    crate::reconcile::start_udp_port_sweep(state);
+    crate::databases::start_database_worker(state);
+}
+
+pub async fn serve(state: AppState) -> std::io::Result<()> {
+    let address = format!("{}:{}", state.config.host, state.config.port);
+    let listener = tokio::net::TcpListener::bind(&address).await?;
+    tracing::info!("Listening on http://{address}");
+    start_workers(&state);
+    axum::serve(listener, router(state).into_make_service_with_connect_info::<std::net::SocketAddr>()).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::Config;
+    use crate::http::read_json;
+    use axum::http::Request as HttpRequest;
+    use tower::ServiceExt;
+
+    fn app() -> Router {
+        router(AppState::new(Config::for_tests()))
+    }
+
+    async fn call(method: &str, uri: &str) -> Response {
+        app().oneshot(HttpRequest::builder().method(method).uri(uri).body(Body::empty()).unwrap()).await.unwrap()
+    }
+
+    #[tokio::test]
+    async fn retired_account_routes_answer_410() {
+        for (method, uri) in [
+            ("POST", "/api/auth/login"),
+            ("POST", "/api/auth/login/2fa"),
+            ("POST", "/api/auth/register"),
+            ("POST", "/api/auth/register/otp"),
+            ("PATCH", "/api/auth/forgot-password"),
+            ("PATCH", "/api/profile"),
+            ("POST", "/api/profile/password"),
+            ("DELETE", "/api/profile/2fa"),
+            ("PUT", "/api/profile/delete-account"),
+        ] {
+            let (status, body) = read_json(call(method, uri).await).await;
+            assert_eq!(status, 410, "{method} {uri}");
+            assert_eq!(body["error"], "central_account_required", "{method} {uri}");
+        }
+    }
+
+    #[tokio::test]
+    async fn protected_routes_need_a_session() {
+        for (method, uri) in [
+            ("GET", "/api/instances"),
+            ("GET", "/api/databases"),
+            ("GET", "/api/billing"),
+            ("GET", "/api/databases/00000000-0000-0000-0000-000000000000/backups/00000000-0000-0000-0000-000000000000"),
+        ] {
+            let response = call(method, uri).await;
+            assert_eq!(response.status(), StatusCode::UNAUTHORIZED, "{method} {uri}");
+        }
+    }
+
+    #[tokio::test]
+    async fn unknown_api_paths_are_not_found() {
+        let response = call("GET", "/api/nothing-here").await;
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        assert_eq!(response.headers()[header::CONTENT_TYPE], "text/html; charset=utf-8");
+    }
+
+    #[tokio::test]
+    async fn internal_requests_must_be_signed() {
+        let (status, body) = read_json(call("POST", "/api/internal").await).await;
+        assert_eq!(status, 401);
+        assert_eq!(body["error"]["code"], "gateway_auth_invalid");
+    }
+
+    #[test]
+    fn content_types() {
+        assert_eq!(content_type("/assets/app-1.js"), "text/javascript; charset=utf-8");
+        assert_eq!(content_type("/fonts/a.WOFF2"), "font/woff2");
+        assert_eq!(content_type("/x"), "application/octet-stream");
+    }
+}

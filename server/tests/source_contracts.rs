@@ -1,0 +1,182 @@
+//! Source contracts: the checks of the TypeScript tests that read the server's own source
+//! (tests/instance-safety, promo-once-per-account, central-account-sync, central-debit-reversal,
+//! internal-api, reseller-pools, reinstall-root-disk, network-isolation, session-revocation),
+//! applied to the Rust sources. Each one guards a rule that a careless edit could drop silently.
+
+use std::fs;
+use std::path::Path;
+
+fn source(relative: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(relative);
+    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+fn has(text: &str, needle: &str, file: &str) {
+    assert!(text.contains(needle), "{file} must contain {needle:?}");
+}
+
+fn lacks(text: &str, needle: &str, file: &str) {
+    assert!(!text.contains(needle), "{file} must not contain {needle:?}");
+}
+
+#[test]
+fn metrics_inventory_gaps_never_delete_customer_instances_or_billing_state() {
+    let metrics = source("src/metrics.rs");
+    has(&metrics, "preserving customer record and billing state", "metrics.rs");
+    for forbidden in [
+        "Instance removed outside YourTinyServer",
+        "remove_instance_domain_proxies",
+        "set status='deleted',billing_status='cancelled'",
+        "set status='released',released_at=now()",
+    ] {
+        lacks(&metrics, forbidden, "metrics.rs");
+    }
+}
+
+#[test]
+fn promo_preview_and_order_check_one_use_per_account() {
+    for file in ["src/routes/account.rs", "src/routes/orders.rs"] {
+        let text = source(file);
+        has(&text, "promo_discount_micros_for_user($1,'lxc',$2,$3)", file);
+        lacks(&text, "promo_discount_micros($1,'lxc',$2)", file);
+    }
+    let orders = source("src/routes/orders.rs");
+    has(&orders, r#"("promo_code_already_used", 409, "You have already used this promo code.")"#, "orders.rs");
+    // The redemption itself is still recorded inside the order transaction.
+    has(&orders, "promo_record_redemption", "orders.rs");
+}
+
+#[test]
+fn central_sso_requires_the_mapped_uuid_to_equal_the_kmerhosting_uuid() {
+    let auth = source("src/routes/auth.rs");
+    for needle in [
+        r#""identityProtocol": 2"#,
+        "productIdentity",
+        "insert into public.yts_users(id,email,full_name,country,email_verified_at,session_version)",
+        "set email=$2,full_name=$3,country=$4",
+        "existing LXC account is linked to a different central identity",
+        "functions/v1/dashboard-sso-exchange",
+    ] {
+        has(&auth, needle, "routes/auth.rs");
+    }
+    lacks(&auth, "password_hash", "routes/auth.rs");
+    lacks(&auth, "functions/v1/dash-sso-exchange", "routes/auth.rs");
+    let credit = source("src/central_credit.rs");
+    let credit = credit.split("#[cfg(test)]").next().unwrap_or("");
+    has(credit, "functions/v1/dashboard-billing", "central_credit.rs");
+    lacks(credit, "functions/v1/dash-billing", "central_credit.rs");
+}
+
+#[test]
+fn sessions_follow_the_central_account() {
+    let session = source("src/session.rs");
+    for needle in ["yts_user_id_aliases", "legacy_user_id=$1", r#"user_id as "userId""#, "public.dashboard_account_is_active(id)"] {
+        has(&session, needle, "session.rs");
+    }
+    let account = source("src/routes/account.rs");
+    has(&account, "update public.yts_users set credit_balance=$1", "routes/account.rs");
+}
+
+#[test]
+fn central_debits_of_a_rolled_back_transaction_are_refunded() {
+    let billing = source("src/billing.rs");
+    for needle in ["select txid_current()::text as txid", "select txid_status($1::bigint)", ":local-rollback", ":r:{txid}"] {
+        has(&billing, needle, "billing.rs");
+    }
+    has(&source("src/jobs.rs"), r#"retry_count as "retryCount""#, "jobs.rs");
+}
+
+#[test]
+fn the_internal_api_keeps_its_contract() {
+    let internal = source("src/routes/internal.rs");
+    for needle in ["domains|upgrade|storage-addon|ssh-keys", "dnsTarget", "maxFreeSubdomains", "reinstall_and_wipe("] {
+        has(&internal, needle, "routes/internal.rs");
+    }
+    // Replayed requests are refused for twice the accepted clock skew (10 minutes).
+    has(&internal, "GATEWAY_CLOCK_SKEW_MS: i64 = 300_000", "routes/internal.rs");
+    has(&source("src/state.rs"), "ReplayGuard::new(Duration::from_secs(10 * 60), 100_000)", "state.rs");
+}
+
+#[test]
+fn reseller_pools_bill_nothing_locally_and_stop_cancelled_pools() {
+    let pools = source("src/reseller_pools.rs");
+    lacks(&pools, "add_ledger_entry", "reseller_pools.rs");
+    lacks(&pools, "create_billing_documents", "reseller_pools.rs");
+    for needle in [
+        "reserve_allocation(&client, &order_id, POOL_VPS_PLAN)",
+        "queue_provision_job(",
+        "on conflict (dash_order_id) do nothing",
+        "POOL_VPS_MIN_RAM_MB: i64 = 512",
+        r#"POOL_STATUSES: [&str; 3] = ["active", "suspended", "cancelled"]"#,
+        "CANCELLED_POOL_DELETE_DAYS: i64 = 30",
+        r#""pool_cancelled""#,
+        "billing_status='cancelled'",
+    ] {
+        has(&pools, needle, "reseller_pools.rs");
+    }
+    let subscriptions = source("src/subscriptions.rs");
+    for needle in [
+        "(pool_id is not null and billing_status='cancelled' and delete_at <= now())",
+        "or (pool_id is null and (",
+        "and (i.pool_id is null or (i.billing_status='cancelled' and i.delete_at <= now()))",
+    ] {
+        has(&subscriptions, needle, "subscriptions.rs");
+    }
+    let capacity = source("src/capacity.rs");
+    for needle in ["coalesce(o.ram_mb,p.ram_mb)", "coalesce(ao.ram_mb,ap.ram_mb)", "(p.active=true or o.pool_id is not null or o.vcpu is not null)"] {
+        has(&capacity, needle, "capacity.rs");
+    }
+}
+
+#[test]
+fn reinstall_wipes_through_one_helper_and_one_root_override() {
+    let lxd = source("src/lxd.rs");
+    let code = lxd.split("#[cfg(test)]").next().unwrap_or("");
+    assert_eq!(code.matches(r#""override", name, "root""#).count(), 1, "one root disk override in lxd.rs");
+    has(code, "on_rebuilt", "lxd.rs");
+    let helper = source("src/instance_reinstall.rs");
+    has(&helper, "forget_instance_apps(", "instance_reinstall.rs");
+    has(&helper, "remove_instance_domain_proxies(", "instance_reinstall.rs");
+    has(&source("src/routes/instances.rs"), "reinstall_and_wipe(", "routes/instances.rs");
+}
+
+#[test]
+fn private_addresses_come_from_the_allocation() {
+    let network = source("src/network.rs");
+    has(&network, "when a.status in ('reserved','active') then host(a.private_ipv4) end", "network.rs");
+    has(&network, "a.instance_id={i}.id", "network.rs");
+    for file in ["src/domain_proxy.rs", "src/instance_access.rs", "src/instance_apps.rs"] {
+        let text = source(file);
+        has(&text, "instance_ipv4_sql(", file);
+        lacks(&text, r#"i.ipv4 as "privateIpv4""#, file);
+    }
+    has(&source("src/app.rs"), "start_network_isolation_sweep(state)", "app.rs");
+}
+
+#[test]
+fn every_worker_of_the_typescript_server_is_started() {
+    let app = source("src/app.rs");
+    for worker in [
+        "start_metrics_collector",
+        "start_billing_collector",
+        "start_email_dispatcher",
+        "start_provisioning_worker",
+        "start_domain_proxy_collector",
+        "start_app_install_worker",
+        "start_network_isolation_sweep",
+        "start_udp_port_sweep",
+        "start_database_worker",
+    ] {
+        has(&app, &format!("{worker}(state)"), "app.rs");
+    }
+}
+
+#[test]
+fn database_allowlists_never_reach_nftables_unchecked() {
+    let databases = source("src/databases.rs");
+    // Each stored entry is checked again before it is written into the nftables file.
+    has(&databases, "check_entry(e) == Ok(4)", "databases.rs");
+    has(&databases, "check_entry(e) == Ok(6)", "databases.rs");
+    // Container scripts go on stdin, never through a host shell.
+    has(&databases, r#".args(["exec", lxd_name, "--project", LXD_PROJECT, "--", "bash", "-s"])"#, "databases.rs");
+}

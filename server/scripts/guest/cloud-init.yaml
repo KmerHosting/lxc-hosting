@@ -1,0 +1,14 @@
+version: 2
+ethernets:
+  eth0:
+    addresses:
+      - __IPV4__/24
+    routes:
+      - to: 0.0.0.0/0
+        via: 10.241.35.1
+    nameservers:
+      addresses:
+        - 10.241.35.1
+        - 1.1.1.1
+    dhcp6: true
+    accept-ra: true
