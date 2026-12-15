@@ -1,0 +1,3 @@
+# Test fixtures: the RFC 4122 example UUID used as an idempotency key, not a secret.
+server/src/routes/databases.rs:generic-api-key:450
+server/src/routes/orders.rs:generic-api-key:452
