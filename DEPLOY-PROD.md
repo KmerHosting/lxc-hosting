@@ -39,6 +39,22 @@ Same `.env` names as the TypeScript app (`DATABASE_URL` or `PG*`, `APP_URL`, `YT
 is no longer read: `YTS_OTP_SECRET` (sign-in moved to the central account). `YTS_TEST_MODE` must be
 absent or `false`.
 
+## 0. Check the ports (nothing is changed)
+
+The Rust units listen on 3050 (web, API) and 3051 (terminal), the ports the guide expects the
+TypeScript app to use. Check that on the server before anything else; if any line disagrees, stop
+here and adjust `PORT` and `YTS_TERMINAL_PORT` in the two units of step 3 first.
+
+```sh
+grep -E '^(HOST|PORT|YTS_TERMINAL_PORT)=' /var/www/lxc.kmerhosting.com/.env   # if PORT is set, it must be 3050
+pm2 jlist | python3 -c 'import json,sys; [print(p["name"], p["pm2_env"].get("PORT"), p["pm2_env"].get("YTS_TERMINAL_PORT")) for p in json.load(sys.stdin) if p["name"].startswith("lxc.kmerhosting.com")]'
+ss -ltnp | grep -E ':(3050|3051) '                    # both held by the PM2 node processes, nothing else
+site=$(readlink -f "$(grep -Rl 'server_name.*lxc.kmerhosting.com' /etc/nginx/sites-enabled/ /etc/nginx/conf.d/ | head -n1)"); echo "$site"
+grep -n proxy_pass "$site"                            # 3050 and 3051 only
+```
+
+nginx is not changed by this cutover: the Rust services take over the same two ports.
+
 ## 1. Get the release
 
 Production has no compiler and needs none: the release is a static binary (interface embedded)
@@ -77,6 +93,7 @@ A glibc build from host77 runs on production when host77's Ubuntu is not newer
 
 ```sh
 cd /opt/lxc-hosting-rust
+ss -ltnH "sport = :23050" | grep -q . && echo "port 23050 is taken: use another one below"
 systemd-run --unit=lxc-rust-dryrun --working-directory=/opt/lxc-hosting-rust \
   --setenv=HOST=127.0.0.1 --setenv=PORT=23050 "$rel/bin/lxc-hosting" serve --test-mode
 sleep 3
