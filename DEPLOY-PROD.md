@@ -23,7 +23,7 @@ never needs a database change. Supabase is not changed. Run everything as root o
 | --- | --- | --- |
 | Processes | PM2 `lxc.kmerhosting.com`, `lxc.kmerhosting.com-terminal` | systemd `lxc-hosting`, `lxc-hosting-terminal` |
 | Ports | 3050 (web, API), 3051 (terminal) | same |
-| Folder | `/var/www/lxc.kmerhosting.com` | `/opt/lxc-hosting-rust` (binary in `.live/`) |
+| Folder | `/var/www/lxc.kmerhosting.com` | `/opt/lxc-hosting-rust`: `.env`, releases in `.releases/<tag>`, `.live` → the live `bin/` |
 | Settings | `/var/www/lxc.kmerhosting.com/.env` | `/opt/lxc-hosting-rust/.env`, a copy |
 | nginx | `yourtinyserver` site → 3050 and 3051 | unchanged |
 | Health | | `GET /healthz` → `{"ok":true,"testMode":false}` |
@@ -39,26 +39,46 @@ Same `.env` names as the TypeScript app (`DATABASE_URL` or `PG*`, `APP_URL`, `YT
 is no longer read: `YTS_OTP_SECRET` (sign-in moved to the central account). `YTS_TEST_MODE` must be
 absent or `false`.
 
-## 1. Build next to production
+## 1. Get the release
+
+Production has no compiler and needs none: the release is a static binary (interface embedded)
+with `deploy/` and `ops/`. No checkout is needed.
 
 ```sh
-git clone https://github.com/KmerHosting/lxc-hosting-rust /opt/lxc-hosting-rust
+install -d -m 0755 /opt/lxc-hosting-rust/.releases
 install -m 600 /var/www/lxc.kmerhosting.com/.env /opt/lxc-hosting-rust/.env
 sed -i '/^YTS_TEST_MODE=/d;/^HOST=/d;/^PORT=/d' /opt/lxc-hosting-rust/.env
-cd /opt/lxc-hosting-rust
-(cd web && bun install --frozen-lockfile && bun run i18n:build && bun run build)
-(cd server && cargo test --locked && cargo build --release --locked)
+cd "$(mktemp -d)"
+base=https://github.com/KmerHosting/lxc-hosting-rust/releases/latest/download   # or .../releases/download/<tag>
+curl -fsSLO "$base/lxc-hosting-x86_64-linux.tar.gz" && curl -fsSLO "$base/lxc-hosting-x86_64-linux.tar.gz.sha256"
+sha256sum -c lxc-hosting-x86_64-linux.tar.gz.sha256
+tag=$(tar -xzOf lxc-hosting-x86_64-linux.tar.gz ./VERSION); rel=/opt/lxc-hosting-rust/.releases/$tag
+install -d "$rel" && tar -xzf lxc-hosting-x86_64-linux.tar.gz -C "$rel" && echo "$rel"
 ```
 
-`install.sh` installed Rust and Bun on a new host; on this host install them if they are missing
-(`curl https://sh.rustup.rs -sSf | sh -s -- -y`, `curl -fsSL https://bun.sh/install | bash`).
+**Or from the build host** (host77), if no release is published yet:
+
+```sh
+# On host77:
+git clone https://github.com/KmerHosting/lxc-hosting-rust && cd lxc-hosting-rust
+(cd web && bun install --frozen-lockfile && bun run i18n:build && bun run build)
+(cd server && cargo test --locked && cargo build --release --locked)
+tag=host77-$(git rev-parse --short=12 HEAD); stage=$(mktemp -d)/$tag
+install -D -m 0755 server/target/release/lxc-hosting "$stage/bin/lxc-hosting"
+cp -a deploy ops "$stage/" && echo "$tag" > "$stage/VERSION"
+scp -r "$stage" root@PRODUCTION:/opt/lxc-hosting-rust/.releases/
+# Then on production: rel=/opt/lxc-hosting-rust/.releases/host77-<commit>
+```
+
+A glibc build from host77 runs on production when host77's Ubuntu is not newer
+(`ldd --version | head -n1` on both). The release build is static and runs anywhere.
 
 ## 2. Dry run on the production data (read only)
 
 ```sh
 cd /opt/lxc-hosting-rust
 systemd-run --unit=lxc-rust-dryrun --working-directory=/opt/lxc-hosting-rust \
-  --setenv=HOST=127.0.0.1 --setenv=PORT=23050 server/target/release/lxc-hosting serve --test-mode
+  --setenv=HOST=127.0.0.1 --setenv=PORT=23050 "$rel/bin/lxc-hosting" serve --test-mode
 sleep 3
 curl -fsS http://127.0.0.1:23050/healthz                                   # "testMode":true
 for p in / /pricing /dashboard /sitemap.xml; do
@@ -85,11 +105,11 @@ psql ${DATABASE_URL:+"$DATABASE_URL"} -tAc "select 'jobs processing', count(*) f
 Then:
 
 ```sh
-cd /opt/lxc-hosting-rust
-YTS_APP_DIR=/opt/lxc-hosting-rust bash ops/deploy.sh
+YTS_APP_DIR=/opt/lxc-hosting-rust YTS_BINARY="$rel/bin/lxc-hosting" bash "$rel/ops/deploy.sh"
+basename "$rel" > /opt/lxc-hosting-rust/.releases/.deployed-tag   # the updater starts from here
 ```
 
-`ops/deploy.sh` builds (already cached), points `.live` at the release, installs the two units,
+`ops/deploy.sh` builds nothing with `YTS_BINARY`: it points `.live` at the release, installs the two units,
 removes the two PM2 processes (`pm2 delete` + `pm2 save`) and starts the systemd services on the
 same ports. Then:
 
@@ -125,8 +145,26 @@ The TypeScript folder, its `.env` and its build were not touched, so PM2 starts 
 
 ## 5. Finish (after 48 hours without problems)
 
-Keep `/var/www/lxc.kmerhosting.com` a few more weeks for a rollback, then archive it. Updates:
+Keep `/var/www/lxc.kmerhosting.com` a few more weeks for a rollback, then archive it. Updates come
+from GitHub releases (the jobs and e-mails of the two services restart in a few seconds, as with
+PM2):
+
+Each release that Release Please publishes gets a static build attached by GitHub Actions
+(`artifacts.yml`). The server only downloads it: no compiler, no checkout, no token (public
+repository). The timer checks every five minutes; a release whose health check fails is switched
+back at once and not retried.
 
 ```sh
-cd /opt/lxc-hosting-rust && git pull --ff-only && bash ops/deploy.sh
+cd "$(readlink -f /opt/lxc-hosting-rust/.live)/.."    # the live release, which holds deploy/
+install -d -m 0755 /etc/kmerhosting
+install -m 0755 deploy/release-deploy.sh /usr/local/sbin/kh-release-deploy
+install -m 0644 deploy/lxc.kmerhosting.com.release.env /etc/kmerhosting/
+install -m 0644 deploy/systemd/lxc.kmerhosting.com-release-deploy.service deploy/systemd/lxc.kmerhosting.com-release-deploy.timer /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now lxc.kmerhosting.com-release-deploy.timer
+systemctl start lxc.kmerhosting.com-release-deploy && journalctl -u lxc.kmerhosting.com-release-deploy -n 20 --no-pager
 ```
+
+Check the paths in `/etc/kmerhosting/lxc.kmerhosting.com.release.env` against the server first. To install a
+given release by hand: `kh-release-deploy /etc/kmerhosting/lxc.kmerhosting.com.release.env v1.2.3`; to retry a
+release that failed here: add `KH_FORCE=1` in front. To pause updates:
+`systemctl disable --now lxc.kmerhosting.com-release-deploy.timer`.
