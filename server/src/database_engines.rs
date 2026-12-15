@@ -9,7 +9,7 @@
 //! token for libSQL), so none of them can break out of the quoting.
 //!
 //! tests/fixtures/database-scripts.json holds the output of the TypeScript functions
-//! (scripts/dump-database-scripts.ts); the tests compare every script byte for byte.
+//! (recorded once; the dump script was removed); the tests compare every script byte for byte.
 
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;

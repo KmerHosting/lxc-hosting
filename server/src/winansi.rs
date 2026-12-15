@@ -1,4 +1,4 @@
-//! Helvetica metrics generated from pdf-lib 1.17.1 (scripts/dump-pdf-metrics.ts), so text widths,
+//! Helvetica metrics generated from pdf-lib 1.17.1 (recorded once; the dump script was removed), so text widths,
 //! right alignment and wrapping match the TypeScript documents.
 
 /// (code point, WinAnsi byte, Helvetica width, Helvetica-Bold width) per 1000 units, as pdf-lib 1.17 measures them.
