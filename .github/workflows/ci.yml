@@ -121,4 +121,4 @@ jobs:
         run: |
           set -Eeuo pipefail
           curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.0/gitleaks_8.24.0_linux_x64.tar.gz | tar -xz gitleaks
-          ./gitleaks dir . --redact --no-banner
+          ./gitleaks dir . --redact --no-banner --verbose
