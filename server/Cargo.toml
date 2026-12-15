@@ -1,0 +1,65 @@
+[package]
+name = "lxc-hosting"
+version = "1.76.0"
+edition = "2024"
+publish = false
+description = "VPS Hosting (LXC): the KmerHosting customer portal and LXC provisioning platform"
+license = "MIT"
+repository = "https://github.com/KmerHosting/lxc-hosting-rust"
+build = "build.rs"
+
+[lib]
+name = "lxc_hosting"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lxc-hosting"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws", "macros"] }
+base64 = "0.23.1"
+bytes = "1.12.2"
+chrono = "0.4.46"
+deadpool-postgres = { version = "0.15.0", features = ["rt_tokio_1"] }
+ed25519-dalek = { version = "2", default-features = false, features = ["std", "pkcs8", "pem", "zeroize"] }
+fallible-iterator = "0.2"
+flate2 = "1.1.11"
+futures-util = "0.3.34"
+hex = "0.4.3"
+hickory-resolver = "0.25"
+hmac = "0.13.0"
+idna = "1"
+png = "0.18.1"
+portable-pty = "0.9.0"
+postgres-protocol = "0.6.13"
+postgres-types = "0.2.15"
+qrcode = { version = "0.15.0", default-features = false }
+rand = "0.10.5"
+regex = "1.13.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json"] }
+rustls = "0.23.49"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+subtle = "2.6.1"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["full"] }
+tokio-postgres = { version = "0.7.19", features = ["with-serde_json-1"] }
+tokio-postgres-rustls = "0.14.0"
+tower-http = { version = "0.7.1", features = ["limit"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "fmt"] }
+unicode-normalization = "0.1.26"
+url = "2.5.9"
+uuid = { version = "1.29.3", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tower = { version = "0.5.3", features = ["util"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

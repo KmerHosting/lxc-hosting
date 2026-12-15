@@ -1,0 +1,24 @@
+# Rust
+/server/target/
+
+# Web interface
+node_modules
+/web/dist/
+*.local
+*.log
+
+# Environment files and deployment secrets
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?
+
+# Release copies made by the deploy script
+.live
+.releases/
