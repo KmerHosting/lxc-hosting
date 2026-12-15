@@ -475,7 +475,7 @@ fn logo_image() -> Option<(u32, u32, Vec<u8>, Vec<u8>)> {
     let (mut rgb, mut alpha) = (Vec::new(), Vec::new());
     match info.color_type {
         png::ColorType::Rgba => {
-            for p in pixels.chunks_exact(4) {
+            for p in pixels.as_chunks::<4>().0 {
                 rgb.extend_from_slice(&p[..3]);
                 alpha.push(p[3]);
             }

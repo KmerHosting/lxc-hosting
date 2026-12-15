@@ -99,11 +99,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: taiki-e/install-action@v2
+      - uses: actions/setup-go@v5
         with:
-          tool: actionlint
+          go-version: stable
+          cache: false
       - name: Lint workflows (actionlint)
-        run: actionlint -color
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          "$(go env GOPATH)/bin/actionlint" -color
       - name: Check shell scripts (ShellCheck)
         run: |
           set -Eeuo pipefail

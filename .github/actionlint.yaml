@@ -1,4 +1,3 @@
 self-hosted-runner:
   labels:
-    - kh-ubuntu-22.04
     - kh-ubuntu-24.04

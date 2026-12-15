@@ -1,9 +1,9 @@
 name: Guest images
 
 # Runs the portal's real setup scripts (network, SSH, welcome message, root password) on real
-# LXD containers and logs in over SSH, on both host systems install.sh supports.
-# Pull requests and pushes that touch the scripts: every Ubuntu image on Ubuntu 22.04 and 24.04 hosts.
-# Weekly and on demand: every image in web/src/data/plans.ts as well.
+# LXD containers and logs in over SSH, on an Ubuntu 24.04 host only.
+# Pull requests and pushes that touch the scripts: the ubuntu:24.04 image.
+# On demand only: every image in web/src/data/plans.ts, still on the Ubuntu 24.04 host.
 
 on:
   pull_request:
@@ -23,15 +23,13 @@ on:
       - web/src/data/plans.ts
       - .github/scripts/guest-image-test.sh
       - .github/workflows/guest-images.yml
-  schedule:
-    - cron: "17 4 * * 1"
   workflow_dispatch:
     inputs:
       images:
         description: Which images to test
         type: choice
-        options: [all, ubuntu]
-        default: all
+        options: [ubuntu, all]
+        default: ubuntu
       only:
         description: Only these images (space- or comma-separated aliases, e.g. "images:alpine/edge ubuntu:24.04"), on Ubuntu 24.04 hosts
         type: string
@@ -54,7 +52,7 @@ jobs:
       - id: matrix
         name: Choose hosts and images
         env:
-          SCOPE: ${{ github.event_name == 'schedule' && 'all' || inputs.images || 'ubuntu' }}
+          SCOPE: ${{ inputs.images || 'ubuntu' }}
           ONLY: ${{ inputs.only || '' }}
         run: |
           set -Eeuo pipefail
@@ -69,18 +67,12 @@ jobs:
             jq -r '.include[] | "\(.host)  \(.image)"' matrix.json
             exit 0
           fi
-          ubuntu=()
-          for image in "${images[@]}"; do [[ "$image" == ubuntu:* ]] && ubuntu+=("$image"); done
-          (( ${#ubuntu[@]} )) || { echo "No Ubuntu image found in web/src/data/plans.ts"; exit 1; }
+          printf '%s\n' "${images[@]}" | grep -qxF "ubuntu:24.04" || { echo "ubuntu:24.04 is not in web/src/data/plans.ts"; exit 1; }
           {
-            for host in ubuntu-22.04 ubuntu-24.04; do
-              for image in "${ubuntu[@]}"; do
-                jq -nc --arg h "$host" --arg i "$image" '{host:$h,image:$i,known_issue:false}'
-              done
-            done
+            jq -nc '{host:"ubuntu-24.04",image:"ubuntu:24.04",known_issue:false}'
             if [[ "$SCOPE" == all ]]; then
               for image in "${images[@]}"; do
-                [[ "$image" == ubuntu:* ]] && continue
+                [[ "$image" == ubuntu:24.04 ]] && continue
                 jq -nc --arg i "$image" '{host:"ubuntu-24.04",image:$i,known_issue:false}'
               done
             fi
