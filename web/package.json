@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests",
-    "catalog": "bun scripts/export-catalog.ts"
+    "catalog": "bun scripts/export-catalog.ts",
+    "i18n:build": "cd node_modules/@kmerhosting/i18n && bun run build"
   },
   "dependencies": {
     "@carbon/icons": "11.80.0",

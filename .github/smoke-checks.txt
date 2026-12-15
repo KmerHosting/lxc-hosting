@@ -1,0 +1,3 @@
+# LXC VPS app
+GET https://lxc.kmerhosting.com/ 200 VPS Hosting (LXC)
+GET https://lxc.kmerhosting.com/login 307,302,200

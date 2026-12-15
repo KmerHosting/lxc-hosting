@@ -22,3 +22,6 @@ node_modules
 # Release copies made by the deploy script
 .live
 .releases/
+
+# Supabase schema checkout made by install.sh (from KmerHosting/lxc-hosting)
+/.schema/

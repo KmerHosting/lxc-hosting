@@ -1,0 +1,25 @@
+# The websocket terminal gateway (PM2 app "lxc.kmerhosting.com-terminal").
+# install.sh copies this unit to /etc/systemd/system with @APP_DIR@ replaced.
+[Unit]
+Description=LXC VPS hosting terminal gateway (lxc-hosting terminal-gateway)
+Documentation=https://github.com/KmerHosting/lxc-hosting-rust
+After=network-online.target snap.lxd.daemon.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Root: each session runs `lxc exec` into the customer's container.
+User=root
+WorkingDirectory=@APP_DIR@
+Environment=YTS_TERMINAL_PORT=3051
+Environment=RUST_LOG=info
+ExecStart=@APP_DIR@/.live/lxc-hosting terminal-gateway
+Restart=always
+RestartSec=3
+# Open terminal sessions end with the gateway; their child processes go with it.
+KillMode=control-group
+TimeoutStopSec=15
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lxc-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  conventional-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Validate Conventional Commit PR title
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -Eeuo pipefail
+          if [[ ! "$PR_TITLE" =~ ^(feat|fix|perf|refactor|docs|style|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?(!)?:[[:space:]].+ ]]; then
+            echo "PR titles must follow Conventional Commits."
+            exit 1
+          fi
+
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # ---- Interface (web/) ----
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install web dependencies
+        working-directory: web
+        run: bun install --frozen-lockfile
+      - name: Build the shared i18n package
+        working-directory: web
+        run: bun run i18n:build
+      - name: Type-check
+        working-directory: web
+        run: bun run typecheck
+      - name: Web tests
+        working-directory: web
+        run: bun run test
+      - name: Build the interface
+        working-directory: web
+        run: bun run build
+      - name: Catalog exported for the server is up to date
+        run: |
+          set -Eeuo pipefail
+          (cd web && bun run catalog)
+          git diff --exit-code -- server/data/catalog.json
+
+      # ---- Server (server/) ----
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - name: Install poppler-utils (invoice PDF test)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: cargo fmt
+        working-directory: server
+        run: cargo fmt --check
+      - name: cargo clippy
+        working-directory: server
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: cargo test
+        working-directory: server
+        run: cargo test --locked
+      - name: Release build (embeds web/dist)
+        working-directory: server
+        run: cargo build --locked --release
+      - name: Binary answers for the guest bootstrap generator
+        run: server/target/release/lxc-hosting guest-bootstrap motd >/dev/null
+
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: cargo audit
+        working-directory: server
+        run: cargo audit
+
+  scripts-and-secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: actionlint
+      - name: Lint workflows (actionlint)
+        run: actionlint -color
+      - name: Check shell scripts (ShellCheck)
+        run: |
+          set -Eeuo pipefail
+          # server/data/apps, server/scripts/guest and server/tests/golden hold script
+          # fragments (bodies the server wraps and runs in a guest), not standalone scripts.
+          mapfile -t scripts < <(git ls-files '*.sh' ':!:server/data/**' ':!:server/tests/golden/**' ':!:server/scripts/guest/**')
+          shellcheck --version | head -2
+          shellcheck --severity=warning "${scripts[@]}"
+      - name: Check guest bootstrap fragments (ShellCheck, sh)
+        run: shellcheck --severity=warning --shell=sh server/scripts/guest/*.sh
+      - name: Scan files for secrets (gitleaks)
+        run: |
+          set -Eeuo pipefail
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.0/gitleaks_8.24.0_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks dir . --redact --no-banner

@@ -1,0 +1,145 @@
+name: Guest images
+
+# Runs the portal's real setup scripts (network, SSH, welcome message, root password) on real
+# LXD containers and logs in over SSH, on both host systems install.sh supports.
+# Pull requests and pushes that touch the scripts: every Ubuntu image on Ubuntu 22.04 and 24.04 hosts.
+# Weekly and on demand: every image in web/src/data/plans.ts as well.
+
+on:
+  pull_request:
+    paths:
+      - server/src/guest.rs
+      - server/src/network.rs
+      - server/src/main.rs
+      - web/src/data/plans.ts
+      - .github/scripts/guest-image-test.sh
+      - .github/workflows/guest-images.yml
+  push:
+    branches: [main]
+    paths:
+      - server/src/guest.rs
+      - server/src/network.rs
+      - server/src/main.rs
+      - web/src/data/plans.ts
+      - .github/scripts/guest-image-test.sh
+      - .github/workflows/guest-images.yml
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      images:
+        description: Which images to test
+        type: choice
+        options: [all, ubuntu]
+        default: all
+      only:
+        description: Only these images (space- or comma-separated aliases, e.g. "images:alpine/edge ubuntu:24.04"), on Ubuntu 24.04 hosts
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guest-images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: [self-hosted, kh-ubuntu-24.04]
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: matrix
+        name: Choose hosts and images
+        env:
+          SCOPE: ${{ github.event_name == 'schedule' && 'all' || inputs.images || 'ubuntu' }}
+          ONLY: ${{ inputs.only || '' }}
+        run: |
+          set -Eeuo pipefail
+          mapfile -t images < <(grep -oP 'alias: "\K[^"]+' web/src/data/plans.ts)
+          if [[ -n "${ONLY//[ ,]/}" ]]; then
+            read -ra wanted <<<"${ONLY//,/ }"
+            for image in "${wanted[@]}"; do
+              printf '%s\n' "${images[@]}" | grep -qxF "$image" || { echo "::error::$image is not in web/src/data/plans.ts"; exit 1; }
+            done
+            printf '%s\n' "${wanted[@]}" | jq -R '{host:"ubuntu-24.04",image:.,known_issue:false}' | jq -sc '{include:.}' > matrix.json
+            echo "matrix=$(cat matrix.json)" >> "$GITHUB_OUTPUT"
+            jq -r '.include[] | "\(.host)  \(.image)"' matrix.json
+            exit 0
+          fi
+          ubuntu=()
+          for image in "${images[@]}"; do [[ "$image" == ubuntu:* ]] && ubuntu+=("$image"); done
+          (( ${#ubuntu[@]} )) || { echo "No Ubuntu image found in web/src/data/plans.ts"; exit 1; }
+          {
+            for host in ubuntu-22.04 ubuntu-24.04; do
+              for image in "${ubuntu[@]}"; do
+                jq -nc --arg h "$host" --arg i "$image" '{host:$h,image:$i,known_issue:false}'
+              done
+            done
+            if [[ "$SCOPE" == all ]]; then
+              for image in "${images[@]}"; do
+                [[ "$image" == ubuntu:* ]] && continue
+                jq -nc --arg i "$image" '{host:"ubuntu-24.04",image:$i,known_issue:false}'
+              done
+            fi
+          } | jq -sc '{include:.}' > matrix.json
+          echo "matrix=$(cat matrix.json)" >> "$GITHUB_OUTPUT"
+          jq -r '.include[] | "\(.host)  \(.image)\(if .known_issue then "  (known issue)" else "" end)"' matrix.json
+
+  image:
+    needs: plan
+    name: ${{ matrix.image }} on ${{ matrix.host }}
+    runs-on: [self-hosted, "kh-${{ matrix.host }}"]
+    timeout-minutes: 60  # includes waiting for the other test on the same host
+    # Known failures still run and show their result, without blocking the workflow.
+    continue-on-error: ${{ matrix.known_issue }}
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      # Only `guest-bootstrap` is used: the interface is not built for this job.
+      - name: Build lxc-hosting
+        run: cargo build --release --locked --manifest-path server/Cargo.toml
+      - name: Install LXD 5.21 (the channel install.sh uses)
+        run: |
+          set -Eeuo pipefail
+          # Two runners share each host: install only when missing, one job at a time.
+          command -v sshpass >/dev/null || flock /tmp/guest-image-apt.lock \
+            sh -c 'sudo apt-get update -qq && sudo apt-get install -y -qq sshpass'
+          # The self-hosted runners keep LXD between jobs: install and initialise it only once.
+          snap list lxd >/dev/null 2>&1 || sudo snap install lxd --channel=5.21/stable
+          sudo lxd waitready
+          if ! sudo lxc network show lxdbr0 >/dev/null 2>&1; then
+          sudo lxd init --preseed <<'YAML'
+          networks:
+            - name: lxdbr0
+              type: bridge
+              config:
+                ipv4.address: 10.241.35.1/24
+                ipv4.nat: "true"
+                ipv6.address: none
+          storage_pools:
+            - name: default
+              driver: dir
+          profiles:
+            - name: default
+              devices:
+                root: {path: /, pool: default, type: disk}
+                eth0: {name: eth0, network: lxdbr0, type: nic}
+          YAML
+          fi
+          sudo chmod 666 /var/snap/lxd/common/lxd/unix.socket
+          # Docker on the runner drops forwarded packets; the containers need NAT to reach mirrors.
+          sudo iptables -P FORWARD ACCEPT
+      - name: Provision and log in
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: .github/scripts/guest-image-test.sh "$IMAGE"

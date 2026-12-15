@@ -1,0 +1,27 @@
+# The web server and API of lxc.kmerhosting.com (PM2 app "lxc.kmerhosting.com").
+# install.sh copies this unit to /etc/systemd/system with @APP_DIR@ replaced.
+[Unit]
+Description=LXC VPS hosting web server (lxc-hosting serve)
+Documentation=https://github.com/KmerHosting/lxc-hosting-rust
+After=network-online.target snap.lxd.daemon.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Root, as under PM2: the server drives the lxc client, nginx and certbot on this host.
+User=root
+WorkingDirectory=@APP_DIR@
+# The binary reads @APP_DIR@/.env itself (its values win over this environment, as the
+# ecosystem file did); HOST and PORT are not written to .env by install.sh.
+Environment=HOST=127.0.0.1
+Environment=PORT=3050
+Environment=RUST_LOG=info
+ExecStart=@APP_DIR@/.live/lxc-hosting serve
+Restart=always
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=30
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
