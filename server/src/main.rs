@@ -1,6 +1,7 @@
 //! `lxc-hosting` — one binary for the two processes PM2 ran, plus the CI helper:
 //!
 //!   lxc-hosting [serve]            the web server and API (127.0.0.1:3050, HOST/PORT)
+//!   lxc-hosting serve --test-mode  the same as a read-only test copy (YTS_TEST_MODE=true)
 //!   lxc-hosting terminal-gateway   the websocket terminal gateway (127.0.0.1:3051, YTS_TERMINAL_PORT)
 //!   lxc-hosting guest-bootstrap ssh|motd|network|cloud-init|nic|password [arg]
 //!                                  prints the scripts run inside a new server (scripts/guest-bootstrap.ts)
@@ -32,12 +33,16 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let config = Config::from_env();
+    let mut config = Config::from_env();
+    // `serve --test-mode`: a test copy whatever .env says (DEPLOY-TEST.md).
+    if args.iter().skip(1).any(|arg| arg == "--test-mode") {
+        config.test_mode = true;
+    }
     let result = match command {
         "serve" => runtime.block_on(async move { lxc_hosting::app::serve(AppState::new(config)).await }),
         "terminal-gateway" => runtime.block_on(lxc_hosting::terminal::serve(config)),
         "--help" | "-h" | "help" => {
-            println!("Usage: lxc-hosting [serve | terminal-gateway | guest-bootstrap ssh|motd|network|cloud-init|nic|password [arg]]");
+            println!("Usage: lxc-hosting [serve [--test-mode] | terminal-gateway | guest-bootstrap ssh|motd|network|cloud-init|nic|password [arg]]");
             return ExitCode::SUCCESS;
         }
         other => {

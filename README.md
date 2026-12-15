@@ -123,6 +123,7 @@ Nothing here deploys by itself.
 - **New host**: `install.sh` installs the system packages, Rust and bun, LXD and Nginx, writes `.env`, applies the schema from KmerHosting/lxc-hosting, renders `deploy/nginx`, and runs `ops/deploy.sh`.
 - **Update**: `ops/deploy.sh` builds the interface and the binary, copies the binary to `.releases/<commit>/`, switches the `.live` link, installs the systemd units and restarts `lxc-hosting` and `lxc-hosting-terminal`. It removes the old pm2 apps if they are still there. It keeps the last five releases.
 - **Existing pm2 install**: `migrate-install.sh` stops the old processes, installs this edition in the same directory and checks both units.
+- **Test copy**: [DEPLOY-TEST.md](DEPLOY-TEST.md) runs a read-only copy on `lxc-test.kmerhosting.com` next to production.
 - **Schema**: `ops/migrate.sh` applies the migrations from `$APP_DIR/.schema/supabase/migrations`.
 
 Paths and ports are unchanged: `/var/www/lxc.kmerhosting.com`, 3050 and 3051. Logs: `journalctl -u lxc-hosting -u lxc-hosting-terminal`.

@@ -1,3 +1,4 @@
+import { dash } from "@/lib/app-urls";
 import { Show, createSignal, onCleanup, onMount } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 import { isRtl, localeCookie, normalizeLocale } from "@kmerhosting/i18n";
@@ -23,7 +24,7 @@ export function safeInternalPath(value: string | undefined) {
 }
 
 /** The Dashboard page that issues a fresh LXC sign-in ticket. */
-const LXC_SIGN_IN_URL = "https://dash.kmerhosting.com/services/lxc/";
+const LXC_SIGN_IN_URL = dash("/services/lxc/");
 
 /** How long the sign-in exchange may take before the page offers to try again. */
 const SIGN_IN_TIMEOUT_MS = 25_000;

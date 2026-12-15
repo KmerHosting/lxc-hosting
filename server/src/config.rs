@@ -39,6 +39,19 @@ pub fn load_env_file(dir: &Path) {
     }
 }
 
+static TEST_MODE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Turns test mode on for the whole process (commands run by lxd.rs and databases.rs check it).
+/// Set once at start-up by `serve` and the terminal gateway; never turned off.
+pub fn enable_test_mode() {
+    TEST_MODE.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Whether the process runs as a test copy (YTS_TEST_MODE=true).
+pub fn test_mode() -> bool {
+    TEST_MODE.load(std::sync::atomic::Ordering::SeqCst)
+}
+
 /// A variable from the environment, None when unset or empty (`process.env.X || ...`).
 pub fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
@@ -69,6 +82,9 @@ pub struct Config {
     pub gateway_secret: Option<String>,
     pub public_origin: Option<String>,
     pub app_url: Option<String>,
+    /// YTS_TEST_MODE=true: a test copy on the production database (DEPLOY-TEST.md). No background
+    /// workers, no change through the API, no LXD or host command that changes anything, emails
+    /// only logged.
     pub test_mode: bool,
     /// Directory of the built web interface served from disk when present (else the embedded one).
     pub web_dir: Option<String>,
@@ -115,7 +131,7 @@ impl Config {
             gateway_secret: Some("test-gateway-secret-test-gateway-secret".into()),
             public_origin: Some("https://lxc.example.com".into()),
             app_url: Some("https://lxc.example.com".into()),
-            test_mode: true,
+            test_mode: false,
             web_dir: None,
         }
     }

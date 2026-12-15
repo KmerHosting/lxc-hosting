@@ -103,7 +103,7 @@ async fn send_via_mailtrap(http: &reqwest::Client, input: &TransactionalEmail<'_
 }
 
 async fn send_transactional(http: &reqwest::Client, input: TransactionalEmail<'_>) -> Result<Value> {
-    if env("YTS_TEST_MODE").as_deref() == Some("true") {
+    if env("YTS_TEST_MODE").as_deref() == Some("true") || crate::config::test_mode() {
         tracing::info!(to = input.to, subject = input.subject, category = input.category, "[YTS_TEST_MODE] email captured");
         return Ok(json!({ "message_ids": [format!("test-{}", uuid::Uuid::new_v4())], "transport": "test" }));
     }

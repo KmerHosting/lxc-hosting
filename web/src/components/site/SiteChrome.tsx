@@ -1,3 +1,4 @@
+import { DASH_ORIGIN } from "@/lib/app-urls";
 import { A, useNavigate } from "@solidjs/router";
 import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
 import { DropdownMenu } from "@kobalte/core/dropdown-menu";
@@ -486,7 +487,7 @@ export function SiteFooter() {
       return;
     }
     setEmailError(false);
-    window.open(`https://dash.kmerhosting.com/newsletter/#email=${encodeURIComponent(email)}`, "_blank", "noopener,noreferrer");
+    window.open(`${DASH_ORIGIN}/newsletter/#email=${encodeURIComponent(email)}`, "_blank", "noopener,noreferrer");
   };
 
   return (

@@ -1,3 +1,4 @@
+import { dash } from "@/lib/app-urls";
 import { For, Show, createMemo, createSignal, onCleanup, onMount, type JSX } from "solid-js";
 import { A, useLocation, useNavigate } from "@solidjs/router";
 import { Theme } from "@/components/ui/carbon";
@@ -197,7 +198,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
       label: ui().addCredit,
       keywords: "top up recharge payment balance crédit",
       run: () => {
-        window.location.href = "https://dash.kmerhosting.com/?view=credit";
+        window.location.href = dash("/?view=credit");
       },
     },
     { id: "action:theme", group: "actions", label: theme.isDark() ? ui().lightTheme : ui().darkTheme, keywords: "dark light theme mode sombre clair", run: theme.toggle },
@@ -216,7 +217,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
       label: ui().openCustomerDashboard,
       keywords: "central account dash",
       run: () => {
-        window.location.href = "https://dash.kmerhosting.com/";
+        window.location.href = dash("/");
       },
     },
     ...paletteInstances().map(
@@ -283,7 +284,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
           >
             <Icon icon={Search20} size={20} />
           </button>
-          <a class="cds--header__action kd-header-link" href="https://dash.kmerhosting.com/" title={copy().customerDashboard}>
+          <a class="cds--header__action kd-header-link" href={dash("/")} title={copy().customerDashboard}>
             <Icon icon={Launch20} size={20} />
             <span>{copy().customerDashboard}</span>
           </a>
@@ -337,7 +338,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
               </a>
             </li>
             <li class="cds--switcher__item">
-              <a class="cds--switcher__item-link" href="https://dash.kmerhosting.com/" aria-label={copy().customerDashboard ?? ""} tabIndex={accountOpen() ? 0 : -1}>
+              <a class="cds--switcher__item-link" href={dash("/")} aria-label={copy().customerDashboard ?? ""} tabIndex={accountOpen() ? 0 : -1}>
                 {copy().customerDashboard}
               </a>
             </li>

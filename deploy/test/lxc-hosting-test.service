@@ -1,0 +1,28 @@
+# Test copy of the LXC portal (lxc-test.kmerhosting.com). See DEPLOY-TEST.md.
+# Separate unit, port, folder and binary: it never touches lxc-hosting.service or
+# lxc-hosting-terminal.service. `--test-mode` makes it read-only whatever its .env says.
+[Unit]
+Description=LXC VPS hosting, read-only test copy (lxc-test.kmerhosting.com)
+Wants=network-online.target
+After=network-online.target snap.lxd.daemon.service
+
+[Service]
+Type=simple
+# Root, like production, only so that `lxc list` and `lxc info` can show server status. Test
+# mode refuses every lxc command that changes anything (server/src/lxd.rs).
+User=root
+# Holds the test copy's .env (mode 600). The binary reads ./.env and its values win, so keep
+# HOST and PORT out of that file.
+WorkingDirectory=/opt/kmerhosting-test/lxc
+Environment=HOST=127.0.0.1
+Environment=PORT=13050
+Environment=YTS_TEST_MODE=true
+Environment=RUST_LOG=info
+ExecStart=/opt/kmerhosting-test/bin/lxc-hosting serve --test-mode
+Restart=on-failure
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

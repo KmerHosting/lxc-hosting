@@ -1,3 +1,4 @@
+import { dash } from "@/lib/app-urls";
 import { Show, For, createEffect, createMemo, createSignal, on, onMount, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { ActionableNotification, Button, InlineNotification, Modal, TextInput } from "@/components/ui/carbon";
@@ -186,7 +187,7 @@ export default function Checkout() {
     sessionStorage.setItem("kmerhosting.lxc.resume-checkout", JSON.stringify({ billing }));
     const continueUrl = new URL(window.location.href);
     continueUrl.searchParams.set("resume_checkout", "1");
-    const dashboardUrl = new URL("https://dash.kmerhosting.com/");
+    const dashboardUrl = new URL(dash("/"));
     dashboardUrl.searchParams.set("view", "credit");
     dashboardUrl.searchParams.set("checkout_amount", total().toFixed(2));
     dashboardUrl.searchParams.set("continue_url", continueUrl.toString());

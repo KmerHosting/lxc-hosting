@@ -1,3 +1,4 @@
+import { dash } from "@/lib/app-urls";
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal } from "solid-js";
 import { Button, InlineNotification, Modal, ProgressIndicator, RadioButtonGroup, Select, TextArea, TextInput, TileGroup } from "@/components/ui/carbon";
 import { PageHeader, Panel, money } from "@/components/dashboard/ui";
@@ -430,7 +431,7 @@ export default function NewDatabase() {
             )}
           </Show>
           <Show when={error()?.needsTopup}>
-            <Button kind="tertiary" size="sm" href="https://dash.kmerhosting.com/?view=credit" target="_blank" rel="noreferrer">
+            <Button kind="tertiary" size="sm" href={dash("/?view=credit")} target="_blank" rel="noreferrer">
               Add credit
             </Button>
           </Show>

@@ -4,6 +4,7 @@
 // already exist). The campaign banner stays the slim strip above the header; this one sits in the
 // content and mentions a running top-up bonus instead of competing with it. role="status": it is
 // a passive warning, so it never takes keyboard focus (Carbon's default "alertdialog" does).
+import { dash } from "@/lib/app-urls";
 import { Show, createMemo, createSignal, onMount } from "solid-js";
 import { ActionableNotification } from "@/components/ui/carbon";
 import { campaignText, topupBonusCampaign } from "@/components/site/PromoBanner";
@@ -13,7 +14,7 @@ import { money } from "./ui";
 
 const HIDE_FOR_MS = 3 * RENEWAL_DAY_MS;
 const HIDDEN_KEY = "kh-lxc-renewal-credit-hidden";
-const CENTRAL_CREDIT_URL = "https://dash.kmerhosting.com/?view=credit";
+const CENTRAL_CREDIT_URL = dash("/?view=credit");
 
 type RenewingInstance = {
   hostname: string;

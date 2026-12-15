@@ -1,3 +1,4 @@
+import { dash } from "@/lib/app-urls";
 import { Show, createMemo, createSignal } from "solid-js";
 import { Accordion, Button, InlineNotification, Search, Select } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
@@ -10,7 +11,7 @@ import Download16 from "@carbon/icons/es/download/16";
 import Launch16 from "@carbon/icons/es/launch/16";
 import Wallet20 from "@carbon/icons/es/wallet/20";
 
-const CENTRAL_CREDIT_URL = "https://dash.kmerhosting.com/?view=credit";
+const CENTRAL_CREDIT_URL = dash("/?view=credit");
 const ZIP_MAX = 100;
 
 function csvCell(value: string) {

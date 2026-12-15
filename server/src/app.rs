@@ -74,8 +74,47 @@ pub fn router(state: AppState) -> Router {
         .route("/api/databases/{id}/backups/{backup_id}", get(databases::download_backup))
         // The dash's signed API gateway (one path; the target is in the signed headers).
         .route("/api/internal", get(internal::pool_only).delete(internal::pool_only).post(internal::post))
-        .route("/sitemap.xml", get(account::sitemap));
-    api.fallback(fallback).layer(DefaultBodyLimit::max(BODY_LIMIT)).with_state(state)
+        .route("/sitemap.xml", get(account::sitemap))
+        .route("/healthz", get(healthz));
+    api.fallback(fallback)
+        .layer(DefaultBodyLimit::max(BODY_LIMIT))
+        .layer(axum::middleware::from_fn_with_state(state.clone(), test_mode_guard))
+        .with_state(state)
+}
+
+/// For deploy checks: answers without the database, and says whether test mode is on.
+async fn healthz(State(state): State<AppState>) -> Response {
+    axum::Json(serde_json::json!({ "ok": true, "testMode": state.config.test_mode })).into_response()
+}
+
+/// Requests a test copy still accepts besides reads: signing in and out, and checks that change
+/// nothing (domain availability, promotion quotes).
+fn allowed_in_test_mode(method: &Method, path: &str) -> bool {
+    if matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS) {
+        return true;
+    }
+    if *method != Method::POST {
+        return false;
+    }
+    if matches!(path, "/api/auth/kmerhosting" | "/api/auth/logout" | "/api/domains/check" | "/api/promo") {
+        return true;
+    }
+    let parts: Vec<&str> = path.split('/').collect();
+    matches!(parts.as_slice(), ["", "api", "instances", id, "domains", "check"] if !id.is_empty())
+}
+
+/// YTS_TEST_MODE=true (DEPLOY-TEST.md): every API request that would change something answers
+/// 403, so a test copy on the production database never orders, bills, provisions or deletes.
+async fn test_mode_guard(State(state): State<AppState>, request: Request, next: axum::middleware::Next) -> Response {
+    let path = request.uri().path();
+    if state.config.test_mode && path.starts_with("/api/") && !allowed_in_test_mode(request.method(), path) {
+        let body = serde_json::json!({
+            "error": "This is a test copy: changes are turned off.",
+            "code": "test_mode",
+        });
+        return (StatusCode::FORBIDDEN, axum::Json(body)).into_response();
+    }
+    next.run(request).await
 }
 
 /// Anything that is not an API route: a file of the built interface, else its index.html (the
@@ -215,7 +254,12 @@ pub async fn serve(state: AppState) -> std::io::Result<()> {
     let address = format!("{}:{}", state.config.host, state.config.port);
     let listener = tokio::net::TcpListener::bind(&address).await?;
     tracing::info!("Listening on http://{address}");
-    start_workers(&state);
+    if state.config.test_mode {
+        crate::config::enable_test_mode();
+        tracing::warn!("Test mode: test copy, no background workers, API changes and server commands refused");
+    } else {
+        start_workers(&state);
+    }
     axum::serve(listener, router(state).into_make_service_with_connect_info::<std::net::SocketAddr>()).await
 }
 
@@ -251,6 +295,76 @@ mod tests {
         }
         for path in ["/nope", "/dashboard/instances//x", "/dashboard/instances/a/b", "/legal", "/dashboard/custom"] {
             assert!(!is_client_route(path), "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn test_mode_refuses_every_change_but_sign_in() {
+        let mut config = Config::for_tests();
+        config.test_mode = true;
+        let app = router(AppState::new(config));
+        for (method, uri) in [
+            ("POST", "/api/orders"),
+            ("POST", "/api/instances/abc/actions"),
+            ("POST", "/api/instances/abc/reinstall"),
+            ("PATCH", "/api/instances/abc/root-password"),
+            ("POST", "/api/instances/abc/terminal-ticket"),
+            ("POST", "/api/instances/abc/upgrade"),
+            ("DELETE", "/api/instances/abc/ssh-keys"),
+            ("POST", "/api/databases"),
+            ("PUT", "/api/profile/billing"),
+            ("POST", "/api/internal"),
+            ("DELETE", "/api/internal"),
+        ] {
+            let request = HttpRequest::builder().method(method).uri(uri).body(Body::empty()).unwrap();
+            let (status, body) = read_json(app.clone().oneshot(request).await.unwrap()).await;
+            assert_eq!(status, 403, "{method} {uri}");
+            assert_eq!(body["code"], "test_mode", "{method} {uri}");
+        }
+        for (method, path) in [
+            (Method::POST, "/api/auth/kmerhosting"),
+            (Method::POST, "/api/auth/logout"),
+            (Method::POST, "/api/domains/check"),
+            (Method::POST, "/api/promo"),
+            (Method::POST, "/api/instances/abc/domains/check"),
+            (Method::GET, "/api/instances"),
+        ] {
+            assert!(allowed_in_test_mode(&method, path), "{method} {path}");
+        }
+        assert!(!allowed_in_test_mode(&Method::POST, "/api/instances//domains/check"));
+        let request = HttpRequest::builder().uri("/healthz").body(Body::empty()).unwrap();
+        let (status, body) = read_json(app.clone().oneshot(request).await.unwrap()).await;
+        assert_eq!(status, 200);
+        assert_eq!(body["testMode"], true);
+    }
+
+    #[test]
+    fn test_mode_lets_only_reading_lxc_commands_through() {
+        use crate::lxd::lxc_reads_only;
+        let args = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        for ok in [
+            args(&["list", "--project", "yts", "--format", "json"]),
+            args(&["info", "c1"]),
+            args(&["config", "show", "c1"]),
+            args(&["query", "/1.0/instances/c1/state"]),
+            args(&["query", "-X", "GET", "/1.0/instances"]),
+            args(&["profile", "show", "p"]),
+        ] {
+            assert!(lxc_reads_only(&ok), "{ok:?}");
+        }
+        for refused in [
+            args(&["launch", "images:ubuntu/24.04", "c1"]),
+            args(&["exec", "c1", "--", "sh"]),
+            args(&["delete", "c1", "--force"]),
+            args(&["stop", "c1"]),
+            args(&["config", "set", "c1", "limits.cpu", "2"]),
+            args(&["config", "device", "add", "c1", "eth0", "nic"]),
+            args(&["snapshot", "c1", "s1"]),
+            args(&["query", "-X", "DELETE", "/1.0/instances/c1"]),
+            args(&["query", "--request=PUT", "/1.0/instances/c1"]),
+            args(&["file", "push", "x", "c1/root/x"]),
+        ] {
+            assert!(!lxc_reads_only(&refused), "{refused:?}");
         }
     }
 

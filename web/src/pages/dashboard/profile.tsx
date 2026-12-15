@@ -1,3 +1,4 @@
+import { dash } from "@/lib/app-urls";
 import { Show, createSignal, type JSX } from "solid-js";
 import { A } from "@solidjs/router";
 import { Button, TextInput } from "@/components/ui/carbon";
@@ -128,7 +129,7 @@ export default function ProfileSettings() {
         title={copy().profileSettings}
         lead={copy().profileLead}
         actions={
-          <Button href="https://dash.kmerhosting.com/?view=account" target="_blank" rel="noreferrer" icon={Launch16}>
+          <Button href={dash("/?view=account")} target="_blank" rel="noreferrer" icon={Launch16}>
             {copy().manageCentralAccount}
           </Button>
         }

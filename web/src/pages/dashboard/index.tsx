@@ -1,3 +1,4 @@
+import { dash } from "@/lib/app-urls";
 import { For, Show, createMemo, createSignal } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { ActionableNotification, Button, CarbonLink } from "@/components/ui/carbon";
@@ -29,7 +30,7 @@ import VirtualMachine20 from "@carbon/icons/es/virtual-machine/20";
 import Wallet16 from "@carbon/icons/es/wallet/16";
 import Wallet20 from "@carbon/icons/es/wallet/20";
 
-const CENTRAL_CREDIT_URL = "https://dash.kmerhosting.com/?view=credit";
+const CENTRAL_CREDIT_URL = dash("/?view=credit");
 
 function FreeOfferBanner() {
   const offer = () => currentOfferCopy();

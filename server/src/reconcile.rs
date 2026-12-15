@@ -58,7 +58,8 @@ pub async fn reconcile_lxd_inventory(state: &AppState, user_id: Option<&str>, sy
             tracing::warn!("Skipping missing LXD instance during reconciliation; explicit deletion is required {lxd_name}");
             continue;
         };
-        if !sync_present || state.is_instance_operation_active(str_of(instance, "id")) {
+        // A test copy (DEPLOY-TEST.md) only reads: production keeps the stored status up to date.
+        if !sync_present || crate::config::test_mode() || state.is_instance_operation_active(str_of(instance, "id")) {
             continue;
         }
         let (ipv4, ipv6) = lxd::get_lxd_addresses(Some(container));

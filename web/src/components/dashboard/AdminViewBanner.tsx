@@ -1,9 +1,10 @@
+import { dash } from "@/lib/app-urls";
 import { Show, createSignal, onMount } from "solid-js";
 import { ActionableNotification } from "@/components/ui/carbon";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 
 // Shown while an administrator views this account from the admin console (read-only session).
-const CUSTOMER_DASHBOARD_URL = "https://dash.kmerhosting.com/";
+const CUSTOMER_DASHBOARD_URL = dash("/");
 
 export function AdminViewBanner() {
   const ui = () => currentDashboardUiCopy();

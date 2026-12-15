@@ -283,6 +283,9 @@ async fn pump<R: AsyncRead + Unpin>(mut pipe: R, output: &Mutex<String>) {
 /// Runs a shell script inside the container, fed on stdin (`lxc exec NAME -- bash -s`). The
 /// script never goes through a host shell; the container name is one argument.
 pub async fn exec_in_container(lxd_name: &str, script: &str, timeout_ms: u64) -> Result<String> {
+    if crate::config::test_mode() {
+        return Err(crate::lxd::test_mode_refusal("lxc exec").into());
+    }
     let mut child = tokio::process::Command::new("lxc")
         .args(["exec", lxd_name, "--project", LXD_PROJECT, "--", "bash", "-s"])
         .stdin(Stdio::piped())

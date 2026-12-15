@@ -53,8 +53,49 @@ pub struct Output {
     pub stderr: String,
 }
 
+/// Host programs a test copy may run: they only read or compute (disk usage, key generation).
+const TEST_MODE_PROGRAMS: &[&str] = &["du", "openssl", "/usr/bin/openssl"];
+
+/// The refusal of a command in test mode (DEPLOY-TEST.md).
+pub fn test_mode_refusal(display: &str) -> CommandError {
+    CommandError::new(format!("Test mode: this test copy does not run commands that change servers ({display})"))
+}
+
+/// `lxc` commands that only read: listing, inspection and GET queries. Everything else (create,
+/// start, stop, delete, exec, file push, config set, snapshot, …) is refused in test mode.
+pub fn lxc_reads_only(args: &[String]) -> bool {
+    let first = args.first().map(String::as_str).unwrap_or_default();
+    let second = args.get(1).map(String::as_str).unwrap_or_default();
+    match first {
+        "list" | "info" => true,
+        "query" => {
+            let mut method = "GET".to_string();
+            for (index, arg) in args.iter().enumerate() {
+                if arg == "-X" || arg == "--request" {
+                    method = args.get(index + 1).cloned().unwrap_or_default();
+                } else if let Some(value) = arg.strip_prefix("--request=").or_else(|| arg.strip_prefix("-X").filter(|v| !v.is_empty())) {
+                    method = value.to_string();
+                }
+            }
+            method.eq_ignore_ascii_case("GET")
+        }
+        "config" | "profile" | "network" | "storage" | "image" | "project" | "operation" => {
+            matches!(second, "show" | "get" | "list" | "info" | "list-leases")
+        }
+        _ => false,
+    }
+}
+
 /// Runs a program with arguments (no shell), a timeout and a 4 MB output cap (`execFile`).
+/// In test mode only the programs of `TEST_MODE_PROGRAMS` run (`lxc` goes through `run_lxc`).
 pub async fn exec_file(program: &str, args: &[String], timeout_ms: u64) -> Result<Output, CommandError> {
+    if crate::config::test_mode() && !TEST_MODE_PROGRAMS.contains(&program) {
+        return Err(test_mode_refusal(program));
+    }
+    exec_file_unchecked(program, args, timeout_ms).await
+}
+
+async fn exec_file_unchecked(program: &str, args: &[String], timeout_ms: u64) -> Result<Output, CommandError> {
     let display = std::iter::once(program.to_string()).chain(args.iter().cloned()).collect::<Vec<_>>().join(" ");
     let mut child = tokio::process::Command::new(program)
         .args(args)
@@ -113,7 +154,10 @@ pub fn lxc_command_line(args: &[String]) -> String {
 
 /// `runLxc(args, timeout)`.
 pub async fn run_lxc(args: &[String], timeout_ms: u64) -> Result<Output> {
-    Ok(exec_file("bash", &["-lc".to_string(), lxc_command_line(args)], timeout_ms).await?)
+    if crate::config::test_mode() && !lxc_reads_only(args) {
+        return Err(test_mode_refusal(&format!("lxc {}", args.first().map(String::as_str).unwrap_or_default())).into());
+    }
+    Ok(exec_file_unchecked("bash", &["-lc".to_string(), lxc_command_line(args)], timeout_ms).await?)
 }
 
 /// `args!["a", b, ...]` builds a `Vec<String>`.

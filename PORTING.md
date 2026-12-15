@@ -113,6 +113,7 @@ CI also runs: actionlint, ShellCheck, gitleaks, `cargo audit`, and a check that 
 - Request bodies are limited to 4 MiB.
 - A failed root password change or setup no longer carries the password: the source put the whole command, password included, in the error, and so in the reinstall failure event's metadata and in the logs. The error now names the command without its script (`lxd::set_root_password`).
 - Date strings assume UTC where the source used the server's local `Date.toString`.
+- Added for test copies on the production database (DEPLOY-TEST.md): `serve --test-mode` / `YTS_TEST_MODE=true` now also refuses API changes, background workers, changing `lxc` and host commands and the terminal gateway (the source only captured emails), `GET /healthz`, and `NEXT_PUBLIC_DASH_URL` for the dashboard links.
 
 ## Kept as in the source (worth a look)
 

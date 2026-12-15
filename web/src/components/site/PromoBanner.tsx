@@ -2,6 +2,7 @@
 // button) comes from the admin console through the dashboard-site-campaigns function, so a new
 // offer needs no code change. Same component in the website and the LXC platform.
 // One slim line; the text scrolls only when it does not fit.
+import { dash } from "@/lib/app-urls";
 import { Show, createEffect, createSignal, onCleanup, onMount } from 'solid-js'
 import { Button } from '@/components/ui/carbon'
 import Checkmark16 from '@carbon/icons/es/checkmark/16'
@@ -26,7 +27,7 @@ export type SiteCampaign = {
 }
 
 const CAMPAIGNS_URL = 'https://igihzeyfgwhnuiflamvn.supabase.co/functions/v1/dashboard-site-campaigns'
-const DASH_URL = 'https://dash.kmerhosting.com/'
+const DASH_URL = dash("/")
 const HIDDEN_KEY = (id: string) => `kh-campaign-hidden:${id}`
 
 const ui = {

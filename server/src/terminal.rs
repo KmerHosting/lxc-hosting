@@ -389,6 +389,10 @@ pub fn start_ticket_cleanup(gateway: &Gateway) {
 }
 
 pub async fn serve(config: crate::config::Config) -> std::io::Result<()> {
+    if config.test_mode {
+        // A terminal is a root shell in a customer's server: a test copy never opens one.
+        return Err(std::io::Error::other("YTS_TEST_MODE=true: the terminal gateway does not run on a test copy"));
+    }
     let gateway = Gateway::new(&config);
     start_ticket_cleanup(&gateway);
     let address = format!("127.0.0.1:{}", config.terminal_port);

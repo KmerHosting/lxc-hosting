@@ -1,3 +1,4 @@
+import { dash } from "@/lib/app-urls";
 import { AuthHandoff } from "@/components/site/AuthHandoff";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { setHead } from "@/lib/head";
@@ -14,7 +15,7 @@ export default function ForgotPassword() {
     <AuthHandoff
       title={t().recoverTitle}
       lead={t().recoverLead}
-      action={{ href: "https://dash.kmerhosting.com/forgot-password/", label: t().recoverAction }}
+      action={{ href: dash("/forgot-password/"), label: t().recoverAction }}
     />
   );
 }

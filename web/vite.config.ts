@@ -9,6 +9,8 @@ const api = process.env.API_URL || "http://127.0.0.1:3050";
 const terminal = process.env.TERMINAL_URL || "ws://127.0.0.1:3051";
 
 export default defineConfig({
+  // NEXT_PUBLIC_DASH_URL (DEPLOY-TEST.md) is read at build time, with the names of the other apps.
+  envPrefix: ["VITE_", "NEXT_PUBLIC_"],
   plugins: [tailwindcss(), solid()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   css: { preprocessorOptions: { scss: { loadPaths: ["node_modules", "src"], quietDeps: true, silenceDeprecations: ["import", "global-builtin", "color-functions"] } } },
