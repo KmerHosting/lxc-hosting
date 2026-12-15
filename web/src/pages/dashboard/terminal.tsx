@@ -1,7 +1,7 @@
 import { Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 import { useParams } from "@solidjs/router";
 import type { Terminal as XTerm } from "@xterm/xterm";
-import { Button, Modal, OverflowMenu, TextInput } from "@/components/ui/carbon";
+import { Button, IconTooltip, Modal, OverflowMenu, TextInput, buttonClass } from "@/components/ui/carbon";
 import { Icon, type IconDescriptor } from "@/components/ui/icon";
 import { FeedbackToasts, PageBreadcrumb, PageHeader, StatusDot } from "@/components/dashboard/ui";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
@@ -48,16 +48,19 @@ function remember(key: string, value: string) {
 /** Ghost icon button with its label as tooltip, like Carbon's IconButton. */
 function ToolButton(props: { label: string; icon: IconDescriptor; onClick: () => void; off?: boolean }) {
   return (
-    <button
-      type="button"
-      class={`cds--btn cds--btn--ghost cds--btn--sm cds--btn--icon-only${props.off ? " kd-terminal-tool--off" : ""}`}
-      aria-label={props.label}
-      aria-disabled={props.off || undefined}
-      title={props.label}
-      onClick={() => props.onClick()}
-    >
-      <Icon icon={props.icon} class="cds--btn__icon" />
-    </button>
+    <IconTooltip label={props.label} align="bottom">
+      {(id) => (
+        <button
+          type="button"
+          class={buttonClass("ghost", "sm", props.off ? "kd-terminal-tool--off" : undefined, true)}
+          aria-labelledby={id}
+          aria-disabled={props.off || undefined}
+          onClick={() => props.onClick()}
+        >
+          <Icon icon={props.icon} />
+        </button>
+      )}
+    </IconTooltip>
   );
 }
 

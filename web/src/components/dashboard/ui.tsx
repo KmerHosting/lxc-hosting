@@ -1,7 +1,7 @@
 import { For, Index, Show, createEffect, createSignal, onCleanup, type JSX } from "solid-js";
 import { Portal } from "solid-js/web";
 import { A } from "@solidjs/router";
-import { Button, Tag, type TagType } from "@/components/ui/carbon";
+import { Button, IconTooltip, Tag, buttonClass, type TagType } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { statusClass } from "@/data/instances";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
@@ -187,7 +187,7 @@ function Toast(props: { kind: "error" | "success"; title: string; timeout: numbe
   });
   return (
     <div class={`cds--toast-notification cds--toast-notification--${props.kind}`} role={props.kind === "error" ? "alert" : "status"}>
-      <Icon icon={props.kind === "error" ? ErrorFilled20 : CheckmarkFilled20} size={20} class="cds--toast-notification__icon" />
+      <Icon icon={props.kind === "error" ? ErrorFilled20 : CheckmarkFilled20} size={20} class="cds--toast-notification__icon" title={`${props.kind} icon`} />
       <div class="cds--toast-notification__details">
         <div class="cds--toast-notification__title">{props.title}</div>
       </div>
@@ -235,9 +235,13 @@ export const signedMoney = (value: unknown) => `${Number(value) >= 0 ? "+" : "-"
 
 export function DownloadButton(props: { href: string; label: string }) {
   return (
-    <a href={props.href} download="" class="cds--btn cds--btn--ghost cds--btn--sm cds--btn--icon-only" aria-label={props.label} title={props.label}>
-      <Icon icon={Download16} class="cds--btn__icon" />
-    </a>
+    <IconTooltip label={props.label} align="left">
+      {(id) => (
+        <a href={props.href} download="" class={buttonClass("ghost", "sm", undefined, true)} aria-labelledby={id}>
+          <Icon icon={Download16} class="cds--btn__icon" />
+        </a>
+      )}
+    </IconTooltip>
   );
 }
 

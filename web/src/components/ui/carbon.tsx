@@ -1,7 +1,7 @@
 // Carbon Design System markup for Solid: the same elements and `cds--*` classes that
 // @carbon/react rendered, styled by @carbon/styles (src/carbon.scss). Only the parts the pages
 // use; this is not a component-by-component copy of @carbon/react.
-import { For, Index, Show, createSignal, createUniqueId, splitProps, type JSX, type ParentProps } from "solid-js";
+import { For, Index, Show, createSignal, createUniqueId, onCleanup, splitProps, type JSX, type ParentProps } from "solid-js";
 import { Dialog } from "@kobalte/core/dialog";
 import { DropdownMenu } from "@kobalte/core/dropdown-menu";
 import { Icon, type IconDescriptor } from "./icon";
@@ -61,6 +61,10 @@ type ButtonProps = {
   rel?: string;
   icon?: IconDescriptor;
   iconOnly?: boolean;
+  /** Icon-only: where the tooltip opens (Carbon's tooltipPosition/alignment, or IconButton's align). */
+  align?: PopoverAlign;
+  /** Icon-only: the icon as a plain child, as Carbon's IconButton renders it (no `cds--btn__icon`). */
+  bareIcon?: boolean;
   label?: string;
   class?: string;
   type?: "button" | "submit" | "reset";
@@ -77,12 +81,14 @@ type ButtonProps = {
   form?: string;
 };
 
-/** Carbon button: `<a>` when it has an href, `<button>` otherwise; the icon comes after the text. */
+/**
+ * Carbon button: `<a>` when it has an href, `<button>` otherwise; the icon comes after the text.
+ * An icon-only button sits in Carbon's icon tooltip, which also names it (`aria-labelledby`).
+ */
 export function Button(props: ButtonProps) {
   const cls = () => buttonClass(props.kind, props.size, `${props.class ?? ""}${props.disabled ? " cds--btn--disabled" : ""}`.trim() || undefined, props.iconOnly);
-  const icon = () => (props.icon ? <Icon icon={props.icon} size={16} class="cds--btn__icon" /> : null);
-  const label = () => props["aria-label"] ?? (props.iconOnly ? props.label : undefined);
-  return (
+  const icon = () => (props.icon ? <Icon icon={props.icon} size={16} class={props.iconOnly && props.bareIcon ? undefined : "cds--btn__icon"} /> : null);
+  const element = (tooltipId?: string) => (
     <Show
       when={props.href && !props.disabled}
       fallback={
@@ -91,8 +97,9 @@ export function Button(props: ButtonProps) {
           class={cls()}
           disabled={props.disabled}
           onClick={(event) => props.onClick?.(event)}
-          title={props.title ?? (props.iconOnly ? props.label : undefined)}
-          aria-label={label()}
+          title={props.title}
+          aria-label={props["aria-label"]}
+          aria-labelledby={tooltipId}
           aria-expanded={props["aria-expanded"]}
           aria-pressed={props["aria-pressed"]}
           aria-disabled={props["aria-disabled"]}
@@ -105,11 +112,51 @@ export function Button(props: ButtonProps) {
         </button>
       }
     >
-      <a href={props.href} class={cls()} target={props.target} rel={props.rel} title={props.title} aria-label={label()} onClick={(event) => props.onClick?.(event)}>
+      <a href={props.href} class={cls()} target={props.target} rel={props.rel} title={props.title} aria-label={props["aria-label"]} aria-labelledby={tooltipId} onClick={(event) => props.onClick?.(event)}>
         {props.iconOnly ? null : props.children}
         {icon()}
       </a>
     </Show>
+  );
+  return (
+    <Show when={props.iconOnly} fallback={element()}>
+      <IconTooltip label={props.label ?? ""} align={props.align} disabled={props.disabled}>
+        {(id) => element(id)}
+      </IconTooltip>
+    </Show>
+  );
+}
+
+export type PopoverAlign = "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | "left" | "left-start" | "left-end" | "right" | "right-start" | "right-end";
+
+/**
+ * Carbon's icon tooltip around one trigger: it opens on hover and keyboard focus and closes on
+ * leave, blur, a click and Escape. `children` receives the tooltip id, for `aria-labelledby`.
+ */
+export function IconTooltip(props: { label: string; align?: PopoverAlign; disabled?: boolean; class?: string; children: (tooltipId: string) => JSX.Element }) {
+  const id = createUniqueId();
+  const [open, setOpen] = createSignal(false);
+  let enter: ReturnType<typeof setTimeout> | undefined;
+  let leave: ReturnType<typeof setTimeout> | undefined;
+  const show = () => { clearTimeout(leave); enter = setTimeout(() => setOpen(true), 100); };
+  const hide = (delay = 300) => { clearTimeout(enter); leave = setTimeout(() => setOpen(false), delay); };
+  onCleanup(() => { clearTimeout(enter); clearTimeout(leave); });
+  return (
+    <span
+      class={["cds--popover-container cds--popover--caret cds--popover--high-contrast", `cds--popover--${props.align ?? "top"}`, open() && "cds--popover--open", "cds--tooltip cds--icon-tooltip", props.disabled && "cds--icon-tooltip--disabled", props.class].filter(Boolean).join(" ")}
+      onMouseEnter={show}
+      onMouseLeave={() => hide()}
+      onFocusIn={(event) => { if ((event.target as HTMLElement).matches(":focus-visible")) show(); }}
+      onFocusOut={() => hide(0)}
+      onMouseDown={() => hide(0)}
+      onKeyDown={(event) => { if (event.key === "Escape") hide(0); }}
+    >
+      <div class="cds--tooltip-trigger__wrapper">{props.children(id)}</div>
+      <span aria-hidden={open() ? "false" : "true"} id={id} role="tooltip" class="cds--popover">
+        <span class="cds--popover-content cds--tooltip-content">{props.label}</span>
+        <span class="cds--popover-caret" />
+      </span>
+    </span>
   );
 }
 
@@ -188,6 +235,7 @@ export function TextInput(
             aria-invalid={own.invalid ? "true" : undefined}
             onInput={(event) => own.onValue?.(event.currentTarget.value)}
           />
+          <span class="cds--text-input__counter-alert" role="alert" aria-live="assertive" aria-atomic="true" />
         </div>
         <Show when={own.invalid && own.invalidText}>
           <div class="cds--form-requirement">{own.invalidText}</div>
@@ -210,6 +258,7 @@ export function TextArea(props: FieldProps & Omit<JSX.TextareaHTMLAttributes<HTM
       </label>
       <div class="cds--text-area__wrapper" data-invalid={own.invalid ? "true" : undefined}>
         <textarea {...rest} id={id} class={`cds--text-area${own.invalid ? " cds--text-area--invalid" : ""}`} onInput={(event) => own.onValue?.(event.currentTarget.value)} />
+        <span class="cds--text-area__counter-alert" role="alert" aria-live="assertive" aria-atomic="true" />
       </div>
       <Show when={own.invalid && own.invalidText}>
         <div class="cds--form-requirement">{own.invalidText}</div>
@@ -347,7 +396,7 @@ export function InlineNotification(props: {
       role={props.role ?? "status"}
     >
       <div class="cds--inline-notification__details">
-        <Icon icon={NOTIFICATION_ICONS[props.kind]} size={20} class="cds--inline-notification__icon" />
+        <Icon icon={NOTIFICATION_ICONS[props.kind]} size={20} class="cds--inline-notification__icon" title={`${props.kind} icon`} />
         <div class="cds--inline-notification__text-wrapper">
           <Show when={props.title}>
             <div class="cds--inline-notification__title">{props.title}</div>
@@ -389,7 +438,7 @@ export function ActionableNotification(props: {
       role={props.role ?? "alertdialog"}
     >
       <div class="cds--actionable-notification__details">
-        <Icon icon={NOTIFICATION_ICONS[props.kind]} size={20} class="cds--actionable-notification__icon" />
+        <Icon icon={NOTIFICATION_ICONS[props.kind]} size={20} class="cds--actionable-notification__icon" title={`${props.kind} icon`} />
         <div class="cds--actionable-notification__text-wrapper">
           <div class="cds--actionable-notification__content">
             <Show when={props.title}>
@@ -808,9 +857,14 @@ export function OverflowMenu(props: { label: string; trigger: JSX.Element; items
   const size = () => props.size ?? "md";
   return (
     <DropdownMenu placement="bottom-end" gutter={0} onOpenChange={(open) => open && props.onOpen?.()}>
-      <DropdownMenu.Trigger class={`cds--overflow-menu cds--overflow-menu--${size()}${props.class ? ` ${props.class}` : ""}`} aria-label={props.label} title={props.label}>
-        {props.trigger}
-      </DropdownMenu.Trigger>
+      {/* As Carbon's OverflowMenu: the trigger is an icon button with its label as tooltip. */}
+      <IconTooltip label={props.label}>
+        {(id) => (
+          <DropdownMenu.Trigger class={`cds--overflow-menu cds--overflow-menu--${size()}${props.class ? ` ${props.class}` : ""}`} aria-labelledby={id}>
+            {props.trigger}
+          </DropdownMenu.Trigger>
+        )}
+      </IconTooltip>
       <DropdownMenu.Content
         class={`cds--overflow-menu-options cds--overflow-menu-options--open cds--overflow-menu--flip cds--overflow-menu-options--${size()}${props.menuClass ? ` ${props.menuClass}` : ""}`}
       >

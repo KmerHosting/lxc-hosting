@@ -1031,6 +1031,7 @@ export default function InstanceDetails() {
                     kind="ghost"
                     size="sm"
                     iconOnly
+                    align="left"
                     icon={TrashCan16}
                     label={misc().removeSshKey}
                     disabled={busy() || billingBlocked()}
@@ -1213,12 +1214,13 @@ export default function InstanceDetails() {
                     kind="ghost"
                     size="sm"
                     iconOnly
+                    align="left"
                     icon={Checkmark16}
                     label={misc().savePort}
                     disabled={busy() || !Number.isInteger(inlinePort()) || inlinePort() < 1 || inlinePort() > 65535}
                     onClick={() => void saveDomainPort(domain.id)}
                   />
-                  <Button kind="ghost" size="sm" iconOnly icon={Close16} label={detailCopy().cancelButton} disabled={busy()} onClick={() => setInlinePortId(null)} />
+                  <Button kind="ghost" size="sm" iconOnly align="left" icon={Close16} label={detailCopy().cancelButton} disabled={busy()} onClick={() => setInlinePortId(null)} />
                 </div>
               </Show>
             ),
@@ -1261,6 +1263,7 @@ export default function InstanceDetails() {
                   kind="ghost"
                   size="sm"
                   iconOnly
+                  align="left"
                   icon={TrashCan16}
                   label={detailCopy().removeDomain}
                   disabled={busy()}
@@ -1421,6 +1424,7 @@ export default function InstanceDetails() {
                       kind="ghost"
                       size="sm"
                       iconOnly
+                      align="left"
                       icon={TrashCan16}
                       label={appsCopy().uninstall}
                       disabled={busy() || working}
@@ -1505,6 +1509,7 @@ export default function InstanceDetails() {
                   kind="ghost"
                   size="sm"
                   iconOnly
+                  align="left"
                   icon={TrashCan16}
                   label={detailCopy().delete}
                   disabled={busy()}
@@ -1797,7 +1802,7 @@ export default function InstanceDetails() {
                     {detailCopy().stop}
                   </Button>
                 </Show>
-                <Button size="md" kind="ghost" iconOnly icon={Renew16} label={detailCopy().refresh} disabled={busy()} onClick={() => void load()} />
+                <Button size="md" kind="ghost" iconOnly align="bottom" icon={Renew16} label={detailCopy().refresh} disabled={busy()} onClick={() => void load()} />
               </div>
             }
           />

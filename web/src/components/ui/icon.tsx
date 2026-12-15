@@ -14,7 +14,8 @@ function Node(props: { node: IconNode }) {
   );
 }
 
-export function Icon(props: { icon: IconDescriptor; size?: number; class?: string; label?: string; style?: JSX.CSSProperties }) {
+/** `label` names the icon (aria-label); `title` does too, with a `<title>` child, as Carbon's icons with a title child. */
+export function Icon(props: { icon: IconDescriptor; size?: number; class?: string; label?: string; title?: string; style?: JSX.CSSProperties }) {
   const size = () => props.size ?? props.icon.size ?? 16;
   return (
     <svg
@@ -25,11 +26,12 @@ export function Icon(props: { icon: IconDescriptor; size?: number; class?: strin
       height={size()}
       class={props.class}
       style={props.style}
-      aria-hidden={props.label ? undefined : "true"}
+      aria-hidden={props.label || props.title ? undefined : "true"}
       aria-label={props.label}
-      role={props.label ? "img" : undefined}
+      role={props.label || props.title ? "img" : undefined}
       preserveAspectRatio="xMidYMid meet"
     >
+      {props.title ? <title>{props.title}</title> : null}
       <For each={props.icon.content ?? []}>{(child) => <Node node={child} />}</For>
     </svg>
   );

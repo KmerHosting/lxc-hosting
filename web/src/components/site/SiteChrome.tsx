@@ -3,7 +3,7 @@ import { A, useNavigate } from "@solidjs/router";
 import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
 import { DropdownMenu } from "@kobalte/core/dropdown-menu";
 import { LOCALES, isRtl, localeCookie, normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
-import { Accordion, Button, CarbonLink, Column, Grid, Select, TextInput, Theme, buttonClass } from "@/components/ui/carbon";
+import { Accordion, Button, CarbonLink, Column, Grid, IconTooltip, Select, TextInput, Theme, buttonClass } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { currentHomeCopy } from "@/lxc-home-i18n";
 import { siteShellCopy, type SiteShellCopy } from "@/site-shell-copy";
@@ -102,9 +102,14 @@ function LanguageSelect(props: { id: string; menu?: boolean }) {
     >
       {/* All languages at once in two columns, anchored to the right edge so it stays on screen. */}
       <DropdownMenu placement="bottom-end" gutter={0}>
-        <DropdownMenu.Trigger id={props.id} class="cds--overflow-menu cds--overflow-menu--lg kh-header__language-menu" aria-label={label()} title={label()}>
-          <Icon icon={Translate20} size={20} class="cds--overflow-menu__icon" />
-        </DropdownMenu.Trigger>
+        {/* As Carbon's OverflowMenu: the trigger is an icon button with its label as tooltip. */}
+        <IconTooltip label={label()}>
+          {(tooltipId) => (
+            <DropdownMenu.Trigger id={props.id} class="cds--overflow-menu cds--overflow-menu--lg kh-header__language-menu" aria-labelledby={tooltipId}>
+              <Icon icon={Translate20} size={20} class="cds--overflow-menu__icon" label={label()} />
+            </DropdownMenu.Trigger>
+          )}
+        </IconTooltip>
         <DropdownMenu.Portal>
           <DropdownMenu.Content class="cds--overflow-menu-options cds--overflow-menu-options--open cds--overflow-menu--flip cds--overflow-menu-options--lg kh-language-menu-options">
             <For each={LOCALES}>

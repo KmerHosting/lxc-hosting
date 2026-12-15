@@ -185,7 +185,7 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
               <Button size="sm" kind="ghost" class="promo-banner__action" icon={ChevronRight16} onClick={() => props.onTopUp?.()}>{actionLabel()}</Button>
             </Show>
             <span class="promo-banner__close">
-              <Button size="sm" kind="ghost" iconOnly label={copy().close(current().label)} icon={Close16} onClick={hide} />
+              <Button size="sm" kind="ghost" iconOnly bareIcon align="bottom-end" label={copy().close(current().label)} icon={Close16} onClick={hide} />
             </span>
           </div>
         )
