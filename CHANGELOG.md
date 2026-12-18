@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.83.3](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.2...v1.83.3) (2026-12-18)
+
+
+### Bug Fixes
+
+* align SSH command and port range in the access panel ([#37](https://github.com/KmerHosting/lxc-hosting-rust/issues/37)) ([7f5bd9e](https://github.com/KmerHosting/lxc-hosting-rust/commit/7f5bd9eccc2cb1fa65bf238628c0915a32693d00)), closes [#36](https://github.com/KmerHosting/lxc-hosting-rust/issues/36)
+
 ## [1.83.2](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.1...v1.83.2) (2026-12-18)
 
 
