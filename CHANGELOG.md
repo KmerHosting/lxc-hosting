@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.84.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.84.0...v1.84.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* theme toggle works and header icons are white in dark mode ([#44](https://github.com/KmerHosting/lxc-hosting-rust/issues/44)) ([1d9c6e0](https://github.com/KmerHosting/lxc-hosting-rust/commit/1d9c6e0845213c8df6c82693c1e2cf77d2ca4497)), closes [#43](https://github.com/KmerHosting/lxc-hosting-rust/issues/43)
+
 ## [1.84.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.3...v1.84.0) (2026-12-18)
 
 
