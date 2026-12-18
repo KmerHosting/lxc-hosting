@@ -426,7 +426,7 @@
 "hosts": {
 "serverLocation": "서버 위치",
 "serverLocationHelp": "VPS를 호스팅할 서버를 선택하세요. VPS는 이 서버에 그대로 유지됩니다.",
-"badgeRecommended": "추천 · 새 서버",
+"badgeRecommended": "추천",
 "badgeHighDemand": "높은 수요 · 피크 시간에는 느려질 수 있음",
 "badgeMaintenance": "점검 중",
 "fullForPlan": "이 요금제는 가득 참",
@@ -482,6 +482,7 @@
 "newRequest": "새 요청 보내기",
 "errScreenshotsIdentical": "두 스크린샷은 서로 다른 두 공유를 보여야 합니다.",
 "heavyOsTitle": "이 요금제에서는 시스템이 느리게 실행될 수 있습니다",
-"heavyOsText": "{{os}}은(는) RAM {{need}} 이상에서 가장 잘 동작하며 이 요금제는 {{have}}입니다. 그대로 계속하거나 더 가벼운 시스템 또는 더 큰 요금제를 선택할 수 있습니다."
+"heavyOsText": "{{os}}은(는) RAM {{need}} 이상에서 가장 잘 동작하며 이 요금제는 {{have}}입니다. 그대로 계속하거나 더 가벼운 시스템 또는 더 큰 요금제를 선택할 수 있습니다.",
+"continentEurope": "유럽"
 }
 }

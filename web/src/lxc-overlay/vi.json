@@ -424,7 +424,7 @@
 "hosts": {
 "serverLocation": "Vị trí máy chủ",
 "serverLocationHelp": "Chọn máy chủ sẽ lưu trữ VPS của bạn. VPS sẽ ở lại trên máy chủ này.",
-"badgeRecommended": "Khuyên dùng · máy chủ mới",
+"badgeRecommended": "Khuyên dùng",
 "badgeHighDemand": "Nhu cầu cao · có thể chậm hơn vào giờ cao điểm",
 "badgeMaintenance": "Đang bảo trì",
 "fullForPlan": "Đã đầy cho gói này",
@@ -480,6 +480,7 @@
 "newRequest": "Gửi yêu cầu mới",
 "errScreenshotsIdentical": "Hai ảnh chụp phải cho thấy hai lần chia sẻ khác nhau.",
 "heavyOsTitle": "Hệ thống này có thể chạy chậm trên gói này",
-"heavyOsText": "{{os}} chạy tốt nhất với RAM tối thiểu {{need}}, còn gói này có {{have}}. Bạn vẫn có thể tiếp tục, hoặc chọn hệ thống nhẹ hơn hay gói lớn hơn."
+"heavyOsText": "{{os}} chạy tốt nhất với RAM tối thiểu {{need}}, còn gói này có {{have}}. Bạn vẫn có thể tiếp tục, hoặc chọn hệ thống nhẹ hơn hay gói lớn hơn.",
+"continentEurope": "Châu Âu"
 }
 }

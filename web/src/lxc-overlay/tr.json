@@ -425,7 +425,7 @@
 "hosts": {
 "serverLocation": "Sunucu konumu",
 "serverLocationHelp": "VPS’inizi barındıracak sunucuyu seçin. VPS bu sunucuda kalır.",
-"badgeRecommended": "Önerilen · yeni sunucu",
+"badgeRecommended": "Önerilen",
 "badgeHighDemand": "Yoğun talep · yoğun saatlerde daha yavaş olabilir",
 "badgeMaintenance": "Bakımda",
 "fullForPlan": "Bu plan için dolu",
@@ -481,6 +481,7 @@
 "newRequest": "Yeni talep gönder",
 "errScreenshotsIdentical": "İki ekran görüntüsü iki farklı paylaşımı göstermelidir.",
 "heavyOsTitle": "Bu sistem bu planda yavaş çalışabilir",
-"heavyOsText": "{{os}} en az {{need}} RAM ile en iyi çalışır, bu planda {{have}} var. Yine de devam edebilir veya daha hafif bir sistem ya da daha büyük bir plan seçebilirsiniz."
+"heavyOsText": "{{os}} en az {{need}} RAM ile en iyi çalışır, bu planda {{have}} var. Yine de devam edebilir veya daha hafif bir sistem ya da daha büyük bir plan seçebilirsiniz.",
+"continentEurope": "Avrupa"
 }
 }

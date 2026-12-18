@@ -417,7 +417,7 @@
 "hosts": {
 "serverLocation": "Posizione del server",
 "serverLocationHelp": "Scegli il server che ospiterà il tuo VPS. Resta su quel server.",
-"badgeRecommended": "Consigliato · nuovo server",
+"badgeRecommended": "Consigliato",
 "badgeHighDemand": "Alta richiesta · può essere più lento nelle ore di punta",
 "badgeMaintenance": "In manutenzione",
 "fullForPlan": "Esaurito per questo piano",
@@ -473,6 +473,7 @@
 "newRequest": "Invia una nuova richiesta",
 "errScreenshotsIdentical": "I due screenshot devono mostrare due condivisioni diverse.",
 "heavyOsTitle": "Questo sistema potrebbe essere lento con questo piano",
-"heavyOsText": "{{os}} funziona meglio con almeno {{need}} di RAM e questo piano ne ha {{have}}. Puoi continuare comunque, oppure scegliere un sistema più leggero o un piano più grande."
+"heavyOsText": "{{os}} funziona meglio con almeno {{need}} di RAM e questo piano ne ha {{have}}. Puoi continuare comunque, oppure scegliere un sistema più leggero o un piano più grande.",
+"continentEurope": "Europa"
 }
 }

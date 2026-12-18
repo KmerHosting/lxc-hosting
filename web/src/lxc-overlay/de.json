@@ -416,7 +416,7 @@
 "hosts": {
 "serverLocation": "Serverstandort",
 "serverLocationHelp": "Wählen Sie den Server, auf dem Ihr VPS läuft. Er bleibt auf diesem Server.",
-"badgeRecommended": "Empfohlen · neuer Server",
+"badgeRecommended": "Empfohlen",
 "badgeHighDemand": "Hohe Nachfrage · kann zu Stoßzeiten langsamer sein",
 "badgeMaintenance": "In Wartung",
 "fullForPlan": "Für diesen Tarif voll",
@@ -472,6 +472,7 @@
 "newRequest": "Neue Anfrage senden",
 "errScreenshotsIdentical": "Die beiden Screenshots müssen zwei verschiedene Teilungen zeigen.",
 "heavyOsTitle": "Dieses System kann mit diesem Tarif langsam laufen",
-"heavyOsText": "{{os}} läuft am besten mit mindestens {{need}} RAM, dieser Tarif hat {{have}}. Sie können trotzdem fortfahren oder ein leichteres System oder einen größeren Tarif wählen."
+"heavyOsText": "{{os}} läuft am besten mit mindestens {{need}} RAM, dieser Tarif hat {{have}}. Sie können trotzdem fortfahren oder ein leichteres System oder einen größeren Tarif wählen.",
+"continentEurope": "Europa"
 }
 }

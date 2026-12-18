@@ -5,7 +5,8 @@ import { lxcOverlay } from "./lxc-overlay";
 export const HOSTS_EN = {
   serverLocation: "Server location",
   serverLocationHelp: "Choose the server that will host your VPS. It stays on this server.",
-  badgeRecommended: "Recommended · new server",
+  badgeRecommended: "Recommended",
+  continentEurope: "Europe",
   badgeHighDemand: "High demand · may be slower at peak times",
   badgeMaintenance: "Under maintenance",
   fullForPlan: "Full for this plan",

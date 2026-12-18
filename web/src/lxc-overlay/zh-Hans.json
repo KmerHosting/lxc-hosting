@@ -524,7 +524,7 @@
 "hosts": {
 "serverLocation": "服务器节点",
 "serverLocationHelp": "选择部署 VPS 的节点。VPS 创建后将一直运行在该节点上，无法更换。",
-"badgeRecommended": "推荐 · 新服务器",
+"badgeRecommended": "推荐",
 "badgeHighDemand": "需求较高 · 高峰时段可能较慢",
 "badgeMaintenance": "维护中",
 "fullForPlan": "此套餐已满",
@@ -580,6 +580,7 @@
 "newRequest": "重新提交申请",
 "errScreenshotsIdentical": "两张截图必须显示两次不同的分享。",
 "heavyOsTitle": "此系统在该套餐上可能运行较慢",
-"heavyOsText": "{{os}} 至少需要 {{need}} 内存才能流畅运行，而该套餐只有 {{have}}。您仍可继续，也可以选择更轻量的系统或更大的套餐。"
+"heavyOsText": "{{os}} 至少需要 {{need}} 内存才能流畅运行，而该套餐只有 {{have}}。您仍可继续，也可以选择更轻量的系统或更大的套餐。",
+"continentEurope": "欧洲"
 }
 }
