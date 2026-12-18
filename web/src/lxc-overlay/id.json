@@ -475,6 +475,8 @@
 "cancelling": "Membatalkan…",
 "cancelFailed": "Permintaan tidak dapat dibatalkan. Coba lagi sebentar lagi.",
 "newRequest": "Kirim permintaan baru",
-"errScreenshotsIdentical": "Kedua tangkapan layar harus menunjukkan dua bagikan yang berbeda."
+"errScreenshotsIdentical": "Kedua tangkapan layar harus menunjukkan dua bagikan yang berbeda.",
+"heavyOsTitle": "Sistem ini mungkin berjalan lambat pada paket ini",
+"heavyOsText": "{{os}} berjalan terbaik dengan RAM minimal {{need}}, sedangkan paket ini memiliki {{have}}. Anda tetap dapat melanjutkan, atau memilih sistem yang lebih ringan atau paket yang lebih besar."
 }
 }

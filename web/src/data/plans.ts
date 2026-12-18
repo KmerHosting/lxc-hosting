@@ -554,3 +554,38 @@ export const FREE_VPS = {
 export function supportLabel(support: string) {
   return support === "Recommended" ? "Most popular" : support;
 }
+
+/** Real release codenames only (Ubuntu, Debian, Linux Mint). Names without one are left out. */
+const CODENAMES: Record<string, string> = {
+  "Ubuntu 26.04 LTS": "Resolute",
+  "Ubuntu 24.04 LTS": "Noble",
+  "Ubuntu 22.04 LTS": "Jammy",
+  "Debian 12": "Bookworm",
+  "Debian 13": "Trixie",
+  "Debian 14 (testing)": "Forky",
+  "Linux Mint 21.3": "Virginia",
+};
+
+export function codename(name: string): string {
+  return CODENAMES[name] ?? "";
+}
+
+/** Distribution name with its codename, for lists: Ubuntu 24.04 LTS "Noble". */
+export function withCodename(name: string): string {
+  const code = codename(name);
+  return code ? `${name} \u201c${code}\u201d` : name;
+}
+
+/** RAM (MB) a system needs to run comfortably. Below this we warn, never block. */
+export function osMinRamMb(name: string): number {
+  if (/^(Alpine|OpenWrt|Void)/.test(name)) return 128;
+  if (/^(Debian|Devuan|Ubuntu|Slackware)/.test(name)) return 256;
+  if (/^(Gentoo|openSUSE|Kali|Linux Mint)/.test(name)) return 1024;
+  return 512;
+}
+
+export function isHeavyForRam(name: string, ramMb: number): boolean {
+  return ramMb > 0 && ramMb < osMinRamMb(name);
+}
+
+export const FREE_VPS_RAM_MB = 256;

@@ -50,11 +50,12 @@ import Login16 from "@carbon/icons/es/login/16";
 import { FeedbackToasts, Kpi, PageHeader, Panel, SimpleTable, StatusDot, StatusTag, KpiRowSkeleton, PanelSkeleton, PageBreadcrumb } from "@/components/dashboard/ui";
 import { LineChart } from "@/components/dashboard/LineChart";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
-import { billingPeriods, billingTotal, distributions, FREE_VPS, managedMonthlyPrice, plans, supportLabel, type BillingMonths } from "@/data/plans";
+import { billingPeriods, billingTotal, distributions, FREE_VPS, managedMonthlyPrice, plans, supportLabel, withCodename, type BillingMonths } from "@/data/plans";
 import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
 import { interpolateInstance, currentInstanceCopy } from "@/lxc-instance-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { regionLabel } from "@/lib/region";
+import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { AppCatalogPicker, AppChoiceDetails, AppLogo, isAppSelectable } from "@/components/apps/AppCatalogPicker";
 import { DomainChoice, DomainDnsField, OwnDomainSteps, dnsCheck } from "@/components/apps/DomainChoice";
 import { appAddressUpdate, appFit, findApp, formatDisk } from "@/data/apps";
@@ -2131,9 +2132,10 @@ export default function InstanceDetails() {
                   disabled={busy()}
                   options={distributions.map((distribution) => ({
                     value: distribution.name,
-                    text: `${distribution.name} - ${distribution.release} - ${supportLabel(distribution.support)}`,
+                    text: `${withCodename(distribution.name)} - ${distribution.release} - ${supportLabel(distribution.support)}`,
                   }))}
                 />
+                <OsHeavyNotice distro={reinstallDistro()} ramMb={Number(instance()?.ramMb || 0)} />
                 <InlineNotification kind="warning" lowContrast hideCloseButton title={detailCopy().cannotUndo} />
               </div>
             </Modal>

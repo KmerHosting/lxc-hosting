@@ -2,7 +2,7 @@ import { For, Match, Show, Switch, createEffect, createMemo, createSignal, onCle
 import { useLocation, useNavigate } from "@solidjs/router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { PageHeader, Panel, money } from "@/components/dashboard/ui";
-import { billingPeriods, billingTotal, managedMonthlyPrice, plans, distributions, supportLabel, type BillingMonths } from "@/data/plans";
+import { billingPeriods, billingTotal, managedMonthlyPrice, plans, distributions, supportLabel, codename, withCodename, type BillingMonths } from "@/data/plans";
 import { ActionableNotification, Button, InlineNotification, Modal, ProgressIndicator, RadioButtonGroup, Select, Tag, TextArea, TileGroup } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { AppCatalogPicker, AppChoiceDetails, isAppSelectable } from "@/components/apps/AppCatalogPicker";
@@ -20,6 +20,7 @@ import { currentExtraPortsLabel } from "@/extra-ports-i18n";
 import { setHead } from "@/lib/head";
 import { ServerLocation } from "@/components/ServerLocation";
 import { useHosts } from "@/lib/hosts";
+import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
@@ -345,11 +346,14 @@ export default function Deploy() {
                   onChange={setDistro}
                   options={distributions
                     .filter((distribution) => osFamily(distribution.name) === osFamily(distro()))
-                    .map((distribution) => ({ value: distribution.name, text: `${distribution.name} · ${distribution.release} · ${supportLabel(distribution.support)}` }))}
+                    .map((distribution) => ({ value: distribution.name, text: `${withCodename(distribution.name)}${codename(distribution.name) ? "" : ` · ${distribution.release}`} · ${supportLabel(distribution.support)}` }))}
                 />
                 <div class="kd-order-choice">
                   <div class="kd-order-choice__head">
                     <strong>{selectedDistribution().name}</strong>
+                    <Show when={codename(selectedDistribution().name)}>
+                      <span class="kd-muted">{"\u201c"}{codename(selectedDistribution().name)}{"\u201d"}</span>
+                    </Show>
                     <Tag size="sm" type={selectedDistribution().support === "Recommended" ? "green" : "gray"} class="kd-tag">
                       {supportLabel(selectedDistribution().support)}
                     </Tag>
@@ -359,6 +363,7 @@ export default function Deploy() {
                     Release {selectedDistribution().release}, {selectedDistribution().variant}, {selectedDistribution().source}. Best for: {selectedDistribution().useCases.join(", ")}
                   </span>
                 </div>
+                <OsHeavyNotice distro={distro()} ramMb={resources().ramMb} />
               </Panel>
             </Match>
 

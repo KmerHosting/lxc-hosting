@@ -480,6 +480,8 @@
 "cancelling": "취소하는 중…",
 "cancelFailed": "요청을 취소하지 못했습니다. 잠시 후 다시 시도하세요.",
 "newRequest": "새 요청 보내기",
-"errScreenshotsIdentical": "두 스크린샷은 서로 다른 두 공유를 보여야 합니다."
+"errScreenshotsIdentical": "두 스크린샷은 서로 다른 두 공유를 보여야 합니다.",
+"heavyOsTitle": "이 요금제에서는 시스템이 느리게 실행될 수 있습니다",
+"heavyOsText": "{{os}}은(는) RAM {{need}} 이상에서 가장 잘 동작하며 이 요금제는 {{have}}입니다. 그대로 계속하거나 더 가벼운 시스템 또는 더 큰 요금제를 선택할 수 있습니다."
 }
 }

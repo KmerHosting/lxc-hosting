@@ -378,6 +378,8 @@
 "cancelling": "Annulation…",
 "cancelFailed": "La demande n’a pas pu être annulée. Réessayez dans un instant.",
 "newRequest": "Envoyer une nouvelle demande",
-"errScreenshotsIdentical": "Les deux captures doivent montrer deux partages différents."
+"errScreenshotsIdentical": "Les deux captures doivent montrer deux partages différents.",
+"heavyOsTitle": "Ce système peut être lent avec cette offre",
+"heavyOsText": "{{os}} fonctionne mieux avec au moins {{need}} de RAM et cette offre en a {{have}}. Vous pouvez continuer quand même, ou choisir un système plus léger ou une offre plus grande."
 }
 }

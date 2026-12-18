@@ -475,6 +475,8 @@
 "cancelling": "Cancelando…",
 "cancelFailed": "Não foi possível cancelar a solicitação. Tente novamente em instantes.",
 "newRequest": "Enviar uma nova solicitação",
-"errScreenshotsIdentical": "As duas capturas devem mostrar dois compartilhamentos diferentes."
+"errScreenshotsIdentical": "As duas capturas devem mostrar dois compartilhamentos diferentes.",
+"heavyOsTitle": "Este sistema pode ficar lento neste plano",
+"heavyOsText": "{{os}} funciona melhor com pelo menos {{need}} de RAM e este plano tem {{have}}. Pode continuar mesmo assim, ou escolher um sistema mais leve ou um plano maior."
 }
 }

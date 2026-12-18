@@ -578,6 +578,8 @@
 "cancelling": "正在取消…",
 "cancelFailed": "申请取消失败，请稍后再试。",
 "newRequest": "重新提交申请",
-"errScreenshotsIdentical": "两张截图必须显示两次不同的分享。"
+"errScreenshotsIdentical": "两张截图必须显示两次不同的分享。",
+"heavyOsTitle": "此系统在该套餐上可能运行较慢",
+"heavyOsText": "{{os}} 至少需要 {{need}} 内存才能流畅运行，而该套餐只有 {{have}}。您仍可继续，也可以选择更轻量的系统或更大的套餐。"
 }
 }

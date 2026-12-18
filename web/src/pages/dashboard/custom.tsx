@@ -3,7 +3,8 @@ import { useParams } from "@solidjs/router";
 import { Button, Checkbox, InlineNotification, Select, TextArea, TextInput } from "@/components/ui/carbon";
 import { PageHeader, Panel } from "@/components/dashboard/ui";
 import { CUSTOM_PLAN_PORTS } from "@/data/custom-plans";
-import { billingPeriods, billingTotal, distributions, type BillingMonths } from "@/data/plans";
+import { billingPeriods, billingTotal, distributions, withCodename, type BillingMonths } from "@/data/plans";
+import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { ServerLocation } from "@/components/ServerLocation";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
@@ -142,8 +143,9 @@ export default function CustomPlanOrder() {
                           label="Operating system"
                           value={distro()}
                           onChange={setDistro}
-                          options={distributions.map((item) => ({ value: item.name, text: item.name }))}
+                          options={distributions.map((item) => ({ value: item.name, text: withCodename(item.name) }))}
                         />
+                        <OsHeavyNotice distro={distro()} ramMb={current().ramMb} />
                         <Select
                           id="custom-period"
                           label="Billing period"

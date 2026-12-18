@@ -2,9 +2,10 @@ import { For, Show, createSignal, onCleanup } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { Button, Checkbox, InlineNotification, ProgressIndicator, Select, TextArea, TextInput } from "@/components/ui/carbon";
 import { PageHeader, Panel } from "@/components/dashboard/ui";
-import { distributions, FREE_VPS } from "@/data/plans";
+import { distributions, FREE_VPS, FREE_VPS_RAM_MB, withCodename } from "@/data/plans";
 import { ServerLocation } from "@/components/ServerLocation";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
+import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { locale } from "@/locale";
@@ -221,8 +222,9 @@ export default function FreeVps() {
                         label={misc().freeVpsOs}
                         value={distro()}
                         onChange={setDistro}
-                        options={distributions.map((item) => ({ value: item.name, text: item.name }))}
+                        options={distributions.map((item) => ({ value: item.name, text: withCodename(item.name) }))}
                       />
+                      <OsHeavyNotice distro={distro()} ramMb={FREE_VPS_RAM_MB} />
                       <TextInput
                         id="free-hostname"
                         label={misc().freeVpsServerName}

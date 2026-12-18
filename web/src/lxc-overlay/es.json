@@ -478,6 +478,8 @@
 "cancelling": "Cancelando…",
 "cancelFailed": "No se pudo cancelar la solicitud. Inténtalo de nuevo en un momento.",
 "newRequest": "Enviar una nueva solicitud",
-"errScreenshotsIdentical": "Las dos capturas deben mostrar dos publicaciones distintas."
+"errScreenshotsIdentical": "Las dos capturas deben mostrar dos publicaciones distintas.",
+"heavyOsTitle": "Este sistema puede ir lento con este plan",
+"heavyOsText": "{{os}} funciona mejor con al menos {{need}} de RAM y este plan tiene {{have}}. Puede continuar de todos modos, o elegir un sistema más ligero o un plan mayor."
 }
 }

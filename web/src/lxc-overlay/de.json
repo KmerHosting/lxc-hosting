@@ -470,6 +470,8 @@
 "cancelling": "Wird abgebrochen …",
 "cancelFailed": "Die Anfrage konnte nicht abgebrochen werden. Versuchen Sie es gleich noch einmal.",
 "newRequest": "Neue Anfrage senden",
-"errScreenshotsIdentical": "Die beiden Screenshots müssen zwei verschiedene Teilungen zeigen."
+"errScreenshotsIdentical": "Die beiden Screenshots müssen zwei verschiedene Teilungen zeigen.",
+"heavyOsTitle": "Dieses System kann mit diesem Tarif langsam laufen",
+"heavyOsText": "{{os}} läuft am besten mit mindestens {{need}} RAM, dieser Tarif hat {{have}}. Sie können trotzdem fortfahren oder ein leichteres System oder einen größeren Tarif wählen."
 }
 }
