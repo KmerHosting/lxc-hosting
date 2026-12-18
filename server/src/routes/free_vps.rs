@@ -54,9 +54,7 @@ pub async fn cancel(State(state): State<AppState>, Path(id): Path<String>, req: 
     let user = auth!(state, req);
     same_origin!(state, req);
     // Optional JSON body {"reason": "..."}; a missing or unreadable body means no reason.
-    let reason = serde_json::from_slice::<serde_json::Value>(&req.body)
-        .ok()
-        .and_then(|v| v.get("reason").and_then(|r| r.as_str()).map(str::to_string));
+    let reason = serde_json::from_slice::<serde_json::Value>(&req.body).ok().and_then(|v| v.get("reason").and_then(|r| r.as_str()).map(str::to_string));
     let reason = free_vps::clean_cancel_reason(reason.as_deref());
     if !free_vps::cancel_request(&state, &user.id, &id, reason).await? {
         return Ok(respond(404, json!({ "error": "No pending Free VPS request with this id.", "code": "not_found" })));
