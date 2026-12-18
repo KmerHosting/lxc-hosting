@@ -356,8 +356,7 @@ async fn lxc_exec_script(state: &AppState, lxd_name: &str, script: &str, timeout
     }
     let directory = tempdir()?;
     let local = format!("{directory}/run.sh");
-    let mut bytes = [0u8; 4];
-    rand::fill(&mut bytes);
+    let bytes: [u8; 4] = rand::random();
     let remote = format!("/root/.kmerhosting/app-{}.sh", hex::encode(bytes));
     let result: Result<()> = async {
         tokio::fs::write(&local, script).await.map_err(|e| Error::msg(e.to_string()))?;
@@ -378,8 +377,7 @@ async fn lxc_exec_script(state: &AppState, lxd_name: &str, script: &str, timeout
 }
 
 async fn remote_exec_script(host: &crate::hosts::Host, lxd_name: &str, script: &str, timeout_ms: u64) -> Result<()> {
-    let mut bytes = [0u8; 4];
-    rand::fill(&mut bytes);
+    let bytes: [u8; 4] = rand::random();
     let remote = format!("/root/.kmerhosting/app-{}.sh", hex::encode(bytes));
     let write = r#"umask 077; mkdir -p /root/.kmerhosting && cat > "$1" && chmod 700 "$1""#;
     let result: Result<()> = async {

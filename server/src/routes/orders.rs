@@ -27,7 +27,7 @@ pub fn is_custom_plan_code(code: &str) -> bool {
 }
 
 /// `/^[a-z0-9][a-z0-9-]{1,47}$/`
-fn is_order_hostname(value: &str) -> bool {
+pub fn is_order_hostname(value: &str) -> bool {
     let b = value.as_bytes();
     (2..=48).contains(&b.len())
         && (b[0].is_ascii_lowercase() || b[0].is_ascii_digit())
@@ -51,6 +51,8 @@ pub struct OrderInput {
     pub app_domain: Option<String>,
     /// The host chosen by the customer (`hostId`); None: the default host.
     pub host_id: Option<String>,
+    /// Set only by the Free VPS approval worker (never parsed from a request body).
+    pub approved_request: bool,
 }
 
 fn opt_bool(obj: &Map<String, Value>, key: &str) -> Check<bool> {
@@ -128,6 +130,7 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
         app,
         app_domain,
         host_id,
+        approved_request: false,
     })
 }
 
@@ -297,7 +300,8 @@ pub async fn place_order(
         if existing.first().is_some() {
             return Err(Error::msg("FREE_VPS_ALREADY_USED"));
         }
-        if catalog().free_vps.out_of_stock {
+        // An approved request is honoured even if the Free VPS was closed after it was sent.
+        if catalog().free_vps.out_of_stock && !input.approved_request {
             return Err(Error::msg("FREE_VPS_SOLD_OUT"));
         }
         let max = crate::config::env("YTS_FREE_VPS_MAX").map(|v| zod::js_number(&Value::String(v))).unwrap_or(100.0);

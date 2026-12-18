@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 
 use crate::billing_actions::{storage_purchase_action, storage_quote_action, upgrade_purchase_action, upgrade_quote_action};
 use crate::billing_events::{js_date_string, ms_of};
-use crate::capacity::default_host_public_ipv4;
+use crate::capacity::{default_host_public_ipv4, host_public_ipv4};
 use crate::domain_proxy::{RateLimiter, check_domain_dns_live};
 use crate::email_outbox::{LifecycleEmail, queue_lifecycle_email_now};
 use crate::http::{ApiResult, Req, error, json as respond, ok, with_header};
@@ -392,8 +392,21 @@ fn parse_check_domain(body: &Value) -> Option<String> {
     (1..=253).contains(&len).then(|| domain.to_string())
 }
 
-pub async fn public_domain_ipv4(State(state): State<AppState>) -> ApiResult {
-    let Some(expected) = default_host_public_ipv4(&state).await.ok().flatten() else {
+/// The IPv4 an app domain must point to: the chosen host's (`?hostId=`, an enabled host), else
+/// the default host's.
+async fn expected_ipv4(state: &AppState, host_id: Option<&str>) -> Option<String> {
+    let chosen = match host_id.filter(|h| !h.is_empty() && h.len() <= 64) {
+        Some(id) => crate::hosts::orderable(&state.db, id).await.ok().flatten(),
+        None => None,
+    };
+    match chosen {
+        Some(host) => host_public_ipv4(state, &host.id).await.ok().flatten(),
+        None => default_host_public_ipv4(state).await.ok().flatten(),
+    }
+}
+
+pub async fn public_domain_ipv4(State(state): State<AppState>, req: Req) -> ApiResult {
+    let Some(expected) = expected_ipv4(&state, req.param("hostId").as_deref()).await else {
         return Ok(error(503, "The platform public IPv4 is unavailable"));
     };
     Ok(with_header(ok(json!({ "expected": expected })), "cache-control", "public, max-age=300"))
@@ -411,7 +424,7 @@ pub async fn public_domain_check(State(state): State<AppState>, req: Req) -> Api
     let Some(domain) = parse_check_domain(&read_small_body(&req)) else {
         return Ok(error(400, "Enter a domain"));
     };
-    let Some(expected) = default_host_public_ipv4(&state).await.ok().flatten() else {
+    let Some(expected) = expected_ipv4(&state, req.param("hostId").as_deref()).await else {
         return Ok(error(503, "The platform public IPv4 is unavailable"));
     };
     Ok(match check_domain_dns_live(&domain, &expected).await {
