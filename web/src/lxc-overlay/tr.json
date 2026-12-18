@@ -434,15 +434,15 @@
 "hostsLoadError": "Sunucu listesi yüklenemedi. Siparişiniz önerilen sunucuyu kullanır.",
 "stepServer": "Sunucunuz",
 "stepShare": "Paylaşın ve kanıtlayın",
-"shareIntro": "Free VPS’inizi almak için bu bağlantıyı seçtiğiniz bir grupta (WhatsApp, Telegram, Facebook, Discord…) veya bir arkadaşınızla paylaşın, ardından paylaşımın ekran görüntüsünü yükleyin. Ekibimiz inceleme sonrasında VPS’inizi etkinleştirir.",
+"shareIntro": "Free VPS almak için bu bağlantıyı iki farklı yerde paylaşın: bir grupta veya sosyal medyanızda bir gönderi olarak ({{networks}}…). Ardından her paylaşımın ekran görüntüsünü yükleyin. Ekibimiz inceledikten sonra VPS'inizi etkinleştirir.",
 "shareLink": "Paylaşılacak bağlantı",
 "shareText": "KmerHosting’den ücretsiz VPS alın.",
 "copy": "Kopyala",
 "copied": "Kopyalandı",
 "shareNative": "Paylaş",
 "sharedWhere": "Nerede paylaştınız? (isteğe bağlı)",
-"sharedWherePlaceholder": "Bir WhatsApp grubu, bir arkadaş, bir Discord sunucusu…",
-"screenshot": "Paylaşımın ekran görüntüsü",
+"sharedWherePlaceholder": "Bir {{network}} grubu ve profilimde bir gönderi…",
+"screenshot": "Paylaşım {{n}} ekran görüntüsü",
 "screenshotHelp": "PNG, JPG veya WebP, en fazla 5 MB.",
 "screenshotChoose": "Görsel seç",
 "screenshotChange": "Görseli değiştir",
@@ -450,7 +450,7 @@
 "screenshotPreview": "Ekran görüntüsü önizlemesi",
 "screenshotType": "PNG, JPG veya WebP görseli kullanın.",
 "screenshotSize": "Bu görsel 5 MB’tan büyük.",
-"shareConfirm": "Bağlantıyı paylaştım ve ekran görüntüsü gerçektir.",
+"shareConfirm": "Bağlantıyı iki farklı yerde paylaştım ve ekran görüntüleri gerçektir.",
 "sendRequest": "Talebimi gönder",
 "sendingRequest": "Talebiniz gönderiliyor…",
 "back": "Geri",
@@ -478,6 +478,7 @@
 "cancelRequest": "Talebi iptal et",
 "cancelling": "İptal ediliyor…",
 "cancelFailed": "Talep iptal edilemedi. Birazdan tekrar deneyin.",
-"newRequest": "Yeni talep gönder"
+"newRequest": "Yeni talep gönder",
+"errScreenshotsIdentical": "İki ekran görüntüsü iki farklı paylaşımı göstermelidir."
 }
 }

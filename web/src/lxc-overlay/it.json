@@ -426,15 +426,15 @@
 "hostsLoadError": "Impossibile caricare l’elenco dei server. Il tuo ordine usa il server consigliato.",
 "stepServer": "Il tuo server",
 "stepShare": "Condividi e dimostralo",
-"shareIntro": "Per ottenere il tuo Free VPS, condividi questo link in un gruppo a tua scelta (WhatsApp, Telegram, Facebook, Discord…) o con un amico, poi carica uno screenshot della condivisione. Il nostro team attiva il tuo VPS dopo la verifica.",
+"shareIntro": "Per ottenere il tuo Free VPS, condividi questo link in due posti diversi: un gruppo o un post sui tuoi social ({{networks}}…). Poi carica uno screenshot di ogni condivisione. Il nostro team attiva il tuo VPS dopo la verifica.",
 "shareLink": "Link da condividere",
 "shareText": "Ottieni un VPS gratuito con KmerHosting.",
 "copy": "Copia",
 "copied": "Copiato",
 "shareNative": "Condividi",
 "sharedWhere": "Dove l’hai condiviso? (facoltativo)",
-"sharedWherePlaceholder": "Un gruppo WhatsApp, un amico, un server Discord…",
-"screenshot": "Screenshot della condivisione",
+"sharedWherePlaceholder": "Un gruppo {{network}} e un post sul mio profilo…",
+"screenshot": "Screenshot della condivisione {{n}}",
 "screenshotHelp": "PNG, JPG o WebP, massimo 5 MB.",
 "screenshotChoose": "Scegli un’immagine",
 "screenshotChange": "Cambia immagine",
@@ -442,7 +442,7 @@
 "screenshotPreview": "Anteprima del tuo screenshot",
 "screenshotType": "Usa un’immagine PNG, JPG o WebP.",
 "screenshotSize": "Questa immagine supera i 5 MB.",
-"shareConfirm": "Ho condiviso il link e lo screenshot è autentico.",
+"shareConfirm": "Ho condiviso il link in due posti diversi e gli screenshot sono autentici.",
 "sendRequest": "Invia la mia richiesta",
 "sendingRequest": "Invio della richiesta…",
 "back": "Indietro",
@@ -470,6 +470,7 @@
 "cancelRequest": "Annulla richiesta",
 "cancelling": "Annullamento…",
 "cancelFailed": "Impossibile annullare la richiesta. Riprova tra un momento.",
-"newRequest": "Invia una nuova richiesta"
+"newRequest": "Invia una nuova richiesta",
+"errScreenshotsIdentical": "I due screenshot devono mostrare due condivisioni diverse."
 }
 }

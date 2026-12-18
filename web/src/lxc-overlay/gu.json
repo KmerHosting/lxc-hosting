@@ -435,15 +435,15 @@
     "hostsLoadError": "સર્વરની યાદી લોડ થઈ શકી નથી. તમારો ઓર્ડર ભલામણ કરેલ સર્વરનો ઉપયોગ કરશે.",
     "stepServer": "તમારો સર્વર",
     "stepShare": "શેર કરો અને સાબિત કરો",
-    "shareIntro": "તમારો Free VPS મેળવવા માટે આ લિંક તમારી પસંદગીના કોઈ ગ્રુપમાં (WhatsApp, Telegram, Facebook, Discord…) અથવા મિત્ર સાથે શેર કરો, પછી શેરનો સ્ક્રીનશૉટ અપલોડ કરો. સમીક્ષા પછી અમારી ટીમ તમારો VPS ચાલુ કરે છે.",
+    "shareIntro": "તમારું Free VPS મેળવવા માટે આ લિંક બે અલગ જગ્યાએ શેર કરો: કોઈ ગ્રુપમાં, અથવા તમારા સોશિયલ મીડિયા પર પોસ્ટ તરીકે ({{networks}}…). પછી દરેક શેરનો સ્ક્રીનશોટ અપલોડ કરો. ચકાસણી પછી અમારી ટીમ તમારું VPS ચાલુ કરે છે.",
     "shareLink": "શેર કરવાની લિંક",
     "shareText": "KmerHosting પાસેથી મફત VPS મેળવો.",
     "copy": "કૉપિ કરો",
     "copied": "કૉપિ થયું",
     "shareNative": "શેર કરો",
     "sharedWhere": "તમે ક્યાં શેર કર્યું? (વૈકલ્પિક)",
-    "sharedWherePlaceholder": "WhatsApp ગ્રુપ, કોઈ મિત્ર, Discord સર્વર…",
-    "screenshot": "શેરનો સ્ક્રીનશૉટ",
+    "sharedWherePlaceholder": "એક {{network}} ગ્રુપ અને મારી પ્રોફાઇલ પર એક પોસ્ટ…",
+    "screenshot": "શેર {{n}} નો સ્ક્રીનશોટ",
     "screenshotHelp": "PNG, JPG અથવા WebP, વધુમાં વધુ 5 MB.",
     "screenshotChoose": "ઇમેજ પસંદ કરો",
     "screenshotChange": "ઇમેજ બદલો",
@@ -451,7 +451,7 @@
     "screenshotPreview": "તમારા સ્ક્રીનશૉટનું પ્રીવ્યૂ",
     "screenshotType": "PNG, JPG અથવા WebP ઇમેજ વાપરો.",
     "screenshotSize": "આ ઇમેજ 5 MB કરતાં મોટી છે.",
-    "shareConfirm": "મેં લિંક શેર કરી છે અને સ્ક્રીનશૉટ સાચો છે.",
+    "shareConfirm": "મેં લિંક બે અલગ જગ્યાએ શેર કરી છે અને સ્ક્રીનશોટ સાચા છે.",
     "sendRequest": "મારી વિનંતી મોકલો",
     "sendingRequest": "તમારી વિનંતી મોકલાઈ રહી છે…",
     "back": "પાછળ",
@@ -479,6 +479,7 @@
     "cancelRequest": "વિનંતી રદ કરો",
     "cancelling": "રદ થઈ રહ્યું છે…",
     "cancelFailed": "વિનંતી રદ થઈ શકી નથી. થોડીવારમાં ફરી પ્રયાસ કરો.",
-    "newRequest": "નવી વિનંતી મોકલો"
+    "newRequest": "નવી વિનંતી મોકલો",
+    "errScreenshotsIdentical": "બંને સ્ક્રીનશોટમાં બે અલગ શેર દેખાવા જોઈએ."
   }
 }

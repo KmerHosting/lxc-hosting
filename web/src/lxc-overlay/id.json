@@ -430,15 +430,15 @@
 "hostsLoadError": "Daftar server tidak dapat dimuat. Pesanan Anda memakai server yang disarankan.",
 "stepServer": "Server Anda",
 "stepShare": "Bagikan dan buktikan",
-"shareIntro": "Untuk mendapatkan Free VPS, bagikan tautan ini di grup pilihan Anda (WhatsApp, Telegram, Facebook, Discord…) atau ke teman, lalu unggah tangkapan layar pembagiannya. Tim kami mengaktifkan VPS Anda setelah ditinjau.",
+"shareIntro": "Untuk mendapatkan Free VPS, bagikan tautan ini di dua tempat berbeda: di grup, atau sebagai postingan di media sosial Anda ({{networks}}…). Lalu unggah tangkapan layar dari setiap bagikan. Tim kami mengaktifkan VPS Anda setelah ditinjau.",
 "shareLink": "Tautan untuk dibagikan",
 "shareText": "Dapatkan VPS gratis dari KmerHosting.",
 "copy": "Salin",
 "copied": "Disalin",
 "shareNative": "Bagikan",
 "sharedWhere": "Di mana Anda membagikannya? (opsional)",
-"sharedWherePlaceholder": "Grup WhatsApp, seorang teman, server Discord…",
-"screenshot": "Tangkapan layar pembagian",
+"sharedWherePlaceholder": "Grup {{network}} dan postingan di profil saya…",
+"screenshot": "Tangkapan layar bagikan {{n}}",
 "screenshotHelp": "PNG, JPG, atau WebP, maksimal 5 MB.",
 "screenshotChoose": "Pilih gambar",
 "screenshotChange": "Ganti gambar",
@@ -446,7 +446,7 @@
 "screenshotPreview": "Pratinjau tangkapan layar Anda",
 "screenshotType": "Gunakan gambar PNG, JPG, atau WebP.",
 "screenshotSize": "Gambar ini lebih besar dari 5 MB.",
-"shareConfirm": "Saya sudah membagikan tautannya dan tangkapan layarnya asli.",
+"shareConfirm": "Saya sudah membagikan tautan di dua tempat berbeda dan tangkapan layarnya asli.",
 "sendRequest": "Kirim permintaan saya",
 "sendingRequest": "Mengirim permintaan Anda…",
 "back": "Kembali",
@@ -474,6 +474,7 @@
 "cancelRequest": "Batalkan permintaan",
 "cancelling": "Membatalkan…",
 "cancelFailed": "Permintaan tidak dapat dibatalkan. Coba lagi sebentar lagi.",
-"newRequest": "Kirim permintaan baru"
+"newRequest": "Kirim permintaan baru",
+"errScreenshotsIdentical": "Kedua tangkapan layar harus menunjukkan dua bagikan yang berbeda."
 }
 }

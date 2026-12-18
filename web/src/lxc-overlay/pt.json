@@ -430,15 +430,15 @@
 "hostsLoadError": "Não foi possível carregar a lista de servidores. O seu pedido usa o servidor recomendado.",
 "stepServer": "O seu servidor",
 "stepShare": "Compartilhe e comprove",
-"shareIntro": "Para obter o seu Free VPS, compartilhe este link em um grupo à sua escolha (WhatsApp, Telegram, Facebook, Discord…) ou com um amigo e envie uma captura de tela do compartilhamento. Nossa equipe ativa o seu VPS após a análise.",
+"shareIntro": "Para obter seu Free VPS, compartilhe este link em dois lugares diferentes: um grupo ou uma publicação nas suas redes sociais ({{networks}}…). Depois envie uma captura de tela de cada compartilhamento. Nossa equipe ativa seu VPS após a análise.",
 "shareLink": "Link para compartilhar",
 "shareText": "Ganhe um VPS grátis na KmerHosting.",
 "copy": "Copiar",
 "copied": "Copiado",
 "shareNative": "Compartilhar",
 "sharedWhere": "Onde você compartilhou? (opcional)",
-"sharedWherePlaceholder": "Um grupo de WhatsApp, um amigo, um servidor do Discord…",
-"screenshot": "Captura de tela do compartilhamento",
+"sharedWherePlaceholder": "Um grupo do {{network}} e uma publicação no meu perfil…",
+"screenshot": "Captura do compartilhamento {{n}}",
 "screenshotHelp": "PNG, JPG ou WebP, no máximo 5 MB.",
 "screenshotChoose": "Escolher uma imagem",
 "screenshotChange": "Trocar imagem",
@@ -446,7 +446,7 @@
 "screenshotPreview": "Pré-visualização da sua captura de tela",
 "screenshotType": "Use uma imagem PNG, JPG ou WebP.",
 "screenshotSize": "Esta imagem tem mais de 5 MB.",
-"shareConfirm": "Compartilhei o link e a captura de tela é autêntica.",
+"shareConfirm": "Compartilhei o link em dois lugares diferentes e as capturas são verdadeiras.",
 "sendRequest": "Enviar minha solicitação",
 "sendingRequest": "Enviando a sua solicitação…",
 "back": "Voltar",
@@ -474,6 +474,7 @@
 "cancelRequest": "Cancelar solicitação",
 "cancelling": "Cancelando…",
 "cancelFailed": "Não foi possível cancelar a solicitação. Tente novamente em instantes.",
-"newRequest": "Enviar uma nova solicitação"
+"newRequest": "Enviar uma nova solicitação",
+"errScreenshotsIdentical": "As duas capturas devem mostrar dois compartilhamentos diferentes."
 }
 }

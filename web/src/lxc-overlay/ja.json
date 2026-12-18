@@ -435,15 +435,15 @@
 "hostsLoadError": "サーバー一覧を読み込めませんでした。ご注文はおすすめのサーバーを使用します。",
 "stepServer": "お客様のサーバー",
 "stepShare": "共有して証明する",
-"shareIntro": "Free VPS を受け取るには、このリンクを好きなグループ (WhatsApp、Telegram、Facebook、Discord など) または友人に共有し、共有のスクリーンショットをアップロードしてください。確認後、チームが VPS を有効にします。",
+"shareIntro": "Free VPS を受け取るには、このリンクを2つの異なる場所で共有してください：グループ、またはSNSへの投稿（{{networks}}…）。その後、それぞれの共有のスクリーンショットをアップロードしてください。確認後、チームが VPS を有効にします。",
 "shareLink": "共有するリンク",
 "shareText": "KmerHosting で無料の VPS を手に入れましょう。",
 "copy": "コピー",
 "copied": "コピーしました",
 "shareNative": "共有",
 "sharedWhere": "どこで共有しましたか? (任意)",
-"sharedWherePlaceholder": "WhatsApp グループ、友人、Discord サーバーなど",
-"screenshot": "共有のスクリーンショット",
+"sharedWherePlaceholder": "{{network}} のグループと自分のプロフィールへの投稿…",
+"screenshot": "共有 {{n}} のスクリーンショット",
 "screenshotHelp": "PNG、JPG、WebP、最大 5 MB。",
 "screenshotChoose": "画像を選択",
 "screenshotChange": "画像を変更",
@@ -451,7 +451,7 @@
 "screenshotPreview": "スクリーンショットのプレビュー",
 "screenshotType": "PNG、JPG、WebP のいずれかの画像を使用してください。",
 "screenshotSize": "この画像は 5 MB を超えています。",
-"shareConfirm": "リンクを共有しました。スクリーンショットは本物です。",
+"shareConfirm": "リンクを2つの異なる場所で共有し、スクリーンショットは本物です。",
 "sendRequest": "リクエストを送信",
 "sendingRequest": "リクエストを送信しています…",
 "back": "戻る",
@@ -479,6 +479,7 @@
 "cancelRequest": "リクエストをキャンセル",
 "cancelling": "キャンセルしています…",
 "cancelFailed": "リクエストをキャンセルできませんでした。しばらくしてからもう一度お試しください。",
-"newRequest": "新しいリクエストを送信"
+"newRequest": "新しいリクエストを送信",
+"errScreenshotsIdentical": "2枚のスクリーンショットには異なる2つの共有が写っている必要があります。"
 }
 }

@@ -433,15 +433,15 @@
 "hostsLoadError": "No se pudo cargar la lista de servidores. Tu pedido usa el servidor recomendado.",
 "stepServer": "Tu servidor",
 "stepShare": "Comparte y demuéstralo",
-"shareIntro": "Para obtener tu Free VPS, comparte este enlace en un grupo de tu elección (WhatsApp, Telegram, Facebook, Discord…) o con un amigo y sube una captura de pantalla de lo compartido. Nuestro equipo activa tu VPS tras la revisión.",
+"shareIntro": "Para obtener tu Free VPS, comparte este enlace en dos lugares distintos: un grupo o una publicación en tus redes sociales ({{networks}}…). Después sube una captura de cada publicación. Nuestro equipo activa tu VPS tras revisarlo.",
 "shareLink": "Enlace para compartir",
 "shareText": "Consigue un VPS gratis con KmerHosting.",
 "copy": "Copiar",
 "copied": "Copiado",
 "shareNative": "Compartir",
 "sharedWhere": "¿Dónde lo compartiste? (opcional)",
-"sharedWherePlaceholder": "Un grupo de WhatsApp, un amigo, un servidor de Discord…",
-"screenshot": "Captura de pantalla de lo compartido",
+"sharedWherePlaceholder": "Un grupo de {{network}} y una publicación en mi perfil…",
+"screenshot": "Captura del enlace compartido {{n}}",
 "screenshotHelp": "PNG, JPG o WebP, máximo 5 MB.",
 "screenshotChoose": "Elegir una imagen",
 "screenshotChange": "Cambiar imagen",
@@ -449,7 +449,7 @@
 "screenshotPreview": "Vista previa de tu captura",
 "screenshotType": "Usa una imagen PNG, JPG o WebP.",
 "screenshotSize": "Esta imagen supera los 5 MB.",
-"shareConfirm": "He compartido el enlace y la captura de pantalla es auténtica.",
+"shareConfirm": "He compartido el enlace en dos lugares distintos y las capturas son auténticas.",
 "sendRequest": "Enviar mi solicitud",
 "sendingRequest": "Enviando tu solicitud…",
 "back": "Atrás",
@@ -477,6 +477,7 @@
 "cancelRequest": "Cancelar solicitud",
 "cancelling": "Cancelando…",
 "cancelFailed": "No se pudo cancelar la solicitud. Inténtalo de nuevo en un momento.",
-"newRequest": "Enviar una nueva solicitud"
+"newRequest": "Enviar una nueva solicitud",
+"errScreenshotsIdentical": "Las dos capturas deben mostrar dos publicaciones distintas."
 }
 }

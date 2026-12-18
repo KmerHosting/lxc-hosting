@@ -26,8 +26,10 @@ use crate::util::{js_slice, str_of};
 pub const SHARE_URL: &str = "https://kmerhosting.com/services/free-vps";
 pub const BUCKET: &str = "free-vps-proofs";
 pub const MAX_SCREENSHOT_BYTES: usize = 5 * 1024 * 1024;
-/// Request bodies of the upload route (screenshot + fields + multipart overhead).
-pub const BODY_LIMIT: usize = 6 * 1024 * 1024;
+/// Request bodies of the upload route (two screenshots + fields + multipart overhead).
+pub const BODY_LIMIT: usize = 11 * 1024 * 1024;
+/// Multipart names of the two share screenshots: two different shares are required.
+pub const SCREENSHOT_FIELDS: [&str; 2] = ["screenshot", "screenshot2"];
 /// Attempts per user per rolling 24 hours (every request counts, cancelled or not).
 pub const MAX_REQUESTS_PER_DAY: f64 = 3.0;
 const MAX_NOTE: usize = 500;
@@ -133,7 +135,13 @@ pub struct RequestInput {
     pub hostname: String,
     pub ssh_public_key: Option<String>,
     pub share_note: Option<String>,
-    pub screenshot: Vec<u8>,
+    /// The two share screenshots, in order.
+    pub screenshots: Vec<Proof>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Proof {
+    pub data: Vec<u8>,
     pub extension: &'static str,
     pub mime: &'static str,
 }
@@ -171,18 +179,25 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
     if share_note.as_ref().is_some_and(|n| n.chars().count() > MAX_NOTE) {
         return Err(invalid("The note is too long (500 characters at most)."));
     }
-    let file = parts.iter().find(|p| p.name == "screenshot" && p.filename.is_some());
     let screenshot_invalid = |m: &str| refuse(400, "screenshot_invalid", m);
-    let Some(file) = file.filter(|f| !f.data.is_empty()) else {
-        return Err(screenshot_invalid("Upload a screenshot of the share."));
-    };
-    if file.data.len() > MAX_SCREENSHOT_BYTES {
-        return Err(screenshot_invalid("The screenshot is larger than 5 MB."));
+    let mut screenshots = Vec::new();
+    for name in SCREENSHOT_FIELDS {
+        let file = parts.iter().find(|p| p.name == name && p.filename.is_some());
+        let Some(file) = file.filter(|f| !f.data.is_empty()) else {
+            return Err(screenshot_invalid("Upload two screenshots, one for each share."));
+        };
+        if file.data.len() > MAX_SCREENSHOT_BYTES {
+            return Err(screenshot_invalid("A screenshot is larger than 5 MB."));
+        }
+        let Some((extension, mime)) = image_kind(&file.data) else {
+            return Err(screenshot_invalid("The screenshots must be PNG, JPEG or WebP images."));
+        };
+        screenshots.push(Proof { data: file.data.clone(), extension, mime });
     }
-    let Some((extension, mime)) = image_kind(&file.data) else {
-        return Err(screenshot_invalid("The screenshot must be a PNG, JPEG or WebP image."));
-    };
-    Ok(RequestInput { host_id, distribution, hostname, ssh_public_key, share_note, screenshot: file.data.clone(), extension, mime })
+    if screenshots[0].data == screenshots[1].data {
+        return Err(refuse(400, "screenshots_identical", "The two screenshots must show two different shares."));
+    }
+    Ok(RequestInput { host_id, distribution, hostname, ssh_public_key, share_note, screenshots })
 }
 
 // ---- Storage ----
@@ -314,14 +329,24 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
     }
     drop(client);
     let id = uuid::Uuid::new_v4().to_string();
-    let path = format!("{}/{id}.{}", who.user_id, input.extension);
-    if let Err(e) = upload_screenshot(state, &path, input.screenshot, input.mime).await {
-        if e.message == "STORAGE_NOT_CONFIGURED" {
-            tracing::error!("Free VPS request refused: YTS_SUPABASE_SERVICE_KEY is not set");
-        } else {
-            tracing::error!("{e}");
+    let paths: Vec<String> = input
+        .screenshots
+        .iter()
+        .enumerate()
+        .map(|(i, p)| if i == 0 { format!("{}/{id}.{}", who.user_id, p.extension) } else { format!("{}/{id}-{}.{}", who.user_id, i + 1, p.extension) })
+        .collect();
+    for (i, proof) in input.screenshots.iter().enumerate() {
+        if let Err(e) = upload_screenshot(state, &paths[i], proof.data.clone(), proof.mime).await {
+            if e.message == "STORAGE_NOT_CONFIGURED" {
+                tracing::error!("Free VPS request refused: YTS_SUPABASE_SERVICE_KEY is not set");
+            } else {
+                tracing::error!("{e}");
+            }
+            for done in &paths[..i] {
+                delete_screenshot(state, done).await;
+            }
+            return Ok(Err(refuse(503, "screenshot_upload_failed", "The screenshot could not be saved. Try again in a few minutes.")));
         }
-        return Ok(Err(refuse(503, "screenshot_upload_failed", "The screenshot could not be saved. Try again in a few minutes.")));
     }
     let client = state.db.connect_client().await?;
     client.begin().await?;
@@ -329,8 +354,8 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
         client
             .query(
                 "insert into public.lxc_free_vps_requests
-                   (id,user_id,host_id,distribution,hostname,ssh_public_key,share_url,share_note,screenshot_path,request_ip,request_country)
-                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
+                   (id,user_id,host_id,distribution,hostname,ssh_public_key,share_url,share_note,screenshot_path,screenshot_path_2,request_ip,request_country)
+                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
                 params![
                     &id,
                     who.user_id,
@@ -340,7 +365,8 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
                     input.ssh_public_key.clone(),
                     SHARE_URL,
                     input.share_note.clone(),
-                    &path,
+                    &paths[0],
+                    &paths[1],
                     who.ip,
                     who.country
                 ],
@@ -364,7 +390,9 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
     .await;
     if let Err(e) = inserted {
         client.rollback().await;
-        delete_screenshot(state, &path).await;
+        for path in &paths {
+            delete_screenshot(state, path).await;
+        }
         if e.code() == "23505" {
             return Ok(Err(refuse(409, "free_vps_request_pending", "Your Free VPS request is already under review.")));
         }
@@ -576,18 +604,27 @@ mod tests {
 
     const PNG: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13];
 
+    const PNG2: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 14];
+
+    /// A body with the given fields; `file` is sent as the first screenshot and PNG2 as the second.
     fn body(boundary: &str, fields: &[(&str, &str)], file: Option<(&str, &[u8])>) -> Vec<u8> {
+        body_with(boundary, fields, file, Some(PNG2))
+    }
+
+    fn body_with(boundary: &str, fields: &[(&str, &str)], file: Option<(&str, &[u8])>, second: Option<&[u8]>) -> Vec<u8> {
         let mut out = Vec::new();
         for (k, v) in fields {
             out.extend(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n").as_bytes());
         }
-        if let Some((name, data)) = file {
-            out.extend(
-                format!("--{boundary}\r\nContent-Disposition: form-data; name=\"screenshot\"; filename=\"{name}\"\r\nContent-Type: image/png\r\n\r\n")
-                    .as_bytes(),
-            );
-            out.extend(data);
-            out.extend(b"\r\n");
+        for (field, entry) in [("screenshot", file), ("screenshot2", second.map(|d| ("shot2.png", d)))] {
+            if let Some((name, data)) = entry {
+                out.extend(
+                    format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{name}\"\r\nContent-Type: image/png\r\n\r\n")
+                        .as_bytes(),
+                );
+                out.extend(data);
+                out.extend(b"\r\n");
+            }
         }
         out.extend(format!("--{boundary}--\r\n").as_bytes());
         out
@@ -604,11 +641,13 @@ mod tests {
         assert_eq!(boundary_of("application/json"), None);
         let data = body("----abc", &fields(), Some(("shot.png", PNG)));
         let parts = parse_multipart(&data, "----abc").unwrap();
-        assert_eq!(parts.len(), 6);
+        assert_eq!(parts.len(), 7);
         assert_eq!(parts[5].filename.as_deref(), Some("shot.png"));
         assert_eq!(parts[5].data, PNG);
         let input = parse_request(&parts).unwrap();
-        assert_eq!((input.host_id.as_str(), input.extension, input.mime), ("host77", "png", "image/png"));
+        assert_eq!(input.host_id, "host77");
+        assert_eq!(input.screenshots.iter().map(|p| (p.extension, p.mime)).collect::<Vec<_>>(), vec![("png", "image/png"); 2]);
+        assert_eq!(input.screenshots[1].data, PNG2);
         assert_eq!(input.share_note.as_deref(), Some("WhatsApp group"));
         assert!(parse_multipart(b"garbage", "----abc").is_none());
         assert!(parse_multipart(&data[..data.len() - 10], "----abc").is_none());
@@ -632,6 +671,12 @@ mod tests {
         big.resize(MAX_SCREENSHOT_BYTES + 1, 0);
         let data = body("b", &fields(), Some(("x.png", &big)));
         assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshot_invalid");
+        // Only one share.
+        let data = body_with("b", &fields(), Some(("x.png", PNG)), None);
+        assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshot_invalid");
+        // The same image twice.
+        let data = body_with("b", &fields(), Some(("x.png", PNG)), Some(PNG));
+        assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshots_identical");
     }
 
     #[test]
