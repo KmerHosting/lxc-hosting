@@ -66,6 +66,18 @@ impl Owned {
     pub fn pool_id(&self) -> Option<&str> {
         self.opt("poolId")
     }
+    /// The LXD host of the server (rows written before multi-host: the first host).
+    pub fn host_id(&self) -> &str {
+        self.opt("hostId").filter(|s| !s.is_empty()).unwrap_or(crate::hosts::LEGACY_HOST_ID)
+    }
+    /// The host the server's commands run on. A row read without `hostId` (another query) is
+    /// looked up by its id, never guessed.
+    pub async fn host(&self, db: &Database) -> Result<crate::hosts::HostRef> {
+        match self.opt("hostId").filter(|s| !s.is_empty()) {
+            Some(id) => crate::hosts::get(db, id).await,
+            None => crate::hosts::for_instance_id(db, self.id()).await,
+        }
+    }
 }
 
 pub fn owned_instance_sql() -> String {
@@ -88,7 +100,9 @@ pub fn owned_instance_sql() -> String {
             i.renewal_attempts as "renewalAttempts",
             i.created_at as "createdAt", i.renews_at as "renewsAt",
             o.status as "orderStatus",o.provisioning_error as "provisioningError",
-            o.compensated_at as "compensatedAt",i.traffic_status as "trafficStatus",i.pool_id as "poolId"
+            o.compensated_at as "compensatedAt",i.traffic_status as "trafficStatus",i.pool_id as "poolId",
+            coalesce(i.host_id, o.host_id) as "hostId",
+            (select h.name from public.yts_hosts h where h.id=coalesce(i.host_id, o.host_id)) as "hostName"
      from public.yts_instances i
      join public.yts_plans p on p.code = i.plan_code
      left join public.yts_orders o on o.id=i.order_id

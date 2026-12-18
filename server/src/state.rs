@@ -31,8 +31,6 @@ pub struct Inner {
     pub replay: Mutex<ReplayGuard>,
     /// Root password chosen for a pool VPS, kept until its provisioning job runs (never stored).
     pub pending_root_passwords: Mutex<HashMap<String, (String, Instant)>>,
-    /// Shared public IPv4 of the default host, cached for a minute.
-    pub host_ipv4_cache: Mutex<Option<(Option<String>, Instant)>>,
     /// Free-form caches keyed by name (short-lived lookups).
     pub caches: Mutex<HashMap<String, (serde_json::Value, Instant)>>,
     /// Background loops already started (`globalThis.__yts...Started`).
@@ -50,7 +48,6 @@ impl AppState {
             locked_instances: Mutex::new(HashSet::new()),
             replay: Mutex::new(ReplayGuard::new(Duration::from_secs(10 * 60), 100_000)),
             pending_root_passwords: Mutex::new(HashMap::new()),
-            host_ipv4_cache: Mutex::new(None),
             caches: Mutex::new(HashMap::new()),
             started: Mutex::new(HashSet::new()),
         }))

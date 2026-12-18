@@ -259,8 +259,15 @@ async fn run_session(gateway: &Gateway, socket: WebSocket, payload: &TerminalTic
     let Ok(pair) = pty_system.openpty(PtySize { rows: 30, cols: 100, pixel_width: 0, pixel_height: 0 }) else {
         return;
     };
-    let mut command = CommandBuilder::new("lxc");
-    command.args(exec_args(&payload.lxd_name, &user));
+    // The server's host: `lxc exec` here, or `ssh -tt <host> lxc exec ...` for a remote host.
+    let Ok(host) = crate::hosts::for_instance_id(&gateway.db, &payload.instance_id).await else {
+        return;
+    };
+    let Ok((program, args)) = host.interactive_lxc(&exec_args(&payload.lxd_name, &user)) else {
+        return;
+    };
+    let mut command = CommandBuilder::new(program);
+    command.args(args);
     command.cwd("/");
     command.env("TERM", "xterm-256color");
     command.env("COLORTERM", "truecolor");

@@ -19,6 +19,7 @@ pub mod domain_proxy;
 pub mod email_outbox;
 pub mod error;
 pub mod guest;
+pub mod hosts;
 pub mod http;
 pub mod instance_access;
 pub mod instance_apps;

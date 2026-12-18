@@ -103,7 +103,8 @@ async fn activate_generated_route(state: &AppState, instance: &Owned, route: &Va
     let (ipv4, host) = networking(instance).unwrap_or(("", ""));
     let id = str_of(route, "id");
     let domain = str_of(route, "domain");
-    match provision_domain_proxy(ProxyInput { id, domain, private_ipv4: ipv4, public_host: host, target_port, aliases: false }).await {
+    let server_host = instance.host(&state.db).await?;
+    match provision_domain_proxy(ProxyInput { host: &server_host, id, domain, private_ipv4: ipv4, public_host: host, target_port, aliases: false }).await {
         Ok(cert) => {
             let result = state
                 .db
@@ -354,7 +355,18 @@ pub async fn create_domain(state: &AppState, user_id: &str, instance: &Owned, ra
     };
     drop(client);
     let route_id = str_of(&route, "id");
-    match provision_domain_proxy(ProxyInput { id: route_id, domain: &domain, private_ipv4: ipv4, public_host: host, target_port, aliases: true }).await {
+    let server_host = instance.host(&state.db).await?;
+    match provision_domain_proxy(ProxyInput {
+        host: &server_host,
+        id: route_id,
+        domain: &domain,
+        private_ipv4: ipv4,
+        public_host: host,
+        target_port,
+        aliases: true,
+    })
+    .await
+    {
         Ok(cert) => {
             let result = state
                 .db
@@ -425,7 +437,8 @@ pub async fn update_domain(state: &AppState, user_id: &str, instance: &Owned, ra
     }
     let domain = str_of(&route, "domain");
     let outcome: Result<DomainResult> = async {
-        update_domain_proxy(route_id, domain, ipv4, host, target_port, str_of(&route, "certificateName")).await?;
+        let server_host = instance.host(&state.db).await?;
+        update_domain_proxy(&server_host, route_id, domain, ipv4, host, target_port, str_of(&route, "certificateName")).await?;
         let result = state
             .db
             .query(
@@ -470,7 +483,8 @@ pub async fn delete_domain(state: &AppState, user_id: &str, instance: &Owned, ra
     let route_id = str_of(&route, "id");
     let domain = str_of(&route, "domain");
     let outcome: Result<()> = async {
-        remove_domain_proxy(route_id, route.get("certificateName").and_then(Value::as_str)).await?;
+        let server_host = instance.host(&state.db).await?;
+        remove_domain_proxy(&server_host, route_id, route.get("certificateName").and_then(Value::as_str)).await?;
         state.db.query("delete from public.yts_instance_domains where id=$1", params![route_id]).await?;
         record_instance_event(&state.db, instance, "info", &format!("Web domain {domain} removed"), json!({ "domain": domain })).await?;
         Ok(())

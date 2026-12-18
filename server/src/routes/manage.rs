@@ -117,7 +117,9 @@ async fn subscription_locked(state: &AppState, instance: &Owned, action: Subscri
             .await?;
         let renewed_at = renewed.first().and_then(|r| r.get("renewsAt")).cloned().unwrap_or(Value::Null);
         if stopped {
-            let _ = perform_instance_action(instance.lxd_name(), "start").await;
+            if let Ok(host) = instance.host(&state.db).await {
+                let _ = perform_instance_action(&host, instance.lxd_name(), "start").await;
+            }
             state.db.query("update public.yts_instances set status='running', updated_at=now() where id=$1 and status='stopped'", params![id]).await?;
         }
         record_instance_event(&state.db, instance, "info", "Free VPS renewed for one month", json!({ "renewsAt": renewed_at })).await?;

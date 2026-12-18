@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::{Value, json};
 
-use crate::capacity::{DEFAULT_HOST_ID, release_allocation, reserve_allocation};
+use crate::capacity::{release_allocation, reserve_allocation};
 use crate::db::Db;
 use crate::domain_proxy::remove_instance_domain_proxies;
 use crate::error::{Error, Result};
@@ -252,6 +252,8 @@ pub async fn create_pool_instance(state: &AppState, user_id: &str, pool_id: &str
     if let Some(row) = duplicate.first() {
         return Ok((200, json!({ "orderId": row.get("id"), "status": row.get("status") })));
     }
+    // Pool VPS go to the default host (no host choice through the dash gateway yet).
+    let host_id = crate::hosts::default_host(&state.db).await?.id.clone();
     let client = state.db.connect_client().await?;
     client.begin().await?;
     let created: Result<std::result::Result<(String, String), PoolResult>> = async {
@@ -281,7 +283,7 @@ pub async fn create_pool_instance(state: &AppState, user_id: &str, pool_id: &str
                     &name,
                     Some(ssh_key.clone()).filter(|k| !k.is_empty()),
                     &idempotency_key,
-                    DEFAULT_HOST_ID,
+                    &host_id,
                     str_of(&pool, "id"),
                     vcpu,
                     ram_mb,
@@ -290,7 +292,7 @@ pub async fn create_pool_instance(state: &AppState, user_id: &str, pool_id: &str
             )
             .await?;
         let order_id = order.first().map(|r| str_of(r, "id").to_string()).unwrap_or_default();
-        reserve_allocation(&client, &order_id, POOL_VPS_PLAN).await?;
+        reserve_allocation(&client, &order_id, POOL_VPS_PLAN, &host_id).await?;
         queue_provision_job(&client, &order_id, false).await?;
         Ok(Ok((order_id, name)))
     }
@@ -345,8 +347,9 @@ pub async fn delete_pool_instance(state: &AppState, user_id: &str, pool_id: &str
     {
         return Err(e.into());
     }
-    if get_lxd_instance(instance.lxd_name()).await.ok().flatten().is_some() {
-        delete_managed_instance(instance.lxd_name(), instance.i("sshPort")).await?;
+    let host = instance.host(&state.db).await?;
+    if get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten().is_some() {
+        delete_managed_instance(&host, instance.lxd_name(), instance.i("sshPort")).await?;
     }
     let client = state.db.connect_client().await?;
     client.begin().await?;
@@ -460,10 +463,11 @@ pub async fn set_pool_status(state: &AppState, user_id: &str, pool_id: &str, bod
             continue;
         };
         let outcome: Result<()> = async {
-            let runtime = get_lxd_instance(instance.lxd_name()).await.ok().flatten();
+            let host = instance.host(&state.db).await?;
+            let runtime = get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten();
             let current = runtime.as_ref().map(|r| map_lxd_status(r.get("status").and_then(Value::as_str))).unwrap_or("stopped");
             if matches!(current, "running" | "frozen") {
-                perform_instance_action(instance.lxd_name(), "stop").await?;
+                perform_instance_action(&host, instance.lxd_name(), "stop").await?;
                 stopped += 1;
             }
             if instance.status() != "stopped" {

@@ -335,11 +335,11 @@ async fn private_dir(path: &str) {
 // ---- LXD profiles ---------------------------------------------------------------------------
 
 /// Creates the plan's LXD profile ("DB Starter" etc.) from "LXC 512" the first time it is used.
-pub async fn ensure_database_profile(plan_code: &str, profile: &str) -> Result<()> {
+pub async fn ensure_database_profile(host: &crate::hosts::Host, plan_code: &str, profile: &str) -> Result<()> {
     let Some(plan) = find_database_plan(plan_code) else { return Ok(()) };
-    let shown = run_lxc(&strings(&["profile", "show", profile, "--project", LXD_PROJECT]), LXC_TIMEOUT).await;
+    let shown = run_lxc(host, &strings(&["profile", "show", profile, "--project", LXD_PROJECT]), LXC_TIMEOUT).await;
     if !shown.is_ok_and(|out| !out.stdout.is_empty()) {
-        run_lxc(&strings(&["profile", "copy", "LXC 512", profile, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
+        run_lxc(host, &strings(&["profile", "copy", "LXC 512", profile, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
     }
     let settings = [
         ("limits.memory", format!("{}MiB", plan.ram_mb)),
@@ -348,10 +348,10 @@ pub async fn ensure_database_profile(plan_code: &str, profile: &str) -> Result<(
         ("user.product", "database".to_string()),
     ];
     for (key, value) in settings {
-        run_lxc(&strings(&["profile", "set", profile, key, &value, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
+        run_lxc(host, &strings(&["profile", "set", profile, key, &value, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
     }
     let size = format!("{}GiB", plan.disk_gb);
-    run_lxc(&strings(&["profile", "device", "set", profile, "root", "size", &size, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
+    run_lxc(host, &strings(&["profile", "device", "set", profile, "root", "size", &size, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
     Ok(())
 }
 
@@ -578,6 +578,8 @@ async fn apply_firewall(state: &AppState) -> Result<()> {
 // ---- Setup worker ---------------------------------------------------------------------------
 
 async fn setup_database(state: &AppState, row: &DatabaseRow) -> Result<()> {
+    // Database servers always live on the local host (its nginx, firewall and backup directory).
+    let host = crate::hosts::local_host(&state.db).await?;
     let (Some(lxd_name), Some(public_port)) = (row.lxd_name(), row.public_port()) else {
         return Err(Error::msg("The database server is not ready yet"));
     };
@@ -592,10 +594,10 @@ async fn setup_database(state: &AppState, row: &DatabaseRow) -> Result<()> {
     let ctx = EngineContext { version: row.opt("engineVersion"), ..row.context(&password) };
     exec_in_container(lxd_name, &install_script(row.engine(), &ctx), 1_200_000).await?;
     let device = format!("db{public_port}");
-    let _ = run_lxc(&strings(&["config", "device", "remove", lxd_name, &device, "--project", LXD_PROJECT]), LXC_TIMEOUT).await;
+    let _ = run_lxc(&host, &strings(&["config", "device", "remove", lxd_name, &device, "--project", LXD_PROJECT]), LXC_TIMEOUT).await;
     let listen = format!("listen=tcp:0.0.0.0:{public_port}");
     let connect = format!("connect=tcp:127.0.0.1:{}", engine_port(row.engine()));
-    run_lxc(&strings(&["config", "device", "add", lxd_name, &device, "proxy", &listen, &connect, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
+    run_lxc(&host, &strings(&["config", "device", "add", lxd_name, &device, "proxy", &listen, &connect, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
     state
         .db
         .query(
@@ -746,6 +748,8 @@ fn backup_stamp(now: chrono::DateTime<chrono::Utc>) -> String {
 }
 
 pub async fn run_database_backup(state: &AppState, row: &DatabaseRow, kind: &str) -> Result<()> {
+    // Database servers always live on the local host (its nginx, firewall and backup directory).
+    let host = crate::hosts::local_host(&state.db).await?;
     let lxd_name = match row.lxd_name() {
         Some(name) if row.status() == "ready" => name,
         _ => return Err(Error::msg("The database is not ready")),
@@ -759,7 +763,7 @@ pub async fn run_database_backup(state: &AppState, row: &DatabaseRow, kind: &str
     private_dir(&dir).await;
     let path = format!("{dir}/{}-{kind}.{ext}", backup_stamp(chrono::Utc::now()));
     let remote = format!("{lxd_name}/root/kmh-backup.{ext}");
-    run_lxc(&strings(&["file", "pull", &remote, &path, "--project", LXD_PROJECT]), 1_800_000).await?;
+    run_lxc(&host, &strings(&["file", "pull", &remote, &path, "--project", LXD_PROJECT]), 1_800_000).await?;
     let _ = exec_in_container(lxd_name, &format!("rm -f /root/kmh-backup.{ext}"), 60_000).await;
     let size = tokio::fs::metadata(&path).await.map_err(io)?.len();
     state
@@ -791,6 +795,8 @@ async fn prune_backups(state: &AppState, database_id: &str, kind: &str) -> Resul
 }
 
 pub async fn restore_database_backup(state: &AppState, row: &DatabaseRow, backup_id: &str) -> Result<()> {
+    // Database servers always live on the local host (its nginx, firewall and backup directory).
+    let host = crate::hosts::local_host(&state.db).await?;
     let lxd_name = match row.lxd_name() {
         Some(name) if row.status() == "ready" => name,
         _ => return Err(Error::msg("The database is not ready")),
@@ -799,7 +805,7 @@ pub async fn restore_database_backup(state: &AppState, row: &DatabaseRow, backup
     let Some(_busy) = Busy::claim(row.id()) else { return Err(Error::msg("Another backup or restore is in progress")) };
     let ext = backup_extension(row.engine());
     let remote = format!("{lxd_name}/root/kmh-restore.{ext}");
-    run_lxc(&strings(&["file", "push", str_of(&backup, "path"), &remote, "--project", LXD_PROJECT]), 1_800_000).await?;
+    run_lxc(&host, &strings(&["file", "push", str_of(&backup, "path"), &remote, "--project", LXD_PROJECT]), 1_800_000).await?;
     exec_in_container(lxd_name, &restore_script(row.engine(), &row.context(row.s("dbPassword"))), 1_800_000).await?;
     let taken_at = backup.get("createdAt").cloned().unwrap_or(Value::Null);
     record_event(state, row, "info", "Database restored from a backup", json!({ "backupId": backup_id, "takenAt": taken_at })).await;

@@ -298,6 +298,7 @@ async fn apply_inner(state: &AppState, change_id: &str) -> Result<String> {
     let target_blocks = int(&change, "targetBlocks");
     let target_gb = (base + (target_blocks * STORAGE_ADDON_GB_PER_BLOCK) as f64) as i64;
     let mut runtime_resized = false;
+    let host = crate::hosts::for_instance_id(&state.db, &instance_id).await?;
 
     let applied: Result<Option<String>> = async {
         let claimed = state
@@ -317,7 +318,7 @@ async fn apply_inner(state: &AppState, change_id: &str) -> Result<String> {
         if claimed.first().is_none() {
             return Ok(Some("queued".into()));
         }
-        resize_instance_root_disk(&lxd_name, target_gb).await?;
+        resize_instance_root_disk(&host, &lxd_name, target_gb).await?;
         runtime_resized = true;
         let client = state.db.connect_client().await?;
         client.begin().await?;
@@ -380,7 +381,7 @@ async fn apply_inner(state: &AppState, change_id: &str) -> Result<String> {
     };
     let mut runtime_rollback_succeeded = !runtime_resized;
     if runtime_resized {
-        match resize_instance_root_disk(&lxd_name, previous_gb).await {
+        match resize_instance_root_disk(&host, &lxd_name, previous_gb).await {
             Ok(()) => runtime_rollback_succeeded = true,
             Err(e) => tracing::error!("Storage add-on rollback failed {id}: {e}"),
         }

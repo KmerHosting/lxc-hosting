@@ -20,27 +20,46 @@ pub struct ReconcileResult {
     pub removed: u64,
 }
 
-pub async fn reconcile_lxd_inventory(state: &AppState, user_id: Option<&str>, sync_present: bool) -> Result<ReconcileResult> {
-    let client = state.db.connect_client().await?;
-    let containers = match lxd::list_lxd_instances().await {
-        Ok(c) => c,
-        Err(e) => {
-            tracing::error!("Unable to list LXD instances for inventory reconciliation: {e}");
-            return Ok(ReconcileResult::default());
+/// SQL expression of an instance's host id (`i` = yts_instances, `o` = its order).
+pub const INSTANCE_HOST_SQL: &str = "coalesce(i.host_id, o.host_id, 'kmerhosting-server-1')";
+
+/// The LXD inventory of every host that has servers, keyed by (host id, instance name). A host
+/// that cannot be listed, or answers an empty list while the database has servers on it, is left
+/// out: its servers are skipped, never treated as missing.
+pub async fn inventory_by_host(db: &crate::db::Database, host_ids: &[String]) -> HashMap<(String, String), Value> {
+    let mut merged = HashMap::new();
+    let mut seen = std::collections::HashSet::new();
+    for host_id in host_ids {
+        if !seen.insert(host_id.clone()) {
+            continue;
         }
-    };
-    // A transient empty LXD inventory must never delete all customer records.
-    if containers.is_empty() {
-        let expected = client.query("select count(*)::text as count from public.yts_instances where status <> 'deleted'", params![]).await?;
-        if expected.first().map(|r| crate::util::num_of(r, "count")).unwrap_or(0.0) > 0.0 {
-            tracing::error!("Skipping LXD reconciliation: empty inventory while database instances exist");
-            return Ok(ReconcileResult::default());
+        let host = match crate::hosts::get(db, host_id).await {
+            Ok(h) => h,
+            Err(e) => {
+                tracing::error!("Unknown LXD host {host_id} during inventory: {e}");
+                continue;
+            }
+        };
+        match lxd::list_lxd_instances(&host).await {
+            Ok(containers) if containers.is_empty() => {
+                tracing::error!("Skipping the LXD inventory of {host_id}: empty list while database instances exist");
+            }
+            Ok(containers) => {
+                for c in containers {
+                    merged.insert((host_id.clone(), str_of(&c, "name").to_string()), c);
+                }
+            }
+            Err(e) => tracing::error!("Unable to list LXD instances on {host_id} for inventory reconciliation: {e}"),
         }
     }
-    let by_name: HashMap<String, Value> = containers.into_iter().map(|c| (str_of(&c, "name").to_string(), c)).collect();
-    let mut sql = String::from(
-        r#"select i.id,i.order_id as "orderId",i.user_id as "userId",i.lxd_name as "lxdName",i.status
-       from public.yts_instances i
+    merged
+}
+
+pub async fn reconcile_lxd_inventory(state: &AppState, user_id: Option<&str>, sync_present: bool) -> Result<ReconcileResult> {
+    let client = state.db.connect_client().await?;
+    let mut sql = format!(
+        r#"select i.id,i.order_id as "orderId",i.user_id as "userId",i.lxd_name as "lxdName",i.status,{INSTANCE_HOST_SQL} as "hostId"
+       from public.yts_instances i left join public.yts_orders o on o.id=i.order_id
        where i.status <> 'deleted'"#,
     );
     let mut args = params![];
@@ -50,11 +69,16 @@ pub async fn reconcile_lxd_inventory(state: &AppState, user_id: Option<&str>, sy
     }
     sql.push_str("\n       order by i.created_at asc");
     let result = client.query(&sql, args).await?;
+    if result.rows.is_empty() {
+        return Ok(ReconcileResult { scanned: 0, synced: 0, removed: 0 });
+    }
+    let host_ids: Vec<String> = result.rows.iter().map(|r| str_of(r, "hostId").to_string()).collect();
+    let by_name = inventory_by_host(&state.db, &host_ids).await;
     let mut synced = 0;
     let ipv4_sql = network::instance_ipv4_sql("i", Some("coalesce($2, i.ipv4)"));
     for instance in &result.rows {
         let lxd_name = str_of(instance, "lxdName");
-        let Some(container) = by_name.get(lxd_name) else {
+        let Some(container) = by_name.get(&(str_of(instance, "hostId").to_string(), lxd_name.to_string())) else {
             tracing::warn!("Skipping missing LXD instance during reconciliation; explicit deletion is required {lxd_name}");
             continue;
         };
@@ -95,21 +119,25 @@ pub async fn sweep_instance_network_isolation(state: &AppState) -> Result<Isolat
     let rows = state
         .db
         .query(
-            r#"select i.id,i.lxd_name as "lxdName",i.status,host(a.private_ipv4) as "allocatedIpv4"
+            &format!(
+                r#"select i.id,i.lxd_name as "lxdName",i.status,host(a.private_ipv4) as "allocatedIpv4",{INSTANCE_HOST_SQL} as "hostId"
      from public.yts_instances i
+     left join public.yts_orders o on o.id=i.order_id
      join public.yts_allocations a on a.instance_id=i.id and a.status in ('reserved','active')
      where i.status not in ('deleted','deploying')
-     order by i.created_at asc"#,
+     order by i.created_at asc"#
+            ),
             params![],
         )
         .await?;
     if rows.rows.is_empty() {
         return Ok(result);
     }
-    let containers: HashMap<String, Value> = lxd::list_lxd_instances().await?.into_iter().map(|c| (str_of(&c, "name").to_string(), c)).collect();
+    let host_ids: Vec<String> = rows.rows.iter().map(|r| str_of(r, "hostId").to_string()).collect();
+    let containers = inventory_by_host(&state.db, &host_ids).await;
     for row in &rows.rows {
         let lxd_name = str_of(row, "lxdName").to_string();
-        let Some(container) = containers.get(&lxd_name) else {
+        let Some(container) = containers.get(&(str_of(row, "hostId").to_string(), lxd_name.clone())) else {
             result.skipped.push((lxd_name, "not found in LXD".into()));
             continue;
         };
@@ -128,13 +156,18 @@ pub async fn sweep_instance_network_isolation(state: &AppState) -> Result<Isolat
         match plan {
             Plan::Ok => result.already_isolated.push(lxd_name),
             Plan::Skip(reason) => result.skipped.push((lxd_name, reason)),
-            Plan::Apply(_) => match lxd::ensure_instance_network_isolation(&lxd_name, str_of(row, "allocatedIpv4")).await {
+            Plan::Apply(_) => match isolate(state, str_of(row, "hostId"), &lxd_name, str_of(row, "allocatedIpv4")).await {
                 Ok(_) => result.applied.push(lxd_name),
                 Err(e) => result.failed.push((lxd_name, e.message)),
             },
         }
     }
     Ok(result)
+}
+
+async fn isolate(state: &AppState, host_id: &str, lxd_name: &str, ipv4: &str) -> Result<bool> {
+    let host = crate::hosts::get(&state.db, host_id).await?;
+    lxd::ensure_instance_network_isolation(&host, lxd_name, ipv4).await
 }
 
 /// Runs the sweep once per server process, at startup.
@@ -185,8 +218,11 @@ async fn udp_sweep(state: &AppState) -> Result<()> {
     let rows = state
         .db
         .query(
-            r#"select id, lxd_name as "lxdName" from public.yts_instances
-     where status not in ('deleted','deploying') order by created_at asc"#,
+            &format!(
+                r#"select i.id, i.lxd_name as "lxdName", {INSTANCE_HOST_SQL} as "hostId"
+     from public.yts_instances i left join public.yts_orders o on o.id=i.order_id
+     where i.status not in ('deleted','deploying') order by i.created_at asc"#
+            ),
             params![],
         )
         .await?;
@@ -195,13 +231,20 @@ async fn udp_sweep(state: &AppState) -> Result<()> {
             continue;
         }
         let name = str_of(row, "lxdName");
-        match lxd::ensure_instance_udp_port(state, name).await {
+        let host = match crate::hosts::get(&state.db, str_of(row, "hostId")).await {
+            Ok(h) => h,
+            Err(e) => {
+                tracing::error!("UDP port skipped for {name}: {e}");
+                continue;
+            }
+        };
+        match lxd::ensure_instance_udp_port(state, &host, name).await {
             Ok(network::UdpPortPlan::Apply { .. }) => tracing::info!("UDP port opened on {name}"),
             Ok(network::UdpPortPlan::Skip(reason)) => tracing::info!("UDP port skipped for {name}: {reason}"),
             Ok(_) => {}
             Err(e) => tracing::error!("UDP port failed for {name}: {e}"),
         }
-        match lxd::ensure_instance_extra_ports(state, name).await {
+        match lxd::ensure_instance_extra_ports(state, &host, name).await {
             Ok(network::ExtraPortsPlan::Apply { .. }) => tracing::info!("Extra ports updated on {name}"),
             Ok(_) => {}
             Err(e) => tracing::error!("Extra ports failed for {name}: {e}"),

@@ -346,9 +346,14 @@ pub async fn retry_app_install(state: &AppState, instance: &Owned, raw: &Value) 
     Ok((202, json!({ "app": app })))
 }
 
-/// Pushes the script into the server and runs it with sh, then removes it.
-async fn lxc_exec_script(lxd_name: &str, script: &str, timeout_ms: u64) -> Result<()> {
+/// Pushes the script into the server and runs it with sh, then removes it. Runs on the server's
+/// host (a remote host receives the script on stdin: the local temporary file is not there).
+async fn lxc_exec_script(state: &AppState, lxd_name: &str, script: &str, timeout_ms: u64) -> Result<()> {
     use std::os::unix::fs::PermissionsExt;
+    let host = crate::hosts::for_lxd_name(&state.db, lxd_name).await?;
+    if !host.is_local() {
+        return remote_exec_script(&host, lxd_name, script, timeout_ms).await;
+    }
     let directory = tempdir()?;
     let local = format!("{directory}/run.sh");
     let mut bytes = [0u8; 4];
@@ -357,14 +362,33 @@ async fn lxc_exec_script(lxd_name: &str, script: &str, timeout_ms: u64) -> Resul
     let result: Result<()> = async {
         tokio::fs::write(&local, script).await.map_err(|e| Error::msg(e.to_string()))?;
         tokio::fs::set_permissions(&local, std::fs::Permissions::from_mode(0o700)).await.map_err(|e| Error::msg(e.to_string()))?;
-        run_lxc(&crate::args!["file", "push", &local, format!("{lxd_name}{remote}"), "--project", LXD_PROJECT, "--create-dirs", "--mode", "0700"], 60_000)
-            .await?;
-        run_lxc(&crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "sh", &remote], timeout_ms).await?;
+        run_lxc(
+            &host,
+            &crate::args!["file", "push", &local, format!("{lxd_name}{remote}"), "--project", LXD_PROJECT, "--create-dirs", "--mode", "0700"],
+            60_000,
+        )
+        .await?;
+        run_lxc(&host, &crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "sh", &remote], timeout_ms).await?;
         Ok(())
     }
     .await;
-    let _ = run_lxc(&crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "rm", "-f", &remote], 30_000).await;
+    let _ = run_lxc(&host, &crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "rm", "-f", &remote], 30_000).await;
     let _ = tokio::fs::remove_dir_all(&directory).await;
+    result
+}
+
+async fn remote_exec_script(host: &crate::hosts::Host, lxd_name: &str, script: &str, timeout_ms: u64) -> Result<()> {
+    let mut bytes = [0u8; 4];
+    rand::fill(&mut bytes);
+    let remote = format!("/root/.kmerhosting/app-{}.sh", hex::encode(bytes));
+    let write = r#"umask 077; mkdir -p /root/.kmerhosting && cat > "$1" && chmod 700 "$1""#;
+    let result: Result<()> = async {
+        host.lxc_input(&crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "sh", "-c", write, "sh", &remote], script.as_bytes(), 60_000).await?;
+        run_lxc(host, &crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "sh", &remote], timeout_ms).await?;
+        Ok(())
+    }
+    .await;
+    let _ = run_lxc(host, &crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "rm", "-f", &remote], 30_000).await;
     result
 }
 
@@ -390,10 +414,13 @@ fn filter_log_tail(stdout: &str) -> String {
     stdout.split('\n').filter(|line| !SECRET_LINE.is_match(line)).collect::<Vec<_>>().join("\n").trim().to_string()
 }
 
-async fn log_tail(lxd_name: &str, slug: &str) -> String {
+async fn log_tail(state: &AppState, lxd_name: &str, slug: &str) -> String {
     let Ok(command) = log_tail_command(slug, 15) else { return String::new() };
-    let stdout =
-        run_lxc(&crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "sh", "-c", command], 30_000).await.map(|o| o.stdout).unwrap_or_default();
+    let Ok(host) = crate::hosts::for_lxd_name(&state.db, lxd_name).await else { return String::new() };
+    let stdout = run_lxc(&host, &crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "sh", "-c", command], 30_000)
+        .await
+        .map(|o| o.stdout)
+        .unwrap_or_default();
     filter_log_tail(&stdout)
 }
 
@@ -483,8 +510,17 @@ async fn ensure_app_route(state: &AppState, app: &Value, instance: &Value) -> Re
             id
         }
     };
-    match provision_domain_proxy(ProxyInput { id: &route_id, domain, private_ipv4: ipv4, public_host: ssh_host, target_port: port_of(app), aliases: false })
-        .await
+    let host = crate::hosts::for_instance_id(db, str_of(instance, "id")).await?;
+    match provision_domain_proxy(ProxyInput {
+        host: &host,
+        id: &route_id,
+        domain,
+        private_ipv4: ipv4,
+        public_host: ssh_host,
+        target_port: port_of(app),
+        aliases: false,
+    })
+    .await
     {
         Ok(cert) => {
             db.query(
@@ -521,8 +557,8 @@ async fn install_claimed(state: &AppState, app: &Value) -> Result<()> {
         }
         let lxd_name = str_of(instance, "lxdName");
         let script = build_install_script(slug, domain)?;
-        if let Err(e) = lxc_exec_script(lxd_name, &script, (catalog.install_minutes + 10) * 60_000).await {
-            let tail = log_tail(lxd_name, slug).await;
+        if let Err(e) = lxc_exec_script(state, lxd_name, &script, (catalog.install_minutes + 10) * 60_000).await {
+            let tail = log_tail(state, lxd_name, slug).await;
             return Err(Error::msg(if tail.is_empty() { format!("Installation failed: {}", message(&e)) } else { format!("Installation failed:\n{tail}") }));
         }
         ensure_app_route(state, app, instance).await?;
@@ -661,9 +697,16 @@ pub fn start_app_install_worker(state: &AppState) {
 
 async fn remove_app_route(state: &AppState, domain_id: Option<&str>) -> Result<()> {
     let Some(domain_id) = domain_id.filter(|s| !s.is_empty()) else { return Ok(()) };
-    let route = state.db.query(r#"select id,certificate_name as "certificateName" from public.yts_instance_domains where id=$1"#, params![domain_id]).await?;
+    let route = state
+        .db
+        .query(
+            r#"select id,certificate_name as "certificateName",instance_id as "instanceId" from public.yts_instance_domains where id=$1"#,
+            params![domain_id],
+        )
+        .await?;
     let Some(row) = route.first() else { return Ok(()) };
-    remove_domain_proxy(str_of(row, "id"), row.get("certificateName").and_then(Value::as_str)).await?;
+    let host = crate::hosts::for_instance_id(&state.db, str_of(row, "instanceId")).await?;
+    remove_domain_proxy(&host, str_of(row, "id"), row.get("certificateName").and_then(Value::as_str)).await?;
     state.db.query("delete from public.yts_instance_domains where id=$1", params![domain_id]).await?;
     Ok(())
 }
@@ -699,7 +742,7 @@ pub async fn request_app_uninstall(state: &AppState, instance: &Owned, raw: &Val
                 if instance.status() != "running" {
                     return Err(Error::msg("Start the server to uninstall the app"));
                 }
-                lxc_exec_script(instance.lxd_name(), &build_uninstall_script(slug, str_of(&app, "domain"))?, 15 * 60_000).await?;
+                lxc_exec_script(&state, instance.lxd_name(), &build_uninstall_script(slug, str_of(&app, "domain"))?, 15 * 60_000).await?;
             }
             remove_app_route(&state, nonempty(&app, "domainId")).await?;
             state.db.query("delete from public.yts_instance_apps where id=$1", params![str_of(&app, "id")]).await?;
@@ -744,7 +787,8 @@ pub async fn read_app_credentials(state: &AppState, instance: &Owned, app_id: &s
         return Ok(err(409, "Start the server to read the sign-in details"));
     }
     let command = credentials_command(str_of(app, "slug"))?;
-    let out = run_lxc(&crate::args!["exec", instance.lxd_name(), "--project", LXD_PROJECT, "--", "sh", "-c", command], 30_000).await?;
+    let host = instance.host(&state.db).await?;
+    let out = run_lxc(&host, &crate::args!["exec", instance.lxd_name(), "--project", LXD_PROJECT, "--", "sh", "-c", command], 30_000).await?;
     Ok((200, json!({ "credentials": js_slice(&out.stdout, 8000) })))
 }
 
@@ -965,9 +1009,17 @@ async fn run_move(state: &AppState, instance: &Owned, app: &Value, domain: &str)
             .first()
             .map(|r| str_of(r, "id").to_string());
         let Some(rid) = route_id.clone() else { return Err(Error::msg("The app is no longer changing its address")) };
-        let cert =
-            provision_domain_proxy(ProxyInput { id: &rid, domain, private_ipv4: ipv4, public_host: ssh_host, target_port: port_of(app), aliases: false })
-                .await?;
+        let host = instance.host(&state.db).await?;
+        let cert = provision_domain_proxy(ProxyInput {
+            host: &host,
+            id: &rid,
+            domain,
+            private_ipv4: ipv4,
+            public_host: ssh_host,
+            target_port: port_of(app),
+            aliases: false,
+        })
+        .await?;
         state
             .db
             .query(
@@ -977,7 +1029,7 @@ async fn run_move(state: &AppState, instance: &Owned, app: &Value, domain: &str)
             )
             .await?;
         reconfigured = true; // set first: a script stopped halfway is reverted too
-        lxc_exec_script(instance.lxd_name(), &build_reconfigure_script(slug, domain, old_domain)?, timeout).await?;
+        lxc_exec_script(state, instance.lxd_name(), &build_reconfigure_script(slug, domain, old_domain)?, timeout).await?;
         wait_for_https(state, domain, 180_000).await?;
         let switched = state
             .db
@@ -999,7 +1051,7 @@ async fn run_move(state: &AppState, instance: &Owned, app: &Value, domain: &str)
         let mut revert_note = String::new();
         if reconfigured {
             let reverted = match build_reconfigure_script(slug, old_domain, domain) {
-                Ok(script) => lxc_exec_script(instance.lxd_name(), &script, timeout).await,
+                Ok(script) => lxc_exec_script(state, instance.lxd_name(), &script, timeout).await,
                 Err(e) => Err(e),
             };
             if let Err(revert_error) = reverted {
@@ -1075,7 +1127,7 @@ pub async fn recover_interrupted_moves(state: &AppState) -> Result<()> {
                 Some(i) => {
                     let minutes = find_app(slug).map(|c| c.install_minutes).unwrap_or(15);
                     let reverted = match build_reconfigure_script(slug, str_of(app, "domain"), pending) {
-                        Ok(script) => lxc_exec_script(str_of(i, "lxdName"), &script, (minutes + 10) * 60_000).await,
+                        Ok(script) => lxc_exec_script(state, str_of(i, "lxdName"), &script, (minutes + 10) * 60_000).await,
                         Err(e) => Err(e),
                     };
                     if let Err(e) = reverted {

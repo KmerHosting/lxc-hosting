@@ -38,8 +38,8 @@ pub fn users_json(names: &[String]) -> Value {
     Value::Array(names.iter().map(|n| json!({ "name": n })).collect())
 }
 
-pub async fn list_linux_users(lxd_name: &str) -> Result<Vec<String>> {
-    let out = lxc_t(crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "cat", "/etc/passwd"], 30_000).await?;
+pub async fn list_linux_users(host: &crate::hosts::Host, lxd_name: &str) -> Result<Vec<String>> {
+    let out = lxc_t(host, crate::args!["exec", lxd_name, "--project", LXD_PROJECT, "--", "cat", "/etc/passwd"], 30_000).await?;
     Ok(parse_linux_users(&out.stdout))
 }
 
@@ -57,7 +57,9 @@ pub async fn create_linux_user(state: &AppState, instance: &Owned, input: Option
     let Some(_guard) = state.instance_operation(instance.id()) else {
         return Err(linux_user_error("Another action is already in progress", 409));
     };
-    if let Err(e) = lxc_t(crate::args!["exec", instance.lxd_name(), "--project", LXD_PROJECT, "--", "sh", "-lc", CREATE_USER, "sh", name], 60_000).await {
+    let host = instance.host(&state.db).await?;
+    if let Err(e) = lxc_t(&host, crate::args!["exec", instance.lxd_name(), "--project", LXD_PROJECT, "--", "sh", "-lc", CREATE_USER, "sh", name], 60_000).await
+    {
         return Err(match e.code() {
             "17" => linux_user_error("A user or group with this name already exists", 409),
             "18" => linux_user_error("This distribution has no tool to create users", 422),

@@ -16,18 +16,19 @@ use serde_json::{Value, json};
 
 use crate::config::env;
 use crate::error::{Error, Result};
-use crate::lxd::exec_file;
+use crate::hosts::Host;
 use crate::network::instance_ipv4_sql;
 use crate::params;
 use crate::state::AppState;
 use crate::subdomains::is_generated_zone_domain;
 use crate::util::{js_slice, str_of};
 
-fn sites_available() -> String {
-    env("YTS_NGINX_SITES_AVAILABLE").filter(|s| !s.is_empty()).unwrap_or_else(|| "/etc/nginx/sites-available".into())
+/// nginx directories on the server's host (its `nginx_sites_dir`, else YTS_NGINX_SITES_*).
+fn sites_available(host: &Host) -> String {
+    host.nginx_dirs().0
 }
-fn sites_enabled() -> String {
-    env("YTS_NGINX_SITES_ENABLED").filter(|s| !s.is_empty()).unwrap_or_else(|| "/etc/nginx/sites-enabled".into())
+fn sites_enabled(host: &Host) -> String {
+    host.nginx_dirs().1
 }
 fn acme_root() -> String {
     env("YTS_ACME_WEBROOT").filter(|s| !s.is_empty()).unwrap_or_else(|| "/var/lib/yourtinyserver/acme".into())
@@ -201,14 +202,21 @@ impl DnsCheck {
     }
 }
 
-fn host_ipv6() -> Vec<String> {
-    env("YTS_HOST_PUBLIC_IPV6").unwrap_or_default().split(',').map(|v| v.trim().to_lowercase()).filter(|v| !v.is_empty()).collect()
+/// IPv6 addresses an AAAA record may point to for a server behind `expected_host`: that host's
+/// `public_ipv6` (multi-host), plus YTS_HOST_PUBLIC_IPV6 for the local host as before.
+fn host_ipv6(expected_host: &str) -> Vec<String> {
+    let mut allowed: Vec<String> =
+        env("YTS_HOST_PUBLIC_IPV6").unwrap_or_default().split(',').map(|v| v.trim().to_lowercase()).filter(|v| !v.is_empty()).collect();
+    if let Some(v6) = crate::hosts::cached_public_ipv6_of(expected_host) {
+        allowed.extend(v6.split(',').map(|v| v.trim().to_lowercase()).filter(|v| !v.is_empty()));
+    }
+    allowed
 }
 
 /// The DNS check shown before an own domain can be used: every A record must point to the
 /// server, and no AAAA record may point elsewhere. `lookup6` None skips AAAA (tests).
 pub async fn check_domain_dns(raw_domain: &str, expected_host: &str, lookup: &Lookup, lookup6: Option<&Lookup>) -> Result<DnsCheck> {
-    check_domain_dns_with(raw_domain, expected_host, lookup, lookup6, &host_ipv6()).await
+    check_domain_dns_with(raw_domain, expected_host, lookup, lookup6, &host_ipv6(expected_host)).await
 }
 
 async fn check_domain_dns_with(raw_domain: &str, expected_host: &str, lookup: &Lookup, lookup6: Option<&Lookup>, allowed6: &[String]) -> Result<DnsCheck> {
@@ -324,19 +332,19 @@ fn is_cert_name(name: &str) -> bool {
     name.strip_prefix("yts-domain-").is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-'))
 }
 
-async fn certificate_dns_names(cert_name: &str) -> Vec<String> {
+async fn certificate_dns_names(host: &Host, cert_name: &str) -> Vec<String> {
     if !is_cert_name(cert_name) {
         return vec![];
     }
     let args = crate::args!["x509", "-in", format!("/etc/letsencrypt/live/{cert_name}/fullchain.pem"), "-noout", "-ext", "subjectAltName"];
-    let out = exec_file("/usr/bin/openssl", &args, 10_000).await.map(|o| o.stdout).unwrap_or_default();
+    let out = host.exec("/usr/bin/openssl", &args, 10_000).await.map(|o| o.stdout).unwrap_or_default();
     static DNS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"DNS:([^,\s]+)").expect("dns"));
     DNS.captures_iter(&out).map(|c| c[1].to_lowercase()).collect()
 }
 
-async fn certified_domain_aliases(domain: &str, expected_host: &str, cert_name: &str) -> Vec<String> {
+async fn certified_domain_aliases(host: &Host, domain: &str, expected_host: &str, cert_name: &str) -> Vec<String> {
     let aliases = aliases_pointing_to_host(domain, expected_host).await;
-    let names = certificate_dns_names(cert_name).await;
+    let names = certificate_dns_names(host, cert_name).await;
     aliases.into_iter().filter(|a| names.contains(a)).collect()
 }
 
@@ -353,9 +361,9 @@ struct RoutePaths {
     enabled: String,
 }
 
-fn route_paths(id: &str) -> Result<RoutePaths> {
+fn route_paths(host: &Host, id: &str) -> Result<RoutePaths> {
     let filename = format!("yts-domain-{}.conf", safe_id(id)?);
-    Ok(RoutePaths { available: format!("{}/{filename}", sites_available()), enabled: format!("{}/{filename}", sites_enabled()) })
+    Ok(RoutePaths { available: format!("{}/{filename}", sites_available(host)), enabled: format!("{}/{filename}", sites_enabled(host)) })
 }
 
 fn certificate_name(id: &str) -> Result<String> {
@@ -455,9 +463,9 @@ server {{
     )
 }
 
-/// Runs a host command; a failure carries the end of its stderr.
-async fn command(name: &str, args: &[String], timeout_ms: u64) -> Result<crate::lxd::Output> {
-    exec_file(name, args, timeout_ms).await.map_err(|e| {
+/// Runs a command on the server's host; a failure carries the end of its stderr.
+async fn command(host: &Host, name: &str, args: &[String], timeout_ms: u64) -> Result<crate::lxd::Output> {
+    host.exec(name, args, timeout_ms).await.map_err(|e| {
         let stderr = e.stderr.trim();
         if stderr.is_empty() {
             Error::msg(e.message)
@@ -469,64 +477,51 @@ async fn command(name: &str, args: &[String], timeout_ms: u64) -> Result<crate::
     })
 }
 
-async fn certbot_path() -> Result<&'static str> {
+async fn certbot_path(host: &Host) -> Result<&'static str> {
     for candidate in ["/snap/bin/certbot", "/usr/bin/certbot"] {
-        if tokio::fs::metadata(candidate).await.is_ok() {
+        if host.path_exists(candidate).await {
             return Ok(candidate);
         }
     }
     Err(Error::msg("Certbot is not installed on the LXD host"))
 }
 
-fn io(e: std::io::Error) -> Error {
-    Error::msg(e.to_string())
+// The files written on a host are only the yts-* routes, the renewal hook and the unknown-TLS
+// guard: other sites served by the same nginx are never touched.
+async fn ensure_runtime_directories(host: &Host) -> Result<()> {
+    host.create_dir_all(&sites_available(host)).await?;
+    host.create_dir_all(&sites_enabled(host)).await?;
+    host.create_dir_all(&format!("{}/.well-known/acme-challenge", acme_root())).await?;
+    host.create_dir_all("/etc/letsencrypt/renewal-hooks/deploy").await?;
+    host.write_file(RENEW_HOOK, b"#!/bin/sh\nsystemctl reload nginx\n", 0o755).await?;
+    let guard = format!("{}/000-yts-reject-unknown-https.conf", sites_available(host));
+    write_route(host, &guard, UNKNOWN_TLS_GUARD).await?;
+    enable_route(host, &guard, &format!("{}/000-yts-reject-unknown-https.conf", sites_enabled(host))).await
 }
 
-async fn ensure_runtime_directories() -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    tokio::fs::create_dir_all(sites_available()).await.map_err(io)?;
-    tokio::fs::create_dir_all(sites_enabled()).await.map_err(io)?;
-    tokio::fs::create_dir_all(format!("{}/.well-known/acme-challenge", acme_root())).await.map_err(io)?;
-    tokio::fs::create_dir_all("/etc/letsencrypt/renewal-hooks/deploy").await.map_err(io)?;
-    tokio::fs::write(RENEW_HOOK, "#!/bin/sh\nsystemctl reload nginx\n").await.map_err(io)?;
-    tokio::fs::set_permissions(RENEW_HOOK, std::fs::Permissions::from_mode(0o755)).await.map_err(io)?;
-    let guard = format!("{}/000-yts-reject-unknown-https.conf", sites_available());
-    write_route(&guard, UNKNOWN_TLS_GUARD).await?;
-    enable_route(&guard, &format!("{}/000-yts-reject-unknown-https.conf", sites_enabled())).await
+async fn write_route(host: &Host, path: &str, content: &str) -> Result<()> {
+    host.write_file(path, content.as_bytes(), 0o644).await
 }
 
-async fn write_route(path: &str, content: &str) -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    let temporary = format!("{path}.{}.{}.tmp", std::process::id(), crate::util::now_ms());
-    tokio::fs::write(&temporary, content).await.map_err(io)?;
-    tokio::fs::set_permissions(&temporary, std::fs::Permissions::from_mode(0o644)).await.map_err(io)?;
-    tokio::fs::rename(&temporary, path).await.map_err(io)
+async fn enable_route(host: &Host, available: &str, enabled: &str) -> Result<()> {
+    host.symlink(available, enabled).await
 }
 
-async fn enable_route(available: &str, enabled: &str) -> Result<()> {
-    match tokio::fs::symlink(available, enabled).await {
-        Ok(()) => Ok(()),
-        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
-        Err(e) => Err(io(e)),
-    }
-}
-
-async fn reload_nginx() -> Result<()> {
-    command("/usr/sbin/nginx", &crate::args!["-t"], 30_000).await?;
-    command("/usr/bin/systemctl", &crate::args!["reload", "nginx"], 30_000).await?;
+async fn reload_nginx(host: &Host) -> Result<()> {
+    command(host, "/usr/sbin/nginx", &crate::args!["-t"], 30_000).await?;
+    command(host, "/usr/bin/systemctl", &crate::args!["reload", "nginx"], 30_000).await?;
     Ok(())
 }
 
-async fn assert_nginx_server_name_available(domains: &[String], own_enabled_path: &str) -> Result<()> {
+async fn assert_nginx_server_name_available(host: &Host, domains: &[String], own_enabled_path: &str) -> Result<()> {
     let own_name = own_enabled_path.rsplit('/').next().unwrap_or("");
-    let Ok(mut dir) = tokio::fs::read_dir(sites_enabled()).await else { return Ok(()) };
     static SERVER_NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bserver_name\s+([^;]+);").expect("server_name"));
-    while let Ok(Some(entry)) = dir.next_entry().await {
-        let filename = entry.file_name().to_string_lossy().into_owned();
+    let enabled_dir = sites_enabled(host);
+    for filename in host.list_dir(&enabled_dir).await {
         if filename == own_name {
             continue;
         }
-        let content = tokio::fs::read_to_string(format!("{}/{filename}", sites_enabled())).await.unwrap_or_default();
+        let content = host.read_file(&format!("{enabled_dir}/{filename}")).await.ok().flatten().unwrap_or_default();
         for caps in SERVER_NAME.captures_iter(&content) {
             if let Some(conflict) = caps[1].split_whitespace().find(|n| domains.iter().any(|d| d == n)) {
                 return Err(Error::msg(format!("{conflict} is already configured on this host")));
@@ -550,6 +545,8 @@ fn assert_not_reserved(domain: &str) -> Result<()> {
 }
 
 pub struct ProxyInput<'a> {
+    /// The host of the server: nginx and certbot run there.
+    pub host: &'a Host,
     pub id: &'a str,
     pub domain: &'a str,
     pub private_ipv4: &'a str,
@@ -576,17 +573,18 @@ pub async fn provision_domain_proxy(input: ProxyInput<'_>) -> Result<String> {
     }
     check_port(input.target_port)?;
     assert_not_reserved(&domain)?;
-    ensure_runtime_directories().await?;
-    let paths = route_paths(input.id)?;
+    let host = input.host;
+    ensure_runtime_directories(host).await?;
+    let paths = route_paths(host, input.id)?;
     let cert_name = certificate_name(input.id)?;
     let aliases = if input.aliases { aliases_pointing_to_host(&domain, input.public_host).await } else { vec![] };
     let names: Vec<String> = std::iter::once(domain.clone()).chain(aliases.iter().cloned()).collect();
-    assert_nginx_server_name_available(&names, &paths.enabled).await?;
+    assert_nginx_server_name_available(host, &names, &paths.enabled).await?;
     let result: Result<()> = async {
-        write_route(&paths.available, &render_http_domain_config(&domain, input.private_ipv4, input.target_port, &aliases)).await?;
-        enable_route(&paths.available, &paths.enabled).await?;
-        reload_nginx().await?;
-        let certbot = certbot_path().await?;
+        write_route(host, &paths.available, &render_http_domain_config(&domain, input.private_ipv4, input.target_port, &aliases)).await?;
+        enable_route(host, &paths.available, &paths.enabled).await?;
+        reload_nginx(host).await?;
+        let certbot = certbot_path(host).await?;
         let email = env("YTS_ACME_EMAIL")
             .filter(|s| !s.is_empty())
             .or_else(|| env("MAILTRAP_SENDER_EMAIL").filter(|s| !s.is_empty()))
@@ -597,56 +595,52 @@ pub async fn provision_domain_proxy(input: ProxyInput<'_>) -> Result<String> {
             args.push(name.clone());
         }
         args.extend(crate::args!["--cert-name", &cert_name, "--non-interactive", "--agree-tos", "--email", email, "--keep-until-expiring"]);
-        command(certbot, &args, 180_000).await?;
-        write_route(&paths.available, &render_tls_domain_config(&domain, input.private_ipv4, input.target_port, &cert_name, &aliases)).await?;
-        reload_nginx().await
+        command(host, certbot, &args, 180_000).await?;
+        write_route(host, &paths.available, &render_tls_domain_config(&domain, input.private_ipv4, input.target_port, &cert_name, &aliases)).await?;
+        reload_nginx(host).await
     }
     .await;
     if let Err(e) = result {
-        let _ = tokio::fs::remove_file(&paths.enabled).await;
-        let _ = tokio::fs::remove_file(&paths.available).await;
-        let _ = reload_nginx().await;
+        let _ = host.remove_file(&paths.enabled).await;
+        let _ = host.remove_file(&paths.available).await;
+        let _ = reload_nginx(host).await;
         return Err(e);
     }
     Ok(cert_name)
 }
 
-async fn remove_unqueued(id: &str, certificate: Option<&str>) -> Result<()> {
-    let paths = route_paths(id)?;
+async fn remove_unqueued(host: &Host, id: &str, certificate: Option<&str>) -> Result<()> {
+    let paths = route_paths(host, id)?;
     for path in [&paths.enabled, &paths.available] {
-        if let Err(e) = tokio::fs::remove_file(path).await
-            && e.kind() != std::io::ErrorKind::NotFound
-        {
-            return Err(io(e));
-        }
+        host.remove_file(path).await?;
     }
-    reload_nginx().await?;
+    reload_nginx(host).await?;
     let cert_name = match certificate.filter(|c| !c.is_empty()) {
         Some(c) => c.to_string(),
         None => certificate_name(id)?,
     };
-    if let Ok(certbot) = certbot_path().await {
-        let _ = command(certbot, &crate::args!["delete", "--cert-name", cert_name, "--non-interactive"], 60_000).await;
+    if let Ok(certbot) = certbot_path(host).await {
+        let _ = command(host, certbot, &crate::args!["delete", "--cert-name", cert_name, "--non-interactive"], 60_000).await;
     }
     Ok(())
 }
 
-pub async fn remove_domain_proxy(id: &str, certificate: Option<&str>) -> Result<()> {
+pub async fn remove_domain_proxy(host: &Host, id: &str, certificate: Option<&str>) -> Result<()> {
     let _queue = PROXY_QUEUE.lock().await;
-    remove_unqueued(id, certificate).await
+    remove_unqueued(host, id, certificate).await
 }
 
-pub async fn update_domain_proxy(id: &str, domain: &str, private_ipv4: &str, public_host: &str, target_port: i64, cert_name: &str) -> Result<()> {
+pub async fn update_domain_proxy(host: &Host, id: &str, domain: &str, private_ipv4: &str, public_host: &str, target_port: i64, cert_name: &str) -> Result<()> {
     let _queue = PROXY_QUEUE.lock().await;
     if is_ip(private_ipv4) != 4 {
         return Err(Error::msg("The instance private IPv4 is unavailable"));
     }
     check_port(target_port)?;
-    ensure_runtime_directories().await?;
-    let paths = route_paths(id)?;
-    let aliases = certified_domain_aliases(domain, public_host, cert_name).await;
-    write_route(&paths.available, &render_tls_domain_config(domain, private_ipv4, target_port, cert_name, &aliases)).await?;
-    reload_nginx().await
+    ensure_runtime_directories(host).await?;
+    let paths = route_paths(host, id)?;
+    let aliases = certified_domain_aliases(host, domain, public_host, cert_name).await;
+    write_route(host, &paths.available, &render_tls_domain_config(domain, private_ipv4, target_port, cert_name, &aliases)).await?;
+    reload_nginx(host).await
 }
 
 pub async fn remove_instance_domain_proxies(state: &AppState, instance_id: &str) -> Result<()> {
@@ -654,10 +648,14 @@ pub async fn remove_instance_domain_proxies(state: &AppState, instance_id: &str)
         .db
         .query(r#"select id,certificate_name as "certificateName" from public.yts_instance_domains where instance_id=$1"#, params![instance_id])
         .await?;
+    if result.rows.is_empty() {
+        return Ok(());
+    }
+    let host = crate::hosts::for_instance_id(&state.db, instance_id).await?;
     for domain in &result.rows {
         let id = str_of(domain, "id");
         state.db.query("update public.yts_instance_domains set status='deleting',updated_at=now() where id=$1", params![id]).await?;
-        match remove_domain_proxy(id, domain.get("certificateName").and_then(Value::as_str)).await {
+        match remove_domain_proxy(&host, id, domain.get("certificateName").and_then(Value::as_str)).await {
             Ok(()) => {
                 state.db.query("delete from public.yts_instance_domains where id=$1", params![id]).await?;
             }
@@ -679,11 +677,13 @@ pub async fn remove_instance_domain_proxies(state: &AppState, instance_id: &str)
 fn route_sql(status_filter: &str) -> String {
     format!(
         r#"select d.id,d.domain,d.target_port as "targetPort",{} as "privateIpv4",i.ssh_host as "publicHost",
-              d.certificate_name as "certificateName"
+              d.certificate_name as "certificateName",{} as "hostId"
        from public.yts_instance_domains d
        join public.yts_instances i on i.id=d.instance_id
+       left join public.yts_orders o on o.id=i.order_id
        where {status_filter}"#,
-        instance_ipv4_sql("i", None)
+        instance_ipv4_sql("i", None),
+        crate::reconcile::INSTANCE_HOST_SQL
     )
 }
 
@@ -693,25 +693,44 @@ async fn refresh_active_domain_proxies(state: &AppState) -> Result<()> {
     if routes.rows.is_empty() {
         return Ok(());
     }
-    ensure_runtime_directories().await?;
-    let mut changed = false;
+    // Grouped by host: each host gets its files and one nginx reload.
+    let mut by_host: Vec<(String, Vec<&Value>)> = Vec::new();
     for route in &routes.rows {
-        let (Some(ip), Some(host), Some(cert)) = (
+        let id = str_of(route, "hostId").to_string();
+        match by_host.iter_mut().find(|(h, _)| *h == id) {
+            Some((_, list)) => list.push(route),
+            None => by_host.push((id, vec![route])),
+        }
+    }
+    for (host_id, routes) in by_host {
+        let host = crate::hosts::get(&state.db, &host_id).await?;
+        if let Err(e) = refresh_host_routes(&host, &routes).await {
+            tracing::error!("Active domain proxy refresh failed on {host_id}: {e}");
+        }
+    }
+    Ok(())
+}
+
+async fn refresh_host_routes(host: &Host, routes: &[&Value]) -> Result<()> {
+    ensure_runtime_directories(host).await?;
+    let mut changed = false;
+    for route in routes {
+        let (Some(ip), Some(public), Some(cert)) = (
             route.get("privateIpv4").and_then(Value::as_str).filter(|s| !s.is_empty()),
             route.get("publicHost").and_then(Value::as_str).filter(|s| !s.is_empty()),
             route.get("certificateName").and_then(Value::as_str).filter(|s| !s.is_empty()),
         ) else {
             continue;
         };
-        let paths = route_paths(str_of(route, "id"))?;
+        let paths = route_paths(host, str_of(route, "id"))?;
         let domain = str_of(route, "domain");
-        let aliases = certified_domain_aliases(domain, host, cert).await;
+        let aliases = certified_domain_aliases(host, domain, public, cert).await;
         let port = route.get("targetPort").and_then(Value::as_i64).unwrap_or(0);
-        write_route(&paths.available, &render_tls_domain_config(domain, ip, port, cert, &aliases)).await?;
+        write_route(host, &paths.available, &render_tls_domain_config(domain, ip, port, cert, &aliases)).await?;
         changed = true;
     }
     if changed {
-        reload_nginx().await?;
+        reload_nginx(host).await?;
     }
     Ok(())
 }
@@ -752,7 +771,9 @@ async fn reconcile_locked(state: &AppState, control: &crate::db::Db) -> Result<(
     // Routes left in 'deleting' for two minutes are finished here.
     let deleting = control
         .query(
-            r#"select d.id,d.domain,d.instance_id as "instanceId",d.user_id as "userId",d.certificate_name as "certificateName"
+            r#"select d.id,d.domain,d.instance_id as "instanceId",d.user_id as "userId",d.certificate_name as "certificateName",
+              (select coalesce(i.host_id, o.host_id) from public.yts_instances i left join public.yts_orders o on o.id=i.order_id
+                where i.id=d.instance_id) as "hostId"
        from public.yts_instance_domains d
        where d.status='deleting' and d.updated_at < now() - interval '2 minutes'
          and not exists (
@@ -766,7 +787,8 @@ async fn reconcile_locked(state: &AppState, control: &crate::db::Db) -> Result<(
         let id = str_of(route, "id");
         let domain = str_of(route, "domain");
         let done: Result<()> = async {
-            remove_domain_proxy(id, route.get("certificateName").and_then(Value::as_str)).await?;
+            let host = crate::hosts::get(&state.db, route.get("hostId").and_then(Value::as_str).unwrap_or(crate::hosts::LEGACY_HOST_ID)).await?;
+            remove_domain_proxy(&host, id, route.get("certificateName").and_then(Value::as_str)).await?;
             state.db.query("delete from public.yts_instance_domains where id=$1 and status='deleting'", params![id]).await?;
             state
                 .db
@@ -802,12 +824,14 @@ async fn reconcile_locked(state: &AppState, control: &crate::db::Db) -> Result<(
             let (Some(ip), Some(host)) = (ip, host) else {
                 return Err(Error::msg("Instance networking is not ready"));
             };
+            let server_host = crate::hosts::get(&state.db, str_of(route, "hostId")).await?;
             let domain = str_of(route, "domain");
             let has_cert = route.get("certificateName").and_then(Value::as_str).is_some_and(|s| !s.is_empty());
             if !is_generated_zone_domain(domain) && !has_cert {
                 assert_domain_dns_ready_live(domain, host).await?;
             }
             provision_domain_proxy(ProxyInput {
+                host: &server_host,
                 id,
                 domain,
                 private_ipv4: ip,

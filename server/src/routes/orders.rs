@@ -6,7 +6,7 @@ use serde_json::{Map, Value, json};
 
 use crate::billing::{DocumentsInput, LedgerInput, add_ledger_entry, create_billing_documents};
 use crate::billing_profile::{parse_billing_profile, save_billing_profile};
-use crate::capacity::{DEFAULT_HOST_ID, default_host_public_ipv4, reserve_allocation};
+use crate::capacity::{host_public_ipv4, reserve_allocation};
 use crate::catalog::{billing_total, catalog, is_custom_plan, js_round, plan_resources};
 use crate::db::{Db, P};
 use crate::error::{Error, Result};
@@ -49,6 +49,8 @@ pub struct OrderInput {
     pub free_grant: bool,
     pub app: Option<String>,
     pub app_domain: Option<String>,
+    /// The host chosen by the customer (`hostId`); None: the default host.
+    pub host_id: Option<String>,
 }
 
 fn opt_bool(obj: &Map<String, Value>, key: &str) -> Check<bool> {
@@ -110,6 +112,7 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
     let free_grant = opt_bool(obj, "freeGrant")?;
     let app = trimmed_opt("app", 40)?.filter(|a| !a.is_empty() && a != "none");
     let app_domain = trimmed_opt("appDomain", 253)?.filter(|d| !d.is_empty());
+    let host_id = trimmed_opt("hostId", 64)?.filter(|h| !h.is_empty());
     Ok(OrderInput {
         plan,
         region: "DE-FRA".into(),
@@ -124,7 +127,21 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
         free_grant,
         app,
         app_domain,
+        host_id,
     })
+}
+
+/// The host of a new order: the one chosen (enabled, not in maintenance) or the default host.
+/// None when the chosen host cannot take orders (answered as 400 host_unavailable).
+pub async fn order_host(state: &AppState, chosen: Option<&str>) -> Result<Option<crate::hosts::HostRef>> {
+    match chosen {
+        Some(id) => crate::hosts::orderable(&state.db, id).await,
+        None => Ok(Some(crate::hosts::default_host(&state.db).await?)),
+    }
+}
+
+pub fn host_unavailable() -> axum::response::Response {
+    respond(400, json!({ "error": "This server location is not available. Choose another one.", "code": "host_unavailable" }))
 }
 
 /// Errors raised by the promo / grant SQL functions, shown to the customer as is.
@@ -150,6 +167,13 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
         Err(message) => return Ok(error(400, if message.is_empty() { "Invalid order" } else { &message })),
     };
     let free_vps = input.plan == "free";
+    if free_vps {
+        // A Free VPS is only created by the approval worker, from a request (POST /api/free-vps/requests).
+        return Ok(respond(
+            409,
+            json!({ "error": "The Free VPS is now given on request: share the link, upload a screenshot and our team activates it after review.", "code": "free_vps_requires_request" }),
+        ));
+    }
     let custom = is_custom_plan(Some(&input.plan));
     let extras =
         input.managed || input.free_grant || input.promo_code.as_deref().is_some_and(|p| !p.is_empty()) || input.app.is_some() || input.app_domain.is_some();
@@ -172,12 +196,15 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
             return Ok(respond(400, json!({ "error": message, "code": "app_not_available" })));
         }
     }
+    let Some(host) = order_host(&state, input.host_id.as_deref()).await? else {
+        return Ok(host_unavailable());
+    };
     let mut app_domain = None;
     if let Some(raw) = &input.app_domain {
         if input.app.is_none() {
             return Ok(error(400, "Choose an app before entering its domain"));
         }
-        let Some(public_ipv4) = default_host_public_ipv4(&state).await.ok().flatten() else {
+        let Some(public_ipv4) = host_public_ipv4(&state, &host.id).await.ok().flatten() else {
             return Ok(error(503, "The platform public IPv4 is unavailable"));
         };
         match prepare_own_app_domain(&state, raw, &public_ipv4, None).await {
@@ -197,21 +224,22 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     }
     let client = state.db.connect_client().await?;
     client.begin().await?;
-    match place_order(&state, &client, &user.id, &user.email, &input, app_domain.as_deref()).await {
+    match place_order(&state, &client, &user.id, &user.email, &input, app_domain.as_deref(), &host.id).await {
         Ok(order_id) => {
             client.commit().await?;
-            Ok(respond(202, json!({ "orderId": order_id, "status": "paid", "redirectUrl": "/dashboard/instances" })))
+            Ok(respond(202, json!({ "orderId": order_id, "status": "paid", "redirectUrl": "/dashboard/instances", "hostId": host.id })))
         }
         Err(e) => {
             client.rollback().await;
-            Ok(order_error(&e, free_vps))
+            Ok(order_error(&e, free_vps, &host.id))
         }
     }
 }
 
-fn order_error(e: &Error, free_vps: bool) -> axum::response::Response {
+pub fn order_error(e: &Error, free_vps: bool, host_id: &str) -> axum::response::Response {
     if e.is("CapacityError") {
-        return respond(409, json!({ "error": e.message, "code": e.code() }));
+        // Full on the chosen host only: the order is never moved to another host.
+        return respond(409, json!({ "error": e.message, "code": "host_full", "reason": e.code(), "hostId": host_id }));
     }
     match e.message.as_str() {
         "INSUFFICIENT_CREDIT" => return respond(402, json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true })),
@@ -239,7 +267,16 @@ fn order_error(e: &Error, free_vps: bool) -> axum::response::Response {
     error(500, "Unable to create order")
 }
 
-async fn place_order(state: &AppState, client: &Db, user_id: &str, email: &str, input: &OrderInput, app_domain: Option<&str>) -> Result<String> {
+/// Places an order on `host_id` (also used by the Free VPS approval worker for plan "free").
+pub async fn place_order(
+    state: &AppState,
+    client: &Db,
+    user_id: &str,
+    email: &str,
+    input: &OrderInput,
+    app_domain: Option<&str>,
+    host_id: &str,
+) -> Result<String> {
     let free_vps = input.plan == "free";
     let custom = is_custom_plan(Some(&input.plan));
     let mut billing_months = input.billing_months;
@@ -350,7 +387,7 @@ async fn place_order(state: &AppState, client: &Db, user_id: &str, email: &str, 
                 &input.idempotency_key,
                 "credit",
                 P::json(&snapshot),
-                DEFAULT_HOST_ID,
+                host_id,
                 billing_months,
                 input.managed,
                 input.free_grant,
@@ -386,7 +423,7 @@ async fn place_order(state: &AppState, client: &Db, user_id: &str, email: &str, 
     if let Some(billing) = &input.billing {
         save_billing_profile(client, user_id, billing, "checkout").await?;
     }
-    reserve_allocation(client, &order_id, plan_code).await?;
+    reserve_allocation(client, &order_id, plan_code, host_id).await?;
     let managed_label = if input.managed { "Managed LXC " } else { "" };
     let code_text = applied_code.as_deref().unwrap_or("");
     // Central billing refuses a 0 amount: a free grant has nothing to charge.
@@ -477,6 +514,39 @@ mod tests {
         b["app"] = json!(" none ");
         assert_eq!(parse_order(&b).unwrap().app, None);
         assert_eq!(parse_order(&Value::Null).unwrap_err(), "Invalid input: expected object, received null");
+    }
+
+    #[test]
+    fn host_choice_is_optional_and_bounded() {
+        assert_eq!(parse_order(&base()).unwrap().host_id, None);
+        let mut b = base();
+        b["hostId"] = json!(" host77 ");
+        assert_eq!(parse_order(&b).unwrap().host_id.as_deref(), Some("host77"));
+        b["hostId"] = json!("");
+        assert_eq!(parse_order(&b).unwrap().host_id, None);
+        b["hostId"] = json!("x".repeat(65));
+        assert!(parse_order(&b).is_err());
+        b["hostId"] = json!(5);
+        assert!(parse_order(&b).is_err());
+    }
+
+    #[tokio::test]
+    async fn a_full_host_is_reported_for_that_host_only() {
+        let e = crate::capacity::capacity_error("The selected host does not currently have enough capacity for this plan", "HOST_FULL");
+        let response = order_error(&e, false, "host77");
+        assert_eq!(response.status().as_u16(), 409);
+        let body = crate::http::read_json(response).await.1;
+        assert_eq!(body["code"], "host_full");
+        assert_eq!(body["hostId"], "host77");
+        assert_eq!(body["reason"], "HOST_FULL");
+    }
+
+    #[test]
+    fn free_vps_orders_go_through_requests_only() {
+        // The order route refuses plan "free"; place_order still knows it for the approval worker.
+        let src = include_str!("orders.rs");
+        assert!(src.contains(r#""code": "free_vps_requires_request""#));
+        assert!(src.contains("pub async fn place_order("));
     }
 
     #[test]
