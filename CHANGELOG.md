@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.83.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.82.0...v1.83.0) (2026-12-18)
+
+
+### Features
+
+* OS codenames and heavy OS warning ([#29](https://github.com/KmerHosting/lxc-hosting-rust/issues/29)) ([8d316c7](https://github.com/KmerHosting/lxc-hosting-rust/commit/8d316c78f82c49a19686d85b01b154d64a1f8916)), closes [#28](https://github.com/KmerHosting/lxc-hosting-rust/issues/28)
+
 ## [1.82.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.81.0...v1.82.0) (2026-12-18)
 
 
