@@ -432,26 +432,19 @@ pub async fn cancel_request(state: &AppState, user_id: &str, id: &str) -> Result
     if !crate::zod::is_uuid(id) {
         return Ok(false);
     }
+    // The screenshots stay: the administrator deletes them by hand from the admin console.
     let updated = state
         .db
         .query(
             "update public.lxc_free_vps_requests set status='cancelled',updated_at=now()
               where id=$1 and user_id=$2 and status='pending'
-          returning screenshot_path,screenshot_path_2,screenshot_path_3",
+          returning id",
             params![id, user_id],
         )
         .await?;
-    let Some(row) = updated.first() else { return Ok(false) };
-    // The screenshots only served the review: delete them now, then forget their paths.
-    for key in ["screenshot_path", "screenshot_path_2", "screenshot_path_3"] {
-        if let Some(path) = row.get(key).and_then(|v| v.as_str()).filter(|p| !p.is_empty()) {
-            delete_screenshot(state, path).await;
-        }
+    if updated.is_empty() {
+        return Ok(false);
     }
-    state
-        .db
-        .query("update public.lxc_free_vps_requests set screenshot_path=null,screenshot_path_2=null,screenshot_path_3=null where id=$1", params![id])
-        .await?;
     Ok(true)
 }
 
