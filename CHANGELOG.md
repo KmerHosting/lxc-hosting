@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.86.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.85.0...v1.86.0) (2026-12-18)
+
+
+### Features
+
+* **free-vps:** three shares, required country, proofs deleted after review ([#50](https://github.com/KmerHosting/lxc-hosting-rust/issues/50)) ([1b7facc](https://github.com/KmerHosting/lxc-hosting-rust/commit/1b7faccaeb55074fd8bf6ef485e8c5e2594f09dc))
+
 ## [1.85.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.84.1...v1.85.0) (2026-12-18)
 
 
