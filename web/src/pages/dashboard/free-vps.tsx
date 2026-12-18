@@ -5,7 +5,8 @@ import { PageHeader, Panel } from "@/components/dashboard/ui";
 import { distributions, FREE_VPS } from "@/data/plans";
 import { ServerLocation } from "@/components/ServerLocation";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
-import { currentHostsCopy } from "@/lxc-hosts-i18n";
+import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
+import { currentMiscCopy } from "@/lxc-misc-i18n";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import Copy16 from "@carbon/icons/es/copy/16";
@@ -38,6 +39,7 @@ function shortName() {
 export default function FreeVps() {
   const navigate = useNavigate();
   const copy = () => currentHostsCopy();
+  const misc = () => currentMiscCopy();
   const { request, loaded, reload } = useFreeVpsRequest();
   const [distro, setDistro] = createSignal(distributions.find((item) => item.name === "Ubuntu 24.04 LTS")?.name || distributions[0]?.name || "");
   const [hostname, setHostname] = createSignal(shortName());
@@ -161,7 +163,7 @@ export default function FreeVps() {
     <>
       <PageHeader
         title="Free VPS"
-        lead="A small Linux server to learn, test and run small projects. Free while you use it: renew it for free once a month from this dashboard."
+        lead={misc().freeVpsLead}
       />
       <div class="kd-split kd-free-vps">
         <div class="kd-stack">
@@ -171,8 +173,8 @@ export default function FreeVps() {
                 kind="info"
                 lowContrast
                 hideCloseButton
-                title="You already have a Free VPS"
-                subtitle={`${current().hostname} is your free server. One Free VPS per account at a time.`}
+                title={misc().freeVpsAlready}
+                subtitle={fillHosts(misc().freeVpsAlreadyText, { hostname: current().hostname })}
               />
             )}
           </Show>
@@ -193,8 +195,8 @@ export default function FreeVps() {
               kind="warning"
               lowContrast
               hideCloseButton
-              title="Out of stock"
-              subtitle="All Free VPS places are taken right now. Check back later, or pick a paid plan from $1/month."
+              title={misc().freeVpsOutOfStock}
+              subtitle={copy().errClosed}
             />
           </Show>
           <Show
@@ -207,30 +209,30 @@ export default function FreeVps() {
                     <div class="kd-stack">
                       <Select
                         id="free-distro"
-                        label="Operating system"
+                        label={misc().freeVpsOs}
                         value={distro()}
                         onChange={setDistro}
                         options={distributions.map((item) => ({ value: item.name, text: item.name }))}
                       />
                       <TextInput
                         id="free-hostname"
-                        label="Server name"
+                        label={misc().freeVpsServerName}
                         value={hostname()}
                         onValue={(value) => setHostname(value.toLowerCase())}
                         invalid={!hostnameValid()}
-                        invalidText="Lowercase letters, digits and hyphens, 2 to 48 characters."
+                        invalidText={misc().freeVpsServerNameInvalid}
                       />
                       <TextArea
                         id="free-ssh"
-                        label="SSH public key (optional)"
-                        helper="Without a key, a root password is shown on the server page once it is ready."
+                        label={misc().freeVpsSshKey}
+                        helper={misc().freeVpsSshKeyHelp}
                         rows={3}
                         value={sshKey()}
                         onValue={setSshKey}
                       />
                       <Checkbox
                         id="free-rules"
-                        label="I will not use this server for mining, spam, attacks, phishing or anything illegal. Abuse ends the server without notice."
+                        label={misc().freeVpsRules}
                         checked={accepted()}
                         onChange={setAccepted}
                       />
@@ -326,7 +328,7 @@ export default function FreeVps() {
                           {copy().back}
                         </Button>
                         <Button icon={Gift16} disabled={outOfStock() || submitting() || !file() || !confirmed() || !hostnameValid()} onClick={() => void submit()}>
-                          {outOfStock() ? "Out of stock" : submitting() ? copy().sendingRequest : copy().sendRequest}
+                          {outOfStock() ? misc().freeVpsOutOfStock : submitting() ? copy().sendingRequest : copy().sendRequest}
                         </Button>
                       </div>
                     </div>
@@ -353,19 +355,19 @@ export default function FreeVps() {
           </Show>
         </div>
         <aside class="kd-stack">
-          <Panel title="What you get">
+          <Panel title={misc().freeVpsWhatYouGet}>
             <ul class="kd-free-vps__list">
-              <For each={[FREE_VPS.vcpu, FREE_VPS.ram, FREE_VPS.ssd, FREE_VPS.traffic, FREE_VPS.port, "LXC virtualization, root access", FREE_VPS.snapshots]}>
+              <For each={[FREE_VPS.vcpu, FREE_VPS.ram, misc().freeVpsDisk, misc().freeVpsTraffic, misc().freeVpsPort, misc().freeVpsVirt, misc().freeVpsNoSnapshots]}>
                 {(line) => <li>{line}</li>}
               </For>
             </ul>
           </Panel>
-          <Panel title="How it stays free">
+          <Panel title={misc().freeVpsHowFree}>
             <ul class="kd-free-vps__list">
-              <li>$0, no credit or card needed.</li>
-              <li>In the last {FREE_VPS.renewWindowDays} days of each month, click "Renew for free" on the server page. We send a reminder 3 days before.</li>
-              <li>Not renewed: the server stops, and is deleted with its data {FREE_VPS.keepStoppedDays} days later unless you renew it.</li>
-              <li>One Free VPS per account. Need more? Any paid plan starts at $1/month.</li>
+              <li>{misc().freeVpsRule1}</li>
+              <li>{fillHosts(misc().freeVpsRule2, { days: FREE_VPS.renewWindowDays })}</li>
+              <li>{fillHosts(misc().freeVpsRule3, { days: FREE_VPS.keepStoppedDays })}</li>
+              <li>{misc().freeVpsRule4}</li>
             </ul>
           </Panel>
         </aside>

@@ -4,6 +4,7 @@ import { normalizeLocale } from "@kmerhosting/i18n";
 const labels: Record<string, (count: number) => string> = {
   en: (count) => `${count} extra ports (TCP/UDP)`,
   fr: (count) => `${count} ports supplémentaires (TCP/UDP)`,
+  "zh-Hans": (count) => `${count} 个额外端口（TCP/UDP）`,
 };
 
 /** "20 extra ports (TCP/UDP)" in the page language, English when there is no translation. */

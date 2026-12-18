@@ -2177,6 +2177,7 @@ export default function InstanceDetails() {
 function FreeVpsRenewal(props: { id: string; renewsAt: string; billingStatus: string; deleteAt: string | null; onDone: () => void | Promise<void> }) {
   const [busy, setBusy] = createSignal(false);
   const [note, setNote] = createSignal<{ kind: "success" | "error"; text: string } | null>(null);
+  const misc = () => currentMiscCopy();
   const stopped = () => props.billingStatus === "suspended";
   const daysLeft = () => Math.ceil((new Date(props.renewsAt).getTime() - Date.now()) / 86400_000);
   const canRenew = () => stopped() || daysLeft() <= FREE_VPS.renewWindowDays;
@@ -2190,50 +2191,50 @@ function FreeVpsRenewal(props: { id: string; renewsAt: string; billingStatus: st
     }).catch(() => null);
     const result = response ? await response.json().catch(() => ({})) : {};
     if (response?.ok) {
-      setNote({ kind: "success", text: `Renewed for free until ${new Date(result.renewsAt).toLocaleDateString()}.` });
+      setNote({ kind: "success", text: interpolateInstance(misc().freeVpsRenewed, { date: new Date(result.renewsAt).toLocaleDateString() }) });
       await props.onDone();
     } else {
-      setNote({ kind: "error", text: result.error || "Unable to renew the Free VPS" });
+      setNote({ kind: "error", text: result.error || misc().freeVpsRenewFailed });
     }
     setBusy(false);
   }
   return (
     <Panel
       title="Free VPS"
-      description="Free while you use it. No credit is charged."
-      aside={<StatusTag status={stopped() ? "stopped" : "running"} label={stopped() ? "stopped" : "active"} />}
+      description={misc().freeVpsPanelHelp}
+      aside={<StatusTag status={stopped() ? "stopped" : "running"} label={stopped() ? misc().freeVpsStopped : misc().freeVpsActive} />}
     >
       <dl class="kd-dl">
         <div>
-          <dt>Price</dt>
+          <dt>{misc().freeVpsPrice}</dt>
           <dd>$0.00</dd>
         </div>
         <div>
-          <dt>{stopped() ? "Stopped since" : "Free until"}</dt>
+          <dt>{stopped() ? misc().freeVpsStoppedSince : misc().freeVpsFreeUntil}</dt>
           <dd>{new Date(props.renewsAt).toLocaleString()}</dd>
         </div>
         <Show when={stopped() && props.deleteAt}>
           <div>
-            <dt>Deleted on</dt>
+            <dt>{misc().freeVpsDeletedOn}</dt>
             <dd>{new Date(props.deleteAt!).toLocaleString()}</dd>
           </div>
         </Show>
       </dl>
       <div class="kd-action-row">
         <div>
-          <h3>Renew for free</h3>
+          <h3>{misc().freeVpsRenew}</h3>
           <p>
             {stopped()
-              ? "This server stopped because it was not renewed. Renew it to restart it and keep your data."
+              ? misc().freeVpsStoppedHelp
               : canRenew()
-                ? "Renew now to keep your server for one more month."
-                : `Renewal opens ${FREE_VPS.renewWindowDays} days before the end of the month (${new Date(new Date(props.renewsAt).getTime() - FREE_VPS.renewWindowDays * 86400_000).toLocaleDateString()}). We send a reminder 3 days before.`}
+                ? misc().freeVpsRenewNow
+                : interpolateInstance(misc().freeVpsRenewOpens, { days: FREE_VPS.renewWindowDays, date: new Date(new Date(props.renewsAt).getTime() - FREE_VPS.renewWindowDays * 86400_000).toLocaleDateString() })}
           </p>
           <Show when={note()}>{(current) => <InlineNotification kind={current().kind} lowContrast hideCloseButton title={current().text} />}</Show>
         </div>
         <div class="kd-action-row__controls">
           <Button icon={Renew16} disabled={busy() || !canRenew()} onClick={() => void renew()}>
-            {busy() ? "Renewing..." : "Renew for free"}
+            {busy() ? misc().freeVpsRenewing : misc().freeVpsRenew}
           </Button>
         </div>
       </div>
