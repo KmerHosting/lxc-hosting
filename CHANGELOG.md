@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.78.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.77.2...v1.78.0) (2026-12-18)
+
+
+### Features
+
+* multi-host provisioning and Free VPS requests (backend) ([#8](https://github.com/KmerHosting/lxc-hosting-rust/issues/8)) ([76975c1](https://github.com/KmerHosting/lxc-hosting-rust/commit/76975c1acba7e0b6f9dd7ec1beca2cea2ed1c7af))
+
 ## [1.77.2](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.77.1...v1.77.2) (2026-12-18)
 
 
