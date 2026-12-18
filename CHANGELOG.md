@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.82.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.81.0...v1.82.0) (2026-12-18)
+
+
+### Features
+
+* Free VPS needs two different shares; share networks by country ([#22](https://github.com/KmerHosting/lxc-hosting-rust/issues/22)) ([fef3dad](https://github.com/KmerHosting/lxc-hosting-rust/commit/fef3dad6423fbce7aa353be1f5ff94f740f7e00f)), closes [#21](https://github.com/KmerHosting/lxc-hosting-rust/issues/21)
+
+
+### Bug Fixes
+
+* remove the not-renewed note from the Free VPS card ([#27](https://github.com/KmerHosting/lxc-hosting-rust/issues/27)) ([f8f7aea](https://github.com/KmerHosting/lxc-hosting-rust/commit/f8f7aeace8598c7fab433cb226eb8ecb9c9495c6)), closes [#26](https://github.com/KmerHosting/lxc-hosting-rust/issues/26)
+* server location picker without white frame ([#25](https://github.com/KmerHosting/lxc-hosting-rust/issues/25)) ([0100e86](https://github.com/KmerHosting/lxc-hosting-rust/commit/0100e8638c985341bd604ede7d5cd64a135d790f)), closes [#24](https://github.com/KmerHosting/lxc-hosting-rust/issues/24)
+
 ## [1.81.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.80.2...v1.81.0) (2026-12-18)
 
 
