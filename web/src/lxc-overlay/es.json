@@ -424,7 +424,7 @@
 "hosts": {
 "serverLocation": "Ubicación del servidor",
 "serverLocationHelp": "Elige el servidor que alojará tu VPS. Se queda en ese servidor.",
-"badgeRecommended": "Recomendado · servidor nuevo",
+"badgeRecommended": "Recomendado",
 "badgeHighDemand": "Alta demanda · puede ser más lento en horas punta",
 "badgeMaintenance": "En mantenimiento",
 "fullForPlan": "Completo para este plan",
@@ -480,6 +480,7 @@
 "newRequest": "Enviar una nueva solicitud",
 "errScreenshotsIdentical": "Las dos capturas deben mostrar dos publicaciones distintas.",
 "heavyOsTitle": "Este sistema puede ir lento con este plan",
-"heavyOsText": "{{os}} funciona mejor con al menos {{need}} de RAM y este plan tiene {{have}}. Puede continuar de todos modos, o elegir un sistema más ligero o un plan mayor."
+"heavyOsText": "{{os}} funciona mejor con al menos {{need}} de RAM y este plan tiene {{have}}. Puede continuar de todos modos, o elegir un sistema más ligero o un plan mayor.",
+"continentEurope": "Europa"
 }
 }

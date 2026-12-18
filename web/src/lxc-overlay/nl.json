@@ -413,7 +413,7 @@
 "hosts": {
 "serverLocation": "Serverlocatie",
 "serverLocationHelp": "Kies de server waarop uw VPS draait. Hij blijft op deze server.",
-"badgeRecommended": "Aanbevolen · nieuwe server",
+"badgeRecommended": "Aanbevolen",
 "badgeHighDemand": "Hoge vraag · kan trager zijn op drukke momenten",
 "badgeMaintenance": "In onderhoud",
 "fullForPlan": "Vol voor dit abonnement",
@@ -469,6 +469,7 @@
 "newRequest": "Een nieuwe aanvraag versturen",
 "errScreenshotsIdentical": "De twee screenshots moeten twee verschillende delingen tonen.",
 "heavyOsTitle": "Dit systeem kan traag draaien op dit abonnement",
-"heavyOsText": "{{os}} werkt het best met minstens {{need}} RAM en dit abonnement heeft {{have}}. U kunt toch doorgaan, of een lichter systeem of een groter abonnement kiezen."
+"heavyOsText": "{{os}} werkt het best met minstens {{need}} RAM en dit abonnement heeft {{have}}. U kunt toch doorgaan, of een lichter systeem of een groter abonnement kiezen.",
+"continentEurope": "Europa"
 }
 }

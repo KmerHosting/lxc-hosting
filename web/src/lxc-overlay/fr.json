@@ -324,7 +324,7 @@
 "hosts": {
 "serverLocation": "Emplacement du serveur",
 "serverLocationHelp": "Choisissez le serveur qui hébergera votre VPS. Il reste sur ce serveur.",
-"badgeRecommended": "Recommandé · nouveau serveur",
+"badgeRecommended": "Recommandé",
 "badgeHighDemand": "Forte demande · peut être plus lent aux heures de pointe",
 "badgeMaintenance": "En maintenance",
 "fullForPlan": "Complet pour cette offre",
@@ -380,6 +380,7 @@
 "newRequest": "Envoyer une nouvelle demande",
 "errScreenshotsIdentical": "Les deux captures doivent montrer deux partages différents.",
 "heavyOsTitle": "Ce système peut être lent avec cette offre",
-"heavyOsText": "{{os}} fonctionne mieux avec au moins {{need}} de RAM et cette offre en a {{have}}. Vous pouvez continuer quand même, ou choisir un système plus léger ou une offre plus grande."
+"heavyOsText": "{{os}} fonctionne mieux avec au moins {{need}} de RAM et cette offre en a {{have}}. Vous pouvez continuer quand même, ou choisir un système plus léger ou une offre plus grande.",
+"continentEurope": "Europe"
 }
 }

@@ -528,7 +528,9 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 // Server location cards: same grid as plan tiles; hover tint comes from the selectable tile rule.
 .kd-host-grid > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.75rem; }
 .kd-host-tile.cds--tile { min-block-size: 0; margin: 0; border-radius: var(--kh-field-radius); }
-.kd-host-tile .cds--tile-content { display: grid; gap: 0.375rem; }
+.kd-host-tile .cds--tile-content { display: grid; gap: 0.375rem; min-inline-size: 0; }
+.kd-host-tile .kd-status, .kd-host-tile .kd-status__label { white-space: normal; overflow-wrap: anywhere; min-inline-size: 0; }
+.kd-host-tile.cds--tile { block-size: auto; inline-size: 100%; }
 .kd-host-tile.cds--tile--disabled { opacity: 0.55; }
 
 // Free VPS request timeline.

@@ -421,7 +421,7 @@
 "hosts": {
 "serverLocation": "Lokasi server",
 "serverLocationHelp": "Pilih server yang akan menghosting VPS Anda. VPS tetap berada di server ini.",
-"badgeRecommended": "Disarankan · server baru",
+"badgeRecommended": "Disarankan",
 "badgeHighDemand": "Permintaan tinggi · bisa lebih lambat di jam sibuk",
 "badgeMaintenance": "Dalam pemeliharaan",
 "fullForPlan": "Penuh untuk paket ini",
@@ -477,6 +477,7 @@
 "newRequest": "Kirim permintaan baru",
 "errScreenshotsIdentical": "Kedua tangkapan layar harus menunjukkan dua bagikan yang berbeda.",
 "heavyOsTitle": "Sistem ini mungkin berjalan lambat pada paket ini",
-"heavyOsText": "{{os}} berjalan terbaik dengan RAM minimal {{need}}, sedangkan paket ini memiliki {{have}}. Anda tetap dapat melanjutkan, atau memilih sistem yang lebih ringan atau paket yang lebih besar."
+"heavyOsText": "{{os}} berjalan terbaik dengan RAM minimal {{need}}, sedangkan paket ini memiliki {{have}}. Anda tetap dapat melanjutkan, atau memilih sistem yang lebih ringan atau paket yang lebih besar.",
+"continentEurope": "Eropa"
 }
 }

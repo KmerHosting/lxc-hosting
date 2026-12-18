@@ -426,7 +426,7 @@
 "hosts": {
 "serverLocation": "サーバーの場所",
 "serverLocationHelp": "VPS をホストするサーバーを選んでください。VPS はこのサーバー上に置かれます。",
-"badgeRecommended": "おすすめ · 新しいサーバー",
+"badgeRecommended": "おすすめ",
 "badgeHighDemand": "高需要 · ピーク時は遅くなる場合があります",
 "badgeMaintenance": "メンテナンス中",
 "fullForPlan": "このプランは満員です",
@@ -482,6 +482,7 @@
 "newRequest": "新しいリクエストを送信",
 "errScreenshotsIdentical": "2枚のスクリーンショットには異なる2つの共有が写っている必要があります。",
 "heavyOsTitle": "このプランではシステムの動作が遅くなる可能性があります",
-"heavyOsText": "{{os}} は {{need}} 以上の RAM で最適に動作しますが、このプランは {{have}} です。このまま続行することも、より軽いシステムや大きいプランを選ぶこともできます。"
+"heavyOsText": "{{os}} は {{need}} 以上の RAM で最適に動作しますが、このプランは {{have}} です。このまま続行することも、より軽いシステムや大きいプランを選ぶこともできます。",
+"continentEurope": "ヨーロッパ"
 }
 }
