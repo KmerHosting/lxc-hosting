@@ -467,6 +467,8 @@
 "cancelling": "Annuleren…",
 "cancelFailed": "De aanvraag kon niet worden geannuleerd. Probeer het zo meteen opnieuw.",
 "newRequest": "Een nieuwe aanvraag versturen",
-"errScreenshotsIdentical": "De twee screenshots moeten twee verschillende delingen tonen."
+"errScreenshotsIdentical": "De twee screenshots moeten twee verschillende delingen tonen.",
+"heavyOsTitle": "Dit systeem kan traag draaien op dit abonnement",
+"heavyOsText": "{{os}} werkt het best met minstens {{need}} RAM en dit abonnement heeft {{have}}. U kunt toch doorgaan, of een lichter systeem of een groter abonnement kiezen."
 }
 }

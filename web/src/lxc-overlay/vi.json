@@ -478,6 +478,8 @@
 "cancelling": "Đang hủy…",
 "cancelFailed": "Không thể hủy yêu cầu. Hãy thử lại sau ít phút.",
 "newRequest": "Gửi yêu cầu mới",
-"errScreenshotsIdentical": "Hai ảnh chụp phải cho thấy hai lần chia sẻ khác nhau."
+"errScreenshotsIdentical": "Hai ảnh chụp phải cho thấy hai lần chia sẻ khác nhau.",
+"heavyOsTitle": "Hệ thống này có thể chạy chậm trên gói này",
+"heavyOsText": "{{os}} chạy tốt nhất với RAM tối thiểu {{need}}, còn gói này có {{have}}. Bạn vẫn có thể tiếp tục, hoặc chọn hệ thống nhẹ hơn hay gói lớn hơn."
 }
 }

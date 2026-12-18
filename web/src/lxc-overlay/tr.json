@@ -479,6 +479,8 @@
 "cancelling": "İptal ediliyor…",
 "cancelFailed": "Talep iptal edilemedi. Birazdan tekrar deneyin.",
 "newRequest": "Yeni talep gönder",
-"errScreenshotsIdentical": "İki ekran görüntüsü iki farklı paylaşımı göstermelidir."
+"errScreenshotsIdentical": "İki ekran görüntüsü iki farklı paylaşımı göstermelidir.",
+"heavyOsTitle": "Bu sistem bu planda yavaş çalışabilir",
+"heavyOsText": "{{os}} en az {{need}} RAM ile en iyi çalışır, bu planda {{have}} var. Yine de devam edebilir veya daha hafif bir sistem ya da daha büyük bir plan seçebilirsiniz."
 }
 }

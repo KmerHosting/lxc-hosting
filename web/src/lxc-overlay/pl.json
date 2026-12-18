@@ -476,6 +476,8 @@
 "cancelling": "Anulowanie…",
 "cancelFailed": "Nie udało się anulować zgłoszenia. Spróbuj ponownie za chwilę.",
 "newRequest": "Wyślij nowe zgłoszenie",
-"errScreenshotsIdentical": "Oba zrzuty ekranu muszą pokazywać dwa różne udostępnienia."
+"errScreenshotsIdentical": "Oba zrzuty ekranu muszą pokazywać dwa różne udostępnienia.",
+"heavyOsTitle": "Ten system może działać wolno w tym planie",
+"heavyOsText": "{{os}} działa najlepiej z co najmniej {{need}} RAM, a ten plan ma {{have}}. Możesz mimo to kontynuować albo wybrać lżejszy system lub większy plan."
 }
 }

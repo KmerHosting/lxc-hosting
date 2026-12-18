@@ -471,6 +471,8 @@
 "cancelling": "Annullamento…",
 "cancelFailed": "Impossibile annullare la richiesta. Riprova tra un momento.",
 "newRequest": "Invia una nuova richiesta",
-"errScreenshotsIdentical": "I due screenshot devono mostrare due condivisioni diverse."
+"errScreenshotsIdentical": "I due screenshot devono mostrare due condivisioni diverse.",
+"heavyOsTitle": "Questo sistema potrebbe essere lento con questo piano",
+"heavyOsText": "{{os}} funziona meglio con almeno {{need}} di RAM e questo piano ne ha {{have}}. Puoi continuare comunque, oppure scegliere un sistema più leggero o un piano più grande."
 }
 }

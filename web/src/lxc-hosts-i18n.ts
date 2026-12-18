@@ -61,6 +61,8 @@ export const HOSTS_EN = {
   cancelling: "Cancelling…",
   cancelFailed: "The request could not be cancelled. Try again in a moment.",
   newRequest: "Send a new request",
+  heavyOsTitle: "This system may run slowly on this plan",
+  heavyOsText: "{{os}} works best with at least {{need}} of RAM and this plan has {{have}}. You can still continue, or pick a lighter system or a bigger plan.",
 };
 
 export type HostsCopy = typeof HOSTS_EN;
