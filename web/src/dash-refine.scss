@@ -572,3 +572,57 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 .kd-access-block .kd-snippet, .kd-access-block .cds--snippet { inline-size: 100%; max-inline-size: none; }
 .kd-access-block--split { padding-block-start: 1rem; border-block-start: 1px solid var(--cds-border-subtle); }
 .kd-access-block__title { font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--cds-text-primary); }
+
+// Free VPS: one drop zone for the three screenshots.
+.kd-free-vps__lang {
+  max-width: 16rem;
+}
+.kd-free-vps__drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 7rem;
+  padding: 1rem;
+  border: 2px dashed var(--cds-border-strong-01, #8d8d8d);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  &.is-over,
+  &:hover {
+    background: var(--cds-layer-hover-01, rgba(15, 98, 254, 0.06));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--cds-focus, #0f62fe);
+  }
+}
+.kd-free-vps__thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+.kd-free-vps__thumb {
+  position: relative;
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 0 8px 0 8px;
+    background: rgba(22, 22, 22, 0.72);
+    color: #fff;
+    cursor: pointer;
+  }
+}

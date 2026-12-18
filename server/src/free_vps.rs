@@ -131,7 +131,7 @@ pub fn image_kind(data: &[u8]) -> Option<(&'static str, &'static str)> {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct RequestInput {
-    pub host_id: String,
+    pub host_id: Option<String>,
     pub distribution: String,
     pub hostname: String,
     pub ssh_public_key: Option<String>,
@@ -141,7 +141,7 @@ pub struct RequestInput {
     /// The three share screenshots, in order.
     pub screenshots: Vec<Proof>,
     /// ISO 3166 alpha-2 code of the customer's country.
-    pub country: String,
+    pub country: Option<String>,
     /// The share link shown to the customer (English or a localized version of it).
     pub share_url: String,
 }
@@ -176,10 +176,8 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
         parts.iter().find(|p| p.name == name && p.filename.is_none()).and_then(|p| String::from_utf8(p.data.clone()).ok()).map(|s| s.trim().to_string())
     };
     let invalid = |message: &str| refuse(400, "invalid_request", message);
-    if text("confirm").as_deref() != Some("true") {
-        return Err(invalid("Confirm that you shared the link and that the screenshot is genuine."));
-    }
-    let host_id = text("hostId").filter(|h| !h.is_empty() && h.len() <= 64).ok_or_else(|| refuse(400, "host_unavailable", "Choose a server location."))?;
+    // The customer does not choose the host: an empty or missing hostId means the default host.
+    let host_id = text("hostId").filter(|h| !h.is_empty() && h.len() <= 64);
     let distribution = text("distribution").unwrap_or_default();
     if !crate::catalog::is_supported_distribution(&distribution) {
         return Err(invalid("Unsupported Linux distribution"));
@@ -215,11 +213,9 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
     if screenshots_identical(&screenshots) {
         return Err(refuse(400, "screenshots_identical", "The three screenshots must show three different shares."));
     }
-    let country = text("country").unwrap_or_default().to_ascii_uppercase();
-    if country.is_empty() {
-        return Err(refuse(400, "country_required", "Choose your country."));
-    }
-    if !is_country_code(&country) {
+    // Optional: the form no longer asks for it, but a sent value must be a country code.
+    let country = text("country").map(|c| c.to_ascii_uppercase()).filter(|c| !c.is_empty());
+    if country.as_deref().is_some_and(|c| !is_country_code(c)) {
         return Err(refuse(400, "country_invalid", "Choose your country from the list."));
     }
     let share_url = text("shareUrl").filter(|u| crate::share_locale::is_share_url(u)).unwrap_or_else(|| SHARE_URL.to_string());
@@ -332,7 +328,12 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
     if IP_LIMITER.limited(who.ip.unwrap_or("unknown")) {
         return Ok(Err(refuse(429, "free_vps_rate_limited", "Too many Free VPS requests from this network. Try again later.")));
     }
-    if crate::hosts::orderable(&state.db, &input.host_id).await?.is_none() {
+    let mut input = input;
+    if input.host_id.is_none() {
+        input.host_id = Some(crate::hosts::default_host(&state.db).await?.id.clone());
+    }
+    let host_id = input.host_id.clone().unwrap_or_default();
+    if crate::hosts::orderable(&state.db, &host_id).await?.is_none() {
         return Ok(Err(refuse(400, "host_unavailable", "This server location is not available. Choose another one.")));
     }
     let client = state.db.connect_client().await?;
@@ -385,7 +386,7 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
                 params![
                     &id,
                     who.user_id,
-                    &input.host_id,
+                    &host_id,
                     &input.distribution,
                     &input.hostname,
                     input.ssh_public_key.clone(),
@@ -394,7 +395,7 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
                     &paths[0],
                     &paths[1],
                     &paths[2],
-                    &input.country,
+                    input.country.clone(),
                     who.ip,
                     who.country,
                     input.heard_from.clone()
@@ -694,11 +695,11 @@ mod tests {
         assert_eq!(parts[6].filename.as_deref(), Some("shot.png"));
         assert_eq!(parts[6].data, PNG);
         let input = parse_request(&parts).unwrap();
-        assert_eq!(input.host_id, "host77");
+        assert_eq!(input.host_id.as_deref(), Some("host77"));
         assert_eq!(input.screenshots.iter().map(|p| (p.extension, p.mime)).collect::<Vec<_>>(), vec![("png", "image/png"); 3]);
         assert_eq!(input.screenshots[1].data, PNG2);
         assert_eq!(input.screenshots[2].data, PNG3);
-        assert_eq!(input.country, "CM");
+        assert_eq!(input.country.as_deref(), Some("CM"));
         assert_eq!(input.share_note.as_deref(), Some("WhatsApp group"));
         assert!(parse_multipart(b"garbage", "----abc").is_none());
         assert!(parse_multipart(&data[..data.len() - 10], "----abc").is_none());
@@ -750,10 +751,10 @@ mod tests {
     }
 
     #[test]
-    fn the_country_is_required_and_checked() {
+    fn the_country_is_optional_but_checked() {
         let without: Vec<_> = fields().into_iter().filter(|(k, _)| *k != "country").collect();
         let data = body("b", &without, Some(("x.png", PNG)));
-        assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "country_required");
+        assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap().country, None);
         for bad in ["C", "CMR", "C1", "é"] {
             let mut f = without.clone();
             f.push(("country", bad));
@@ -770,8 +771,8 @@ mod tests {
             let data = body("b", &f, Some(("x.png", PNG)));
             parse_request(&parse_multipart(&data, "b").unwrap())
         };
-        assert!(with("confirm", "false").is_err());
-        assert_eq!(with("hostId", "").unwrap_err().1, "host_unavailable");
+        assert!(with("confirm", "false").is_ok());
+        assert_eq!(with("hostId", "").unwrap().host_id, None);
         assert!(with("distribution", "Windows").is_err());
         assert!(with("hostname", "Bad Name").is_err());
         assert!(with("hostname", "'; rm -rf /").is_err());
