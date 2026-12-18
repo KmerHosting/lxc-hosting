@@ -23,6 +23,7 @@ import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { plans } from "@/data/plans";
 import { freeGrants } from "@/lib/free-grants";
 import { currentOfferCopy } from "@/lib/offer-copy";
+import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
 import Activity20 from "@carbon/icons/es/activity/20";
 import AddLarge16 from "@carbon/icons/es/add--large/16";
 import Receipt20 from "@carbon/icons/es/receipt/20";
@@ -55,6 +56,16 @@ function FreeOfferBanner() {
       }}
     </Show>
   );
+}
+
+// Shown on the home page while a Free VPS request is open (pending, or approved and not running yet).
+function OpenFreeVpsRequest() {
+  const { request, reload } = useFreeVpsRequest();
+  const open = () => {
+    const current = request();
+    return current && (current.status === "pending" || (current.status === "approved" && current.instanceStatus !== "running")) ? current : null;
+  };
+  return <Show when={open()}>{(current) => <FreeVpsRequestPanel request={current()} onChanged={() => void reload()} compact />}</Show>;
 }
 
 type Billing = { balance: number; ledger: any[]; documents: any[] };
@@ -118,6 +129,7 @@ export default function Overview() {
 
       <FeedbackToasts error={error()} onClearError={() => setError(null)} />
       <FreeOfferBanner />
+      <OpenFreeVpsRequest />
       <Show
         when={!loading()}
         fallback={
