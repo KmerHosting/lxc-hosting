@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.83.2](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.1...v1.83.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* align header search and theme buttons ([#35](https://github.com/KmerHosting/lxc-hosting-rust/issues/35)) ([abe4aff](https://github.com/KmerHosting/lxc-hosting-rust/commit/abe4aff9a461df6dbb3c65a4062b6b1dd1995017)), closes [#34](https://github.com/KmerHosting/lxc-hosting-rust/issues/34)
+
 ## [1.83.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.0...v1.83.1) (2026-12-18)
 
 
