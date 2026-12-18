@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.89.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.88.0...v1.89.0) (2026-12-18)
+
+
+### Features
+
+* **db:** Instant Deploy tables, bucket and instant slugs ([#63](https://github.com/KmerHosting/lxc-hosting-rust/issues/63)) ([c210feb](https://github.com/KmerHosting/lxc-hosting-rust/commit/c210feb2315e9c57ead13d0fe6c2fd9535e67d5c)), closes [#62](https://github.com/KmerHosting/lxc-hosting-rust/issues/62)
+* **instant:** Instant Deploy engine and /api/instant routes ([#64](https://github.com/KmerHosting/lxc-hosting-rust/issues/64)) ([430990d](https://github.com/KmerHosting/lxc-hosting-rust/commit/430990dc6d9b4bdb779723ea26f8d893b84799c5)), closes [#62](https://github.com/KmerHosting/lxc-hosting-rust/issues/62)
+
 ## [1.88.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.87.0...v1.88.0) (2026-12-18)
 
 
