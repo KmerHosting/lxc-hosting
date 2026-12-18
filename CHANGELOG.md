@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.84.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.3...v1.84.0) (2026-12-18)
+
+
+### Features
+
+* **free-vps:** optional "How did you hear about KmerHosting?" field ([df33449](https://github.com/KmerHosting/lxc-hosting-rust/commit/df33449d1573c860701070a9f96c6331cc3df441))
+
 ## [1.83.3](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.2...v1.83.3) (2026-12-18)
 
 
