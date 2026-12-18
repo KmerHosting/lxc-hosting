@@ -202,6 +202,21 @@ fn template_content(template: &str, payload: &Map<String, Value>) -> (&'static s
             format!("The upgrade for {hostname} could not be applied. The prorated charge was returned to your account credit."),
             "#c7162b",
         ),
+        "free-vps-received" => (
+            "Free VPS request received",
+            "We received your Free VPS request and its screenshot. Our team reviews it and activates your server after verification; you get an email either way.".into(),
+            "#1a73e8",
+        ),
+        "free-vps-approved" => (
+            "Your Free VPS is approved",
+            format!("Your request was approved. {hostname} is being created now and appears in your dashboard within a few minutes."),
+            "#0e8420",
+        ),
+        "free-vps-rejected" => (
+            "Free VPS request not approved",
+            "Your Free VPS request was not approved. The reason is below. You can send a new request from your dashboard.".into(),
+            "#c7162b",
+        ),
         _ => ("Email delivery test", "Mailtrap delivery for YourTinyServer lifecycle notifications is configured correctly.".into(), "#0e8420"),
     }
 }
@@ -226,6 +241,7 @@ fn build_details(payload: &Map<String, Value>) -> String {
         ("Deletion date", format_date(payload.get("deleteAt"))),
         ("Previous plan", plain("fromPlan")),
         ("New plan", plain("toPlan")),
+        ("Reason", plain("reason")),
     ];
     rows.into_iter()
         .filter_map(|(label, value)| value.filter(|v| !v.is_empty()).map(|v| (label, v)))
@@ -294,6 +310,18 @@ pub async fn send_lifecycle_email(http: &reqwest::Client, to: &str, subject: &st
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn free_vps_emails_render_with_the_reason() {
+        let payload = json!({ "hostname": "my-free", "reason": "The screenshot does not show <the link>" });
+        let html = render_email("free-vps-rejected", payload.as_object().unwrap());
+        assert!(html.contains("Free VPS request not approved"));
+        assert!(html.contains("Reason"));
+        assert!(html.contains("&lt;the link&gt;"));
+        let approved = render_email("free-vps-approved", payload.as_object().unwrap());
+        assert!(approved.contains("my-free is being created"));
+        assert!(render_email("free-vps-received", &Map::new()).contains("Free VPS request received"));
+    }
 
     #[test]
     fn dates_and_details() {

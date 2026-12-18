@@ -18,6 +18,7 @@ pub mod db;
 pub mod domain_proxy;
 pub mod email_outbox;
 pub mod error;
+pub mod free_vps;
 pub mod guest;
 pub mod hosts;
 pub mod http;

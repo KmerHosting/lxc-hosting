@@ -3,6 +3,8 @@
 pub mod account;
 pub mod auth;
 pub mod databases;
+pub mod free_vps;
+pub mod hosts;
 pub mod instances;
 pub mod internal;
 pub mod manage;
