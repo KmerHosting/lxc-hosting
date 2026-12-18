@@ -558,3 +558,10 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 .kd-root .cds--progress-step--current .cds--progress-label { font-weight: 600; }
 .kd-root .cds--progress-step--incomplete .cds--progress-label { color: var(--cds-text-secondary); }
 .kd-root .cds--progress-line { inset-block-start: 0; min-inline-size: 0; inline-size: 100%; block-size: 3px; border: 0; border-radius: 999px; }
+
+// Header buttons (search, theme) line up with the header links: no default button margin or padding.
+.kd-root .cds--header__global button.cds--header__action {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin: 0; padding: 0; line-height: 1; vertical-align: middle;
+}
+.kd-root .cds--header__global { align-items: center; }
