@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.90.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.89.0...v1.90.0) (2026-12-18)
+
+
+### Features
+
+* **free-vps:** one-page form with a single 3-screenshot field ([f2c6835](https://github.com/KmerHosting/lxc-hosting-rust/commit/f2c6835b450564d34fca2e224401db83ce49e649))
+
 ## [1.89.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.88.0...v1.89.0) (2026-12-18)
 
 
