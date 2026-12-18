@@ -946,7 +946,14 @@ async fn prepare_provisioning(state: &AppState, client: &Db, order_id: &str) -> 
         let id = s(&current, "id");
         let host = hosts::get(&state.db, &s(&order, "host_id")).await?;
         let runtime = get_lxd_instance(&host, &s(&current, "lxdName")).await.ok().flatten();
-        if s(&current, "status") == "running" && runtime.as_ref().map(status_of) == Some("running") {
+        // Running in LXD is not enough: a start that timed out leaves a running container that
+        // never got its SSH port (reconcile then marks it running). Finished means the port is there.
+        let ssh_ready = s(&order, "plan_code").starts_with("db-")
+            || allocation
+                .get("sshPort")
+                .and_then(Value::as_i64)
+                .is_some_and(|port| runtime.as_ref().and_then(|r| r.pointer(&format!("/expanded_devices/ssh{port}"))).is_some());
+        if s(&current, "status") == "running" && runtime.as_ref().map(status_of) == Some("running") && ssh_ready {
             client.commit().await?;
             return Ok(Prepared::AlreadyRunning(id));
         }
