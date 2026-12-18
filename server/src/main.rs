@@ -43,9 +43,12 @@ fn main() -> ExitCode {
     }
     let result = match command {
         "serve" => runtime.block_on(async move { lxc_hosting::app::serve(AppState::new(config)).await }),
+        "instant-worker" => runtime.block_on(async move { lxc_hosting::app::serve_instant_only(AppState::new(config)).await }),
         "terminal-gateway" => runtime.block_on(lxc_hosting::terminal::serve(config)),
         "--help" | "-h" | "help" => {
-            println!("Usage: lxc-hosting [serve [--test-mode] | terminal-gateway | guest-bootstrap ssh|motd|network|cloud-init|nic|password [arg]]");
+            println!(
+                "Usage: lxc-hosting [serve [--test-mode] | instant-worker | terminal-gateway | guest-bootstrap ssh|motd|network|cloud-init|nic|password [arg]]"
+            );
             return ExitCode::SUCCESS;
         }
         other => {

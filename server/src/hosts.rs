@@ -378,7 +378,19 @@ pub async fn all(db: &Database) -> Result<Vec<HostRef>> {
         Err(e) if missing_column(&e) => db.query(LEGACY_HOSTS_SQL, params![]).await?.rows,
         Err(e) => return Err(e.into()),
     };
-    let hosts: Vec<HostRef> = rows.iter().map(|r| Arc::new(Host::from_row(r))).filter(|h| !h.id.is_empty()).collect();
+    // LXC_LOCAL_HOST_ID: the portal runs on that host, so its commands run locally (no SSH).
+    let local_id = crate::config::env("LXC_LOCAL_HOST_ID").filter(|s| !s.is_empty());
+    let hosts: Vec<HostRef> = rows
+        .iter()
+        .map(|r| {
+            let mut h = Host::from_row(r);
+            if local_id.as_deref() == Some(h.id.as_str()) {
+                h.ssh_target = None;
+            }
+            Arc::new(h)
+        })
+        .filter(|h| !h.id.is_empty())
+        .collect();
     *CACHE.lock().unwrap_or_else(|p| p.into_inner()) = Some((hosts.clone(), Instant::now() + CACHE_TTL));
     Ok(hosts)
 }

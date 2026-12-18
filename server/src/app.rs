@@ -81,10 +81,37 @@ pub fn router(state: AppState) -> Router {
         .route("/api/internal", get(internal::pool_only).delete(internal::pool_only).post(internal::post))
         .route("/sitemap.xml", get(account::sitemap))
         .route("/healthz", get(healthz));
+    // Instant Deploy (the dash calls it cross-origin with a Supabase access token).
+    let api = api.merge(instant_router());
     api.fallback(fallback)
         .layer(DefaultBodyLimit::max(BODY_LIMIT))
         .layer(axum::middleware::from_fn_with_state(state.clone(), test_mode_guard))
         .with_state(state)
+}
+
+/// The `/api/instant/*` routes.
+fn instant_router() -> Router<AppState> {
+    use crate::instant::routes as instant;
+    Router::new()
+        .route("/api/instant/quota", get(instant::quota_get))
+        .route("/api/instant/projects", get(instant::list).post(instant::create).layer(DefaultBodyLimit::max(instant::upload_limit())))
+        .route("/api/instant/projects/{id}", get(instant::detail).patch(instant::update).delete(instant::delete))
+        .route("/api/instant/projects/{id}/redeploy", post(instant::redeploy).layer(DefaultBodyLimit::max(instant::upload_limit())))
+        .route("/api/instant/projects/{id}/databases", post(instant::database_create))
+        .route("/api/instant/projects/{id}/databases/{db_id}", axum::routing::delete(instant::database_delete))
+        .route("/api/instant/deployments/{id}/logs", get(instant::logs))
+        .layer(axum::middleware::from_fn(instant::cors))
+}
+
+/// `lxc-hosting instant-worker`: only the Instant Deploy API and worker (dry runs on a build host,
+/// with LXC_LOCAL_HOST_ID naming the host it runs on). No other worker starts.
+pub async fn serve_instant_only(state: AppState) -> std::io::Result<()> {
+    let address = format!("{}:{}", state.config.host, state.config.port);
+    let listener = tokio::net::TcpListener::bind(&address).await?;
+    tracing::info!("Instant Deploy only, listening on http://{address}");
+    crate::instant::worker::start(&state);
+    let app = instant_router().layer(DefaultBodyLimit::max(BODY_LIMIT)).with_state(state);
+    axum::serve(listener, app.into_make_service_with_connect_info::<std::net::SocketAddr>()).await
 }
 
 /// For deploy checks: answers without the database, and says whether test mode is on.
@@ -253,6 +280,7 @@ pub fn start_workers(state: &AppState) {
     crate::reconcile::start_network_isolation_sweep(state);
     crate::reconcile::start_udp_port_sweep(state);
     crate::databases::start_database_worker(state);
+    crate::instant::worker::start(state);
 }
 
 pub async fn serve(state: AppState) -> std::io::Result<()> {
