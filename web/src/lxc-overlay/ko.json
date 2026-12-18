@@ -444,6 +444,8 @@
 "proofNotice": "스크린샷은 요청을 확인하는 데에만 사용됩니다. 검토가 끝나면 바로 삭제합니다.",
 "reviewTime": "검토는 보통 앞선 요청 수에 따라 5분에서 1시간 정도 걸립니다.",
 "shareText": "KmerHosting에서 전체 root 권한이 있는 나만의 VPS를 월 $1부터 시작하세요.",
+"shareLanguage": "공유 언어",
+"shareMessage": "공유할 메시지",
 "copy": "복사",
 "copied": "복사됨",
 "shareNative": "공유",

@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onCleanup } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { Button, Checkbox, InlineNotification, ProgressIndicator, Select, TextArea, TextInput } from "@/components/ui/carbon";
 import { PageHeader, Panel } from "@/components/dashboard/ui";
@@ -10,6 +10,7 @@ import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { locale } from "@/locale";
 import { shareNetworks } from "@/lib/share-networks";
+import { SHARE_LOCALES, SHARE_LOCALE_NAMES, pickShareLocale, shareText, shareUrl } from "@/lib/share-locale";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import Copy16 from "@carbon/icons/es/copy/16";
@@ -21,7 +22,6 @@ import Upload16 from "@carbon/icons/es/upload/16";
 // Free VPS: one small server per account, free while the customer renews it each month.
 // The customer shares the links in three different places, uploads a screenshot of each, picks a country and sends a request (POST /api/free-vps/requests).
 // The team reviews it; approval creates the server.
-const SHARE_URL = "https://kmerhosting.com/services/lxc-vps-hosting";
 const MAX_SHOT = 5 * 1024 * 1024;
 const SHOT_TYPES = ["image/png", "image/jpeg", "image/webp"];
 type InstanceRow = { id: string; hostname: string; planCode: string; status: string };
@@ -73,7 +73,7 @@ export default function FreeVps() {
   const navigate = useNavigate();
   const copy = () => currentHostsCopy();
   const misc = () => currentMiscCopy();
-  const { request, loaded, reload } = useFreeVpsRequest();
+  const { request, loaded, reload, shareCountry } = useFreeVpsRequest();
   const [distro, setDistro] = createSignal(distributions.find((item) => item.name === "Ubuntu 24.04 LTS")?.name || distributions[0]?.name || "");
   const [hostname, setHostname] = createSignal(shortName());
   const [sshKey, setSshKey] = createSignal("");
@@ -96,6 +96,25 @@ export default function FreeVps() {
   const [newRequest, setNewRequest] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
   const fileInputs: (HTMLInputElement | undefined)[] = [];
+  // Share language: picked from the known country (server, then form, then browser), unless the customer switches it.
+  const [shareLocaleChoice, setShareLocaleChoice] = createSignal<string | null>(null);
+  const suggestedShare = createMemo(() =>
+    pickShareLocale({
+      serverCountry: shareCountry(),
+      formCountry: country(),
+      languages: typeof navigator !== "undefined" ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : [],
+      timeZone: (() => {
+        try {
+          return Intl.DateTimeFormat().resolvedOptions().timeZone;
+        } catch {
+          return null;
+        }
+      })(),
+    }),
+  );
+  const shareLocale = () => shareLocaleChoice() ?? suggestedShare().locale;
+  const SHARE_URL_L = () => shareUrl(shareLocale());
+  const SHARE_TEXT_L = () => shareText(shareLocale());
 
   fetch("/api/instances")
     .then((response) => (response.ok ? response.json() : { instances: [] }))
@@ -179,6 +198,7 @@ export default function FreeVps() {
     form.set("confirm", "true");
     form.set("screenshot", shots[0], shots[0].name);
     form.set("screenshot2", shots[1], shots[1].name);
+    form.set("shareUrl", SHARE_URL_L());
     form.set("screenshot3", shots[2], shots[2].name);
     form.set("country", country());
     const response = await fetch("/api/free-vps/requests", { method: "POST", body: form }).catch(() => null);
@@ -312,9 +332,17 @@ export default function FreeVps() {
                   <Panel title={copy().stepShare}>
                     <div class="kd-stack">
                       <p>{fillHosts(copy().shareIntro, { networks: networkNames() })}</p>
-                      <TextInput id="free-share-link" label={copy().shareLink} value={SHARE_URL} onValue={() => undefined} readOnly />
+                      <Select
+                        id="free-share-language"
+                        label={copy().shareLanguage}
+                        value={shareLocale()}
+                        options={SHARE_LOCALES.map((l) => ({ value: l, text: SHARE_LOCALE_NAMES[l] ?? l }))}
+                        onChange={(value: string) => setShareLocaleChoice(value)}
+                      />
+                      <TextArea id="free-share-text" label={copy().shareMessage} value={SHARE_TEXT_L()} onValue={() => undefined} readOnly />
+                      <TextInput id="free-share-link" label={copy().shareLink} value={SHARE_URL_L()} onValue={() => undefined} readOnly />
                       <div class="kd-share-actions">
-                        <Button kind="tertiary" size="md" icon={Copy16} onClick={() => void copyText("link", SHARE_URL)}>
+                        <Button kind="tertiary" size="md" icon={Copy16} onClick={() => void copyText("link", SHARE_URL_L())}>
                           {copied() === "link" ? copy().copied : copy().copy}
                         </Button>
                         <For each={networks()}>
@@ -322,13 +350,13 @@ export default function FreeVps() {
                             <Show
                               when={item.href}
                               fallback={
-                                <Button kind="tertiary" size="md" onClick={() => void copyText(item.name, `${copy().shareText} ${SHARE_URL}`)}>
+                                <Button kind="tertiary" size="md" onClick={() => void copyText(item.name, `${SHARE_TEXT_L()} ${SHARE_URL_L()}`)}>
                                   {copied() === item.name ? copy().copied : item.name}
                                 </Button>
                               }
                             >
                               {(href) => (
-                                <Button kind="tertiary" size="md" href={href()(SHARE_URL, copy().shareText)} target="_blank" rel="noreferrer noopener">
+                                <Button kind="tertiary" size="md" href={href()(SHARE_URL_L(), SHARE_TEXT_L())} target="_blank" rel="noreferrer noopener">
                                   {item.name}
                                 </Button>
                               )}
@@ -340,7 +368,7 @@ export default function FreeVps() {
                             kind="tertiary"
                             size="md"
                             icon={Share16}
-                            onClick={() => void navigator.share({ title: "KmerHosting", text: copy().shareText, url: SHARE_URL }).catch(() => undefined)}
+                            onClick={() => void navigator.share({ title: "KmerHosting", text: SHARE_TEXT_L(), url: SHARE_URL_L() }).catch(() => undefined)}
                           >
                             {copy().shareNative}
                           </Button>

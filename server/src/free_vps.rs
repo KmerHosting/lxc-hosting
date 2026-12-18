@@ -22,7 +22,7 @@ use crate::params;
 use crate::state::AppState;
 use crate::util::{js_slice, str_of};
 
-/// The link customers share, stored with each request.
+/// The English link customers share; any localized version (crate::share_locale) is accepted too.
 pub const SHARE_URL: &str = "https://kmerhosting.com/services/lxc-vps-hosting";
 pub const BUCKET: &str = "free-vps-proofs";
 pub const MAX_SCREENSHOT_BYTES: usize = 5 * 1024 * 1024;
@@ -142,6 +142,8 @@ pub struct RequestInput {
     pub screenshots: Vec<Proof>,
     /// ISO 3166 alpha-2 code of the customer's country.
     pub country: String,
+    /// The share link shown to the customer (English or a localized version of it).
+    pub share_url: String,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -220,7 +222,8 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
     if !is_country_code(&country) {
         return Err(refuse(400, "country_invalid", "Choose your country from the list."));
     }
-    Ok(RequestInput { host_id, distribution, hostname, ssh_public_key, share_note, heard_from, screenshots, country })
+    let share_url = text("shareUrl").filter(|u| crate::share_locale::is_share_url(u)).unwrap_or_else(|| SHARE_URL.to_string());
+    Ok(RequestInput { host_id, distribution, hostname, ssh_public_key, share_note, heard_from, screenshots, country, share_url })
 }
 
 // ---- Storage ----
@@ -386,7 +389,7 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
                     &input.distribution,
                     &input.hostname,
                     input.ssh_public_key.clone(),
-                    SHARE_URL,
+                    &input.share_url,
                     input.share_note.clone(),
                     &paths[0],
                     &paths[1],

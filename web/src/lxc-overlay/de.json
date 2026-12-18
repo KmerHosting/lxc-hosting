@@ -434,6 +434,8 @@
 "proofNotice": "Deine Screenshots dienen nur zur Prüfung deiner Anfrage. Wir löschen sie, sobald sie geprüft wurde.",
 "reviewTime": "Die Prüfung dauert in der Regel zwischen 5 Minuten und 1 Stunde, je nachdem, wie viele Anfragen vor deiner liegen.",
 "shareText": "Hol dir deinen eigenen VPS mit vollem Root-Zugriff ab 1 $ pro Monat bei KmerHosting.",
+"shareLanguage": "Sprache zum Teilen",
+"shareMessage": "Text zum Teilen",
 "copy": "Kopieren",
 "copied": "Kopiert",
 "shareNative": "Teilen",
