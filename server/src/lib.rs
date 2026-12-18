@@ -26,6 +26,7 @@ pub mod instance_access;
 pub mod instance_apps;
 pub mod instance_domains;
 pub mod instance_reinstall;
+pub mod instant;
 pub mod jobs;
 pub mod linux_users;
 pub mod lxd;

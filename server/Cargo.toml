@@ -17,9 +17,10 @@ name = "lxc-hosting"
 path = "src/main.rs"
 
 [dependencies]
-axum = { version = "0.8", features = ["ws", "macros"] }
+axum = { version = "0.8", features = ["ws", "macros", "multipart"] }
 base64 = "0.23.1"
 bytes = "1.12.2"
+chacha20poly1305 = "0.10.1"
 chrono = "0.4.46"
 deadpool-postgres = { version = "0.15.0", features = ["rt_tokio_1"] }
 ed25519-dalek = { version = "3", default-features = false, features = ["pkcs8", "pem", "zeroize"] }
