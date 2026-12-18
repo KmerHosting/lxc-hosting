@@ -442,10 +442,7 @@ pub async fn cancel_request(state: &AppState, user_id: &str, id: &str) -> Result
             params![id, user_id],
         )
         .await?;
-    if updated.is_empty() {
-        return Ok(false);
-    }
-    Ok(true)
+    Ok(updated.first().is_some())
 }
 
 // ---- Approval worker ----
