@@ -671,7 +671,14 @@ mod tests {
     }
 
     fn fields() -> Vec<(&'static str, &'static str)> {
-        vec![("hostId", "host77"), ("distribution", "Debian 12"), ("hostname", "my-free"), ("confirm", "true"), ("shareNote", "WhatsApp group"), ("country", "cm")]
+        vec![
+            ("hostId", "host77"),
+            ("distribution", "Debian 12"),
+            ("hostname", "my-free"),
+            ("confirm", "true"),
+            ("shareNote", "WhatsApp group"),
+            ("country", "cm"),
+        ]
     }
 
     #[test]
