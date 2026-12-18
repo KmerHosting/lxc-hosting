@@ -54,6 +54,7 @@ export default function FreeVps() {
   const [hostId, setHostId] = createSignal<string | undefined>(undefined);
   const [step, setStep] = createSignal(0);
   const [note, setNote] = createSignal("");
+  const [heardFrom, setHeardFrom] = createSignal("");
   // One screenshot per share: two different shares are required.
   const [files, setFiles] = createSignal<(File | null)[]>([null, null]);
   const [previews, setPreviews] = createSignal<(string | null)[]>([null, null]);
@@ -141,6 +142,7 @@ export default function FreeVps() {
     form.set("hostname", hostname());
     if (sshKey().trim()) form.set("sshPublicKey", sshKey().trim());
     if (note().trim()) form.set("shareNote", note().trim());
+    if (heardFrom().trim()) form.set("heardFrom", heardFrom().trim().slice(0, 300));
     form.set("confirm", "true");
     form.set("screenshot", shots[0], shots[0].name);
     form.set("screenshot2", shots[1], shots[1].name);
@@ -314,6 +316,16 @@ export default function FreeVps() {
                         placeholder={fillHosts(copy().sharedWherePlaceholder, { network: networks()[0]?.name ?? "" })}
                         value={note()}
                         onValue={setNote}
+                      />
+                      <TextArea
+                        id="free-heard-from"
+                        label={copy().heardFrom}
+                        helper={copy().heardFromHelp}
+                        placeholder={copy().heardFromPlaceholder}
+                        rows={2}
+                        maxLength={300}
+                        value={heardFrom()}
+                        onValue={setHeardFrom}
                       />
                       <For each={SHOTS}>
                         {(index) => (
