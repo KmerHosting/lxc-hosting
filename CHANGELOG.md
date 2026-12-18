@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.79.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.78.0...v1.79.0) (2026-12-18)
+
+
+### Features
+
+* **web:** server location step and Free VPS requests ([#7](https://github.com/KmerHosting/lxc-hosting-rust/issues/7)) ([26a223a](https://github.com/KmerHosting/lxc-hosting-rust/commit/26a223a518bac1307a6fd9057dc54ea7745732fc))
+
 ## [1.78.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.77.2...v1.78.0) (2026-12-18)
 
 
