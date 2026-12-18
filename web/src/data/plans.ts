@@ -537,7 +537,7 @@ export const FREE_VPS = {
   code: FREE_VPS_PLAN_CODE,
   name: "Free VPS",
   /** No new Free VPS can be created while true; existing ones keep renewing. */
-  outOfStock: true,
+  outOfStock: false,
   vcpu: "1 vCPU",
   ram: "256 MB RAM",
   ssd: "3 GB disk",

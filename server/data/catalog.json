@@ -216,7 +216,7 @@
     }
   ],
   "freeVps": {
-    "outOfStock": true,
+    "outOfStock": false,
     "renewWindowDays": 7,
     "keepStoppedDays": 7
   },
