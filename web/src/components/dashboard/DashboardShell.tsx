@@ -277,7 +277,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
         <div class="cds--header__global">
           <button
             type="button"
-            class="cds--header__action kd-search-action"
+            class="cds--header__action kd-header-icon kd-search-action"
             aria-label={`${ui().searchDashboard} (${shortcutLabel()})`}
             title={`${ui().searchDashboard} (${shortcutLabel()})`}
             onClick={openPalette}
@@ -290,7 +290,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
           </a>
           <button
             type="button"
-            class="cds--header__action"
+            class="cds--header__action kd-header-icon"
             aria-label={theme.isDark() ? ui().lightTheme : ui().darkTheme}
             title={theme.isDark() ? ui().lightTheme : ui().darkTheme}
             onClick={theme.toggle}
