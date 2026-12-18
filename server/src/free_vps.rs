@@ -33,6 +33,7 @@ pub const SCREENSHOT_FIELDS: [&str; 2] = ["screenshot", "screenshot2"];
 /// Attempts per user per rolling 24 hours (every request counts, cancelled or not).
 pub const MAX_REQUESTS_PER_DAY: f64 = 3.0;
 const MAX_NOTE: usize = 500;
+const MAX_HEARD_FROM: usize = 300;
 
 /// Per client IP: 10 requests an hour, 300 an hour for everyone, 5,000 clients tracked.
 static IP_LIMITER: LazyLock<RateLimiter> = LazyLock::new(|| RateLimiter::new(60 * 60_000, 10, 300, 5_000));
@@ -135,6 +136,8 @@ pub struct RequestInput {
     pub hostname: String,
     pub ssh_public_key: Option<String>,
     pub share_note: Option<String>,
+    /// Optional answer to "How did you hear about KmerHosting?" (300 characters at most).
+    pub heard_from: Option<String>,
     /// The two share screenshots, in order.
     pub screenshots: Vec<Proof>,
 }
@@ -179,6 +182,7 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
     if share_note.as_ref().is_some_and(|n| n.chars().count() > MAX_NOTE) {
         return Err(invalid("The note is too long (500 characters at most)."));
     }
+    let heard_from = text("heardFrom").filter(|n| !n.is_empty()).map(|n| n.chars().take(MAX_HEARD_FROM).collect::<String>());
     let screenshot_invalid = |m: &str| refuse(400, "screenshot_invalid", m);
     let mut screenshots = Vec::new();
     for name in SCREENSHOT_FIELDS {
@@ -197,7 +201,7 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
     if screenshots[0].data == screenshots[1].data {
         return Err(refuse(400, "screenshots_identical", "The two screenshots must show two different shares."));
     }
-    Ok(RequestInput { host_id, distribution, hostname, ssh_public_key, share_note, screenshots })
+    Ok(RequestInput { host_id, distribution, hostname, ssh_public_key, share_note, heard_from, screenshots })
 }
 
 // ---- Storage ----
@@ -354,8 +358,8 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
         client
             .query(
                 "insert into public.lxc_free_vps_requests
-                   (id,user_id,host_id,distribution,hostname,ssh_public_key,share_url,share_note,screenshot_path,screenshot_path_2,request_ip,request_country)
-                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
+                   (id,user_id,host_id,distribution,hostname,ssh_public_key,share_url,share_note,screenshot_path,screenshot_path_2,request_ip,request_country,heard_from)
+                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
                 params![
                     &id,
                     who.user_id,
@@ -368,7 +372,8 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
                     &paths[0],
                     &paths[1],
                     who.ip,
-                    who.country
+                    who.country,
+                    input.heard_from.clone()
                 ],
             )
             .await?;
@@ -651,6 +656,23 @@ mod tests {
         assert_eq!(input.share_note.as_deref(), Some("WhatsApp group"));
         assert!(parse_multipart(b"garbage", "----abc").is_none());
         assert!(parse_multipart(&data[..data.len() - 10], "----abc").is_none());
+    }
+
+    #[test]
+    fn heard_from_is_optional_trimmed_and_capped() {
+        let parse = |extra: Option<String>| {
+            let mut f = fields();
+            let owned;
+            if let Some(v) = extra {
+                owned = v;
+                f.push(("heardFrom", owned.as_str()));
+            }
+            let data = body("----abc", &f, Some(("shot.png", PNG)));
+            parse_request(&parse_multipart(&data, "----abc").unwrap()).unwrap()
+        };
+        assert_eq!(parse(None).heard_from, None);
+        assert_eq!(parse(Some("  A YouTube video ".into())).heard_from.as_deref(), Some("A YouTube video"));
+        assert_eq!(parse(Some("x".repeat(400))).heard_from.map(|h| h.chars().count()), Some(300));
     }
 
     #[test]
