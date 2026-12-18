@@ -231,13 +231,13 @@ $fields: ".cds--text-input, .cds--password-input, .cds--text-area, .cds--select-
 .cds--g100 .kd-os-tile__logo--mono { filter: brightness(0) invert(1); }
 .kd-steps-nav { display: flex; justify-content: space-between; gap: 0.75rem; }
 // Tile groups: no fieldset frame or visible legend, tiles fill their grid cell.
-:is(.kd-plan-grid, .kd-os-grid),
-:is(.kd-plan-grid, .kd-os-grid) fieldset { margin: 0; padding: 0; border: 0; background: transparent; min-inline-size: 0; }
-:is(.kd-plan-grid, .kd-os-grid) legend {
+:is(.kd-plan-grid, .kd-os-grid, .kd-host-grid),
+:is(.kd-plan-grid, .kd-os-grid, .kd-host-grid) fieldset { margin: 0; padding: 0; border: 0; background: transparent; min-inline-size: 0; }
+:is(.kd-plan-grid, .kd-os-grid, .kd-host-grid) legend {
   position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
-:is(.kd-plan-grid, .kd-os-grid) label.cds--tile { inline-size: 100%; max-inline-size: none; color: var(--cds-text-primary); background: var(--cds-layer-02, var(--cds-layer-01)); }
-:is(.kd-plan-grid, .kd-os-grid) label.cds--tile.cds--tile--is-selected { outline: 2px solid var(--kh-brand); outline-offset: -2px; }
+:is(.kd-plan-grid, .kd-os-grid, .kd-host-grid) label.cds--tile { inline-size: 100%; max-inline-size: none; color: var(--cds-text-primary); background: var(--cds-layer-02, var(--cds-layer-01)); }
+:is(.kd-plan-grid, .kd-os-grid, .kd-host-grid) label.cds--tile.cds--tile--is-selected { outline: 2px solid var(--kh-brand); outline-offset: -2px; }
 // ---- Sidebar open / close button (top left, panel icon) and smoother motion --------------------
 .kd-sidenav-toggle { flex: none; padding: 0.5rem 0.5rem 0; }
 .kd-sidenav-toggle__btn {
@@ -526,7 +526,6 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
 // Server location cards: same grid as plan tiles; hover tint comes from the selectable tile rule.
-.kd-host-grid { margin: 0; }
 .kd-host-grid > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.75rem; }
 .kd-host-tile.cds--tile { min-block-size: 0; margin: 0; border-radius: var(--kh-field-radius); }
 .kd-host-tile .cds--tile-content { display: grid; gap: 0.375rem; }
