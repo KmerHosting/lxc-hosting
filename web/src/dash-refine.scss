@@ -565,3 +565,10 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
   margin: 0; padding: 0; line-height: 1; vertical-align: middle;
 }
 .kd-root .cds--header__global { align-items: center; }
+
+// Access panel: SSH command and extra port range as two aligned blocks.
+.kd-access-block { display: grid; gap: 0.5rem; min-inline-size: 0; }
+.kd-access-block > * { margin: 0; }
+.kd-access-block .kd-snippet, .kd-access-block .cds--snippet { inline-size: 100%; max-inline-size: none; }
+.kd-access-block--split { padding-block-start: 1rem; border-block-start: 1px solid var(--cds-border-subtle); }
+.kd-access-block__title { font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--cds-text-primary); }

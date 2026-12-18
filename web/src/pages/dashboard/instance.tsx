@@ -948,10 +948,12 @@ export default function InstanceDetails() {
     <>
       <div class="kd-halves">
         <Panel title={detailCopy().sshCommand}>
-          <CodeSnippet type="single" feedback="Copied" class="kd-snippet" code={ssh()} />
-          <Show when={instance().sshPort && !String(instance().planCode).startsWith("db")}>
-            <p class="kd-muted">{interpolateInstance(detailCopy().udpPort, { port: instance().sshPort })}</p>
-          </Show>
+          <div class="kd-access-block">
+            <CodeSnippet type="single" feedback="Copied" class="kd-snippet" code={ssh()} />
+            <Show when={instance().sshPort && !String(instance().planCode).startsWith("db")}>
+              <p class="kd-muted">{interpolateInstance(detailCopy().udpPort, { port: instance().sshPort })}</p>
+            </Show>
+          </div>
           <Show
             when={instance().extraPorts}
             fallback={
@@ -960,8 +962,8 @@ export default function InstanceDetails() {
               </Show>
             }
           >
-            <div class="kd-extra-ports">
-              <h3>{detailCopy().extraPorts}</h3>
+            <div class="kd-access-block kd-access-block--split">
+              <h3 class="kd-access-block__title">{detailCopy().extraPorts}</h3>
               <CodeSnippet type="single" feedback="Copied" class="kd-snippet" code={`${instance().sshHost}:${instance().extraPorts.start}-${instance().extraPorts.end}`} />
               <p class="kd-muted">
                 {interpolateInstance(detailCopy().extraPortsRange, { count: instance().extraPorts.count })}. {detailCopy().extraPortsHelp}
