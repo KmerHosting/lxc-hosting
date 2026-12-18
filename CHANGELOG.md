@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.83.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.0...v1.83.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* server tiles wrap text and show country and continent ([#32](https://github.com/KmerHosting/lxc-hosting-rust/issues/32)) ([ce0b022](https://github.com/KmerHosting/lxc-hosting-rust/commit/ce0b022e47104fe7a6c90ebdb14480f6865bab19)), closes [#31](https://github.com/KmerHosting/lxc-hosting-rust/issues/31)
+
 ## [1.83.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.82.0...v1.83.0) (2026-12-18)
 
 
