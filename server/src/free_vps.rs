@@ -442,7 +442,7 @@ pub async fn cancel_request(state: &AppState, user_id: &str, id: &str) -> Result
             params![id, user_id],
         )
         .await?;
-    if updated.is_empty() {
+    if updated.first().is_none() {
         return Ok(false);
     }
     Ok(true)
