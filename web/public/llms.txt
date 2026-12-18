@@ -1,0 +1,68 @@
+# KmerHosting VPS Hosting (LXC)
+
+> The KmerHosting LXC portal at https://lxc.kmerhosting.com deploys and manages Linux VPS servers (LXC containers with root access) for KmerHosting customers. It uses the same KmerHosting account as the main dashboard. Prices are in USD.
+
+KmerHosting is an independent hosting provider (spelled "KmerHosting", official website https://kmerhosting.com). This portal is the control panel for VPS Hosting (LXC) and Database Hosting. Sign-in, account credit and billing live in the KmerHosting Dashboard (https://dash.kmerhosting.com). Plans, prices and availability change: the live portal and the pricing pages are authoritative.
+
+## What you can do here
+
+- Order a paid VPS: pick a plan, an operating system, an optional open-source app, a region and a server (host), then check out with account credit.
+- Request a Free VPS (see below).
+- Manage a server: start, stop, restart, freeze, reinstall, root password rotation, snapshots, resource and traffic metrics, a browser terminal, extra ports, and HTTPS domains.
+- Install optional open-source apps (for example WordPress, Nextcloud, n8n, Supabase, Uptime Kuma, Classeur) when you set up your server; apps can be preinstalled at that step.
+- Upgrade a plan with a displayed, prorated quote.
+
+## Plans
+
+- Paid LXC VPS plans are named Tiny 512, Tiny 1G, Tiny 2G, Tiny 4G, Tiny 8G, Tiny 12G and Tiny 16G, from $1.00/month (Tiny 512) up to $14.99/month (Tiny 16G). Each plan lists its vCPU (AMD EPYC), DDR4 RAM, NVMe-backed SSD, monthly traffic quota, 200 Mbit/s port, extra ports and snapshots.
+- Every plan includes root access and free SSL for domains published through the portal. See the live plan list: https://kmerhosting.com/services/lxc-vps-hosting and https://kmerhosting.com/pricing.
+
+## Servers (hosts)
+
+When ordering you choose where your server runs:
+
+- Host77: Germany (Europe). Recommended; the newer server and the default.
+- Host173: France (Europe). High demand, can be slower at peak times.
+
+A host with no room left for the chosen plan is marked "Full for this plan" and cannot be selected. A server stays on the host it was created on.
+
+## Free VPS (on request)
+
+- One Free VPS per account, no payment or card: 1 vCPU, 256 MB RAM, 3 GB disk, 3 GB traffic per month, root access, no snapshots.
+- It is not created instantly. The customer chooses an OS, a name and a host, shares https://kmerhosting.com/services/free-vps in two different places (groups or social posts), uploads one screenshot of each share, and sends the request. The KmerHosting team reviews it; after approval the server is created and an email is sent. The request status goes Sent, Under review, Approved or Rejected, then VPS ready.
+- It stays free while renewed: use "Renew for free" in the last 7 days of each month. If it is not renewed, it is stopped at the end of the month and deleted with its data 7 days later.
+- A Free VPS can be upgraded to a paid plan and keeps the same server, data and SSH port.
+- Free VPS places are limited; requests close when none are left.
+
+## Networking
+
+- Servers share the public IPv4 of their host; there is no dedicated IPv4 per server. Each server gets one TCP port for SSH and the same port number on UDP, plus extra ports on paid plans, shown in the server's Access tab.
+- IPv6 is shared per host (see the server's page for the address).
+- Web apps are published from the Domains tab on a free KmerHosting subdomain (such as 3f9a.host77.kmerhosting.com) or on your own domain, with an automatic Let's Encrypt certificate.
+- TUN devices, WireGuard and other UDP VPNs work on your UDP port. Xray/VLESS and V2Ray work through WebSocket or XHTTP behind HTTPS on a domain.
+
+## Operating systems
+
+Ubuntu, Debian, Alpine, Enterprise Linux (AlmaLinux, Rocky Linux, CentOS), Fedora, openSUSE, Arch Linux, Kali Linux and other current LXD images. The list in the order form is authoritative.
+
+## Documentation
+
+- [VPS Hosting (LXC)](https://kmerhosting.com/docs/services/lxc-vps): ordering, hosts, power controls, snapshots, apps, domains, network and ports.
+- [Free VPS](https://kmerhosting.com/docs/services/free-vps): request flow, renewal, limits and upgrading to a paid plan.
+- [Database Hosting](https://kmerhosting.com/docs/services/database-hosting): PostgreSQL, MariaDB, MongoDB, Redis and SQLite servers.
+- [Regions, IP addresses and networking](https://kmerhosting.com/docs/platform/regions-and-networking)
+- [Troubleshooting](https://kmerhosting.com/docs/troubleshooting/overview)
+- [All documentation for LLMs](https://kmerhosting.com/docs/llms.txt)
+
+## Related
+
+- [KmerHosting Dashboard](https://dash.kmerhosting.com/): account, credit, renewals, invoices and support.
+- [KmerHosting website and full catalog](https://kmerhosting.com/llms.txt)
+- [Support](https://kmerhosting.com/support) and [Platform status](https://status.kmerhosting.com/)
+
+## Optional
+
+- [REST API](https://api.kmerhosting.com/docs), [MCP server](https://kmerhosting.com/docs/developer/mcp) and [CLI](https://kmerhosting.com/docs/developer/cli): manage LXC VPS services programmatically with an API key.
+- [Terms of Service](https://kmerhosting.com/terms), [Privacy Policy](https://kmerhosting.com/privacy), [Refund Policy](https://kmerhosting.com/refund)
+
+Account-specific data, credentials and billing actions are only available when signed in, never from this file.
