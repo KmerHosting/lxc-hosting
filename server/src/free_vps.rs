@@ -431,7 +431,16 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
 }
 
 /// Cancels the user's own pending request. false when there is none with this id.
-pub async fn cancel_request(state: &AppState, user_id: &str, id: &str) -> Result<bool> {
+/// Trims the customer's optional cancel reason and caps it at 500 characters; None when empty.
+pub fn clean_cancel_reason(raw: Option<&str>) -> Option<String> {
+    let text = raw.unwrap_or("").trim();
+    if text.is_empty() {
+        return None;
+    }
+    Some(text.chars().take(500).collect::<String>().trim_end().to_string())
+}
+
+pub async fn cancel_request(state: &AppState, user_id: &str, id: &str, reason: Option<String>) -> Result<bool> {
     if !crate::zod::is_uuid(id) {
         return Ok(false);
     }
@@ -439,10 +448,10 @@ pub async fn cancel_request(state: &AppState, user_id: &str, id: &str) -> Result
     let updated = state
         .db
         .query(
-            "update public.lxc_free_vps_requests set status='cancelled',updated_at=now()
+            "update public.lxc_free_vps_requests set status='cancelled',cancel_reason=$3,updated_at=now()
               where id=$1 and user_id=$2 and status='pending'
           returning id",
-            params![id, user_id],
+            params![id, user_id, reason],
         )
         .await?;
     Ok(updated.first().is_some())
