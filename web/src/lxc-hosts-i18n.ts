@@ -1,0 +1,77 @@
+import { locale } from "./locale";
+import { lxcOverlay } from "./lxc-overlay";
+
+// Server location step and Free VPS requests. Other locales load from ./lxc-overlay (section "hosts").
+export const HOSTS_EN = {
+  serverLocation: "Server location",
+  serverLocationHelp: "Choose the server that will host your VPS. It stays on this server.",
+  badgeRecommended: "Recommended · new server",
+  badgeHighDemand: "High demand · may be slower at peak times",
+  badgeMaintenance: "Under maintenance",
+  fullForPlan: "Full for this plan",
+  hostSwitched: "{{from}} is full for this plan, so {{to}} is selected.",
+  noHostFits: "No server has room for this plan right now. Try again later or pick another plan.",
+  hostsLoadError: "The server list could not be loaded. Your order uses the recommended server.",
+  hostLabel: "Host: {{name}}",
+  stepServer: "Your server",
+  stepShare: "Share and prove it",
+  shareIntro:
+    "To get your Free VPS, share this link in a group of your choice (WhatsApp, Telegram, Facebook, Discord…) or with a friend, then upload a screenshot of the share. Our team activates your VPS after review.",
+  shareLink: "Link to share",
+  shareText: "Get a free VPS from KmerHosting.",
+  copy: "Copy",
+  copied: "Copied",
+  shareVia: "Share with",
+  shareNative: "Share",
+  sharedWhere: "Where did you share it? (optional)",
+  sharedWherePlaceholder: "A WhatsApp group, a friend, a Discord server…",
+  screenshot: "Screenshot of the share",
+  screenshotHelp: "PNG, JPG or WebP, 5 MB at most.",
+  screenshotChoose: "Choose an image",
+  screenshotChange: "Change image",
+  screenshotRemove: "Remove image",
+  screenshotPreview: "Preview of your screenshot",
+  screenshotType: "Use a PNG, JPG or WebP image.",
+  screenshotSize: "This image is larger than 5 MB.",
+  shareConfirm: "I have shared the link and the screenshot is genuine.",
+  sendRequest: "Send my request",
+  sendingRequest: "Sending your request…",
+  back: "Back",
+  next: "Next",
+  errUsed: "This account has already used its Free VPS. Only one Free VPS is available per account.",
+  errPending: "You already have a request under review. Cancel it first to send a new one.",
+  errRate: "Too many attempts. Please try again tomorrow.",
+  errClosed: "All Free VPS places are taken right now. Check back later, or pick a paid plan from $1/month.",
+  errScreenshot: "The screenshot could not be accepted. Upload a PNG, JPG or WebP image of 5 MB or less.",
+  errHost: "This server is not available. Choose another server.",
+  errGeneric: "Your request could not be sent. Try again in a moment.",
+  myRequest: "My Free VPS request",
+  tlSent: "Sent",
+  tlReview: "Under review",
+  tlApproved: "Approved",
+  tlRejected: "Rejected",
+  tlReady: "VPS ready",
+  tlPending: "Waiting",
+  requestPending: "Our team is reviewing your request. You will get an email when it is approved or rejected.",
+  requestApproved: "Your request is approved. Your VPS is being created.",
+  requestReady: "Your VPS is ready.",
+  requestRejected: "Your request was rejected.",
+  rejectReason: "Reason: {{reason}}",
+  requestServer: "Server: {{name}}",
+  openVps: "Open my VPS",
+  viewRequest: "View my request",
+  cancelRequest: "Cancel request",
+  cancelling: "Cancelling…",
+  cancelFailed: "The request could not be cancelled. Try again in a moment.",
+  newRequest: "Send a new request",
+};
+
+export type HostsCopy = typeof HOSTS_EN;
+
+export function currentHostsCopy(): HostsCopy {
+  return { ...HOSTS_EN, ...lxcOverlay(locale(), "hosts") };
+}
+
+export function fillHosts(text: string, values: Record<string, unknown>) {
+  return text.replace(/\{\{(\w+)\}\}/g, (_, key) => String(values[key] ?? ""));
+}

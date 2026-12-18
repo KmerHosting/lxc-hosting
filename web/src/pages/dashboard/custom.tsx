@@ -4,6 +4,8 @@ import { Button, Checkbox, InlineNotification, Select, TextArea, TextInput } fro
 import { PageHeader, Panel } from "@/components/dashboard/ui";
 import { CUSTOM_PLAN_PORTS } from "@/data/custom-plans";
 import { billingPeriods, billingTotal, distributions, type BillingMonths } from "@/data/plans";
+import { ServerLocation } from "@/components/ServerLocation";
+import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 
 // Order page of a custom plan, opened from "Custom plan" in the KmerHosting dashboard.
@@ -38,6 +40,7 @@ export default function CustomPlanOrder() {
   const [offer, setOffer] = createSignal<Offer | null>(null);
   const [missing, setMissing] = createSignal(false);
   const [billing, setBilling] = createSignal<Billing>(emptyBilling);
+  const [hostId, setHostId] = createSignal<string | undefined>(undefined);
   const [distro, setDistro] = createSignal(distributions.find((item) => item.name === "Ubuntu 24.04 LTS")?.name || distributions[0]?.name || "");
   const [months, setMonths] = createSignal<BillingMonths>(1);
   const [sshKey, setSshKey] = createSignal("");
@@ -77,6 +80,7 @@ export default function CustomPlanOrder() {
         distro: distro(),
         hostname,
         sshKey: sshKey().trim() || undefined,
+        hostId: hostId(),
         billingMonths: months(),
         managed: false,
         idempotencyKey,
@@ -89,7 +93,8 @@ export default function CustomPlanOrder() {
       return;
     }
     if (!response?.ok) {
-      setError({ text: payload.error || "The server could not be ordered. Try again in a moment.", needsTopup: Boolean(payload.needsTopup) });
+      const hostText = payload.code === "host_full" ? currentHostsCopy().fullForPlan : payload.code === "host_unavailable" ? currentHostsCopy().errHost : null;
+      setError({ text: hostText || payload.error || "The server could not be ordered. Try again in a moment.", needsTopup: Boolean(payload.needsTopup) });
       setSubmitting(false);
       return;
     }
@@ -152,6 +157,9 @@ export default function CustomPlanOrder() {
                         />
                         <TextArea id="custom-ssh" label="SSH public key (optional)" rows={3} value={sshKey()} onValue={setSshKey} />
                       </div>
+                    </Panel>
+                    <Panel title={currentHostsCopy().serverLocation}>
+                      <ServerLocation plan={current().code} hostId={hostId()} onChange={setHostId} name="custom-host" />
                     </Panel>
                     <Panel title="Billing details">
                       <div class="kd-stack">

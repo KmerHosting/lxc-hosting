@@ -12,6 +12,8 @@ import { regionLabel } from "@/lib/region";
 import { currentOfferCopy } from "@/lib/offer-copy";
 import { parseCheckoutSearch, searchObject } from "@/lib/deploy-search";
 import { setHead } from "@/lib/head";
+import { currentHostsCopy } from "@/lxc-hosts-i18n";
+import { useHosts } from "@/lib/hosts";
 import Wallet16 from "@carbon/icons/es/wallet/16";
 
 type FreeGrant = {
@@ -129,6 +131,7 @@ export default function Checkout() {
         distro: s().distro,
         hostname: hostname(),
         sshKey: s().sshKey,
+        hostId: s().hostId,
         billingMonths: months(),
         managed: managed(),
         app: app?.slug,
@@ -154,7 +157,11 @@ export default function Checkout() {
       setCheckoutError({
         message: payload.needsTopup
           ? copy().insufficientCreditDirect.replace("{{months}}", String(s().months)).replace("{{plan}}", plan().name)
-          : payload.error || "Unable to create order",
+          : payload.code === "host_full"
+            ? currentHostsCopy().fullForPlan
+            : payload.code === "host_unavailable"
+              ? currentHostsCopy().errHost
+              : payload.error || "Unable to create order",
         needsTopup: Boolean(payload.needsTopup),
       });
       setLoading(false);
@@ -212,6 +219,8 @@ export default function Checkout() {
     }
   });
 
+  const hostList = useHosts();
+  const hostName = () => hostList()?.find((h) => h.id === s().hostId)?.name;
   const orderRows = createMemo(() => {
     const p = plan();
     const d = distribution();
@@ -220,6 +229,7 @@ export default function Checkout() {
     const rows: Array<[string, JSX.Element]> = [
       ["Plan", `${p.name} · ${p.vcpu} vCPU, ${p.ram} RAM, ${p.ssd} SSD`],
       ["Region", regionLabel(s().region)],
+      ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
       ["Billing period", `${months()} month${months() > 1 ? "s" : ""}`],
       ["Management", managed() ? "Managed LXC (+20%)" : "Self-managed"],
       ["OS", `${d.name} (${d.release})`],

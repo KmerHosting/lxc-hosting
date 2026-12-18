@@ -59,6 +59,7 @@ export type CheckoutSearch = {
   free: boolean;
   app?: string;
   appDomain?: string;
+  hostId?: string;
 };
 
 /** The checkout route's zod schema (validateSearch), field by field; an invalid value is a 400. */
@@ -107,6 +108,7 @@ export function parseCheckoutSearch(search: Record<string, unknown>): CheckoutSe
     free,
     app: optional("app", 40),
     appDomain: optional("appDomain", 253),
+    hostId: optional("hostId", 64),
   };
 }
 

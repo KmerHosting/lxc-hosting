@@ -18,6 +18,9 @@ import { scrollToStep } from "@/lib/step-scroll";
 import { regionLabel } from "@/lib/region";
 import { currentExtraPortsLabel } from "@/extra-ports-i18n";
 import { setHead } from "@/lib/head";
+import { ServerLocation } from "@/components/ServerLocation";
+import { useHosts } from "@/lib/hosts";
+import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import WarningFilled16 from "@carbon/icons/es/warning--filled/16";
@@ -44,6 +47,9 @@ export default function Deploy() {
   const [selected, setSelected] = createSignal<PlanCode>((search().plan ?? "t2g") as PlanCode);
   const [distro, setDistro] = createSignal(distributions.find((distribution) => distribution.support === "Recommended")?.name ?? distributions[0].name);
   const [sshKey, setSshKey] = createSignal("");
+  const [hostId, setHostId] = createSignal<string | undefined>(undefined);
+  const hostList = useHosts();
+  const hostName = () => hostList()?.find((h) => h.id === hostId())?.name;
   const [billingMonths, setBillingMonths] = createSignal<BillingMonths>(1);
   const [managed, setManaged] = createSignal(false);
   const [summaryOpen, setSummaryOpen] = createSignal(false);
@@ -139,6 +145,7 @@ export default function Deploy() {
       distro: distro(),
       hostname,
       sshKey: sshKey(),
+      ...(hostId() ? { hostId: hostId() } : {}),
       months: months(),
       managed: isManaged(),
       // Offers not read yet: keep what the link asked for, checkout reads them again.
@@ -158,6 +165,7 @@ export default function Deploy() {
       [stripStep(c.billingPeriod), `${months()} ${months() > 1 ? c.months : c.month}`],
       [stripStep(c.management), isManaged() ? `${c.managed} (+20%)` : c.selfManaged],
       [stripStep(c.region), regionLabel(region)],
+      ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
       [stripStep(c.operatingSystem), distro()],
       [stripStep(c.instanceName), <code>{hostname}</code>],
       [apps.summaryApp, app ? `${app.name} (${interpolateApps(apps.byProvider, { provider: app.provider })})` : apps.none],
@@ -388,6 +396,9 @@ export default function Deploy() {
                   <strong>{regionLabel(region)}</strong>
                   <span class="kd-muted">Servers run in Frankfurt for now. We are opening more datacenters step by step.</span>
                 </div>
+              </Panel>
+              <Panel title={currentHostsCopy().serverLocation}>
+                <ServerLocation plan={selected()} hostId={hostId()} onChange={setHostId} name="deploy-host" />
               </Panel>
               <Panel title={stripStep(copy().instanceName)} description="Generated automatically. The LXD instance name and hostname will match.">
                 <div class="kd-order-choice">
