@@ -19,16 +19,41 @@ import TrashCan16 from "@carbon/icons/es/trash-can/16";
 import Upload16 from "@carbon/icons/es/upload/16";
 
 // Free VPS: one small server per account, free while the customer renews it each month.
-// The customer shares the link in two places, uploads a screenshot of each and sends a request (POST /api/free-vps/requests).
+// The customer shares the links in three different places, uploads a screenshot of each, picks a country and sends a request (POST /api/free-vps/requests).
 // The team reviews it; approval creates the server.
-const SHARE_URL = "https://kmerhosting.com/services/free-vps";
+const SHARE_URL = "https://kmerhosting.com/services/lxc-vps-hosting";
 const MAX_SHOT = 5 * 1024 * 1024;
 const SHOT_TYPES = ["image/png", "image/jpeg", "image/webp"];
 type InstanceRow = { id: string; hostname: string; planCode: string; status: string };
 
-const SHOTS = [0, 1] as const;
+const SHOTS = [0, 1, 2] as const;
 
-const ERROR_KEYS: Record<string, "errUsed" | "errPending" | "errRate" | "errClosed" | "errScreenshot" | "errScreenshotsIdentical" | "errHost"> = {
+// ISO 3166 alpha-2 codes offered in the country field.
+const COUNTRY_CODES =
+  "AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW".split(" ");
+
+function regionName(code: string, lang: string) {
+  try {
+    return new Intl.DisplayNames([lang], { type: "region" }).of(code) || code;
+  } catch {
+    return code;
+  }
+}
+
+// The country the browser suggests: the region of the browser language, if there is one.
+function guessCountry(): string {
+  try {
+    for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+      const region = new Intl.Locale(tag).region;
+      if (region && COUNTRY_CODES.includes(region)) return region;
+    }
+  } catch {
+    // No guess: the customer chooses.
+  }
+  return "";
+}
+
+const ERROR_KEYS: Record<string, "errUsed" | "errPending" | "errRate" | "errClosed" | "errScreenshot" | "errScreenshotsIdentical" | "errHost" | "countryRequired"> = {
   free_vps_already_used: "errUsed",
   free_vps_request_pending: "errPending",
   free_vps_rate_limited: "errRate",
@@ -36,6 +61,8 @@ const ERROR_KEYS: Record<string, "errUsed" | "errPending" | "errRate" | "errClos
   screenshot_invalid: "errScreenshot",
   screenshots_identical: "errScreenshotsIdentical",
   host_unavailable: "errHost",
+  country_required: "countryRequired",
+  country_invalid: "countryRequired",
 };
 
 function shortName() {
@@ -55,9 +82,10 @@ export default function FreeVps() {
   const [step, setStep] = createSignal(0);
   const [note, setNote] = createSignal("");
   const [heardFrom, setHeardFrom] = createSignal("");
-  // One screenshot per share: two different shares are required.
-  const [files, setFiles] = createSignal<(File | null)[]>([null, null]);
-  const [previews, setPreviews] = createSignal<(string | null)[]>([null, null]);
+  // One screenshot per share: three different shares are required.
+  const [files, setFiles] = createSignal<(File | null)[]>([null, null, null]);
+  const [previews, setPreviews] = createSignal<(string | null)[]>([null, null, null]);
+  const [country, setCountry] = createSignal(guessCountry());
   const [fileError, setFileError] = createSignal<string | null>(null);
   const [copied, setCopied] = createSignal<string | null>(null);
   const [confirmed, setConfirmed] = createSignal(false);
@@ -128,12 +156,17 @@ export default function FreeVps() {
   // Networks people use where the customer is (WeChat, QQ and Weibo in China, VK in Russia…).
   const networks = () => shareNetworks(locale());
   const networkNames = () => networks().map((item) => item.name).join(", ");
-  const bothFiles = () => files().every(Boolean);
+  const allFiles = () => files().every(Boolean);
+  const countryOptions = () => {
+    const lang = locale();
+    const names = COUNTRY_CODES.map((code) => ({ value: code, text: regionName(code, lang) })).sort((a, b) => a.text.localeCompare(b.text, lang));
+    return [{ value: "", text: copy().countryChoose }, ...names];
+  };
   const canShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   async function submit() {
     const shots = files();
-    if (!shots[0] || !shots[1]) return;
+    if (!shots[0] || !shots[1] || !shots[2] || !country()) return;
     setSubmitting(true);
     setError(null);
     const form = new FormData();
@@ -146,6 +179,8 @@ export default function FreeVps() {
     form.set("confirm", "true");
     form.set("screenshot", shots[0], shots[0].name);
     form.set("screenshot2", shots[1], shots[1].name);
+    form.set("screenshot3", shots[2], shots[2].name);
+    form.set("country", country());
     const response = await fetch("/api/free-vps/requests", { method: "POST", body: form }).catch(() => null);
     const payload = response ? await response.json().catch(() => ({})) : {};
     if (response?.status === 401) {
@@ -165,6 +200,7 @@ export default function FreeVps() {
     setStep(0);
     clearFile(0);
     clearFile(1);
+    clearFile(2);
     await reload();
   }
 
@@ -304,7 +340,7 @@ export default function FreeVps() {
                             kind="tertiary"
                             size="md"
                             icon={Share16}
-                            onClick={() => void navigator.share({ title: "Free VPS", text: copy().shareText, url: SHARE_URL }).catch(() => undefined)}
+                            onClick={() => void navigator.share({ title: "KmerHosting", text: copy().shareText, url: SHARE_URL }).catch(() => undefined)}
                           >
                             {copy().shareNative}
                           </Button>
@@ -363,13 +399,16 @@ export default function FreeVps() {
                       <div class="kd-stack">
                         <Show when={fileError()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
                       </div>
+                      <Select id="free-country" label={copy().country} helper={copy().countryHelp} value={country()} onChange={setCountry} options={countryOptions()} />
+                      <p class="kd-muted">{copy().proofNotice}</p>
                       <Checkbox id="free-share-confirm" label={copy().shareConfirm} checked={confirmed()} onChange={setConfirmed} />
                       <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
+                      <p class="kd-muted">{copy().reviewTime}</p>
                       <div class="kd-share-actions">
                         <Button kind="secondary" icon={ChevronLeft16} disabled={submitting()} onClick={() => setStep(1)}>
                           {copy().back}
                         </Button>
-                        <Button icon={Gift16} disabled={outOfStock() || submitting() || !bothFiles() || !confirmed() || !hostnameValid()} onClick={() => void submit()}>
+                        <Button icon={Gift16} disabled={outOfStock() || submitting() || !allFiles() || !country() || !confirmed() || !hostnameValid()} onClick={() => void submit()}>
                           {outOfStock() ? misc().freeVpsOutOfStock : submitting() ? copy().sendingRequest : copy().sendRequest}
                         </Button>
                       </div>

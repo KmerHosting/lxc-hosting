@@ -23,13 +23,13 @@ use crate::state::AppState;
 use crate::util::{js_slice, str_of};
 
 /// The link customers share, stored with each request.
-pub const SHARE_URL: &str = "https://kmerhosting.com/services/free-vps";
+pub const SHARE_URL: &str = "https://kmerhosting.com/services/lxc-vps-hosting";
 pub const BUCKET: &str = "free-vps-proofs";
 pub const MAX_SCREENSHOT_BYTES: usize = 5 * 1024 * 1024;
-/// Request bodies of the upload route (two screenshots + fields + multipart overhead).
-pub const BODY_LIMIT: usize = 11 * 1024 * 1024;
-/// Multipart names of the two share screenshots: two different shares are required.
-pub const SCREENSHOT_FIELDS: [&str; 2] = ["screenshot", "screenshot2"];
+/// Request bodies of the upload route (three screenshots + fields + multipart overhead).
+pub const BODY_LIMIT: usize = 16 * 1024 * 1024;
+/// Multipart names of the three share screenshots: three different shares (places) are required.
+pub const SCREENSHOT_FIELDS: [&str; 3] = ["screenshot", "screenshot2", "screenshot3"];
 /// Attempts per user per rolling 24 hours (every request counts, cancelled or not).
 pub const MAX_REQUESTS_PER_DAY: f64 = 3.0;
 const MAX_NOTE: usize = 500;
@@ -138,8 +138,10 @@ pub struct RequestInput {
     pub share_note: Option<String>,
     /// Optional answer to "How did you hear about KmerHosting?" (300 characters at most).
     pub heard_from: Option<String>,
-    /// The two share screenshots, in order.
+    /// The three share screenshots, in order.
     pub screenshots: Vec<Proof>,
+    /// ISO 3166 alpha-2 code of the customer's country.
+    pub country: String,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -154,6 +156,16 @@ pub type Refusal = (u16, &'static str, String);
 
 fn refuse(status: u16, code: &'static str, message: &str) -> Refusal {
     (status, code, message.to_string())
+}
+
+/// True when two of the screenshots are the same image.
+fn screenshots_identical(screenshots: &[Proof]) -> bool {
+    screenshots.iter().enumerate().any(|(i, a)| screenshots[..i].iter().any(|b| a.data == b.data))
+}
+
+/// An ISO 3166 alpha-2 code shape: two letters A-Z.
+fn is_country_code(code: &str) -> bool {
+    code.len() == 2 && code.bytes().all(|b| b.is_ascii_uppercase())
 }
 
 /// Checks the multipart fields of a request.
@@ -188,7 +200,7 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
     for name in SCREENSHOT_FIELDS {
         let file = parts.iter().find(|p| p.name == name && p.filename.is_some());
         let Some(file) = file.filter(|f| !f.data.is_empty()) else {
-            return Err(screenshot_invalid("Upload two screenshots, one for each share."));
+            return Err(screenshot_invalid("Upload three screenshots, one for each share."));
         };
         if file.data.len() > MAX_SCREENSHOT_BYTES {
             return Err(screenshot_invalid("A screenshot is larger than 5 MB."));
@@ -198,10 +210,17 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
         };
         screenshots.push(Proof { data: file.data.clone(), extension, mime });
     }
-    if screenshots[0].data == screenshots[1].data {
-        return Err(refuse(400, "screenshots_identical", "The two screenshots must show two different shares."));
+    if screenshots_identical(&screenshots) {
+        return Err(refuse(400, "screenshots_identical", "The three screenshots must show three different shares."));
     }
-    Ok(RequestInput { host_id, distribution, hostname, ssh_public_key, share_note, heard_from, screenshots })
+    let country = text("country").unwrap_or_default().to_ascii_uppercase();
+    if country.is_empty() {
+        return Err(refuse(400, "country_required", "Choose your country."));
+    }
+    if !is_country_code(&country) {
+        return Err(refuse(400, "country_invalid", "Choose your country from the list."));
+    }
+    Ok(RequestInput { host_id, distribution, hostname, ssh_public_key, share_note, heard_from, screenshots, country })
 }
 
 // ---- Storage ----
@@ -358,8 +377,8 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
         client
             .query(
                 "insert into public.lxc_free_vps_requests
-                   (id,user_id,host_id,distribution,hostname,ssh_public_key,share_url,share_note,screenshot_path,screenshot_path_2,request_ip,request_country,heard_from)
-                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
+                   (id,user_id,host_id,distribution,hostname,ssh_public_key,share_url,share_note,screenshot_path,screenshot_path_2,screenshot_path_3,user_country,request_ip,request_country,heard_from)
+                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)",
                 params![
                     &id,
                     who.user_id,
@@ -371,6 +390,8 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
                     input.share_note.clone(),
                     &paths[0],
                     &paths[1],
+                    &paths[2],
+                    &input.country,
                     who.ip,
                     who.country,
                     input.heard_from.clone()
@@ -415,11 +436,23 @@ pub async fn cancel_request(state: &AppState, user_id: &str, id: &str) -> Result
         .db
         .query(
             "update public.lxc_free_vps_requests set status='cancelled',updated_at=now()
-              where id=$1 and user_id=$2 and status='pending' returning id",
+              where id=$1 and user_id=$2 and status='pending'
+          returning screenshot_path,screenshot_path_2,screenshot_path_3",
             params![id, user_id],
         )
         .await?;
-    Ok(updated.first().is_some())
+    let Some(row) = updated.first() else { return Ok(false) };
+    // The screenshots only served the review: delete them now, then forget their paths.
+    for key in ["screenshot_path", "screenshot_path_2", "screenshot_path_3"] {
+        if let Some(path) = row.get(key).and_then(|v| v.as_str()).filter(|p| !p.is_empty()) {
+            delete_screenshot(state, path).await;
+        }
+    }
+    state
+        .db
+        .query("update public.lxc_free_vps_requests set screenshot_path=null,screenshot_path_2=null,screenshot_path_3=null where id=$1", params![id])
+        .await?;
+    Ok(true)
 }
 
 // ---- Approval worker ----
@@ -611,17 +644,19 @@ mod tests {
 
     const PNG2: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 14];
 
-    /// A body with the given fields; `file` is sent as the first screenshot and PNG2 as the second.
+    const PNG3: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 15];
+
+    /// A body with the given fields; `file` is sent as the first screenshot, PNG2 and PNG3 as the others.
     fn body(boundary: &str, fields: &[(&str, &str)], file: Option<(&str, &[u8])>) -> Vec<u8> {
-        body_with(boundary, fields, file, Some(PNG2))
+        body_with(boundary, fields, file, Some(PNG2), Some(PNG3))
     }
 
-    fn body_with(boundary: &str, fields: &[(&str, &str)], file: Option<(&str, &[u8])>, second: Option<&[u8]>) -> Vec<u8> {
+    fn body_with(boundary: &str, fields: &[(&str, &str)], file: Option<(&str, &[u8])>, second: Option<&[u8]>, third: Option<&[u8]>) -> Vec<u8> {
         let mut out = Vec::new();
         for (k, v) in fields {
             out.extend(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n").as_bytes());
         }
-        for (field, entry) in [("screenshot", file), ("screenshot2", second.map(|d| ("shot2.png", d)))] {
+        for (field, entry) in [("screenshot", file), ("screenshot2", second.map(|d| ("shot2.png", d))), ("screenshot3", third.map(|d| ("shot3.png", d)))] {
             if let Some((name, data)) = entry {
                 out.extend(
                     format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{name}\"\r\nContent-Type: image/png\r\n\r\n")
@@ -636,7 +671,14 @@ mod tests {
     }
 
     fn fields() -> Vec<(&'static str, &'static str)> {
-        vec![("hostId", "host77"), ("distribution", "Debian 12"), ("hostname", "my-free"), ("confirm", "true"), ("shareNote", "WhatsApp group")]
+        vec![
+            ("hostId", "host77"),
+            ("distribution", "Debian 12"),
+            ("hostname", "my-free"),
+            ("confirm", "true"),
+            ("shareNote", "WhatsApp group"),
+            ("country", "cm"),
+        ]
     }
 
     #[test]
@@ -646,13 +688,15 @@ mod tests {
         assert_eq!(boundary_of("application/json"), None);
         let data = body("----abc", &fields(), Some(("shot.png", PNG)));
         let parts = parse_multipart(&data, "----abc").unwrap();
-        assert_eq!(parts.len(), 7);
-        assert_eq!(parts[5].filename.as_deref(), Some("shot.png"));
-        assert_eq!(parts[5].data, PNG);
+        assert_eq!(parts.len(), 9);
+        assert_eq!(parts[6].filename.as_deref(), Some("shot.png"));
+        assert_eq!(parts[6].data, PNG);
         let input = parse_request(&parts).unwrap();
         assert_eq!(input.host_id, "host77");
-        assert_eq!(input.screenshots.iter().map(|p| (p.extension, p.mime)).collect::<Vec<_>>(), vec![("png", "image/png"); 2]);
+        assert_eq!(input.screenshots.iter().map(|p| (p.extension, p.mime)).collect::<Vec<_>>(), vec![("png", "image/png"); 3]);
         assert_eq!(input.screenshots[1].data, PNG2);
+        assert_eq!(input.screenshots[2].data, PNG3);
+        assert_eq!(input.country, "CM");
         assert_eq!(input.share_note.as_deref(), Some("WhatsApp group"));
         assert!(parse_multipart(b"garbage", "----abc").is_none());
         assert!(parse_multipart(&data[..data.len() - 10], "----abc").is_none());
@@ -693,12 +737,27 @@ mod tests {
         big.resize(MAX_SCREENSHOT_BYTES + 1, 0);
         let data = body("b", &fields(), Some(("x.png", &big)));
         assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshot_invalid");
-        // Only one share.
-        let data = body_with("b", &fields(), Some(("x.png", PNG)), None);
+        // Only two shares.
+        let data = body_with("b", &fields(), Some(("x.png", PNG)), Some(PNG2), None);
         assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshot_invalid");
-        // The same image twice.
-        let data = body_with("b", &fields(), Some(("x.png", PNG)), Some(PNG));
-        assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshots_identical");
+        // The same image twice, in any pair.
+        for (a, b, c) in [(PNG, PNG, PNG3), (PNG, PNG2, PNG), (PNG, PNG2, PNG2)] {
+            let data = body_with("b", &fields(), Some(("x.png", a)), Some(b), Some(c));
+            assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshots_identical");
+        }
+    }
+
+    #[test]
+    fn the_country_is_required_and_checked() {
+        let without: Vec<_> = fields().into_iter().filter(|(k, _)| *k != "country").collect();
+        let data = body("b", &without, Some(("x.png", PNG)));
+        assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "country_required");
+        for bad in ["C", "CMR", "C1", "é"] {
+            let mut f = without.clone();
+            f.push(("country", bad));
+            let data = body("b", &f, Some(("x.png", PNG)));
+            assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "country_invalid", "{bad}");
+        }
     }
 
     #[test]

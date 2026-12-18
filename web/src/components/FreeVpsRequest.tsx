@@ -85,6 +85,9 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
     <Panel title={copy().myRequest}>
       <div class="kd-stack">
         <p>{lead()}</p>
+        <Show when={req().status === "pending"}>
+          <span class="kd-muted">{copy().reviewTime}</span>
+        </Show>
         <ol class="kd-request-steps">
           <For each={steps()}>
             {(step) => (
