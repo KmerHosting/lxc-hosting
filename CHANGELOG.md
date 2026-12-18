@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.77.2](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.77.1...v1.77.2) (2026-12-18)
+
+
+### Performance Improvements
+
+* **metrics:** keep counters in memory, store a sample every 5 minutes in one batch ([#3](https://github.com/KmerHosting/lxc-hosting-rust/issues/3)) ([863add0](https://github.com/KmerHosting/lxc-hosting-rust/commit/863add0b45dc7d3f9d2d7c8580929fcacb87fd41))
+
 ## [1.77.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.77.0...v1.77.1) (2026-12-15)
 
 
