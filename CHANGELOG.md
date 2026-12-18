@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.87.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.86.1...v1.87.0) (2026-12-18)
+
+
+### Features
+
+* **free-vps:** localize the share text and link by the sharer's country ([a691a8a](https://github.com/KmerHosting/lxc-hosting-rust/commit/a691a8ab962597d5488343fc1b8ebdcf6330c178))
+* **free-vps:** localize the share text and link by the sharer's country ([c8e8734](https://github.com/KmerHosting/lxc-hosting-rust/commit/c8e8734af43e392321c11215d58c1e2db8ca4195)), closes [#57](https://github.com/KmerHosting/lxc-hosting-rust/issues/57)
+
 ## [1.86.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.86.0...v1.86.1) (2026-12-18)
 
 
