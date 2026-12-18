@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.81.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.80.2...v1.81.0) (2026-12-18)
+
+
+### Features
+
+* clearer step bar (equal steps, aligned circle and label) ([#19](https://github.com/KmerHosting/lxc-hosting-rust/issues/19)) ([80eb075](https://github.com/KmerHosting/lxc-hosting-rust/commit/80eb075d4421ecde46f346ce441b81f07015b4e6))
+
 ## [1.80.2](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.80.1...v1.80.2) (2026-12-18)
 
 
