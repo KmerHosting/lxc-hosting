@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.85.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.84.1...v1.85.0) (2026-12-18)
+
+
+### Features
+
+* add llms.txt to the LXC portal ([#47](https://github.com/KmerHosting/lxc-hosting-rust/issues/47)) ([bf79dc9](https://github.com/KmerHosting/lxc-hosting-rust/commit/bf79dc95f8f59ae6f4d0fec3f59e952cdd3d92a3))
+
 ## [1.84.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.84.0...v1.84.1) (2026-12-18)
 
 
