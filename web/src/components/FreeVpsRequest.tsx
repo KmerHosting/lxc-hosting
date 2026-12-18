@@ -1,6 +1,6 @@
 import { For, Show, createSignal } from "solid-js";
 import { useNavigate } from "@solidjs/router";
-import { Button, InlineNotification } from "@/components/ui/carbon";
+import { Button, InlineNotification, Modal, TextArea } from "@/components/ui/carbon";
 import { Panel, StatusDot, type StatusTone } from "@/components/dashboard/ui";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { loadHosts } from "@/lib/hosts";
@@ -72,11 +72,27 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
     return ready() ? c.requestReady : c.requestApproved;
   };
 
+  // Cancel dialog: optional reason, quick-pick chips plus free text.
+  const [askCancel, setAskCancel] = createSignal(false);
+  const [picked, setPicked] = createSignal<string[]>([]);
+  const [note, setNote] = createSignal("");
+  const chips = () => {
+    const c = copy();
+    return [c.cancelChipSlow, c.cancelChipProvider, c.cancelChipMistake, c.cancelChipNoNeed, c.cancelChipShare, c.cancelChipLocation, c.cancelChipSystem];
+  };
+  const togglePick = (chip: string) => setPicked((list) => (list.includes(chip) ? list.filter((x) => x !== chip) : [...list, chip]));
+  const reason = () => [...picked(), note().trim()].filter(Boolean).join("; ").slice(0, 500);
+
   async function cancel() {
     setBusy(true);
     setError(null);
-    const response = await fetch(`/api/free-vps/requests/${encodeURIComponent(req().id)}`, { method: "DELETE" }).catch(() => null);
+    const response = await fetch(`/api/free-vps/requests/${encodeURIComponent(req().id)}`, {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reason: reason() }),
+    }).catch(() => null);
     setBusy(false);
+    setAskCancel(false);
     if (!response?.ok) {
       setError(copy().cancelFailed);
       return;
@@ -128,7 +144,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
             </Button>
           </Show>
           <Show when={req().status === "pending"}>
-            <Button kind="tertiary" disabled={busy()} onClick={() => void cancel()}>
+            <Button kind="tertiary" disabled={busy()} onClick={() => setAskCancel(true)}>
               {busy() ? copy().cancelling : copy().cancelRequest}
             </Button>
           </Show>
@@ -139,6 +155,38 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
           </Show>
         </div>
       </div>
+      <Show when={askCancel()}>
+        <Modal
+          size="sm"
+          danger
+          heading={copy().cancelDialogTitle}
+          onClose={() => setAskCancel(false)}
+          primaryText={busy() ? copy().cancelling : copy().cancelDialogConfirm}
+          secondaryText={copy().cancelDialogKeep}
+          primaryDisabled={busy()}
+          onPrimary={() => void cancel()}
+        >
+          <div class="kd-stack">
+            <p>{copy().cancelReasonLabel}</p>
+            <span class="kd-muted">{copy().cancelReasonHelp}</span>
+            <div class="kd-share-actions" role="group" aria-label={copy().cancelReasonLabel}>
+              <For each={chips()}>
+                {(chip) => (
+                  <button
+                    type="button"
+                    class={`cds--tag cds--tag--selectable${picked().includes(chip) ? " cds--tag--selectable-selected cds--tag--blue" : " cds--tag--gray"}`}
+                    aria-pressed={picked().includes(chip)}
+                    onClick={() => togglePick(chip)}
+                  >
+                    <span class="cds--tag__label">{chip}</span>
+                  </button>
+                )}
+              </For>
+            </div>
+            <TextArea label={copy().cancelReasonLabel} hideLabel placeholder={copy().cancelReasonPlaceholder} maxLength={500} rows={3} value={note()} onValue={setNote} />
+          </div>
+        </Modal>
+      </Show>
     </Panel>
   );
 }
