@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.88.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.87.0...v1.88.0) (2026-12-18)
+
+
+### Features
+
+* **free-vps:** optional reason when cancelling a request ([#61](https://github.com/KmerHosting/lxc-hosting-rust/issues/61)) ([7a51671](https://github.com/KmerHosting/lxc-hosting-rust/commit/7a51671a59ea6ccc1fbc8a601717f1bffa46be57))
+
 ## [1.87.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.86.1...v1.87.0) (2026-12-18)
 
 
