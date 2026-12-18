@@ -425,15 +425,15 @@
 "hostsLoadError": "Die Serverliste konnte nicht geladen werden. Ihre Bestellung nutzt den empfohlenen Server.",
 "stepServer": "Ihr Server",
 "stepShare": "Teilen und belegen",
-"shareIntro": "Um Ihren Free VPS zu erhalten, teilen Sie diesen Link in einer Gruppe Ihrer Wahl (WhatsApp, Telegram, Facebook, Discord …) oder mit einem Freund und laden Sie einen Screenshot des Teilens hoch. Unser Team aktiviert Ihren VPS nach der Prüfung.",
+"shareIntro": "Um deinen Free VPS zu erhalten, teile diesen Link an zwei verschiedenen Orten: in einer Gruppe oder als Beitrag in deinen sozialen Netzwerken ({{networks}}…). Lade dann von jedem Teilen einen Screenshot hoch. Unser Team aktiviert deinen VPS nach der Prüfung.",
 "shareLink": "Link zum Teilen",
 "shareText": "Holen Sie sich einen kostenlosen VPS bei KmerHosting.",
 "copy": "Kopieren",
 "copied": "Kopiert",
 "shareNative": "Teilen",
 "sharedWhere": "Wo haben Sie ihn geteilt? (optional)",
-"sharedWherePlaceholder": "Eine WhatsApp-Gruppe, ein Freund, ein Discord-Server …",
-"screenshot": "Screenshot des Teilens",
+"sharedWherePlaceholder": "Eine {{network}}-Gruppe und ein Beitrag in meinem Profil…",
+"screenshot": "Screenshot von Teilen {{n}}",
 "screenshotHelp": "PNG, JPG oder WebP, höchstens 5 MB.",
 "screenshotChoose": "Bild auswählen",
 "screenshotChange": "Bild ändern",
@@ -441,7 +441,7 @@
 "screenshotPreview": "Vorschau Ihres Screenshots",
 "screenshotType": "Verwenden Sie ein PNG-, JPG- oder WebP-Bild.",
 "screenshotSize": "Dieses Bild ist größer als 5 MB.",
-"shareConfirm": "Ich habe den Link geteilt und der Screenshot ist echt.",
+"shareConfirm": "Ich habe den Link an zwei verschiedenen Orten geteilt und die Screenshots sind echt.",
 "sendRequest": "Anfrage senden",
 "sendingRequest": "Anfrage wird gesendet …",
 "back": "Zurück",
@@ -469,6 +469,7 @@
 "cancelRequest": "Anfrage abbrechen",
 "cancelling": "Wird abgebrochen …",
 "cancelFailed": "Die Anfrage konnte nicht abgebrochen werden. Versuchen Sie es gleich noch einmal.",
-"newRequest": "Neue Anfrage senden"
+"newRequest": "Neue Anfrage senden",
+"errScreenshotsIdentical": "Die beiden Screenshots müssen zwei verschiedene Teilungen zeigen."
 }
 }

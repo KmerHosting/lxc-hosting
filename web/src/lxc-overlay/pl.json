@@ -431,15 +431,15 @@
 "hostsLoadError": "Nie udało się wczytać listy serwerów. Zamówienie użyje polecanego serwera.",
 "stepServer": "Twój serwer",
 "stepShare": "Udostępnij i potwierdź",
-"shareIntro": "Aby otrzymać Free VPS, udostępnij ten link w wybranej grupie (WhatsApp, Telegram, Facebook, Discord…) lub znajomemu, a następnie prześlij zrzut ekranu z udostępnienia. Nasz zespół aktywuje Twój VPS po weryfikacji.",
+"shareIntro": "Aby otrzymać Free VPS, udostępnij ten link w dwóch różnych miejscach: w grupie lub w poście w mediach społecznościowych ({{networks}}…). Następnie prześlij zrzut ekranu każdego udostępnienia. Nasz zespół aktywuje VPS po weryfikacji.",
 "shareLink": "Link do udostępnienia",
 "shareText": "Odbierz darmowy VPS w KmerHosting.",
 "copy": "Kopiuj",
 "copied": "Skopiowano",
 "shareNative": "Udostępnij",
 "sharedWhere": "Gdzie to udostępniono? (opcjonalnie)",
-"sharedWherePlaceholder": "Grupa na WhatsAppie, znajomy, serwer Discord…",
-"screenshot": "Zrzut ekranu z udostępnienia",
+"sharedWherePlaceholder": "Grupa {{network}} i post na moim profilu…",
+"screenshot": "Zrzut ekranu udostępnienia {{n}}",
 "screenshotHelp": "PNG, JPG lub WebP, maksymalnie 5 MB.",
 "screenshotChoose": "Wybierz obraz",
 "screenshotChange": "Zmień obraz",
@@ -447,7 +447,7 @@
 "screenshotPreview": "Podgląd zrzutu ekranu",
 "screenshotType": "Użyj obrazu PNG, JPG lub WebP.",
 "screenshotSize": "Ten obraz jest większy niż 5 MB.",
-"shareConfirm": "Udostępniłem link, a zrzut ekranu jest prawdziwy.",
+"shareConfirm": "Udostępniłem link w dwóch różnych miejscach, a zrzuty ekranu są prawdziwe.",
 "sendRequest": "Wyślij zgłoszenie",
 "sendingRequest": "Wysyłanie zgłoszenia…",
 "back": "Wstecz",
@@ -475,6 +475,7 @@
 "cancelRequest": "Anuluj zgłoszenie",
 "cancelling": "Anulowanie…",
 "cancelFailed": "Nie udało się anulować zgłoszenia. Spróbuj ponownie za chwilę.",
-"newRequest": "Wyślij nowe zgłoszenie"
+"newRequest": "Wyślij nowe zgłoszenie",
+"errScreenshotsIdentical": "Oba zrzuty ekranu muszą pokazywać dwa różne udostępnienia."
 }
 }

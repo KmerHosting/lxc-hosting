@@ -422,15 +422,15 @@
 "hostsLoadError": "De serverlijst kon niet worden geladen. Uw bestelling gebruikt de aanbevolen server.",
 "stepServer": "Uw server",
 "stepShare": "Deel en bewijs het",
-"shareIntro": "Om uw Free VPS te krijgen, deelt u deze link in een groep naar keuze (WhatsApp, Telegram, Facebook, Discord…) of met een vriend en uploadt u een screenshot van het delen. Ons team activeert uw VPS na controle.",
+"shareIntro": "Om je Free VPS te krijgen, deel je deze link op twee verschillende plekken: in een groep of als bericht op je sociale media ({{networks}}…). Upload daarna van elke deling een screenshot. Ons team activeert je VPS na controle.",
 "shareLink": "Link om te delen",
 "shareText": "Krijg een gratis VPS bij KmerHosting.",
 "copy": "Kopiëren",
 "copied": "Gekopieerd",
 "shareNative": "Delen",
 "sharedWhere": "Waar heeft u het gedeeld? (optioneel)",
-"sharedWherePlaceholder": "Een WhatsApp-groep, een vriend, een Discord-server…",
-"screenshot": "Screenshot van het delen",
+"sharedWherePlaceholder": "Een {{network}}-groep en een bericht op mijn profiel…",
+"screenshot": "Screenshot van deling {{n}}",
 "screenshotHelp": "PNG, JPG of WebP, maximaal 5 MB.",
 "screenshotChoose": "Kies een afbeelding",
 "screenshotChange": "Afbeelding wijzigen",
@@ -438,7 +438,7 @@
 "screenshotPreview": "Voorbeeld van uw screenshot",
 "screenshotType": "Gebruik een PNG-, JPG- of WebP-afbeelding.",
 "screenshotSize": "Deze afbeelding is groter dan 5 MB.",
-"shareConfirm": "Ik heb de link gedeeld en de screenshot is echt.",
+"shareConfirm": "Ik heb de link op twee verschillende plekken gedeeld en de screenshots zijn echt.",
 "sendRequest": "Mijn aanvraag versturen",
 "sendingRequest": "Aanvraag wordt verstuurd…",
 "back": "Terug",
@@ -466,6 +466,7 @@
 "cancelRequest": "Aanvraag annuleren",
 "cancelling": "Annuleren…",
 "cancelFailed": "De aanvraag kon niet worden geannuleerd. Probeer het zo meteen opnieuw.",
-"newRequest": "Een nieuwe aanvraag versturen"
+"newRequest": "Een nieuwe aanvraag versturen",
+"errScreenshotsIdentical": "De twee screenshots moeten twee verschillende delingen tonen."
 }
 }

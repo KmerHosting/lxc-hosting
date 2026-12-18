@@ -533,15 +533,15 @@
 "hostsLoadError": "节点列表加载失败，您的订单将使用推荐节点。",
 "stepServer": "选择配置",
 "stepShare": "分享并上传截图",
-"shareIntro": "想要领取 Free VPS（免费 VPS），请将下方链接分享到任意群组（微信群、QQ 群、WhatsApp、Telegram、Facebook、Discord 等）或发给朋友，然后上传分享截图。我们的团队审核通过后，即为您开通 VPS。",
+"shareIntro": "想要领取 Free VPS（免费 VPS），请将下方链接分享到两个不同的地方：群组，或您社交媒体上的帖子（{{networks}}…）。然后为每次分享各上传一张截图。我们的团队审核通过后，即为您开通 VPS。",
 "shareLink": "分享链接",
 "shareText": "KmerHosting 免费送 VPS，点击链接即可申请。",
 "copy": "复制",
 "copied": "已复制",
 "shareNative": "分享",
 "sharedWhere": "分享到了哪里？（选填）",
-"sharedWherePlaceholder": "例如：某个微信群、QQ 群、一位朋友或某个 Discord 服务器",
-"screenshot": "分享截图",
+"sharedWherePlaceholder": "例如：一个{{network}}群和我主页上的一条动态…",
+"screenshot": "分享 {{n}} 的截图",
 "screenshotHelp": "支持 PNG、JPG 或 WebP 格式，不超过 5 MB。",
 "screenshotChoose": "选择图片",
 "screenshotChange": "更换图片",
@@ -549,7 +549,7 @@
 "screenshotPreview": "截图预览",
 "screenshotType": "请上传 PNG、JPG 或 WebP 格式的图片。",
 "screenshotSize": "图片超过 5 MB。",
-"shareConfirm": "我确认已分享该链接，且截图真实有效。",
+"shareConfirm": "我已将链接分享到两个不同的地方，截图真实有效。",
 "sendRequest": "提交申请",
 "sendingRequest": "正在提交申请…",
 "back": "返回",
@@ -577,6 +577,7 @@
 "cancelRequest": "取消申请",
 "cancelling": "正在取消…",
 "cancelFailed": "申请取消失败，请稍后再试。",
-"newRequest": "重新提交申请"
+"newRequest": "重新提交申请",
+"errScreenshotsIdentical": "两张截图必须显示两次不同的分享。"
 }
 }

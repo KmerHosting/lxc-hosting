@@ -7,6 +7,8 @@ import { ServerLocation } from "@/components/ServerLocation";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
+import { locale } from "@/locale";
+import { shareNetworks } from "@/lib/share-networks";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import Copy16 from "@carbon/icons/es/copy/16";
@@ -16,19 +18,22 @@ import TrashCan16 from "@carbon/icons/es/trash-can/16";
 import Upload16 from "@carbon/icons/es/upload/16";
 
 // Free VPS: one small server per account, free while the customer renews it each month.
-// The customer shares the link, uploads a screenshot and sends a request (POST /api/free-vps/requests).
+// The customer shares the link in two places, uploads a screenshot of each and sends a request (POST /api/free-vps/requests).
 // The team reviews it; approval creates the server.
 const SHARE_URL = "https://kmerhosting.com/services/free-vps";
 const MAX_SHOT = 5 * 1024 * 1024;
 const SHOT_TYPES = ["image/png", "image/jpeg", "image/webp"];
 type InstanceRow = { id: string; hostname: string; planCode: string; status: string };
 
-const ERROR_KEYS: Record<string, "errUsed" | "errPending" | "errRate" | "errClosed" | "errScreenshot" | "errHost"> = {
+const SHOTS = [0, 1] as const;
+
+const ERROR_KEYS: Record<string, "errUsed" | "errPending" | "errRate" | "errClosed" | "errScreenshot" | "errScreenshotsIdentical" | "errHost"> = {
   free_vps_already_used: "errUsed",
   free_vps_request_pending: "errPending",
   free_vps_rate_limited: "errRate",
   free_vps_closed: "errClosed",
   screenshot_invalid: "errScreenshot",
+  screenshots_identical: "errScreenshotsIdentical",
   host_unavailable: "errHost",
 };
 
@@ -48,10 +53,11 @@ export default function FreeVps() {
   const [hostId, setHostId] = createSignal<string | undefined>(undefined);
   const [step, setStep] = createSignal(0);
   const [note, setNote] = createSignal("");
-  const [file, setFile] = createSignal<File | null>(null);
-  const [preview, setPreview] = createSignal<string | null>(null);
+  // One screenshot per share: two different shares are required.
+  const [files, setFiles] = createSignal<(File | null)[]>([null, null]);
+  const [previews, setPreviews] = createSignal<(string | null)[]>([null, null]);
   const [fileError, setFileError] = createSignal<string | null>(null);
-  const [copied, setCopied] = createSignal(false);
+  const [copied, setCopied] = createSignal<string | null>(null);
   const [confirmed, setConfirmed] = createSignal(false);
   const [existing, setExisting] = createSignal<InstanceRow | null>(null);
   const [loading, setLoading] = createSignal(true);
@@ -59,7 +65,7 @@ export default function FreeVps() {
   const [closed, setClosed] = createSignal(false);
   const [newRequest, setNewRequest] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
-  let fileInput: HTMLInputElement | undefined;
+  const fileInputs: (HTMLInputElement | undefined)[] = [];
 
   fetch("/api/instances")
     .then((response) => (response.ok ? response.json() : { instances: [] }))
@@ -70,8 +76,7 @@ export default function FreeVps() {
     .finally(() => setLoading(false));
 
   onCleanup(() => {
-    const url = preview();
-    if (url) URL.revokeObjectURL(url);
+    for (const url of previews()) if (url) URL.revokeObjectURL(url);
   });
 
   const hostnameValid = () => /^[a-z0-9][a-z0-9-]{1,47}$/.test(hostname());
@@ -83,48 +88,50 @@ export default function FreeVps() {
   };
   const showForm = () => !existing() && !requestBlocks() && (!request() || newRequest());
 
-  function pickFile(next: File | null | undefined) {
+  function setAt<T>(list: T[], index: number, value: T) {
+    return list.map((item, i) => (i === index ? value : item));
+  }
+
+  function pickFile(index: number, next: File | null | undefined) {
     if (!next) return;
     if (!SHOT_TYPES.includes(next.type)) return setFileError(copy().screenshotType);
     if (next.size > MAX_SHOT) return setFileError(copy().screenshotSize);
-    const old = preview();
+    const old = previews()[index];
     if (old) URL.revokeObjectURL(old);
     setFileError(null);
-    setFile(next);
-    setPreview(URL.createObjectURL(next));
+    setFiles((list) => setAt(list, index, next));
+    setPreviews((list) => setAt(list, index, URL.createObjectURL(next)));
   }
 
-  function clearFile() {
-    const old = preview();
+  function clearFile(index: number) {
+    const old = previews()[index];
     if (old) URL.revokeObjectURL(old);
-    setFile(null);
-    setPreview(null);
-    if (fileInput) fileInput.value = "";
+    setFiles((list) => setAt(list, index, null));
+    setPreviews((list) => setAt(list, index, null));
+    const input = fileInputs[index];
+    if (input) input.value = "";
   }
 
-  async function copyLink() {
+  // Copies the link (or, for a network without a share link, the text and the link).
+  async function copyText(key: string, value: string) {
     try {
-      await navigator.clipboard.writeText(SHARE_URL);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(value);
+      setCopied(key);
+      setTimeout(() => setCopied((current) => (current === key ? null : current)), 2000);
     } catch {
       // Clipboard blocked: the link stays selectable in the field.
     }
   }
 
-  const text = () => encodeURIComponent(copy().shareText);
-  const url = encodeURIComponent(SHARE_URL);
-  const shortcuts = () => [
-    { name: "WhatsApp", href: `https://wa.me/?text=${text()}%20${url}` },
-    { name: "Telegram", href: `https://t.me/share/url?url=${url}&text=${text()}` },
-    { name: "X", href: `https://twitter.com/intent/tweet?text=${text()}&url=${url}` },
-    { name: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
-  ];
+  // Networks people use where the customer is (WeChat, QQ and Weibo in China, VK in Russia…).
+  const networks = () => shareNetworks(locale());
+  const networkNames = () => networks().map((item) => item.name).join(", ");
+  const bothFiles = () => files().every(Boolean);
   const canShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   async function submit() {
-    const shot = file();
-    if (!shot) return;
+    const shots = files();
+    if (!shots[0] || !shots[1]) return;
     setSubmitting(true);
     setError(null);
     const form = new FormData();
@@ -134,7 +141,8 @@ export default function FreeVps() {
     if (sshKey().trim()) form.set("sshPublicKey", sshKey().trim());
     if (note().trim()) form.set("shareNote", note().trim());
     form.set("confirm", "true");
-    form.set("screenshot", shot, shot.name);
+    form.set("screenshot", shots[0], shots[0].name);
+    form.set("screenshot2", shots[1], shots[1].name);
     const response = await fetch("/api/free-vps/requests", { method: "POST", body: form }).catch(() => null);
     const payload = response ? await response.json().catch(() => ({})) : {};
     if (response?.status === 401) {
@@ -152,7 +160,8 @@ export default function FreeVps() {
     }
     setNewRequest(false);
     setStep(0);
-    clearFile();
+    clearFile(0);
+    clearFile(1);
     await reload();
   }
 
@@ -262,17 +271,28 @@ export default function FreeVps() {
                 <Show when={step() === 2}>
                   <Panel title={copy().stepShare}>
                     <div class="kd-stack">
-                      <p>{copy().shareIntro}</p>
+                      <p>{fillHosts(copy().shareIntro, { networks: networkNames() })}</p>
                       <TextInput id="free-share-link" label={copy().shareLink} value={SHARE_URL} onValue={() => undefined} readOnly />
                       <div class="kd-share-actions">
-                        <Button kind="tertiary" size="md" icon={Copy16} onClick={() => void copyLink()}>
-                          {copied() ? copy().copied : copy().copy}
+                        <Button kind="tertiary" size="md" icon={Copy16} onClick={() => void copyText("link", SHARE_URL)}>
+                          {copied() === "link" ? copy().copied : copy().copy}
                         </Button>
-                        <For each={shortcuts()}>
+                        <For each={networks()}>
                           {(item) => (
-                            <Button kind="tertiary" size="md" href={item.href} target="_blank" rel="noreferrer noopener">
-                              {item.name}
-                            </Button>
+                            <Show
+                              when={item.href}
+                              fallback={
+                                <Button kind="tertiary" size="md" onClick={() => void copyText(item.name, `${copy().shareText} ${SHARE_URL}`)}>
+                                  {copied() === item.name ? copy().copied : item.name}
+                                </Button>
+                              }
+                            >
+                              {(href) => (
+                                <Button kind="tertiary" size="md" href={href()(SHARE_URL, copy().shareText)} target="_blank" rel="noreferrer noopener">
+                                  {item.name}
+                                </Button>
+                              )}
+                            </Show>
                           )}
                         </For>
                         <Show when={canShare()}>
@@ -289,36 +309,44 @@ export default function FreeVps() {
                       <TextInput
                         id="free-share-note"
                         label={copy().sharedWhere}
-                        placeholder={copy().sharedWherePlaceholder}
+                        placeholder={fillHosts(copy().sharedWherePlaceholder, { network: networks()[0]?.name ?? "" })}
                         value={note()}
                         onValue={setNote}
                       />
+                      <For each={SHOTS}>
+                        {(index) => (
+                          <div class="kd-stack">
+                            <label class="cds--label" for={`free-screenshot-${index + 1}`}>
+                              {fillHosts(copy().screenshot, { n: index + 1 })}
+                            </label>
+                            <Show when={index === 0}>
+                              <span class="kd-muted">{copy().screenshotHelp}</span>
+                            </Show>
+                            <input
+                              ref={(el) => (fileInputs[index] = el)}
+                              id={`free-screenshot-${index + 1}`}
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              hidden
+                              onChange={(event) => pickFile(index, event.currentTarget.files?.[0])}
+                            />
+                            <Show when={previews()[index]}>
+                              {(src) => <img class="kd-share-preview" src={src()} alt={copy().screenshotPreview} />}
+                            </Show>
+                            <div class="kd-share-actions">
+                              <Button kind="tertiary" size="md" icon={Upload16} onClick={() => fileInputs[index]?.click()}>
+                                {files()[index] ? copy().screenshotChange : copy().screenshotChoose}
+                              </Button>
+                              <Show when={files()[index]}>
+                                <Button kind="ghost" size="md" icon={TrashCan16} onClick={() => clearFile(index)}>
+                                  {copy().screenshotRemove}
+                                </Button>
+                              </Show>
+                            </div>
+                          </div>
+                        )}
+                      </For>
                       <div class="kd-stack">
-                        <label class="cds--label" for="free-screenshot">
-                          {copy().screenshot}
-                        </label>
-                        <span class="kd-muted">{copy().screenshotHelp}</span>
-                        <input
-                          ref={fileInput}
-                          id="free-screenshot"
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp"
-                          hidden
-                          onChange={(event) => pickFile(event.currentTarget.files?.[0])}
-                        />
-                        <Show when={preview()}>
-                          {(src) => <img class="kd-share-preview" src={src()} alt={copy().screenshotPreview} />}
-                        </Show>
-                        <div class="kd-share-actions">
-                          <Button kind="tertiary" size="md" icon={Upload16} onClick={() => fileInput?.click()}>
-                            {file() ? copy().screenshotChange : copy().screenshotChoose}
-                          </Button>
-                          <Show when={file()}>
-                            <Button kind="ghost" size="md" icon={TrashCan16} onClick={clearFile}>
-                              {copy().screenshotRemove}
-                            </Button>
-                          </Show>
-                        </div>
                         <Show when={fileError()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
                       </div>
                       <Checkbox id="free-share-confirm" label={copy().shareConfirm} checked={confirmed()} onChange={setConfirmed} />
@@ -327,7 +355,7 @@ export default function FreeVps() {
                         <Button kind="secondary" icon={ChevronLeft16} disabled={submitting()} onClick={() => setStep(1)}>
                           {copy().back}
                         </Button>
-                        <Button icon={Gift16} disabled={outOfStock() || submitting() || !file() || !confirmed() || !hostnameValid()} onClick={() => void submit()}>
+                        <Button icon={Gift16} disabled={outOfStock() || submitting() || !bothFiles() || !confirmed() || !hostnameValid()} onClick={() => void submit()}>
                           {outOfStock() ? misc().freeVpsOutOfStock : submitting() ? copy().sendingRequest : copy().sendRequest}
                         </Button>
                       </div>
