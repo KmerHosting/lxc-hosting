@@ -538,3 +538,10 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 .kd-request-steps__date { color: var(--cds-text-secondary); font-size: 0.875rem; padding-inline-start: 1.125rem; }
 .kd-share-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .kd-share-preview { max-inline-size: 20rem; max-block-size: 14rem; border-radius: var(--kh-field-radius); object-fit: contain; border: 1px solid var(--cds-border-subtle-01); }
+
+// Vanilla's `button:hover` / `button:active` outrank Carbon's transparent step button and painted a
+// light pill behind white text in the dark theme. Steps never get a background.
+.cds--progress-step-button,
+.cds--progress-step-button:hover,
+.cds--progress-step-button:active,
+.cds--progress-step-button:focus { background: transparent; border-color: transparent; }
