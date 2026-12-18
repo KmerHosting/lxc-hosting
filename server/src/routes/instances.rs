@@ -54,9 +54,12 @@ pub async fn list(State(state): State<AppState>, req: Req) -> ApiResult {
                   i.created_at as "createdAt", i.renews_at as "renewsAt",
                   round(p.price * case when i.managed then 1.20 else 1 end, 2) as price,
                   p.vcpu, p.ram_mb as "ramMb", p.disk_gb as "diskGb",
-                  coalesce(p.traffic_quota_gb::numeric/1000, p.traffic_tb)::float8 as "trafficTb", p.snapshots
+                  coalesce(p.traffic_quota_gb::numeric/1000, p.traffic_tb)::float8 as "trafficTb", p.snapshots,
+                  coalesce(i.host_id, o.host_id) as "hostId",
+                  (select h.name from public.yts_hosts h where h.id=coalesce(i.host_id, o.host_id)) as "hostName"
            from public.yts_instances i
            join public.yts_plans p on p.code = i.plan_code
+           left join public.yts_orders o on o.id = i.order_id
            -- Databases (db-* plans) have their own page and API.
            -- Reseller pool VPS are managed from the dash Reseller view (billed through the pool).
            where i.user_id = $1 and i.status <> 'deleted' and i.plan_code not like 'db-%' and i.pool_id is null
@@ -76,7 +79,8 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
     };
     reconcile_lxd_inventory(&state, Some(&user.id), true).await?;
     let mut instance = owned!(state, user, id);
-    let Some(runtime) = lxd::get_lxd_instance(instance.lxd_name()).await.ok().flatten() else {
+    let host = instance.host(&state.db).await?;
+    let Some(runtime) = lxd::get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten() else {
         reconcile_lxd_inventory(&state, Some(&user.id), true).await?;
         return Ok(error(404, "Instance not found"));
     };
@@ -107,7 +111,7 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
         }
     }
     let lxd_name = instance.lxd_name().to_string();
-    let snapshots = async { lxd::list_instance_snapshots(&lxd_name).await.unwrap_or_default() };
+    let snapshots = async { lxd::list_instance_snapshots(&host, &lxd_name).await.unwrap_or_default() };
     let events = list_instance_events(&state.db, instance.id(), limit, before.as_deref());
     let traffic = state.db.query(
         r#"select period_start as "periodStart",period_end as "periodEnd",rx_bytes as "rxBytes",
@@ -201,6 +205,7 @@ pub async fn action(State(state): State<AppState>, Path(id): Path<String>, req: 
         return Ok(error(400, "Unsupported instance action"));
     };
     let instance = owned!(state, user, id);
+    let host = instance.host(&state.db).await?;
     if billing_blocked(&instance) {
         return Ok(error(409, "Renew or reactivate billing before controlling this instance"));
     }
@@ -208,15 +213,15 @@ pub async fn action(State(state): State<AppState>, Path(id): Path<String>, req: 
         return Ok(error(409, "Another action is already in progress"));
     };
     let result: Result<axum::response::Response, Error> = async {
-        let Some(runtime) = lxd::get_lxd_instance(instance.lxd_name()).await? else {
+        let Some(runtime) = lxd::get_lxd_instance(&host, instance.lxd_name()).await? else {
             return Ok(error(503, "LXD instance is unavailable"));
         };
         let current = lxd::status_of(&runtime);
         if !allowed_states(action).contains(&current) {
             return Ok(error(409, &format!("Cannot {action} an instance that is {current}")));
         }
-        lxd::perform_instance_action(instance.lxd_name(), action).await?;
-        let next = lxd::get_lxd_instance(instance.lxd_name()).await?;
+        lxd::perform_instance_action(&host, instance.lxd_name(), action).await?;
+        let next = lxd::get_lxd_instance(&host, instance.lxd_name()).await?;
         let status = next.as_ref().map(lxd::status_of).unwrap_or(current);
         state.db.query("update public.yts_instances set status=$1, updated_at=now() where id=$2", params![status, instance.id()]).await?;
         record_instance_event(&state.db, &instance, "info", &format!("Instance {action} completed"), json!({ "action": action, "status": status })).await?;
@@ -252,7 +257,8 @@ pub async fn terminal_ticket(State(state): State<AppState>, Path(id): Path<Strin
         return Ok(error(400, "Invalid user name"));
     };
     if linux_user != "root" {
-        match crate::linux_users::list_linux_users(instance.lxd_name()).await {
+        let host = instance.host(&state.db).await?;
+        match crate::linux_users::list_linux_users(&host, instance.lxd_name()).await {
             Ok(users) if users.iter().any(|u| u == linux_user) => {}
             Ok(_) => return Ok(error(404, "This user does not exist on the server")),
             Err(e) => {
@@ -335,13 +341,14 @@ pub async fn reinstall(State(state): State<AppState>, Path(id): Path<String>, re
         return Ok(error(400, "Unsupported Linux distribution"));
     }
     let instance = owned!(state, user, id);
+    let host = instance.host(&state.db).await?;
     if !matches!(instance.billing_status(), "active" | "cancellation_scheduled") {
         return Ok(error(409, "Renew the instance before reinstalling its operating system"));
     }
     let Some(guard) = state.instance_operation(instance.id()) else {
         return Ok(error(409, "Another action is already in progress"));
     };
-    if lxd::get_lxd_instance(instance.lxd_name()).await.ok().flatten().is_none() {
+    if lxd::get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten().is_none() {
         return Ok(error(503, "LXD instance is unavailable"));
     }
     let started: Result<Option<String>, Error> = async {
@@ -395,10 +402,11 @@ pub async fn retry_provisioning(State(state): State<AppState>, Path(id): Path<St
         let row = client
             .query(
                 r#"select o.status,o.amount,o.plan_code as "planCode",p.name as "planName",o.hostname,
-              o.billing_snapshot as "billingSnapshot",o.retry_count as "retryCount",o.compensated_at as "compensatedAt"
+              o.billing_snapshot as "billingSnapshot",o.retry_count as "retryCount",o.compensated_at as "compensatedAt",
+              coalesce(o.host_id,$3) as "hostId"
        from public.yts_orders o join public.yts_plans p on p.code=o.plan_code
        where o.id=$1 and o.user_id=$2 and o.pool_id is null for update of o"#,
-                params![&order_id, &user.id],
+                params![&order_id, &user.id, crate::hosts::LEGACY_HOST_ID],
             )
             .await?
             .into_first();
@@ -409,7 +417,8 @@ pub async fn retry_provisioning(State(state): State<AppState>, Path(id): Path<St
         if crate::catalog::is_custom_plan(Some(str_of(&row, "planCode"))) {
             return Err(Error::msg("CUSTOM_REORDER"));
         }
-        reserve_allocation(&client, &order_id, str_of(&row, "planCode")).await?;
+        // Same host as the first attempt: an order never moves.
+        reserve_allocation(&client, &order_id, str_of(&row, "planCode"), str_of(&row, "hostId")).await?;
         let attempt = num_of(&row, "retryCount") as i64 + 1;
         let amount = num_of(&row, "amount");
         if row.get("compensatedAt").is_some_and(truthy) && amount > 0.0 {
@@ -494,6 +503,7 @@ pub async fn root_password(State(state): State<AppState>, Path(id): Path<String>
         Err(message) => return Ok(error(400, if message.is_empty() { "Use at least 10 characters" } else { &message })),
     };
     let instance = owned!(state, user, id);
+    let host = instance.host(&state.db).await?;
     if billing_blocked(&instance) {
         return Ok(error(409, "Renew the server before changing its root password"));
     }
@@ -501,11 +511,11 @@ pub async fn root_password(State(state): State<AppState>, Path(id): Path<String>
         return Ok(error(409, "Another action is already in progress"));
     };
     let result: Result<axum::response::Response, Error> = async {
-        let runtime = lxd::get_lxd_instance(instance.lxd_name()).await?;
+        let runtime = lxd::get_lxd_instance(&host, instance.lxd_name()).await?;
         if runtime.as_ref().map(lxd::status_of) != Some("running") {
             return Ok(error(409, "Start the instance before changing its root password"));
         }
-        lxd::change_instance_root_password(instance.lxd_name(), &password).await?;
+        lxd::change_instance_root_password(&host, instance.lxd_name(), &password).await?;
         record_instance_event(&state.db, &instance, "warning", "Root password changed from customer portal", json!({})).await?;
         Ok(ok(json!({ "ok": true })))
     }
@@ -526,13 +536,15 @@ fn is_snapshot_name(name: &str) -> bool {
 pub async fn snapshots_list(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
     let user = auth!(state, req);
     let instance = owned!(state, user, id);
-    let snapshots = lxd::list_instance_snapshots(instance.lxd_name()).await?;
+    let host = instance.host(&state.db).await?;
+    let snapshots = lxd::list_instance_snapshots(&host, instance.lxd_name()).await?;
     Ok(ok(json!({ "snapshots": snapshots, "limit": instance.v("snapshots") })))
 }
 
 pub async fn snapshots_create(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
     let user = auth!(state, req);
     let instance = owned!(state, user, id);
+    let host = instance.host(&state.db).await?;
     if billing_blocked(&instance) {
         return Ok(error(409, "Renew or reactivate billing before changing snapshots"));
     }
@@ -545,7 +557,7 @@ pub async fn snapshots_create(State(state): State<AppState>, Path(id): Path<Stri
     let Some(_guard) = state.instance_operation(instance.id()) else {
         return Ok(error(409, "Another action is already in progress"));
     };
-    let snapshots = lxd::list_instance_snapshots(instance.lxd_name()).await?;
+    let snapshots = lxd::list_instance_snapshots(&host, instance.lxd_name()).await?;
     if snapshots.iter().any(|s| s.get("name").and_then(Value::as_str) == Some(name.as_str())) {
         return Ok(error(409, "A snapshot with this name already exists"));
     }
@@ -553,7 +565,7 @@ pub async fn snapshots_create(State(state): State<AppState>, Path(id): Path<Stri
     if snapshots.len() as f64 >= limit {
         return Ok(error(409, &format!("Snapshot limit reached ({})", crate::util::js_string(Some(&instance.v("snapshots"))))));
     }
-    lxd::create_instance_snapshot(instance.lxd_name(), &name).await?;
+    lxd::create_instance_snapshot(&host, instance.lxd_name(), &name).await?;
     record_instance_event(&state.db, &instance, "info", "Snapshot created", json!({ "snapshot": name })).await?;
     Ok(respond(201, json!({ "ok": true, "name": name })))
 }
@@ -565,6 +577,7 @@ fn snapshot_name_of(body: &Value) -> Option<String> {
 pub async fn snapshots_restore(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
     let user = auth!(state, req);
     let instance = owned!(state, user, id);
+    let host = instance.host(&state.db).await?;
     if billing_blocked(&instance) {
         return Ok(error(409, "Renew or reactivate billing before changing snapshots"));
     }
@@ -575,7 +588,7 @@ pub async fn snapshots_restore(State(state): State<AppState>, Path(id): Path<Str
     let Some(guard) = state.instance_operation(instance.id()) else {
         return Ok(error(409, "Another action is already in progress"));
     };
-    let Ok(snapshots) = lxd::list_instance_snapshots(instance.lxd_name()).await else {
+    let Ok(snapshots) = lxd::list_instance_snapshots(&host, instance.lxd_name()).await else {
         return Ok(error(502, "Unable to inspect snapshots"));
     };
     if !snapshots.iter().any(|s| s.get("name").and_then(Value::as_str) == Some(name.as_str())) {
@@ -588,7 +601,7 @@ pub async fn snapshots_restore(State(state): State<AppState>, Path(id): Path<Str
     tokio::spawn(async move {
         let _guard = guard;
         let state = task_state;
-        match lxd::restore_instance_snapshot(&state, instance.lxd_name(), &task_name).await {
+        match lxd::restore_instance_snapshot(&state, &host, instance.lxd_name(), &task_name).await {
             Ok(status) => {
                 let done = async {
                     state.db.query("update public.yts_instances set status=$1, updated_at=now() where id=$2", params![status, instance.id()]).await?;
@@ -613,6 +626,7 @@ async fn fail_restore(state: &AppState, instance: &Owned, snapshot: &str, messag
 pub async fn snapshots_delete(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
     let user = auth!(state, req);
     let instance = owned!(state, user, id);
+    let host = instance.host(&state.db).await?;
     if billing_blocked(&instance) {
         return Ok(error(409, "Renew or reactivate billing before changing snapshots"));
     }
@@ -623,11 +637,11 @@ pub async fn snapshots_delete(State(state): State<AppState>, Path(id): Path<Stri
     let Some(_guard) = state.instance_operation(instance.id()) else {
         return Ok(error(409, "Another action is already in progress"));
     };
-    let snapshots = lxd::list_instance_snapshots(instance.lxd_name()).await?;
+    let snapshots = lxd::list_instance_snapshots(&host, instance.lxd_name()).await?;
     if !snapshots.iter().any(|s| s.get("name").and_then(Value::as_str) == Some(name.as_str())) {
         return Ok(error(404, "Snapshot not found"));
     }
-    lxd::delete_instance_snapshot(instance.lxd_name(), &name).await?;
+    lxd::delete_instance_snapshot(&host, instance.lxd_name(), &name).await?;
     record_instance_event(&state.db, &instance, "info", "Snapshot deleted", json!({ "snapshot": name })).await?;
     Ok(ok(json!({ "ok": true })))
 }
@@ -667,7 +681,8 @@ pub async fn linux_users_list(State(state): State<AppState>, Path(id): Path<Stri
         Ok(i) => i,
         Err(r) => return Ok(r),
     };
-    Ok(match crate::linux_users::list_linux_users(instance.lxd_name()).await {
+    let host = instance.host(&state.db).await?;
+    Ok(match crate::linux_users::list_linux_users(&host, instance.lxd_name()).await {
         Ok(users) => ok(json!({ "users": crate::linux_users::users_json(&users) })),
         Err(e) => status_failure(e, "LinuxUserError", "Unable to manage the users of this server", "Linux user management failed"),
     })
@@ -703,7 +718,8 @@ pub async fn ssh_keys_list(State(state): State<AppState>, Path(id): Path<String>
         Ok(i) => i,
         Err(r) => return Ok(r),
     };
-    Ok(match crate::ssh_keys::list_ssh_keys(&instance).await {
+    let host = instance.host(&state.db).await?;
+    Ok(match crate::ssh_keys::list_ssh_keys(&host, &instance).await {
         Ok(keys) => ok(json!({ "keys": keys, "limit": crate::ssh_keys::MAX_SSH_KEYS })),
         Err(e) => status_failure(e, "SshKeyError", SSH_FALLBACK, "SSH key management failed"),
     })

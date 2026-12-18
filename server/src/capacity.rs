@@ -10,7 +10,13 @@ use crate::params;
 use crate::state::AppState;
 use crate::util::{num_of, str_of};
 
-pub const DEFAULT_HOST_ID: &str = "kmerhosting-server-1";
+/// Fallback host when `yts_hosts` has no default host (see hosts::pick_default).
+pub const DEFAULT_HOST_ID: &str = crate::hosts::LEGACY_HOST_ID;
+
+/// The advisory lock that serialises allocations on one host (other hosts are not blocked).
+pub fn capacity_lock_key(host_id: &str) -> String {
+    format!("yts-capacity:{host_id}")
+}
 
 /// `new CapacityError(message, code)`; code HOST_FULL (default) or NO_NETWORK_SLOT.
 pub fn capacity_error(message: &str, code: &str) -> Error {
@@ -21,8 +27,10 @@ const ALLOCATION_COLUMNS: &str = r#"a.id,a.host_id as "hostId",a.order_id as "or
             a.plan_code as "planCode",a.ssh_port as "sshPort",host(a.private_ipv4) as "privateIpv4",
             a.status,host(h.public_ipv4) as "publicIpv4""#;
 
-pub async fn reserve_allocation(client: &Db, order_id: &str, plan_code: &str) -> Result<Value> {
-    client.query("select pg_advisory_xact_lock(hashtext($1))", params![format!("yts-capacity:{DEFAULT_HOST_ID}")]).await?;
+/// Reserves resources and a network slot for an order on `host_id`. HOST_FULL / NO_NETWORK_SLOT
+/// concern that host only: the order is never moved to another host.
+pub async fn reserve_allocation(client: &Db, order_id: &str, plan_code: &str, host_id: &str) -> Result<Value> {
+    client.query("select pg_advisory_xact_lock(hashtext($1))", params![capacity_lock_key(host_id)]).await?;
     let existing = client
         .query(
             &format!(
@@ -64,15 +72,12 @@ pub async fn reserve_allocation(client: &Db, order_id: &str, plan_code: &str) ->
        on ac.instance_id=a.instance_id and ac.status in ('paid','applying','failed')
      where h.id=$1 and h.enabled=true
      group by h.id,p.code,o.id"#,
-            params![DEFAULT_HOST_ID, plan_code, order_id],
+            params![host_id, plan_code, order_id],
         )
         .await?
         .into_first()
         .ok_or_else(|| capacity_error("This plan is temporarily unavailable on the selected host", "HOST_FULL"))?;
-    if num_of(&host, "usedVcpu") + num_of(&host, "planVcpu") > num_of(&host, "maxVcpu")
-        || num_of(&host, "usedRamMb") + num_of(&host, "planRamMb") > num_of(&host, "maxRamMb")
-        || num_of(&host, "usedDiskGb") + num_of(&host, "planDiskGb") > num_of(&host, "maxDiskGb")
-    {
+    if !plan_fits(&host) {
         return Err(capacity_error("The selected host does not currently have enough capacity for this plan", "HOST_FULL"));
     }
     let slot = client
@@ -227,28 +232,120 @@ pub async fn release_allocation(client: &Db, order_id: &str) -> Result<()> {
 
 const HOST_IPV4_SQL: &str = "select host(public_ipv4) as ip from public.yts_hosts where id=$1 and enabled=true";
 
-/// Shared public IPv4 of the host new servers are placed on, cached for a minute.
-pub async fn default_host_public_ipv4(state: &AppState) -> Result<Option<String>> {
-    if let Some((ip, until)) = state.host_ipv4_cache.lock().unwrap_or_else(|p| p.into_inner()).clone()
+/// Whether a host row with used*/plan*/max* columns has room for the plan.
+pub fn plan_fits(row: &Value) -> bool {
+    num_of(row, "usedVcpu") + num_of(row, "planVcpu") <= num_of(row, "maxVcpu")
+        && num_of(row, "usedRamMb") + num_of(row, "planRamMb") <= num_of(row, "maxRamMb")
+        && num_of(row, "usedDiskGb") + num_of(row, "planDiskGb") <= num_of(row, "maxDiskGb")
+}
+
+/// Shared public IPv4 of a host, cached for a minute per host.
+pub async fn host_public_ipv4(state: &AppState, host_id: &str) -> Result<Option<String>> {
+    let key = format!("host-ipv4:{host_id}");
+    if let Some((value, until)) = state.caches.lock().unwrap_or_else(|p| p.into_inner()).get(&key).cloned()
         && until > Instant::now()
     {
-        return Ok(ip);
+        return Ok(value.as_str().map(str::to_string));
     }
     let ip = state
         .db
-        .query(HOST_IPV4_SQL, params![DEFAULT_HOST_ID])
+        .query(HOST_IPV4_SQL, params![host_id])
         .await?
         .into_first()
         .and_then(|r| r.get("ip").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string));
-    *state.host_ipv4_cache.lock().unwrap_or_else(|p| p.into_inner()) = Some((ip.clone(), Instant::now() + Duration::from_secs(60)));
+    let value = ip.clone().map(Value::String).unwrap_or(Value::Null);
+    state.caches.lock().unwrap_or_else(|p| p.into_inner()).insert(key, (value, Instant::now() + Duration::from_secs(60)));
     Ok(ip)
 }
 
-/// The same lookup inside a transaction, uncached.
-pub async fn default_host_public_ipv4_in(client: &Db) -> Result<Option<String>> {
+/// Shared public IPv4 of the default host (where an order without a chosen host goes).
+pub async fn default_host_public_ipv4(state: &AppState) -> Result<Option<String>> {
+    let host = crate::hosts::default_host(&state.db).await?;
+    host_public_ipv4(state, &host.id).await
+}
+
+/// Free capacity of every enabled host for each plan (`GET /api/hosts`): planCode → fits.
+pub async fn plans_fit_per_host(state: &AppState, plan_codes: &[String]) -> Result<std::collections::HashMap<String, serde_json::Map<String, Value>>> {
+    let rows = state
+        .db
+        .query(
+            r#"with used as (
+         select a.host_id,
+                coalesce(sum(coalesce(ao.vcpu,ap.vcpu)),0) as vcpu,
+                coalesce(sum(coalesce(ao.ram_mb,ap.ram_mb)),0) as ram,
+                coalesce(sum(coalesce(ao.disk_gb,ap.disk_gb) + coalesce(ai.storage_addon_blocks,0) * 30
+                  + coalesce((select sum(c.gb_added) from public.yts_storage_addon_changes c
+                              where c.instance_id=a.instance_id and c.status in ('paid','applying','failed')),0)),0) as disk,
+                count(*) as slots
+           from public.yts_allocations a
+           left join public.yts_plans ap on ap.code=a.plan_code
+           left join public.yts_orders ao on ao.id=a.order_id
+           left join public.yts_instances ai on ai.id=a.instance_id
+          where a.status in ('reserved','active')
+          group by a.host_id
+       )
+       select h.id as "hostId",p.code as "planCode",
+              h.max_vcpu as "maxVcpu",h.max_ram_mb as "maxRamMb",h.max_disk_gb as "maxDiskGb",
+              p.vcpu as "planVcpu",p.ram_mb as "planRamMb",p.disk_gb as "planDiskGb",
+              coalesce(u.vcpu,0)::text as "usedVcpu",coalesce(u.ram,0)::text as "usedRamMb",coalesce(u.disk,0)::text as "usedDiskGb",
+              coalesce(u.slots,0)::text as "usedSlots",(h.ssh_port_end-h.ssh_port_start+1) as "totalSlots"
+         from public.yts_hosts h
+         cross join public.yts_plans p
+         left join used u on u.host_id=h.id
+        where h.enabled=true and p.code = any($1::text[])"#,
+            params![crate::db::P::array(plan_codes)],
+        )
+        .await?;
+    let mut out: std::collections::HashMap<String, serde_json::Map<String, Value>> = std::collections::HashMap::new();
+    for row in &rows.rows {
+        let fits = plan_fits(row) && num_of(row, "usedSlots") < num_of(row, "totalSlots");
+        out.entry(str_of(row, "hostId").to_string()).or_default().insert(str_of(row, "planCode").to_string(), serde_json::json!({ "fits": fits }));
+    }
+    Ok(out)
+}
+
+/// The IPv4 of a host inside a transaction, uncached.
+pub async fn host_public_ipv4_in(client: &Db, host_id: &str) -> Result<Option<String>> {
     Ok(client
-        .query(HOST_IPV4_SQL, params![DEFAULT_HOST_ID])
+        .query(HOST_IPV4_SQL, params![host_id])
         .await?
         .into_first()
         .and_then(|r| r.get("ip").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn capacity_lock_is_per_host() {
+        assert_eq!(capacity_lock_key("host77"), "yts-capacity:host77");
+        assert_ne!(capacity_lock_key("host77"), capacity_lock_key(DEFAULT_HOST_ID));
+        assert_eq!(capacity_lock_key(DEFAULT_HOST_ID), "yts-capacity:kmerhosting-server-1");
+    }
+
+    #[test]
+    fn a_plan_fits_only_within_every_limit_of_that_host() {
+        let full = json!({ "maxVcpu": 8, "maxRamMb": 16384, "maxDiskGb": 400, "usedVcpu": "8", "usedRamMb": "1024", "usedDiskGb": "40",
+                           "planVcpu": 1, "planRamMb": 512, "planDiskGb": 10 });
+        assert!(!plan_fits(&full));
+        let empty = json!({ "maxVcpu": 8, "maxRamMb": 16384, "maxDiskGb": 400, "usedVcpu": "0", "usedRamMb": "0", "usedDiskGb": "0",
+                            "planVcpu": 1, "planRamMb": 512, "planDiskGb": 10 });
+        assert!(plan_fits(&empty));
+        let exact = json!({ "maxVcpu": 2, "maxRamMb": 1024, "maxDiskGb": 20, "usedVcpu": "1", "usedRamMb": "512", "usedDiskGb": "10",
+                            "planVcpu": 1, "planRamMb": 512, "planDiskGb": 10 });
+        assert!(plan_fits(&exact));
+    }
+
+    #[test]
+    fn allocation_queries_are_scoped_to_the_chosen_host() {
+        let src = include_str!("capacity.rs");
+        let reserve = &src[src.find("pub async fn reserve_allocation").unwrap()..src.find("pub async fn assert_storage_addon_capacity").unwrap()];
+        // Lock, capacity and slots use the host argument, never the legacy constant.
+        assert!(reserve.contains("capacity_lock_key(host_id)"));
+        assert!(reserve.contains("params![host_id, plan_code, order_id]"));
+        assert!(reserve.contains("where a.host_id=$5"));
+        assert!(!reserve.contains("DEFAULT_HOST_ID"));
+    }
 }

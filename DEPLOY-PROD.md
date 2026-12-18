@@ -43,6 +43,11 @@ Same `.env` names as the TypeScript app (`DATABASE_URL` or `PG*`, `APP_URL`, `YT
 is no longer read: `YTS_OTP_SECRET` (sign-in moved to the central account). `YTS_TEST_MODE` must be
 absent or `false`.
 
+Two names are new (Free VPS requests, #6): `YTS_SUPABASE_URL` (default: the production project,
+`https://igihzeyfgwhnuiflamvn.supabase.co`) and `YTS_SUPABASE_SERVICE_KEY` (the service role key;
+it uploads the share screenshots to the private bucket `free-vps-proofs`). Without the key the
+server still runs, but every Free VPS request is refused with `503 screenshot_upload_failed`.
+
 `DASHBOARD_SSO_EXCHANGE_URL` may be absent, as on production today. Both versions then use the
 same built-in value, the `dashboard-sso-exchange` function of the production Supabase project
 (`https://igihzeyfgwhnuiflamvn.supabase.co/functions/v1/dashboard-sso-exchange`), and both turn
@@ -213,3 +218,67 @@ Check the paths in `/etc/kmerhosting/lxc.kmerhosting.com.release.env` against th
 given release by hand: `kh-release-deploy /etc/kmerhosting/lxc.kmerhosting.com.release.env v1.2.3`; to retry a
 release that failed here: add `KH_FORCE=1` in front. To pause updates:
 `systemctl disable --now lxc.kmerhosting.com-release-deploy.timer`.
+
+## Add a host (multi-host provisioning, #5)
+
+The portal runs on one machine and drives LXD on several. A host is a row of `public.yts_hosts`.
+`ssh_target` null means the commands run on the portal's own machine, exactly as before; a value
+such as `root@77.216.160.185` sends every `lxc`, nginx, certbot and file command for the servers of
+that host through `ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=/run/lxc-hosting-ssh-%C
+-o ControlPersist=10m -o ConnectTimeout=15 -o ServerAliveInterval=30 -- <ssh_target> <command>`.
+Customer input is always shell-quoted; test mode refuses changes before any ssh starts. The web
+terminal uses `ssh -tt <ssh_target> lxc exec ...`.
+
+**Order matters: apply `db/migrations/20261218120000_multi_host_free_vps.sql` before installing a
+release that contains this change.** The new release reads `yts_instances.host_id`; without the
+column, instance pages fail. (The release keeps working with the old `yts_hosts` columns: it falls
+back to `kmerhosting-server-1` on the local machine.) Undo: `...multi_host_free_vps.down.sql`,
+with the previous release installed.
+
+1. **The new machine.** LXD (snap) with the project `lxc-vps-hosting`, a storage pool `default`, the
+   bridge `lxdbr0` with its own private IPv4 /24 and the profiles copied from the first host
+   (`lxc profile copy` or export/import: `LXC 512` ... `LXC 16G`, `LXC Free`, `DB Starter`, `default`).
+   nginx and certbot, with the same paths as the first host unless `nginx_sites_dir` is set
+   (`/etc/nginx/sites-available`, `sites-enabled`, ACME webroot `/var/lib/yourtinyserver/acme`).
+   The portal only writes `yts-*` nginx files and never touches other sites on that nginx.
+   Open the SSH port range of the host (e.g. 2202-2354 TCP and UDP) in its firewall.
+2. **SSH from the portal machine (root).** A dedicated key, a `Host` entry in `/root/.ssh/config`
+   with its `IdentityFile`, and the host key in `known_hosts` (BatchMode never asks). Check:
+   `ssh -o BatchMode=yes root@<ip> lxc list --project lxc-vps-hosting`. The service runs as root,
+   so `/run` is writable for the ControlMaster sockets.
+3. **DNS.** A wildcard for the free addresses of the host, e.g. `*.host77.kmerhosting.com` → its
+   public IPv4 (and IPv6 if any).
+4. **The row** (capacity numbers are the host's own; the IPv4 range is its bridge's):
+
+   ```sql
+   insert into public.yts_hosts (id,name,public_ipv4,public_ipv6,enabled,max_vcpu,max_ram_mb,max_disk_gb,
+     ssh_port_start,ssh_port_end,ipv4_prefix,ipv4_host_start,ipv4_host_end,
+     sort_order,is_default,status,ssh_target,free_domain)
+   values ('host77','KmerHosting Server 2','77.216.160.185',null,true,<vcpu>,<ram_mb>,<disk_gb>,
+     2202,2354,'10.241.35.',102,254,
+     1,false,'recommended','root@77.216.160.185','host77.kmerhosting.com');
+   update public.yts_hosts set sort_order=2,status='high_demand',free_domain='host173.kmerhosting.com'
+    where id='kmerhosting-server-1';
+   update public.yts_hosts set is_default=(id='host77');     -- new orders without a choice go there
+   ```
+
+   The portal reloads hosts every 30 seconds; no restart needed. `GET /api/hosts` then lists it.
+   `status` is what customers see: `recommended`, `high_demand` or `maintenance` (no new orders).
+   `enabled=false` hides the host and refuses new orders on it; its servers keep running.
+5. **Check** with a test order on the new host: the server appears in `lxc list` there, its SSH port
+   answers on the host's IPv4, a free address `*.host77.kmerhosting.com` gets its certificate.
+
+Database Hosting always runs on `kmerhosting-server-1` (its `db.kmerhosting.com` TLS endpoint,
+firewall and backups live on the portal machine). Reseller pool servers go to the default host
+(the dash gateway has no host choice yet). Each server keeps its host for life
+(`yts_instances.host_id`); there is no move between hosts.
+
+### Free VPS requests (#6)
+
+Customers send a request with a screenshot (`POST /api/free-vps/requests`); admins approve or
+reject it in the admin console; the portal's worker (every 15 s, with the provisioning queue)
+turns an approved request into a free order on the chosen host. Needs: the migration (table
+`lxc_free_vps_requests` and the private bucket `free-vps-proofs`), `YTS_SUPABASE_SERVICE_KEY`,
+and `client_max_body_size 6m` in the portal's nginx site (see `deploy/nginx/yourtinyserver.conf`).
+The Free VPS stays closed while `freeVps.outOfStock` is true in the catalog: requests are then
+refused with `free_vps_closed` (an already approved request is still honoured).

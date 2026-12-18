@@ -24,7 +24,16 @@ pub async fn reinstall_and_wipe(state: &AppState, instance: &Owned, distribution
     let db = state.db.clone();
     let id = instance.id().to_string();
     let dist = distribution.to_string();
+    let host = match instance.host(&state.db).await {
+        Ok(host) => host,
+        Err(e) => {
+            let _ = record_instance_event(&state.db, instance, "error", "Operating system reinstall failed", json!({ "to": distribution, "error": e.message }))
+                .await;
+            return;
+        }
+    };
     let result = reinstall_instance(
+        &host,
         ReinstallOptions {
             name: instance.lxd_name(),
             distribution,
@@ -71,7 +80,7 @@ pub async fn reinstall_and_wipe(state: &AppState, instance: &Owned, distribution
         if rebuilt.load(Ordering::SeqCst) {
             wipe_instance_extras(state, instance).await;
         }
-        let current = get_lxd_instance(instance.lxd_name()).await.ok().flatten();
+        let current = get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten();
         let status = match &current {
             Some(c) => map_lxd_status(c.get("status").and_then(Value::as_str)),
             None => "failed",

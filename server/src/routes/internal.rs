@@ -293,6 +293,7 @@ fn busy() -> Response {
 }
 
 async fn actions(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
+    let host = instance.host(&state.db).await?;
     let body = parse_loose(raw)?;
     let action = field(&body, "action").and_then(Value::as_str).filter(|a| ["start", "restart", "freeze", "stop"].contains(a));
     let Some(action) = action else { return Ok(api_error(400, "invalid_action", "Unsupported instance action.")) };
@@ -300,11 +301,11 @@ async fn actions(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
         return Ok(api_error(409, "billing_blocked", "Renew or reactivate billing before controlling this instance."));
     }
     let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
-    let Some(runtime) = lxd::get_lxd_instance(instance.lxd_name()).await? else {
+    let Some(runtime) = lxd::get_lxd_instance(&host, instance.lxd_name()).await? else {
         return Ok(api_error(503, "runtime_unavailable", "LXD instance is unavailable."));
     };
-    lxd::perform_instance_action(instance.lxd_name(), action).await?;
-    let next = lxd::get_lxd_instance(instance.lxd_name()).await?;
+    lxd::perform_instance_action(&host, instance.lxd_name(), action).await?;
+    let next = lxd::get_lxd_instance(&host, instance.lxd_name()).await?;
     let status = lxd::map_lxd_status(next.as_ref().unwrap_or(&runtime).get("status").and_then(Value::as_str));
     state.db.query("update public.yts_instances set status=$1, updated_at=now() where id=$2", params![status, instance.id()]).await?;
     record_instance_event(&state.db, instance, "info", &format!("Instance {action} completed"), json!({ "action": action, "status": status })).await?;
@@ -323,8 +324,9 @@ async fn metrics(state: &AppState, instance: &Owned) -> ApiResult {
 }
 
 async fn snapshots(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
+    let host = instance.host(&state.db).await?;
     let body = parse_loose(raw)?;
-    let snapshots = lxd::list_instance_snapshots(instance.lxd_name()).await?;
+    let snapshots = lxd::list_instance_snapshots(&host, instance.lxd_name()).await?;
     let action = field(&body, "action");
     if !action.is_some_and(truthy) || field_is(&body, "action", "list") {
         return Ok(respond(200, json!({ "snapshots": snapshots, "limit": instance.v("snapshots") })));
@@ -346,7 +348,7 @@ async fn snapshots(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
         if snapshots.len() as f64 >= instance.n("snapshots") {
             return Ok(api_error(409, "snapshot_limit", "Snapshot limit reached."));
         }
-        lxd::create_instance_snapshot(instance.lxd_name(), &name).await?;
+        lxd::create_instance_snapshot(&host, instance.lxd_name(), &name).await?;
         record_instance_event(&state.db, instance, "info", "Snapshot created", json!({ "snapshot": name })).await?;
         return Ok(respond(201, json!({ "ok": true, "name": name })));
     }
@@ -354,13 +356,13 @@ async fn snapshots(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
         return Ok(api_error(404, "snapshot_not_found", "Snapshot not found."));
     }
     if field_is(&body, "action", "delete") {
-        lxd::delete_instance_snapshot(instance.lxd_name(), &name).await?;
+        lxd::delete_instance_snapshot(&host, instance.lxd_name(), &name).await?;
         record_instance_event(&state.db, instance, "warning", "Snapshot deleted", json!({ "snapshot": name })).await?;
         return Ok(respond(200, json!({ "ok": true, "name": name })));
     }
     if field_is(&body, "action", "restore") {
         state.db.query("update public.yts_instances set status='deploying', updated_at=now() where id=$1", params![instance.id()]).await?;
-        let status = lxd::restore_instance_snapshot(state, instance.lxd_name(), &name).await?;
+        let status = lxd::restore_instance_snapshot(state, &host, instance.lxd_name(), &name).await?;
         state.db.query("update public.yts_instances set status=$1, updated_at=now() where id=$2", params![status, instance.id()]).await?;
         record_instance_event(&state.db, instance, "warning", "Snapshot restored", json!({ "snapshot": name, "status": status })).await?;
         return Ok(respond(202, json!({ "ok": true, "name": name, "status": status })));
@@ -369,6 +371,7 @@ async fn snapshots(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
 }
 
 async fn root_password(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
+    let host = instance.host(&state.db).await?;
     let body = parse_loose(raw)?;
     let password = clean(field(&body, "password"));
     let length = crate::zod::len16(&password);
@@ -380,12 +383,12 @@ async fn root_password(state: &AppState, instance: &Owned, raw: &str) -> ApiResu
     }
     let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
     let changed: Result<Option<Response>, Error> = async {
-        let runtime = lxd::get_lxd_instance(instance.lxd_name()).await?;
+        let runtime = lxd::get_lxd_instance(&host, instance.lxd_name()).await?;
         let running = runtime.as_ref().is_some_and(|r| lxd::map_lxd_status(r.get("status").and_then(Value::as_str)) == "running");
         if !running {
             return Ok(Some(api_error(409, "instance_not_running", "Start the instance before changing its root password.")));
         }
-        lxd::change_instance_root_password(instance.lxd_name(), &password).await?;
+        lxd::change_instance_root_password(&host, instance.lxd_name(), &password).await?;
         record_instance_event(&state.db, instance, "warning", "Root password changed through the public API", json!({})).await?;
         Ok(None)
     }
@@ -401,6 +404,7 @@ async fn root_password(state: &AppState, instance: &Owned, raw: &str) -> ApiResu
 }
 
 async fn reinstall(state: &AppState, instance: Owned, raw: &str) -> ApiResult {
+    let host = instance.host(&state.db).await?;
     let body = parse_loose(raw)?;
     let distribution = clean(field(&body, "distribution"));
     if !crate::catalog::is_supported_distribution(&distribution) {
@@ -410,7 +414,7 @@ async fn reinstall(state: &AppState, instance: Owned, raw: &str) -> ApiResult {
         return Ok(api_error(409, "billing_blocked", "Renew the instance before reinstalling its operating system."));
     }
     let Some(guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
-    if lxd::get_lxd_instance(instance.lxd_name()).await.ok().flatten().is_none() {
+    if lxd::get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten().is_none() {
         return Ok(api_error(503, "runtime_unavailable", "LXD instance is unavailable."));
     }
     let ssh_key = match instance.order_id() {
@@ -576,7 +580,9 @@ async fn feature_route(state: &AppState, user_id: &str, instance: &Owned, featur
         _ => {
             let managed: Result<Response, Error> = async {
                 match action.as_str() {
-                    "" | "list" => Ok(respond(200, json!({ "keys": list_ssh_keys(instance).await?, "limit": MAX_SSH_KEYS }))),
+                    "" | "list" => {
+                        Ok(respond(200, json!({ "keys": list_ssh_keys(&*instance.host(&state.db).await?, instance).await?, "limit": MAX_SSH_KEYS })))
+                    }
                     "add" => Ok(respond(201, json!({ "key": add_ssh_key(state, instance, body.get("publicKey")).await? }))),
                     "remove" => {
                         remove_ssh_key(state, instance, body.get("fingerprint")).await?;

@@ -15,6 +15,7 @@ use crate::catalog;
 use crate::db::Db;
 use crate::error::{Error, Result};
 use crate::guest;
+use crate::hosts::{self, Host};
 use crate::network::{self, ExtraPortsPlan, UdpPortPlan};
 use crate::params;
 use crate::state::AppState;
@@ -54,7 +55,7 @@ pub struct Output {
 }
 
 /// Host programs a test copy may run: they only read or compute (disk usage, key generation).
-const TEST_MODE_PROGRAMS: &[&str] = &["du", "openssl", "/usr/bin/openssl"];
+pub const TEST_MODE_PROGRAMS: &[&str] = &["du", "openssl", "/usr/bin/openssl"];
 
 /// The refusal of a command in test mode (DEPLOY-TEST.md).
 pub fn test_mode_refusal(display: &str) -> CommandError {
@@ -92,14 +93,16 @@ pub async fn exec_file(program: &str, args: &[String], timeout_ms: u64) -> Resul
     if crate::config::test_mode() && !TEST_MODE_PROGRAMS.contains(&program) {
         return Err(test_mode_refusal(program));
     }
-    exec_file_unchecked(program, args, timeout_ms).await
+    exec_unchecked(program, args, None, timeout_ms).await
 }
 
-async fn exec_file_unchecked(program: &str, args: &[String], timeout_ms: u64) -> Result<Output, CommandError> {
+/// Runs a program on this machine with no test mode check, optionally feeding `input` on stdin
+/// (hosts.rs runs every host command through it, after its own checks).
+pub(crate) async fn exec_unchecked(program: &str, args: &[String], input: Option<&[u8]>, timeout_ms: u64) -> Result<Output, CommandError> {
     let display = std::iter::once(program.to_string()).chain(args.iter().cloned()).collect::<Vec<_>>().join(" ");
     let mut child = tokio::process::Command::new(program)
         .args(args)
-        .stdin(Stdio::null())
+        .stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true)
@@ -107,10 +110,19 @@ async fn exec_file_unchecked(program: &str, args: &[String], timeout_ms: u64) ->
         .map_err(|e| CommandError::new(format!("spawn {program} ENOENT: {e}")))?;
     let mut out = child.stdout.take().expect("stdout");
     let mut err = child.stderr.take().expect("stderr");
+    let stdin = child.stdin.take();
+    let input = input.map(<[u8]>::to_vec);
     let work = async {
         let mut o = Vec::new();
         let mut e = Vec::new();
-        let (ro, re) = tokio::join!(read_capped(&mut out, &mut o), read_capped(&mut err, &mut e));
+        let feed = async move {
+            use tokio::io::AsyncWriteExt;
+            if let (Some(mut stdin), Some(bytes)) = (stdin, input) {
+                let _ = stdin.write_all(&bytes).await;
+                let _ = stdin.shutdown().await;
+            }
+        };
+        let (ro, re, ()) = tokio::join!(read_capped(&mut out, &mut o), read_capped(&mut err, &mut e), feed);
         let status = child.wait().await;
         (ro, re, status, o, e)
     };
@@ -152,12 +164,9 @@ pub fn lxc_command_line(args: &[String]) -> String {
     format!("lxc {} </dev/null", args.iter().map(|a| shell_quote(a)).collect::<Vec<_>>().join(" "))
 }
 
-/// `runLxc(args, timeout)`.
-pub async fn run_lxc(args: &[String], timeout_ms: u64) -> Result<Output> {
-    if crate::config::test_mode() && !lxc_reads_only(args) {
-        return Err(test_mode_refusal(&format!("lxc {}", args.first().map(String::as_str).unwrap_or_default())).into());
-    }
-    Ok(exec_file_unchecked("bash", &["-lc".to_string(), lxc_command_line(args)], timeout_ms).await?)
+/// `runLxc(args, timeout)` on `host` (locally, or over SSH for a remote host).
+pub async fn run_lxc(host: &Host, args: &[String], timeout_ms: u64) -> Result<Output> {
+    host.lxc(args, timeout_ms).await
 }
 
 /// `args!["a", b, ...]` builds a `Vec<String>`.
@@ -166,12 +175,12 @@ macro_rules! args {
     ($($x:expr),* $(,)?) => { ::std::vec::Vec::<::std::string::String>::from([$(::std::string::ToString::to_string(&$x)),*]) };
 }
 
-pub async fn lxc(args: Vec<String>) -> Result<Output> {
-    run_lxc(&args, 120_000).await
+pub async fn lxc(host: &Host, args: Vec<String>) -> Result<Output> {
+    host.lxc(&args, 120_000).await
 }
 
-pub async fn lxc_t(args: Vec<String>, timeout_ms: u64) -> Result<Output> {
-    run_lxc(&args, timeout_ms).await
+pub async fn lxc_t(host: &Host, args: Vec<String>, timeout_ms: u64) -> Result<Output> {
+    host.lxc(&args, timeout_ms).await
 }
 
 fn exec_sh(name: &str, script: &str) -> Vec<String> {
@@ -180,9 +189,12 @@ fn exec_sh(name: &str, script: &str) -> Vec<String> {
 
 /// Sets root's password inside the container. The password never reaches an error: a failure
 /// names the command without its script, so it stays out of events, API answers and logs.
-async fn set_root_password(name: &str, password: &str, unlock: bool, timeout_ms: u64) -> Result<()> {
+async fn set_root_password(host: &Host, name: &str, password: &str, unlock: bool, timeout_ms: u64) -> Result<()> {
+    if crate::config::test_mode() {
+        return Err(test_mode_refusal("lxc exec").into());
+    }
     let args = exec_sh(name, &guest::root_password_script(password, unlock));
-    match exec_file("bash", &["-lc".to_string(), lxc_command_line(&args)], timeout_ms).await {
+    match host.lxc_unchecked(&args, timeout_ms).await {
         Ok(_) => Ok(()),
         Err(e) => Err(redact_root_password_error(e, name, password).into()),
     }
@@ -210,8 +222,8 @@ fn redact_root_password_error(e: CommandError, name: &str, password: &str) -> Co
 }
 
 // The welcome message is cosmetic: it must never fail a deployment.
-async fn apply_default_motd(name: &str) {
-    if let Err(e) = lxc_t(exec_sh(name, guest::MOTD_BOOTSTRAP), 60_000).await {
+async fn apply_default_motd(host: &Host, name: &str) {
+    if let Err(e) = lxc_t(host, exec_sh(name, guest::MOTD_BOOTSTRAP), 60_000).await {
         tracing::warn!("Unable to set the MOTD on {name}: {e}");
     }
 }
@@ -239,8 +251,8 @@ pub fn status_of(instance: &Value) -> &'static str {
     map_lxd_status(instance.get("status").and_then(Value::as_str))
 }
 
-pub async fn list_lxd_instances() -> Result<Vec<Value>> {
-    let result = lxc_t(args!["list", "--project", LXD_PROJECT, "--format", "json"], 30_000).await?;
+pub async fn list_lxd_instances(host: &Host) -> Result<Vec<Value>> {
+    let result = lxc_t(host, args!["list", "--project", LXD_PROJECT, "--format", "json"], 30_000).await?;
     let text = if result.stdout.is_empty() { "[]" } else { result.stdout.as_str() };
     match serde_json::from_str::<Value>(text) {
         Ok(Value::Array(items)) => Ok(items),
@@ -249,8 +261,8 @@ pub async fn list_lxd_instances() -> Result<Vec<Value>> {
     }
 }
 
-pub async fn get_lxd_instance(name: &str) -> Result<Option<Value>> {
-    Ok(list_lxd_instances().await?.into_iter().find(|i| i.get("name").and_then(Value::as_str) == Some(name)))
+pub async fn get_lxd_instance(host: &Host, name: &str) -> Result<Option<Value>> {
+    Ok(list_lxd_instances(host).await?.into_iter().find(|i| i.get("name").and_then(Value::as_str) == Some(name)))
 }
 
 // Interfaces created inside the server by Docker, bridges or VPNs (`VIRTUAL_INTERFACE`).
@@ -282,19 +294,19 @@ pub fn get_lxd_addresses(instance: Option<&Value>) -> (Option<String>, Option<St
     (pick("inet", "127."), pick("inet6", "fe80:"))
 }
 
-pub async fn perform_instance_action(name: &str, action: &str) -> Result<Output> {
+pub async fn perform_instance_action(host: &Host, name: &str, action: &str) -> Result<Output> {
     match action {
-        "start" => lxc_t(args!["start", name, "--project", LXD_PROJECT], 60_000).await,
-        "restart" => lxc_t(args!["restart", name, "--project", LXD_PROJECT, "--timeout", "30", "--force"], 75_000).await,
-        "freeze" => lxc_t(args!["pause", name, "--project", LXD_PROJECT], 60_000).await,
-        "stop" => lxc_t(args!["stop", name, "--project", LXD_PROJECT, "--timeout", "30", "--force"], 75_000).await,
+        "start" => lxc_t(host, args!["start", name, "--project", LXD_PROJECT], 60_000).await,
+        "restart" => lxc_t(host, args!["restart", name, "--project", LXD_PROJECT, "--timeout", "30", "--force"], 75_000).await,
+        "freeze" => lxc_t(host, args!["pause", name, "--project", LXD_PROJECT], 60_000).await,
+        "stop" => lxc_t(host, args!["stop", name, "--project", LXD_PROJECT, "--timeout", "30", "--force"], 75_000).await,
         other => Err(Error::msg(format!("Unsupported action {other}"))),
     }
 }
 
-pub async fn list_instance_snapshots(name: &str) -> Result<Vec<Value>> {
+pub async fn list_instance_snapshots(host: &Host, name: &str) -> Result<Vec<Value>> {
     let endpoint = format!("/1.0/instances/{name}/snapshots?recursion=1&project={LXD_PROJECT}");
-    let result = lxc_t(args!["query", endpoint], 30_000).await?;
+    let result = lxc_t(host, args!["query", endpoint], 30_000).await?;
     let text = if result.stdout.is_empty() { "[]" } else { result.stdout.as_str() };
     let items: Vec<Value> = serde_json::from_str(text).map_err(|e| Error::msg(e.to_string()))?;
     let s = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string);
@@ -316,17 +328,17 @@ pub async fn list_instance_snapshots(name: &str) -> Result<Vec<Value>> {
     Ok(snapshots)
 }
 
-pub async fn create_instance_snapshot(name: &str, snapshot: &str) -> Result<Output> {
-    lxc_t(args!["snapshot", name, snapshot, "--project", LXD_PROJECT], 180_000).await
+pub async fn create_instance_snapshot(host: &Host, name: &str, snapshot: &str) -> Result<Output> {
+    lxc_t(host, args!["snapshot", name, snapshot, "--project", LXD_PROJECT], 180_000).await
 }
 
-pub async fn delete_instance_snapshot(name: &str, snapshot: &str) -> Result<Output> {
-    lxc_t(args!["delete", format!("{name}/{snapshot}"), "--project", LXD_PROJECT], 180_000).await
+pub async fn delete_instance_snapshot(host: &Host, name: &str, snapshot: &str) -> Result<Output> {
+    lxc_t(host, args!["delete", format!("{name}/{snapshot}"), "--project", LXD_PROJECT], 180_000).await
 }
 
 /// Adds (or repairs) the server's UDP port. Safe to run again.
-pub async fn ensure_instance_udp_port(state: &AppState, name: &str) -> Result<UdpPortPlan> {
-    let Some(instance) = get_lxd_instance(name).await? else {
+pub async fn ensure_instance_udp_port(state: &AppState, host: &Host, name: &str) -> Result<UdpPortPlan> {
+    let Some(instance) = get_lxd_instance(host, name).await? else {
         return Ok(UdpPortPlan::Skip("not found in LXD".into()));
     };
     let row =
@@ -336,19 +348,19 @@ pub async fn ensure_instance_udp_port(state: &AppState, name: &str) -> Result<Ud
     let plan = network::plan_udp_port(&devices, ssh_host.as_deref());
     if let UdpPortPlan::Apply { device, replace, settings } = &plan {
         if *replace {
-            lxc(args!["config", "device", "remove", name, device, "--project", LXD_PROJECT]).await?;
+            lxc(host, args!["config", "device", "remove", name, device, "--project", LXD_PROJECT]).await?;
         }
         let mut a = args!["config", "device", "add", name, device, "proxy"];
         a.extend(settings.iter().cloned());
         a.extend(args!["--project", LXD_PROJECT]);
-        lxc(a).await?;
+        lxc(host, a).await?;
     }
     Ok(plan)
 }
 
 /// Adds, repairs or removes the server's extra public ports, as its plan includes them.
-pub async fn ensure_instance_extra_ports(state: &AppState, name: &str) -> Result<ExtraPortsPlan> {
-    let Some(instance) = get_lxd_instance(name).await? else {
+pub async fn ensure_instance_extra_ports(state: &AppState, host: &Host, name: &str) -> Result<ExtraPortsPlan> {
+    let Some(instance) = get_lxd_instance(host, name).await? else {
         return Ok(ExtraPortsPlan::Skip("not found in LXD".into()));
     };
     let row = state
@@ -372,39 +384,39 @@ pub async fn ensure_instance_extra_ports(state: &AppState, name: &str) -> Result
     let plan = network::plan_extra_ports(&devices, current.get("sshHost").and_then(Value::as_str), range.map(|r| (r.start, r.end)));
     if let ExtraPortsPlan::Apply { remove, add } = &plan {
         for device in remove {
-            lxc(args!["config", "device", "remove", name, device, "--project", LXD_PROJECT]).await?;
+            lxc(host, args!["config", "device", "remove", name, device, "--project", LXD_PROJECT]).await?;
         }
         for (device, settings) in add {
             let mut a = args!["config", "device", "add", name, device, "proxy"];
             a.extend(settings.iter().cloned());
             a.extend(args!["--project", LXD_PROJECT]);
-            lxc(a).await?;
+            lxc(host, a).await?;
         }
     }
     Ok(plan)
 }
 
-pub async fn restore_instance_snapshot(state: &AppState, name: &str, snapshot: &str) -> Result<&'static str> {
-    let before = get_lxd_instance(name).await?.ok_or_else(|| Error::msg("LXD instance is unavailable"))?;
+pub async fn restore_instance_snapshot(state: &AppState, host: &Host, name: &str, snapshot: &str) -> Result<&'static str> {
+    let before = get_lxd_instance(host, name).await?.ok_or_else(|| Error::msg("LXD instance is unavailable"))?;
     let previous = status_of(&before);
     if previous == "running" || previous == "frozen" {
-        lxc_t(args!["stop", name, "--project", LXD_PROJECT, "--force"], 75_000).await?;
+        lxc_t(host, args!["stop", name, "--project", LXD_PROJECT, "--force"], 75_000).await?;
     }
-    lxc_t(args!["restore", name, snapshot, "--project", LXD_PROJECT], 240_000).await?;
+    lxc_t(host, args!["restore", name, snapshot, "--project", LXD_PROJECT], 240_000).await?;
     // A snapshot taken before the UDP port existed brings back the old device list.
-    if let Err(e) = ensure_instance_udp_port(state, name).await {
+    if let Err(e) = ensure_instance_udp_port(state, host, name).await {
         tracing::warn!("Unable to restore the UDP port of {name}: {e}");
     }
-    if let Err(e) = ensure_instance_extra_ports(state, name).await {
+    if let Err(e) = ensure_instance_extra_ports(state, host, name).await {
         tracing::warn!("Unable to restore the extra ports of {name}: {e}");
     }
     if previous == "running" || previous == "frozen" {
-        lxc_t(args!["start", name, "--project", LXD_PROJECT], 120_000).await?;
+        lxc_t(host, args!["start", name, "--project", LXD_PROJECT], 120_000).await?;
     }
     if previous == "frozen" {
-        lxc_t(args!["pause", name, "--project", LXD_PROJECT], 60_000).await?;
+        lxc_t(host, args!["pause", name, "--project", LXD_PROJECT], 60_000).await?;
     }
-    let after = get_lxd_instance(name).await?;
+    let after = get_lxd_instance(host, name).await?;
     Ok(after.as_ref().map(status_of).unwrap_or("failed"))
 }
 
@@ -429,7 +441,7 @@ const SSH_VERIFY: &str = "/usr/sbin/sshd -T | grep -qx 'permitrootlogin yes' && 
 
 /// Erases the server and installs `distribution`. `on_rebuilt` runs as soon as the new system is on
 /// the disk, before network and SSH setup.
-pub async fn reinstall_instance<F, Fut>(options: ReinstallOptions<'_>, on_rebuilt: F) -> Result<ReinstallResult>
+pub async fn reinstall_instance<F, Fut>(host: &Host, options: ReinstallOptions<'_>, on_rebuilt: F) -> Result<ReinstallResult>
 where
     F: FnOnce() -> Fut,
     Fut: std::future::Future<Output = ()>,
@@ -442,38 +454,41 @@ where
     };
     let name = options.name;
     let password = random_password();
-    let snapshots = list_instance_snapshots(name).await?;
+    let snapshots = list_instance_snapshots(host, name).await?;
     for snapshot in &snapshots {
-        delete_instance_snapshot(name, snapshot.get("name").and_then(Value::as_str).unwrap_or("")).await?;
+        delete_instance_snapshot(host, name, snapshot.get("name").and_then(Value::as_str).unwrap_or("")).await?;
     }
-    lxc_t(args!["rebuild", image, name, "--project", LXD_PROJECT, "--force"], 360_000).await?;
+    lxc_t(host, args!["rebuild", image, name, "--project", LXD_PROJECT, "--force"], 360_000).await?;
     on_rebuilt().await;
     if let Some(gb) = options.storage_gb.filter(|g| *g != 0) {
-        resize_instance_root_disk(name, gb).await?;
+        resize_instance_root_disk(host, name, gb).await?;
     }
-    lxc(args!["config", "set", name, "user.network-config", guest::cloud_init_network_config(&ipv4), "--project", LXD_PROJECT]).await?;
-    ensure_instance_network_isolation(name, &ipv4).await?;
-    let rebuilt = get_lxd_instance(name).await?;
+    lxc(host, args!["config", "set", name, "user.network-config", guest::cloud_init_network_config(&ipv4), "--project", LXD_PROJECT]).await?;
+    ensure_instance_network_isolation(host, name, &ipv4).await?;
+    let rebuilt = get_lxd_instance(host, name).await?;
     if rebuilt.as_ref().map(status_of) != Some("running") {
-        lxc_t(args!["start", name, "--project", LXD_PROJECT], 120_000).await?;
+        lxc_t(host, args!["start", name, "--project", LXD_PROJECT], 120_000).await?;
     }
-    lxc_t(exec_sh(name, &guest::network_bootstrap(&ipv4)), 60_000).await?;
-    lxc_t(exec_sh(name, guest::SSH_BOOTSTRAP), 240_000).await?;
-    apply_default_motd(name).await;
-    set_root_password(name, &password, true, 120_000).await?;
+    lxc_t(host, exec_sh(name, &guest::network_bootstrap(&ipv4)), 60_000).await?;
+    lxc_t(host, exec_sh(name, guest::SSH_BOOTSTRAP), 240_000).await?;
+    apply_default_motd(host, name).await;
+    set_root_password(host, name, &password, true, 120_000).await?;
     if let Some(key) = options.ssh_public_key.filter(|k| !k.is_empty()) {
-        lxc(exec_sh(
-            name,
-            &format!(
-                "mkdir -p /root/.ssh && printf '%s\\n' {} > /root/.ssh/authorized_keys && chmod 700 /root/.ssh && chmod 600 /root/.ssh/authorized_keys",
-                shell_quote(key)
+        lxc(
+            host,
+            exec_sh(
+                name,
+                &format!(
+                    "mkdir -p /root/.ssh && printf '%s\\n' {} > /root/.ssh/authorized_keys && chmod 700 /root/.ssh && chmod 600 /root/.ssh/authorized_keys",
+                    shell_quote(key)
+                ),
             ),
-        ))
+        )
         .await?;
     }
-    lxc(exec_sh(name, SSH_RESTART)).await?;
-    lxc(exec_sh(name, SSH_VERIFY)).await?;
-    let runtime = get_lxd_instance(name).await?.ok_or_else(|| Error::msg("Reinstalled instance is unavailable"))?;
+    lxc(host, exec_sh(name, SSH_RESTART)).await?;
+    lxc(host, exec_sh(name, SSH_VERIFY)).await?;
+    let runtime = get_lxd_instance(host, name).await?.ok_or_else(|| Error::msg("Reinstalled instance is unavailable"))?;
     let (_, ipv6) = get_lxd_addresses(Some(&runtime));
     Ok(ReinstallResult {
         status: status_of(&runtime),
@@ -484,8 +499,8 @@ where
     })
 }
 
-pub async fn apply_instance_plan_profile(name: &str, profile: &str) -> Result<Output> {
-    lxc_t(args!["profile", "assign", name, format!("default,{profile}"), "--project", LXD_PROJECT], 180_000).await
+pub async fn apply_instance_plan_profile(host: &Host, name: &str, profile: &str) -> Result<Output> {
+    lxc_t(host, args!["profile", "assign", name, format!("default,{profile}"), "--project", LXD_PROJECT], 180_000).await
 }
 
 /// The lxc arguments that set the root disk size: "override" copies the profile's root device onto
@@ -498,54 +513,54 @@ pub fn root_disk_resize_args(name: &str, size_gb: i64, has_local_root: bool) -> 
     }
 }
 
-pub async fn resize_instance_root_disk(name: &str, size_gb: i64) -> Result<()> {
+pub async fn resize_instance_root_disk(host: &Host, name: &str, size_gb: i64) -> Result<()> {
     if size_gb <= 0 || size_gb > 2000 {
         return Err(Error::msg("Invalid LXC storage size"));
     }
-    let instance = get_lxd_instance(name).await?;
+    let instance = get_lxd_instance(host, name).await?;
     let has_local_root = instance.as_ref().and_then(|i| i.pointer("/devices/root")).is_some_and(crate::util::truthy);
-    match lxc(root_disk_resize_args(name, size_gb, has_local_root)).await {
+    match lxc(host, root_disk_resize_args(name, size_gb, has_local_root)).await {
         Ok(_) => Ok(()),
-        Err(e) if !has_local_root && e.detail().contains("already exists") => lxc(root_disk_resize_args(name, size_gb, true)).await.map(|_| ()),
+        Err(e) if !has_local_root && e.detail().contains("already exists") => lxc(host, root_disk_resize_args(name, size_gb, true)).await.map(|_| ()),
         Err(e) => Err(e),
     }
 }
 
-pub async fn delete_managed_instance(name: &str, ssh_port: Option<i64>) -> Result<()> {
-    lxc_t(args!["delete", name, "--project", LXD_PROJECT, "--force"], 240_000).await?;
+pub async fn delete_managed_instance(host: &Host, name: &str, ssh_port: Option<i64>) -> Result<()> {
+    lxc_t(host, args!["delete", name, "--project", LXD_PROJECT, "--force"], 240_000).await?;
     if let Some(port) = ssh_port.filter(|p| *p != 0) {
-        let _ = exec_file("ufw", &args!["delete", "allow", format!("{port}/tcp")], 30_000).await;
+        let _ = host.exec("ufw", &args!["delete", "allow", format!("{port}/tcp")], 30_000).await;
     }
     Ok(())
 }
 
-pub async fn change_instance_root_password(name: &str, password: &str) -> Result<()> {
-    set_root_password(name, password, false, 60_000).await
+pub async fn change_instance_root_password(host: &Host, name: &str, password: &str) -> Result<()> {
+    set_root_password(host, name, password, false, 60_000).await
 }
 
 const AUTHORIZED_KEYS: &str = "/root/.ssh/authorized_keys";
 
-pub async fn read_instance_authorized_keys(name: &str) -> Result<String> {
-    Ok(lxc_t(exec_sh(name, &format!("cat {AUTHORIZED_KEYS} 2>/dev/null || true")), 30_000).await?.stdout)
+pub async fn read_instance_authorized_keys(host: &Host, name: &str) -> Result<String> {
+    Ok(lxc_t(host, exec_sh(name, &format!("cat {AUTHORIZED_KEYS} 2>/dev/null || true")), 30_000).await?.stdout)
 }
 
-pub async fn write_instance_authorized_keys(name: &str, content: &str) -> Result<()> {
+pub async fn write_instance_authorized_keys(host: &Host, name: &str, content: &str) -> Result<()> {
     let script = format!(
         "mkdir -p /root/.ssh && chmod 700 /root/.ssh && printf '%s' {} > {AUTHORIZED_KEYS}.tmp && chmod 600 {AUTHORIZED_KEYS}.tmp && mv {AUTHORIZED_KEYS}.tmp {AUTHORIZED_KEYS}",
         shell_quote(content)
     );
-    lxc_t(exec_sh(name, &script), 30_000).await.map(|_| ())
+    lxc_t(host, exec_sh(name, &script), 30_000).await.map(|_| ())
 }
 
-pub async fn set_instance_traffic_blocked(name: &str, blocked: bool) -> Result<()> {
+pub async fn set_instance_traffic_blocked(host: &Host, name: &str, blocked: bool) -> Result<()> {
     if blocked {
-        let _ = lxc_t(args!["config", "device", "override", name, "eth0", "--project", LXD_PROJECT], 30_000).await;
-        lxc_t(args!["config", "device", "set", name, "eth0", "limits.ingress=1kbit", "limits.egress=1kbit", "--project", LXD_PROJECT], 30_000).await?;
+        let _ = lxc_t(host, args!["config", "device", "override", name, "eth0", "--project", LXD_PROJECT], 30_000).await;
+        lxc_t(host, args!["config", "device", "set", name, "eth0", "limits.ingress=1kbit", "limits.egress=1kbit", "--project", LXD_PROJECT], 30_000).await?;
         return Ok(());
     }
     // Only lift the block: the eth0 override also holds the network isolation keys. Put back the
     // plan's own limits (or none when the plan sets none).
-    let limits = match profile_nic_limits(name).await {
+    let limits = match profile_nic_limits(host, name).await {
         Ok(l) => Some(l),
         Err(e) => {
             tracing::warn!("Unable to read the plan NIC limits of {name}: {e}");
@@ -558,14 +573,14 @@ pub async fn set_instance_traffic_blocked(name: &str, blocked: bool) -> Result<(
             Some(v) => args!["config", "device", "set", name, "eth0", format!("{key}={v}"), "--project", LXD_PROJECT],
             None => args!["config", "device", "unset", name, "eth0", key, "--project", LXD_PROJECT],
         };
-        let _ = lxc_t(a, 30_000).await;
+        let _ = lxc_t(host, a, 30_000).await;
     }
     Ok(())
 }
 
 /// limits.ingress/egress of the eth0 the instance's profiles define (the last profile wins).
-async fn profile_nic_limits(name: &str) -> Result<Vec<(String, Option<String>)>> {
-    let out = lxc_t(args!["list", name, "--project", LXD_PROJECT, "--format", "json"], 30_000).await?;
+async fn profile_nic_limits(host: &Host, name: &str) -> Result<Vec<(String, Option<String>)>> {
+    let out = lxc_t(host, args!["list", name, "--project", LXD_PROJECT, "--format", "json"], 30_000).await?;
     let list: Vec<Value> = serde_json::from_str(if out.stdout.is_empty() { "[]" } else { &out.stdout }).map_err(|e| Error::msg(e.to_string()))?;
     let instance = list.iter().find(|i| i.get("name").and_then(Value::as_str) == Some(name));
     let mut limits = Vec::new();
@@ -576,7 +591,7 @@ async fn profile_nic_limits(name: &str) -> Result<Vec<(String, Option<String>)>>
         .unwrap_or_default();
     for profile in profiles {
         let endpoint = format!("/1.0/profiles/{}?project={}", encode_uri_component(&profile), encode_uri_component(LXD_PROJECT));
-        let result = lxc_t(args!["query", endpoint], 30_000).await?;
+        let result = lxc_t(host, args!["query", endpoint], 30_000).await?;
         let parsed: Value = serde_json::from_str(if result.stdout.is_empty() { "{}" } else { &result.stdout }).map_err(|e| Error::msg(e.to_string()))?;
         if let Some(eth0) = parsed.pointer("/devices/eth0") {
             let get = |k: &str| eth0.get(k).and_then(Value::as_str).map(str::to_string);
@@ -632,11 +647,11 @@ fn looks_like_ipv4(s: &str) -> bool {
 }
 
 /// Locks the instance NIC to its allocated private IPv4. Idempotent.
-pub async fn ensure_instance_network_isolation(name: &str, ipv4: &str) -> Result<bool> {
+pub async fn ensure_instance_network_isolation(host: &Host, name: &str, ipv4: &str) -> Result<bool> {
     if !looks_like_ipv4(ipv4) {
         return Err(Error::msg(format!("Invalid private IPv4 for {name}")));
     }
-    let instance = get_lxd_instance(name).await?.ok_or_else(|| Error::msg(format!("LXD instance {name} is unavailable")))?;
+    let instance = get_lxd_instance(host, name).await?.ok_or_else(|| Error::msg(format!("LXD instance {name} is unavailable")))?;
     let device = instance.pointer("/expanded_devices/eth0");
     if !network::is_bridged_nic(device) {
         return Err(Error::msg(format!("eth0 of {name} is not a bridged NIC")));
@@ -652,30 +667,31 @@ pub async fn ensure_instance_network_isolation(name: &str, ipv4: &str) -> Result
         a
     };
     if instance.pointer("/devices/eth0").is_some_and(crate::util::truthy) {
-        lxc_t(with_settings("set"), 60_000).await?;
-    } else if let Err(e) = lxc_t(with_settings("override"), 60_000).await {
+        lxc_t(host, with_settings("set"), 60_000).await?;
+    } else if let Err(e) = lxc_t(host, with_settings("override"), 60_000).await {
         // Created meanwhile (e.g. by a traffic block): set the keys on it instead.
         if !e.detail().contains("already exists") {
             return Err(e);
         }
-        lxc_t(with_settings("set"), 60_000).await?;
+        lxc_t(host, with_settings("set"), 60_000).await?;
     }
     if status_of(&instance) == "running" {
-        restore_eth0_address(name, ipv4).await?;
+        restore_eth0_address(host, name, ipv4).await?;
     }
     Ok(true)
 }
 
-async fn restore_eth0_address(name: &str, ipv4: &str) -> Result<()> {
+async fn restore_eth0_address(host: &Host, name: &str, ipv4: &str) -> Result<()> {
     for _ in 0..8 {
         tokio::time::sleep(Duration::from_secs(1)).await;
-        let current = get_lxd_instance(name).await.ok().flatten();
+        let current = get_lxd_instance(host, name).await.ok().flatten();
         if eth0_ipv4_addresses(current.as_ref()).iter().any(|a| a == ipv4) {
             return Ok(());
         }
     }
     tracing::warn!("Re-adding {ipv4} on eth0 of {name} after the NIC update");
     lxc_t(
+        host,
         args![
             "exec",
             name,
@@ -721,40 +737,40 @@ fn take_pending_root_password(state: &AppState, order_id: &str) -> Option<String
 }
 
 /// Creates a profile by copying `from` and marking it as `product`, CPU allowance removed.
-async fn ensure_sized_profile(profile: &str, from: &str, product: &str) -> Result<()> {
-    if lxc(args!["profile", "show", profile, "--project", LXD_PROJECT]).await.is_ok() {
+async fn ensure_sized_profile(host: &Host, profile: &str, from: &str, product: &str) -> Result<()> {
+    if lxc(host, args!["profile", "show", profile, "--project", LXD_PROJECT]).await.is_ok() {
         return Ok(());
     }
-    lxc(args!["profile", "copy", from, profile, "--project", LXD_PROJECT]).await?;
-    lxc(args!["profile", "set", profile, "user.product", product, "--project", LXD_PROJECT]).await?;
-    let _ = lxc(args!["profile", "unset", profile, "user.price", "--project", LXD_PROJECT]).await;
+    lxc(host, args!["profile", "copy", from, profile, "--project", LXD_PROJECT]).await?;
+    lxc(host, args!["profile", "set", profile, "user.product", product, "--project", LXD_PROJECT]).await?;
+    let _ = lxc(host, args!["profile", "unset", profile, "user.price", "--project", LXD_PROJECT]).await;
     // Full cores: the instance limits.cpu is the cap.
-    let _ = lxc(args!["profile", "unset", profile, "limits.cpu.allowance", "--project", LXD_PROJECT]).await;
+    let _ = lxc(host, args!["profile", "unset", profile, "limits.cpu.allowance", "--project", LXD_PROJECT]).await;
     Ok(())
 }
 
 /// Reseller VPS profile from "LXC 512": each pool VPS sets its own CPU, RAM and disk.
-pub async fn ensure_reseller_vps_profile(profile: &str) -> Result<()> {
-    ensure_sized_profile(profile, "LXC 512", "reseller-vps").await
+pub async fn ensure_reseller_vps_profile(host: &Host, profile: &str) -> Result<()> {
+    ensure_sized_profile(host, profile, "LXC 512", "reseller-vps").await
 }
 
 /// Custom plan profile from "LXC 16G": each server sets its own CPU, RAM and disk.
-pub async fn ensure_custom_plan_profile(profile: &str) -> Result<()> {
-    ensure_sized_profile(profile, "LXC 16G", "custom-plan").await
+pub async fn ensure_custom_plan_profile(host: &Host, profile: &str) -> Result<()> {
+    ensure_sized_profile(host, profile, "LXC 16G", "custom-plan").await
 }
 
 /// Free VPS profile from "LXC 512": one full core, 256 MB RAM, 3 GB disk.
-pub async fn ensure_free_vps_profile(profile: &str) -> Result<()> {
-    if lxc(args!["profile", "show", profile, "--project", LXD_PROJECT]).await.is_err() {
-        lxc(args!["profile", "copy", "LXC 512", profile, "--project", LXD_PROJECT]).await?;
+pub async fn ensure_free_vps_profile(host: &Host, profile: &str) -> Result<()> {
+    if lxc(host, args!["profile", "show", profile, "--project", LXD_PROJECT]).await.is_err() {
+        lxc(host, args!["profile", "copy", "LXC 512", profile, "--project", LXD_PROJECT]).await?;
     }
     for (key, value) in
         [("limits.memory", "256MiB"), ("limits.cpu", "1"), ("limits.processes", "300"), ("user.price", "$0/month"), ("user.product", "free-vps")]
     {
-        lxc(args!["profile", "set", profile, key, value, "--project", LXD_PROJECT]).await?;
+        lxc(host, args!["profile", "set", profile, key, value, "--project", LXD_PROJECT]).await?;
     }
-    let _ = lxc(args!["profile", "unset", profile, "limits.cpu.allowance", "--project", LXD_PROJECT]).await;
-    lxc(args!["profile", "device", "set", profile, "root", "size", "3GiB", "--project", LXD_PROJECT]).await?;
+    let _ = lxc(host, args!["profile", "unset", profile, "limits.cpu.allowance", "--project", LXD_PROJECT]).await;
+    lxc(host, args!["profile", "device", "set", profile, "root", "size", "3GiB", "--project", LXD_PROJECT]).await?;
     Ok(())
 }
 
@@ -777,6 +793,8 @@ pub async fn provision_order(state: &AppState, order_id: &str) -> Result<String>
     };
     drop(client);
 
+    // The order's host (chosen at order time, never moved).
+    let host = &*hosts::get(&state.db, order.get("host_id").and_then(Value::as_str).unwrap_or(hosts::LEGACY_HOST_ID)).await?;
     let lxd_name = safe_name(&s(&order, "hostname"));
     let ssh_port = allocation.get("sshPort").and_then(Value::as_i64).unwrap_or(0);
     let private_ipv4 = s(&allocation, "privateIpv4");
@@ -786,78 +804,84 @@ pub async fn provision_order(state: &AppState, order_id: &str) -> Result<String>
     let profile = s(&order, "lxd_profile");
     let database_plan = plan_code.starts_with("db-");
     if database_plan {
-        crate::databases::ensure_database_profile(&plan_code, &profile).await?;
+        crate::databases::ensure_database_profile(host, &plan_code, &profile).await?;
     }
     if plan_code == "free" {
-        ensure_free_vps_profile(&profile).await?;
+        ensure_free_vps_profile(host, &profile).await?;
     }
     if order.get("pool_id").is_some_and(crate::util::truthy) {
-        ensure_reseller_vps_profile(&profile).await?;
+        ensure_reseller_vps_profile(host, &profile).await?;
     }
     if catalog::is_custom_plan(Some(&plan_code)) {
-        ensure_custom_plan_profile(&profile).await?;
+        ensure_custom_plan_profile(host, &profile).await?;
     }
 
     let result = async {
-        let partial = get_lxd_instance(&lxd_name).await.ok().flatten();
+        let partial = get_lxd_instance(host, &lxd_name).await.ok().flatten();
         if partial.is_some() && !existing {
             return Err(Error::msg("Generated LXD instance name already exists"));
         }
         if partial.is_some() {
-            delete_managed_instance(&lxd_name, Some(ssh_port)).await?;
+            delete_managed_instance(host, &lxd_name, Some(ssh_port)).await?;
         }
-        lxc_t(args!["init", image, &lxd_name, "--project", LXD_PROJECT, "--profile", &profile], 240_000).await?;
+        lxc_t(host, args!["init", image, &lxd_name, "--project", LXD_PROJECT, "--profile", &profile], 240_000).await?;
         let vcpu = order.get("vcpu").and_then(Value::as_i64).filter(|v| *v != 0);
         let ram = order.get("ram_mb").and_then(Value::as_i64).filter(|v| *v != 0);
         let disk = order.get("disk_gb").and_then(Value::as_i64).filter(|v| *v != 0);
         if let (Some(vcpu), Some(ram), Some(disk)) = (vcpu, ram, disk) {
             // Pool VPS and custom plans: the order's own size, on top of their shared profile.
-            lxc(args!["config", "set", &lxd_name, "limits.cpu", vcpu, "limits.memory", format!("{ram}MiB"), "--project", LXD_PROJECT]).await?;
-            resize_instance_root_disk(&lxd_name, disk).await?;
+            lxc(host, args!["config", "set", &lxd_name, "limits.cpu", vcpu, "limits.memory", format!("{ram}MiB"), "--project", LXD_PROJECT]).await?;
+            resize_instance_root_disk(host, &lxd_name, disk).await?;
         }
-        lxc(args!["config", "set", &lxd_name, "user.network-config", guest::cloud_init_network_config(&private_ipv4), "--project", LXD_PROJECT]).await?;
-        ensure_instance_network_isolation(&lxd_name, &private_ipv4).await?;
-        lxc_t(args!["start", &lxd_name, "--project", LXD_PROJECT], 120_000).await?;
-        lxc_t(exec_sh(&lxd_name, &guest::network_bootstrap(&private_ipv4)), 60_000).await?;
-        lxc_t(exec_sh(&lxd_name, guest::SSH_BOOTSTRAP), 240_000).await?;
-        apply_default_motd(&lxd_name).await;
-        set_root_password(&lxd_name, &password, true, 120_000).await?;
+        lxc(host, args!["config", "set", &lxd_name, "user.network-config", guest::cloud_init_network_config(&private_ipv4), "--project", LXD_PROJECT]).await?;
+        ensure_instance_network_isolation(host, &lxd_name, &private_ipv4).await?;
+        lxc_t(host, args!["start", &lxd_name, "--project", LXD_PROJECT], 120_000).await?;
+        lxc_t(host, exec_sh(&lxd_name, &guest::network_bootstrap(&private_ipv4)), 60_000).await?;
+        lxc_t(host, exec_sh(&lxd_name, guest::SSH_BOOTSTRAP), 240_000).await?;
+        apply_default_motd(host, &lxd_name).await;
+        set_root_password(host, &lxd_name, &password, true, 120_000).await?;
         if let Some(key) = order.get("ssh_public_key").and_then(Value::as_str).filter(|k| !k.is_empty()) {
-            lxc(exec_sh(
-                &lxd_name,
-                &format!(
-                    "mkdir -p /root/.ssh && printf '%s\n' {} >> /root/.ssh/authorized_keys && chmod 700 /root/.ssh && chmod 600 /root/.ssh/authorized_keys",
-                    shell_quote(key)
+            lxc(
+                host,
+                exec_sh(
+                    &lxd_name,
+                    &format!(
+                        "mkdir -p /root/.ssh && printf '%s\n' {} >> /root/.ssh/authorized_keys && chmod 700 /root/.ssh && chmod 600 /root/.ssh/authorized_keys",
+                        shell_quote(key)
+                    ),
                 ),
-            ))
+            )
             .await?;
         }
-        lxc(exec_sh(&lxd_name, SSH_RESTART)).await?;
-        lxc(exec_sh(&lxd_name, SSH_VERIFY)).await?;
+        lxc(host, exec_sh(&lxd_name, SSH_RESTART)).await?;
+        lxc(host, exec_sh(&lxd_name, SSH_VERIFY)).await?;
         if !database_plan {
-            lxc(args![
-                "config",
-                "device",
-                "add",
-                &lxd_name,
-                format!("ssh{ssh_port}"),
-                "proxy",
-                format!("listen=tcp:0.0.0.0:{ssh_port}"),
-                "connect=tcp:127.0.0.1:22",
-                "--project",
-                LXD_PROJECT
-            ])
+            lxc(
+                host,
+                args![
+                    "config",
+                    "device",
+                    "add",
+                    &lxd_name,
+                    format!("ssh{ssh_port}"),
+                    "proxy",
+                    format!("listen=tcp:0.0.0.0:{ssh_port}"),
+                    "connect=tcp:127.0.0.1:22",
+                    "--project",
+                    LXD_PROJECT
+                ],
+            )
             .await?;
-            let _ = exec_file("ufw", &args!["allow", format!("{ssh_port}/tcp")], 30_000).await;
+            let _ = host.exec("ufw", &args!["allow", format!("{ssh_port}/tcp")], 30_000).await;
             // Never fail a deployment over the UDP port: the startup sweep tries again.
-            if let Err(e) = ensure_instance_udp_port(state, &lxd_name).await {
+            if let Err(e) = ensure_instance_udp_port(state, host, &lxd_name).await {
                 tracing::warn!("Unable to open the UDP port of {lxd_name}: {e}");
             }
-            if let Err(e) = ensure_instance_extra_ports(state, &lxd_name).await {
+            if let Err(e) = ensure_instance_extra_ports(state, host, &lxd_name).await {
                 tracing::warn!("Unable to open the extra ports of {lxd_name}: {e}");
             }
         }
-        let list = lxc(args!["list", &lxd_name, "--project", LXD_PROJECT, "--format", "json"]).await?;
+        let list = lxc(host, args!["list", &lxd_name, "--project", LXD_PROJECT, "--format", "json"]).await?;
         let parsed: Value = serde_json::from_str(if list.stdout.is_empty() { "[]" } else { &list.stdout }).unwrap_or(Value::Null);
         let ipv6 = parsed
             .pointer("/0/state/network")
@@ -899,15 +923,15 @@ enum Prepared {
     Ready { order: Value, allocation: Value, instance_id: String, existing: bool },
 }
 
-async fn prepare_provisioning(_state: &AppState, client: &Db, order_id: &str) -> Result<Prepared> {
+async fn prepare_provisioning(state: &AppState, client: &Db, order_id: &str) -> Result<Prepared> {
     client.begin().await?;
     let order = client
         .query(
             "select o.id,o.user_id,o.plan_code,o.hostname,o.distribution,o.region,o.ssh_public_key,p.lxd_profile,o.billing_months,o.managed,
-              o.pool_id,o.vcpu,o.ram_mb,o.disk_gb
+              o.pool_id,o.vcpu,o.ram_mb,o.disk_gb,coalesce(o.host_id,$2) as host_id
        from public.yts_orders o join public.yts_plans p on p.code=o.plan_code
        where o.id=$1 and o.status in ('paid','provisioning') for update of o",
-            params![order_id],
+            params![order_id, hosts::LEGACY_HOST_ID],
         )
         .await?
         .into_first()
@@ -920,15 +944,22 @@ async fn prepare_provisioning(_state: &AppState, client: &Db, order_id: &str) ->
         client.query(r#"select id,status,lxd_name as "lxdName" from public.yts_instances where order_id=$1 for update"#, params![order_id]).await?.into_first();
     let (instance_id, existing) = if let Some(current) = current {
         let id = s(&current, "id");
-        let runtime = get_lxd_instance(&s(&current, "lxdName")).await.ok().flatten();
+        let host = hosts::get(&state.db, &s(&order, "host_id")).await?;
+        let runtime = get_lxd_instance(&host, &s(&current, "lxdName")).await.ok().flatten();
         if s(&current, "status") == "running" && runtime.as_ref().map(status_of) == Some("running") {
             client.commit().await?;
             return Ok(Prepared::AlreadyRunning(id));
         }
         client
             .query(
-                "update public.yts_instances set status='deploying',ssh_host=$1,ssh_port=$2,ipv4=$3,updated_at=now() where id=$4",
-                params![allocation.get("publicIpv4").cloned(), allocation.get("sshPort").cloned(), allocation.get("privateIpv4").cloned(), &id],
+                "update public.yts_instances set status='deploying',ssh_host=$1,ssh_port=$2,ipv4=$3,host_id=$5,updated_at=now() where id=$4",
+                params![
+                    allocation.get("publicIpv4").cloned(),
+                    allocation.get("sshPort").cloned(),
+                    allocation.get("privateIpv4").cloned(),
+                    &id,
+                    order.get("host_id").cloned()
+                ],
             )
             .await?;
         (id, true)
@@ -937,13 +968,13 @@ async fn prepare_provisioning(_state: &AppState, client: &Db, order_id: &str) ->
             .query(
                 "insert into public.yts_instances
           (user_id,order_id,plan_code,lxd_name,hostname,status,ssh_host,ssh_port,region,distribution,root_password,ipv4,
-           billing_months,managed,billing_cycle_started_at,renews_at,auto_renew,pool_id)
+           billing_months,managed,billing_cycle_started_at,renews_at,auto_renew,pool_id,host_id)
          values ($1,$2,$3,$4,$5,'deploying',$6,$7,$8,$9,$10,$11,$12::smallint,$13,now(),now()+make_interval(months => $14::integer),
            -- A free-grant order never renews by itself: the customer chooses to pay when it ends.
            -- A Free VPS neither: the customer renews it for free from the dashboard each month.
            -- A pool VPS is billed through its pool in the dash, never renewed here.
            not (coalesce((select o.free_grant from public.yts_orders o where o.id=$2),false) or $3 = 'free' or $15::uuid is not null),
-           $15::uuid) returning id",
+           $15::uuid,$16) returning id",
                 params![
                     order.get("user_id").cloned(),
                     order.get("id").cloned(),
@@ -959,7 +990,8 @@ async fn prepare_provisioning(_state: &AppState, client: &Db, order_id: &str) ->
                     order.get("billing_months").cloned(),
                     order.get("managed").cloned(),
                     order.get("billing_months").cloned(),
-                    order.get("pool_id").cloned()
+                    order.get("pool_id").cloned(),
+                    order.get("host_id").cloned()
                 ],
             )
             .await?;
@@ -982,9 +1014,10 @@ pub async fn cleanup_failed_provisioning(state: &AppState, order_id: &str) -> Re
         )
         .await?;
     let Some(instance) = result.into_first() else { return Ok(()) };
+    let host = &*hosts::for_order(&state.db, order_id).await?;
     let name = s(&instance, "lxdName");
-    if get_lxd_instance(&name).await.ok().flatten().is_some() {
-        delete_managed_instance(&name, instance.get("sshPort").and_then(Value::as_i64)).await?;
+    if get_lxd_instance(host, &name).await.ok().flatten().is_some() {
+        delete_managed_instance(host, &name, instance.get("sshPort").and_then(Value::as_i64)).await?;
     }
     Ok(())
 }

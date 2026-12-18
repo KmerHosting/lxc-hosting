@@ -237,7 +237,9 @@ async fn place_database_order(state: &AppState, client: &Db, order: &Order<'_>) 
         .await?;
     let order_id = inserted.first().map(|r| str_of(r, "id").to_string()).unwrap_or_default();
     save_billing_profile(client, user_id, &input.billing, "checkout").await?;
-    let allocation = reserve_allocation(client, &order_id, &plan_code).await?;
+    // Database servers stay on the first host (kmerhosting-server-1): their TLS endpoint, firewall
+    // and backups live on that machine.
+    let allocation = reserve_allocation(client, &order_id, &plan_code, DEFAULT_HOST_ID).await?;
     let public_port = num_of(&allocation, "sshPort") + DB_PORT_OFFSET as f64;
     let database = client
         .query(
@@ -383,13 +385,14 @@ async fn run_action(state: &AppState, user_id: &str, row: &DatabaseRow, lxd_name
             let Some(instance) = get_owned_instance(&state.db, user_id, row.instance_id().unwrap_or_default()).await? else {
                 return Ok(error(404, "Database not found"));
             };
-            let runtime = lxd::get_lxd_instance(lxd_name).await?;
+            let host = instance.host(&state.db).await?;
+            let runtime = lxd::get_lxd_instance(&host, lxd_name).await?;
             let current = runtime.as_ref().map(lxd::status_of).unwrap_or("stopped");
             if (action == "start" && current == "running") || (action == "stop" && current == "stopped") {
                 return Ok(ok(json!({ "ok": true, "status": current })));
             }
-            lxd::perform_instance_action(lxd_name, action).await?;
-            let next = lxd::get_lxd_instance(lxd_name).await?;
+            lxd::perform_instance_action(&host, lxd_name, action).await?;
+            let next = lxd::get_lxd_instance(&host, lxd_name).await?;
             let status = next.as_ref().map(lxd::status_of).unwrap_or(current);
             state.db.query("update public.yts_instances set status=$1, updated_at=now() where id=$2", params![status, instance.id()]).await?;
             record_instance_event(&state.db, &instance, "info", &format!("Database {action} completed"), json!({ "action": action, "status": status })).await?;

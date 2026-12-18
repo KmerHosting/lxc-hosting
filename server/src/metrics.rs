@@ -16,7 +16,8 @@ use serde_json::{Value, json};
 
 use crate::db::P;
 use crate::error::Result;
-use crate::lxd::{LXD_PROJECT, exec_file, get_lxd_addresses, list_lxd_instances, map_lxd_status, run_lxc, set_instance_traffic_blocked};
+use crate::hosts::Host;
+use crate::lxd::{LXD_PROJECT, get_lxd_addresses, map_lxd_status, run_lxc, set_instance_traffic_blocked};
 use crate::network::instance_ipv4_sql;
 use crate::params;
 use crate::state::AppState;
@@ -97,7 +98,7 @@ fn averages(prev: Option<&Stored>, now_ms: i64, cpu_usage_ns: f64, rx: f64, tx: 
     (cpu_percent, rate(rx, prev.rx), rate(tx, prev.tx))
 }
 
-async fn disk_usage(name: &str, fallback: f64) -> f64 {
+async fn disk_usage(host: &Host, name: &str, fallback: f64) -> f64 {
     if let Some((at, bytes)) = DISK_CACHE.lock().expect("disk cache").get(name).copied()
         && now_ms() - at < DISK_INTERVAL_MS
     {
@@ -107,7 +108,7 @@ async fn disk_usage(name: &str, fallback: f64) -> f64 {
         return fallback;
     }
     let rootfs = format!("/var/snap/lxd/common/lxd/storage-pools/default/containers/{LXD_PROJECT}_{name}/rootfs");
-    match exec_file("du", &["-sx".into(), "--block-size=1".into(), rootfs], 120_000).await {
+    match host.exec("du", &["-sx".into(), "--block-size=1".into(), rootfs], 120_000).await {
         Ok(out) => {
             let first = out.stdout.split_whitespace().next().map(|s| Value::String(s.into()));
             let bytes = as_number(first.as_ref());
@@ -118,11 +119,11 @@ async fn disk_usage(name: &str, fallback: f64) -> f64 {
     }
 }
 
-async fn uptime_seconds(name: &str, running: bool) -> f64 {
+async fn uptime_seconds(host: &Host, name: &str, running: bool) -> f64 {
     if !running {
         return 0.0;
     }
-    match run_lxc(&crate::args!["exec", name, "--project", LXD_PROJECT, "--", "cat", "/proc/uptime"], 15_000).await {
+    match run_lxc(host, &crate::args!["exec", name, "--project", LXD_PROJECT, "--", "cat", "/proc/uptime"], 15_000).await {
         Ok(out) => {
             let first = out.stdout.split(' ').next().map(|s| Value::String(s.into()));
             as_number(first.as_ref()).floor().max(0.0)
@@ -143,7 +144,7 @@ pub async fn collect_instance_metrics(state: &AppState) -> Result<()> {
         return Ok(());
     }
     let mut collector = COLLECTOR.lock().await;
-    let result = collect(&client, &mut collector).await;
+    let result = collect(&state.db, &client, &mut collector).await;
     let _ = client.query("select pg_advisory_unlock(hashtext('yts_metrics_collector'))", params![]).await;
     result
 }
@@ -227,25 +228,32 @@ async fn flush_one(client: &crate::db::Db, collector: &mut Collector, id: &str) 
     Ok(())
 }
 
-async fn collect(client: &crate::db::Db, collector: &mut Collector) -> Result<()> {
+async fn collect(db: &crate::db::Database, client: &crate::db::Db, collector: &mut Collector) -> Result<()> {
     if !collector.loaded {
         load_stored(client, collector).await?;
     }
     let instances = client
         .query(
-            r#"select i.id,i.order_id as "orderId",i.user_id as "userId",i.lxd_name as "lxdName",i.status,
+            &format!(
+                r#"select i.id,i.order_id as "orderId",i.user_id as "userId",i.lxd_name as "lxdName",i.status,
                 p.vcpu,p.ram_mb as "ramMb",p.disk_gb as "diskGb",
                 coalesce(p.traffic_quota_gb::numeric/1000, p.traffic_tb)::float8 as "trafficTb",i.billing_cycle_started_at as "billingCycleStartedAt",
                 i.renews_at as "renewsAt",i.traffic_status as "trafficStatus",
                 (select (t.rx_bytes+t.tx_bytes)::text from public.yts_instance_traffic_monthly t
-                  where t.instance_id=i.id and t.period_start=i.billing_cycle_started_at) as "usedBytes"
+                  where t.instance_id=i.id and t.period_start=i.billing_cycle_started_at) as "usedBytes",
+                {} as "hostId"
          from public.yts_instances i join public.yts_plans p on p.code=i.plan_code
+         left join public.yts_orders o on o.id=i.order_id
          where i.status <> 'deleted'"#,
+                crate::reconcile::INSTANCE_HOST_SQL
+            ),
             params![],
         )
         .await?;
-    let lxd_instances = list_lxd_instances().await?;
-    let lxd_by_name: HashMap<&str, &Value> = lxd_instances.iter().map(|i| (str_of(i, "name"), i)).collect();
+    // Every host's inventory, merged (a host that cannot be listed leaves its servers "missing",
+    // which is only observed, never acted on).
+    let host_ids: Vec<String> = instances.rows.iter().map(|r| str_of(r, "hostId").to_string()).collect();
+    let lxd_by_name = crate::reconcile::inventory_by_host(db, &host_ids).await;
     let now = now_ms();
     let write_due = now - collector.last_write_ms >= WRITE_INTERVAL_MS;
     let mut samples: Vec<Value> = Vec::new();
@@ -254,7 +262,7 @@ async fn collect(client: &crate::db::Db, collector: &mut Collector) -> Result<()
     for instance in &instances.rows {
         let id = str_of(instance, "id");
         let lxd_name = str_of(instance, "lxdName");
-        let Some(runtime) = lxd_by_name.get(lxd_name).copied() else {
+        let Some(runtime) = lxd_by_name.get(&(str_of(instance, "hostId").to_string(), lxd_name.to_string())) else {
             let first_missing = *MISSING_SINCE.lock().expect("missing").entry(id.to_string()).or_insert_with(now_ms);
             // Inventory reads are observational only. A missing container can be caused by a
             // transient LXD/API/project/network failure and must never mutate billing, orders,
@@ -269,6 +277,13 @@ async fn collect(client: &crate::db::Db, collector: &mut Collector) -> Result<()
             continue;
         };
         MISSING_SINCE.lock().expect("missing").remove(id);
+        let host = match crate::hosts::get(db, str_of(instance, "hostId")).await {
+            Ok(h) => h,
+            Err(e) => {
+                tracing::error!("Metrics skipped for {lxd_name}: {e}");
+                continue;
+            }
+        };
         MISSING_WARNED.lock().expect("warned").remove(id);
         let status = map_lxd_status(runtime.get("status").and_then(Value::as_str));
         let running = status == "running";
@@ -315,7 +330,7 @@ async fn collect(client: &crate::db::Db, collector: &mut Collector) -> Result<()
             let changed: Result<()> = async {
                 // The monthly row must hold the traffic that crossed the quota before it is marked.
                 flush_one(client, collector, id).await?;
-                set_instance_traffic_blocked(lxd_name, should_block).await?;
+                set_instance_traffic_blocked(&host, lxd_name, should_block).await?;
                 let at = should_block.then(|| crate::db::iso_from_ms(now_ms()));
                 client
                     .query(
@@ -370,7 +385,7 @@ async fn collect(client: &crate::db::Db, collector: &mut Collector) -> Result<()
         // Stored sample, every five minutes: rates are the average since the previous one.
         let prev = collector.stored.get(id).copied();
         let (cpu_percent, rx_rate, tx_rate) = averages(prev.as_ref(), now, cpu_usage_ns, rx, tx, as_number(instance.get("vcpu")));
-        let (disk_used, uptime) = tokio::join!(disk_usage(lxd_name, prev.map_or(0.0, |p| p.disk_used)), uptime_seconds(lxd_name, running));
+        let (disk_used, uptime) = tokio::join!(disk_usage(&host, lxd_name, prev.map_or(0.0, |p| p.disk_used)), uptime_seconds(&host, lxd_name, running));
         let memory_total = match as_number(runtime.pointer("/state/memory/total")) {
             0.0 => as_number(instance.get("ramMb")) * 1024.0 * 1024.0,
             total => total,

@@ -104,7 +104,7 @@ fn reseller_pools_bill_nothing_locally_and_stop_cancelled_pools() {
     lacks(&pools, "add_ledger_entry", "reseller_pools.rs");
     lacks(&pools, "create_billing_documents", "reseller_pools.rs");
     for needle in [
-        "reserve_allocation(&client, &order_id, POOL_VPS_PLAN)",
+        "reserve_allocation(&client, &order_id, POOL_VPS_PLAN, &host_id)",
         "queue_provision_job(",
         "on conflict (dash_order_id) do nothing",
         "POOL_VPS_MIN_RAM_MB: i64 = 512",

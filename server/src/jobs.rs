@@ -245,6 +245,10 @@ pub fn start_provisioning_worker(state: &AppState) {
         interval.tick().await;
         loop {
             interval.tick().await;
+            // Approved Free VPS requests become orders here (their provisioning job runs below).
+            if let Err(e) = crate::free_vps::process_free_vps_requests(&state, 5).await {
+                tracing::error!("Free VPS approval worker failed: {e}");
+            }
             if let Err(e) = process_provisioning_jobs(&state, 3).await {
                 tracing::error!("Provisioning worker failed: {e}");
             }

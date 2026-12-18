@@ -33,9 +33,14 @@ pub fn legacy_subdomain_zones() -> Vec<String> {
         .collect()
 }
 
+/// A hostname in a zone of generated names: the configured zone, the legacy zones, or the free
+/// zone of any host (`yts_hosts.free_domain`, e.g. host77.kmerhosting.com).
 pub fn is_generated_zone_domain(domain: &str) -> bool {
     let name = domain.to_lowercase();
-    std::iter::once(subdomain_zone()).chain(legacy_subdomain_zones()).any(|zone| name == zone || name.ends_with(&format!(".{zone}")))
+    std::iter::once(subdomain_zone())
+        .chain(legacy_subdomain_zones())
+        .chain(crate::hosts::cached_free_zones())
+        .any(|zone| name == zone || name.ends_with(&format!(".{zone}")))
 }
 
 pub fn random_label(length: u32) -> String {
@@ -94,8 +99,12 @@ async fn reserve_in_transaction(client: &Db, zone: &str, purpose: &str, instance
 }
 
 /// Reserves a new label and returns the full hostname, inside `client`'s transaction when given.
+/// The zone is the free zone of the server's host (host77.kmerhosting.com for a server on host77).
 pub async fn reserve_subdomain(state: &AppState, purpose: &str, instance_id: Option<&str>, client: Option<&Db>) -> Result<String> {
-    let zone = subdomain_zone();
+    let zone = match instance_id {
+        Some(id) => crate::hosts::for_instance_id(&state.db, id).await?.free_zone(),
+        None => subdomain_zone(),
+    };
     if let Some(client) = client {
         return Ok(format!("{}.{zone}", reserve_in_transaction(client, &zone, purpose, instance_id).await?));
     }

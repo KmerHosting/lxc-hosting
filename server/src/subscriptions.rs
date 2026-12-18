@@ -323,7 +323,8 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
 
 async fn execute_lifecycle_action(state: &AppState, action: &LifecycleAction) {
     let outcome: Result<()> = async {
-        let runtime = get_lxd_instance(&action.lxd_name).await.ok().flatten();
+        let host = crate::hosts::for_instance_id(&state.db, &action.instance_id).await?;
+        let runtime = get_lxd_instance(&host, &action.lxd_name).await.ok().flatten();
         let status = match &runtime {
             Some(r) => map_lxd_status(r.get("status").and_then(Value::as_str)),
             None => "failed",
@@ -337,7 +338,7 @@ async fn execute_lifecycle_action(state: &AppState, action: &LifecycleAction) {
                     return Err(e.into());
                 }
                 if runtime.is_some() {
-                    delete_managed_instance(&action.lxd_name, action.ssh_port).await?;
+                    delete_managed_instance(&host, &action.lxd_name, action.ssh_port).await?;
                 }
                 let client = state.db.connect_client().await?;
                 client.begin().await?;
@@ -360,11 +361,11 @@ async fn execute_lifecycle_action(state: &AppState, action: &LifecycleAction) {
                 }
             }
             "stop" if matches!(status, "running" | "frozen") => {
-                perform_instance_action(&action.lxd_name, "stop").await?;
+                perform_instance_action(&host, &action.lxd_name, "stop").await?;
                 state.db.query("update public.yts_instances set status='stopped', updated_at=now() where id=$1", params![&action.instance_id]).await?;
             }
             "start" if status == "stopped" => {
-                perform_instance_action(&action.lxd_name, "start").await?;
+                perform_instance_action(&host, &action.lxd_name, "start").await?;
                 state.db.query("update public.yts_instances set status='running', updated_at=now() where id=$1", params![&action.instance_id]).await?;
             }
             _ => {}
@@ -754,10 +755,11 @@ pub async fn apply_paid_plan_change(state: &AppState, change_id: &str) -> Result
         if claimed.first().is_none() {
             return Ok(());
         }
-        apply_instance_plan_profile(lxd_name, str_of(&change, "targetProfile")).await?;
+        let host = crate::hosts::for_instance_id(&state.db, &instance_id).await?;
+        apply_instance_plan_profile(&host, lxd_name, str_of(&change, "targetProfile")).await?;
         let blocks = int(&change, "storageAddonBlocks");
         if blocks > 0 {
-            resize_instance_root_disk(lxd_name, (num_of(&change, "targetDiskGb") + (blocks * STORAGE_ADDON_GB_PER_BLOCK) as f64) as i64).await?;
+            resize_instance_root_disk(&host, lxd_name, (num_of(&change, "targetDiskGb") + (blocks * STORAGE_ADDON_GB_PER_BLOCK) as f64) as i64).await?;
         }
         let client = state.db.connect_client().await?;
         client.begin().await?;
@@ -830,7 +832,7 @@ pub async fn apply_paid_plan_change(state: &AppState, change_id: &str) -> Result
         }
         drop(client);
         // A larger plan includes more extra ports. Never fail (or refund) a completed upgrade over them.
-        if let Err(e) = ensure_instance_extra_ports(state, lxd_name).await {
+        if let Err(e) = ensure_instance_extra_ports(state, &host, lxd_name).await {
             tracing::warn!("Unable to update the extra ports of {lxd_name}: {e}");
         }
         Ok(())

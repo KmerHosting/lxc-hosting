@@ -10,7 +10,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 
 use crate::http::error_page;
-use crate::routes::{account, auth, databases, instances, internal, manage, orders};
+use crate::routes::{account, auth, databases, free_vps, hosts, instances, internal, manage, orders};
 use crate::state::AppState;
 
 include!(concat!(env!("OUT_DIR"), "/web_assets.rs"));
@@ -43,6 +43,11 @@ pub fn router(state: AppState) -> Router {
         .route("/api/custom-offers/{id}", get(account::custom_offer))
         // Orders and servers.
         .route("/api/orders", post(orders::create))
+        .route("/api/hosts", get(hosts::list))
+        // Free VPS requests: the upload route takes a screenshot of up to 5 MB.
+        .route("/api/free-vps/requests", post(free_vps::create).layer(DefaultBodyLimit::max(crate::free_vps::BODY_LIMIT)))
+        .route("/api/free-vps/requests/me", get(free_vps::me))
+        .route("/api/free-vps/requests/{id}", axum::routing::delete(free_vps::cancel))
         .route("/api/domains/check", get(manage::public_domain_ipv4).post(manage::public_domain_check))
         .route("/api/instances", get(instances::list))
         .route("/api/instances/{id}", get(instances::detail))

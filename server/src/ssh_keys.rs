@@ -111,16 +111,16 @@ fn assert_writable(instance: &Owned) -> Result<()> {
     Ok(())
 }
 
-async fn read_lines(instance: &Owned) -> Result<Vec<String>> {
-    let runtime = lxd::get_lxd_instance(instance.lxd_name()).await.ok().flatten();
+async fn read_lines(host: &crate::hosts::Host, instance: &Owned) -> Result<Vec<String>> {
+    let runtime = lxd::get_lxd_instance(host, instance.lxd_name()).await.ok().flatten();
     if runtime.as_ref().map(lxd::status_of) != Some("running") {
         return Err(ssh_key_error("Start the instance before managing SSH keys", 409, "instance_not_running"));
     }
-    Ok(split_lines(&lxd::read_instance_authorized_keys(instance.lxd_name()).await?))
+    Ok(split_lines(&lxd::read_instance_authorized_keys(host, instance.lxd_name()).await?))
 }
 
-pub async fn list_ssh_keys(instance: &Owned) -> Result<Vec<Value>> {
-    Ok(list_entries(&read_lines(instance).await?).iter().map(SshKey::entry).collect())
+pub async fn list_ssh_keys(host: &crate::hosts::Host, instance: &Owned) -> Result<Vec<Value>> {
+    Ok(list_entries(&read_lines(host, instance).await?).iter().map(SshKey::entry).collect())
 }
 
 pub async fn add_ssh_key(state: &AppState, instance: &Owned, input: Option<&Value>) -> Result<Value> {
@@ -129,7 +129,8 @@ pub async fn add_ssh_key(state: &AppState, instance: &Owned, input: Option<&Valu
     let Some(_guard) = state.instance_operation(instance.id()) else {
         return Err(ssh_key_error("Another action is already in progress", 409, "operation_in_progress"));
     };
-    let lines = read_lines(instance).await?;
+    let host = instance.host(&state.db).await?;
+    let lines = read_lines(&host, instance).await?;
     let keys = list_entries(&lines);
     if keys.iter().any(|k| k.fingerprint == key.fingerprint) {
         return Err(ssh_key_error("This SSH key is already installed", 409, "ssh_key_exists"));
@@ -139,7 +140,7 @@ pub async fn add_ssh_key(state: &AppState, instance: &Owned, input: Option<&Valu
     }
     let mut all = lines.clone();
     all.push(key.line.clone());
-    lxd::write_instance_authorized_keys(instance.lxd_name(), &format!("{}\n", all.join("\n"))).await?;
+    lxd::write_instance_authorized_keys(&host, instance.lxd_name(), &format!("{}\n", all.join("\n"))).await?;
     record_instance_event(&state.db, instance, "info", "SSH key added", json!({ "fingerprint": key.fingerprint, "type": key.kind })).await?;
     Ok(key.entry())
 }
@@ -152,13 +153,14 @@ pub async fn remove_ssh_key(state: &AppState, instance: &Owned, fingerprint: Opt
     let Some(_guard) = state.instance_operation(instance.id()) else {
         return Err(ssh_key_error("Another action is already in progress", 409, "operation_in_progress"));
     };
-    let lines = read_lines(instance).await?;
+    let host = instance.host(&state.db).await?;
+    let lines = read_lines(&host, instance).await?;
     let kept: Vec<String> = lines.iter().filter(|l| entry_from_line(l).map(|k| k.fingerprint) != Some(fingerprint.to_string())).cloned().collect();
     if kept.len() == lines.len() {
         return Err(ssh_key_error("SSH key not found", 404, "ssh_key_not_found"));
     }
     let content = if kept.is_empty() { String::new() } else { format!("{}\n", kept.join("\n")) };
-    lxd::write_instance_authorized_keys(instance.lxd_name(), &content).await?;
+    lxd::write_instance_authorized_keys(&host, instance.lxd_name(), &content).await?;
     record_instance_event(&state.db, instance, "warning", "SSH key removed", json!({ "fingerprint": fingerprint })).await?;
     Ok(())
 }
