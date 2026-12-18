@@ -440,6 +440,8 @@
 "proofNotice": "Twoje zrzuty ekranu służą tylko do sprawdzenia zgłoszenia. Usuwamy je zaraz po jego rozpatrzeniu.",
 "reviewTime": "Rozpatrzenie zwykle trwa od 5 minut do 1 godziny, zależnie od tego, ile zgłoszeń jest przed Twoim.",
 "shareText": "Zdobądź własny VPS z pełnym dostępem root już od 1 $ miesięcznie w KmerHosting.",
+"shareLanguage": "Język udostępniania",
+"shareMessage": "Wiadomość do udostępnienia",
 "copy": "Kopiuj",
 "copied": "Skopiowano",
 "shareNative": "Udostępnij",

@@ -439,6 +439,8 @@
 "proofNotice": "Tangkapan layar Anda hanya dipakai untuk memeriksa permintaan Anda. Kami menghapusnya begitu permintaan selesai ditinjau.",
 "reviewTime": "Peninjauan biasanya memakan waktu 5 menit sampai 1 jam, tergantung jumlah permintaan di depan permintaan Anda.",
 "shareText": "Dapatkan VPS Anda sendiri dengan akses root penuh mulai $1 per bulan di KmerHosting.",
+"shareLanguage": "Bahasa untuk dibagikan",
+"shareMessage": "Pesan untuk dibagikan",
 "copy": "Salin",
 "copied": "Disalin",
 "shareNative": "Bagikan",

@@ -443,6 +443,8 @@
 "proofNotice": "Ekran görüntüleriniz yalnızca talebinizi doğrulamak için kullanılır. İnceleme biter bitmez sileriz.",
 "reviewTime": "İnceleme genellikle, sizden önceki talep sayısına bağlı olarak 5 dakika ile 1 saat arasında sürer.",
 "shareText": "KmerHosting'de aylık 1 $'dan başlayan fiyatlarla tam root erişimli kendi VPS'inizi edinin.",
+"shareLanguage": "Paylaşım dili",
+"shareMessage": "Paylaşılacak mesaj",
 "copy": "Kopyala",
 "copied": "Kopyalandı",
 "shareNative": "Paylaş",

@@ -342,6 +342,8 @@
 "proofNotice": "Vos captures d'écran servent uniquement à vérifier votre demande. Nous les supprimons dès qu'elle a été examinée.",
 "reviewTime": "L'examen prend généralement entre 5 minutes et 1 heure, selon le nombre de demandes avant la vôtre.",
 "shareText": "Obtenez votre propre VPS avec accès root complet à partir de 1 $ par mois chez KmerHosting.",
+"shareLanguage": "Langue du partage",
+"shareMessage": "Message à partager",
 "copy": "Copier",
 "copied": "Copié",
 "shareNative": "Partager",

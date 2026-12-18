@@ -444,6 +444,8 @@
 "proofNotice": "スクリーンショットはリクエストの確認にのみ使用します。確認が終わり次第、削除します。",
 "reviewTime": "確認には通常、先に待っているリクエストの数に応じて5分から1時間ほどかかります。",
 "shareText": "KmerHosting で、フル root アクセス付きの自分だけの VPS を月額 $1 から。",
+"shareLanguage": "共有する言語",
+"shareMessage": "共有するメッセージ",
 "copy": "コピー",
 "copied": "コピーしました",
 "shareNative": "共有",

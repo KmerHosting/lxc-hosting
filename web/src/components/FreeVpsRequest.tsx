@@ -26,16 +26,19 @@ export type FreeVpsRequest = {
 export function useFreeVpsRequest() {
   const [request, setRequest] = createSignal<FreeVpsRequest | null>(null);
   const [loaded, setLoaded] = createSignal(false);
+  // Country the server already knows for this user (share link language), or null.
+  const [shareCountry, setShareCountry] = createSignal<string | null>(null);
   const reload = async () => {
     const payload = await fetch("/api/free-vps/requests/me")
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
     const next = (payload?.request ?? null) as FreeVpsRequest | null;
     setRequest(next && next.status !== "cancelled" ? next : null);
+    setShareCountry(typeof payload?.share?.country === "string" ? payload.share.country : null);
     setLoaded(true);
   };
   void reload();
-  return { request, loaded, reload };
+  return { request, loaded, reload, shareCountry };
 }
 
 const date = (value?: string | null) => (value ? new Date(value).toLocaleString() : "");

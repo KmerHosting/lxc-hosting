@@ -25,6 +25,8 @@ export const HOSTS_EN = {
   proofNotice: "Your screenshots are only used to check your request. We delete them as soon as it has been reviewed.",
   reviewTime: "Review usually takes between 5 minutes and 1 hour, depending on how many requests are ahead of yours.",
   shareText: "Get your own VPS with full root access from $1 per month at KmerHosting.",
+  shareLanguage: "Share language",
+  shareMessage: "Message to share",
   copy: "Copy",
   copied: "Copied",
   shareNative: "Share",

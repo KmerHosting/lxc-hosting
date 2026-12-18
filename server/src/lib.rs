@@ -38,6 +38,7 @@ pub mod replay_guard;
 pub mod reseller_pools;
 pub mod routes;
 pub mod session;
+pub mod share_locale;
 pub mod ssh_keys;
 pub mod state;
 pub mod storage_addons;

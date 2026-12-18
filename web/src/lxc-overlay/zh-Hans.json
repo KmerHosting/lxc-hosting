@@ -542,6 +542,8 @@
 "proofNotice": "您的截图仅用于核实您的申请，审核完成后我们会立即删除。",
 "reviewTime": "审核通常需要 5 分钟到 1 小时，具体取决于排在您前面的申请数量。",
 "shareText": "在 KmerHosting 获取拥有完整 root 权限的专属 VPS，每月 $1 起。",
+"shareLanguage": "分享语言",
+"shareMessage": "分享文案",
 "copy": "复制",
 "copied": "已复制",
 "shareNative": "分享",
