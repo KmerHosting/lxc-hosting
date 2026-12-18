@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.80.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.79.0...v1.80.0) (2026-12-18)
+
+
+### Features
+
+* open the Free VPS ([#11](https://github.com/KmerHosting/lxc-hosting-rust/issues/11)) ([214ca29](https://github.com/KmerHosting/lxc-hosting-rust/commit/214ca29ed5a0484cfdf12987c96e5e02956e9bf6))
+
 ## [1.79.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.78.0...v1.79.0) (2026-12-18)
 
 
