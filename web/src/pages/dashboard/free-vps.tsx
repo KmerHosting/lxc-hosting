@@ -203,7 +203,7 @@ export default function FreeVps() {
             when={existing()}
             fallback={
               <Show when={loaded() && showForm()}>
-                <ProgressIndicator steps={stepNames()} current={step()} />
+                <ProgressIndicator class="kd-steps" steps={stepNames()} current={step()} spaceEqually />
                 <Show when={step() === 0}>
                   <Panel title={copy().stepServer}>
                     <div class="kd-stack">
