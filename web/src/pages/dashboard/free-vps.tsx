@@ -394,7 +394,6 @@ export default function FreeVps() {
             <ul class="kd-free-vps__list">
               <li>{misc().freeVpsRule1}</li>
               <li>{fillHosts(misc().freeVpsRule2, { days: FREE_VPS.renewWindowDays })}</li>
-              <li>{fillHosts(misc().freeVpsRule3, { days: FREE_VPS.keepStoppedDays })}</li>
               <li>{misc().freeVpsRule4}</li>
             </ul>
           </Panel>
