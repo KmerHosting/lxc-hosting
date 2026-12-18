@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.80.2](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.80.1...v1.80.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* no background on hovered progress steps ([#17](https://github.com/KmerHosting/lxc-hosting-rust/issues/17)) ([326d4f9](https://github.com/KmerHosting/lxc-hosting-rust/commit/326d4f981b69ddd8cc961fa5edf113263ef92b76)), closes [#16](https://github.com/KmerHosting/lxc-hosting-rust/issues/16)
+
 ## [1.80.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.80.0...v1.80.1) (2026-12-18)
 
 
