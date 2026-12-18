@@ -976,6 +976,9 @@ export default function InstanceDetails() {
           </Show>
         </Panel>
         <Panel title={detailCopy().accessSpecs}>
+          <Show when={(instance() as { hostName?: string }).hostName}>
+            {(name) => <p class="kd-muted">{interpolateInstance((detailCopy() as Record<string, string>).host, { name: name() })}</p>}
+          </Show>
           <dl class="kd-dl">
             {row(detailCopy().plan, instance().planName)}
             {row(detailCopy().resources, `${instance().vcpu} vCPU, ${instance().ramMb} MB RAM, ${instance().diskGb} GB SSD`)}
