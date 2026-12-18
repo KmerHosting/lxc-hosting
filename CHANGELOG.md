@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.86.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.86.0...v1.86.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **free-vps:** compile cancel_request ([b4aa1eb](https://github.com/KmerHosting/lxc-hosting-rust/commit/b4aa1ebcfbe53d9a98fcc6188068330ec2250b47))
+* **free-vps:** compile cancel_request ([5280e50](https://github.com/KmerHosting/lxc-hosting-rust/commit/5280e5032c169b1865dcdd9ffa73e5805e515eb9)), closes [#54](https://github.com/KmerHosting/lxc-hosting-rust/issues/54)
+* **free-vps:** keep screenshots when a request is cancelled ([e929aba](https://github.com/KmerHosting/lxc-hosting-rust/commit/e929aba71700ecd10dfe82b933855b1281417d80))
+* **free-vps:** keep screenshots when a request is cancelled ([36cb355](https://github.com/KmerHosting/lxc-hosting-rust/commit/36cb35529c1329313a156b1a284cd2f06fefdf2f)), closes [#52](https://github.com/KmerHosting/lxc-hosting-rust/issues/52)
+* **free-vps:** satisfy clippy in cancel_request ([82f362c](https://github.com/KmerHosting/lxc-hosting-rust/commit/82f362ca5977832e5caf365413722cb90f6d29d6))
+
 ## [1.86.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.85.0...v1.86.0) (2026-12-18)
 
 
