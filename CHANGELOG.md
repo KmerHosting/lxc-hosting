@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.80.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.80.0...v1.80.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* finish provisioning when a running server has no SSH port ([#14](https://github.com/KmerHosting/lxc-hosting-rust/issues/14)) ([7d08ae8](https://github.com/KmerHosting/lxc-hosting-rust/commit/7d08ae88c97c1ed0dcecf890ecab3618edac5b2e)), closes [#13](https://github.com/KmerHosting/lxc-hosting-rust/issues/13)
+
 ## [1.80.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.79.0...v1.80.0) (2026-12-18)
 
 
