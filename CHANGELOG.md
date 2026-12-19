@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.91.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.90.0...v1.91.0) (2026-12-19)
+
+
+### Features
+
+* **free-vps:** let the customer choose the server again and drop the heard-from field ([#70](https://github.com/KmerHosting/lxc-hosting-rust/issues/70)) ([a805e35](https://github.com/KmerHosting/lxc-hosting-rust/commit/a805e35c13ce34331617df78f3f45d7bfb21ce3d))
+
 ## [1.90.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.89.0...v1.90.0) (2026-12-18)
 
 
