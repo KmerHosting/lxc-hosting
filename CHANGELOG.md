@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.92.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.91.0...v1.92.0) (2026-12-19)
+
+
+### Features
+
+* **free-vps:** require accepting the acceptable use rules ([#72](https://github.com/KmerHosting/lxc-hosting-rust/issues/72)) ([be9cea5](https://github.com/KmerHosting/lxc-hosting-rust/commit/be9cea5f1001cc1770b0f58a687c1dddc3d1e9cb))
+
 ## [1.91.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.90.0...v1.91.0) (2026-12-19)
 
 
