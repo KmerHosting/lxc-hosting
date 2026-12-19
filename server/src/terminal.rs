@@ -102,12 +102,16 @@ async fn handle(State(gateway): State<Gateway>, uri: Uri, headers: HeaderMap, re
     let Some(token) = protocols.iter().find(|v| v.starts_with("yts-terminal.")).cloned() else {
         return forbidden();
     };
+    let ip = crate::login_log::client_ip(&headers);
     let Some(payload) = verify_terminal_ticket(gateway.secret.as_deref(), &token, chrono::Utc::now().timestamp()) else {
+        crate::login_log::record("lxc-terminal", false, &ip, "", "ticket_invalid");
         return forbidden();
     };
     if !consume_ticket(&gateway.db, &payload).await || gateway.has_session(&payload.instance_id) {
+        crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "ticket_used_or_busy");
         return forbidden();
     }
+    crate::login_log::record("lxc-terminal", true, &ip, &payload.user_id, "ticket");
     let (mut parts, _body) = request.into_parts();
     let Ok(upgrade) = WebSocketUpgrade::from_request_parts(&mut parts, &()).await else {
         return forbidden();

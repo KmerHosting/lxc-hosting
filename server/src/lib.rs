@@ -29,6 +29,7 @@ pub mod instance_reinstall;
 pub mod instant;
 pub mod jobs;
 pub mod linux_users;
+pub mod login_log;
 pub mod lxd;
 pub mod mail;
 pub mod metrics;

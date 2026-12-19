@@ -78,7 +78,20 @@ fn secret(state: &AppState) -> Result<&str, AppError> {
     state.config.session_secret.as_deref().ok_or_else(|| AppError::internal("Missing YTS_SESSION_SECRET"))
 }
 
-pub async fn kmerhosting(State(state): State<AppState>, req: Req) -> ApiResult {
+/// Central sign-in, recorded as one KH-LOGIN journal line with its outcome (kmerhosting-supabase#44).
+pub async fn kmerhosting(state: State<AppState>, req: Req) -> ApiResult {
+    let ip = crate::login_log::client_ip(&req.headers);
+    let result = kmerhosting_sign_in(state, req).await;
+    let (success, reason) = match &result {
+        Ok(response) if response.status().is_success() => (true, "sso".to_string()),
+        Ok(response) => (false, format!("http_{}", response.status().as_u16())),
+        Err(_) => (false, "error".to_string()),
+    };
+    crate::login_log::record("lxc-panel", success, &ip, "", &reason);
+    result
+}
+
+async fn kmerhosting_sign_in(State(state): State<AppState>, req: Req) -> ApiResult {
     let body = req.json_or_null();
     let ticket = string_or_empty(body.get("ticket"));
     let len = crate::zod::len16(&ticket);
