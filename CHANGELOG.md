@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.93.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.92.0...v1.93.0) (2026-12-19)
+
+
+### Features
+
+* **security:** log LXC panel and web terminal sign-in attempts ([#73](https://github.com/KmerHosting/lxc-hosting-rust/issues/73)) ([c8eb034](https://github.com/KmerHosting/lxc-hosting-rust/commit/c8eb034ccdbf869cad0d7aaa15f6892919d600d7))
+
 ## [1.92.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.91.0...v1.92.0) (2026-12-19)
 
 
