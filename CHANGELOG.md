@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.95.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.94.0...v1.95.0) (2026-12-19)
+
+
+### Features
+
+* **admin:** signed admin routes for LXC power actions, terminal, logs and checks ([#79](https://github.com/KmerHosting/lxc-hosting-rust/issues/79)) ([18a8e59](https://github.com/KmerHosting/lxc-hosting-rust/commit/18a8e59a72d6479310621b003daec6f2c03d0719))
+
 ## [1.94.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.93.0...v1.94.0) (2026-12-19)
 
 
