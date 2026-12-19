@@ -496,6 +496,9 @@
 "screenshotsCount": "{{n}} z 3 zrzutów",
 "screenshotsFew": "Dodaj 3 zrzuty, po jednym na udostępnienie.",
 "screenshotsMany": "Potrzebne są tylko 3 zrzuty.",
-"screenshotsSame": "Ten obraz jest już dodany. Użyj 3 różnych zrzutów."
+"screenshotsSame": "Ten obraz jest już dodany. Użyj 3 różnych zrzutów.",
+"acceptUse": "Nie będę używać tego serwera do phishingu, spamu, złośliwego oprogramowania, ataków na inne systemy, piractwa ani żadnej nielegalnej działalności. Rozumiem, że w takim przypadku mój VPS zostanie zawieszony bez uprzedzenia.",
+"acceptUseRequired": "Zaakceptuj zasady korzystania, aby wysłać prośbę.",
+"errAcceptUse": "Zaakceptuj zasady korzystania, aby poprosić o Free VPS."
 }
 }

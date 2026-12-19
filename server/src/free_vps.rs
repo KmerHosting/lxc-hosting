@@ -178,6 +178,10 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
     let invalid = |message: &str| refuse(400, "invalid_request", message);
     // The customer picks the server; an empty or missing hostId means the default host.
     let host_id = text("hostId").filter(|h| !h.is_empty() && h.len() <= 64);
+    // The customer must accept the acceptable use rules (no phishing, spam, malware, attacks, illegal content).
+    if text("acceptUse").as_deref() != Some("yes") {
+        return Err(refuse(400, "acceptable_use_required", "Accept the acceptable use rules to request a Free VPS."));
+    }
     let distribution = text("distribution").unwrap_or_default();
     if !crate::catalog::is_supported_distribution(&distribution) {
         return Err(invalid("Unsupported Linux distribution"));
@@ -679,6 +683,7 @@ mod tests {
             ("distribution", "Debian 12"),
             ("hostname", "my-free"),
             ("confirm", "true"),
+            ("acceptUse", "yes"),
             ("shareNote", "WhatsApp group"),
             ("country", "cm"),
         ]
@@ -691,9 +696,9 @@ mod tests {
         assert_eq!(boundary_of("application/json"), None);
         let data = body("----abc", &fields(), Some(("shot.png", PNG)));
         let parts = parse_multipart(&data, "----abc").unwrap();
-        assert_eq!(parts.len(), 9);
-        assert_eq!(parts[6].filename.as_deref(), Some("shot.png"));
-        assert_eq!(parts[6].data, PNG);
+        assert_eq!(parts.len(), 10);
+        assert_eq!(parts[7].filename.as_deref(), Some("shot.png"));
+        assert_eq!(parts[7].data, PNG);
         let input = parse_request(&parts).unwrap();
         assert_eq!(input.host_id.as_deref(), Some("host77"));
         assert_eq!(input.screenshots.iter().map(|p| (p.extension, p.mime)).collect::<Vec<_>>(), vec![("png", "image/png"); 3]);
@@ -774,6 +779,7 @@ mod tests {
         assert!(with("confirm", "false").is_ok());
         assert_eq!(with("hostId", "").unwrap().host_id, None);
         assert!(with("distribution", "Windows").is_err());
+        assert!(with("acceptUse", "no").is_err());
         assert!(with("hostname", "Bad Name").is_err());
         assert!(with("hostname", "'; rm -rf /").is_err());
         assert!(with("shareNote", &"x".repeat(501)).is_err());

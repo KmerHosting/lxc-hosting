@@ -1,6 +1,6 @@
 import { For, Show, createMemo, createSignal, onCleanup } from "solid-js";
 import { useNavigate } from "@solidjs/router";
-import { Button, InlineNotification, Select, TextArea } from "@/components/ui/carbon";
+import { Button, Checkbox, InlineNotification, Select, TextArea } from "@/components/ui/carbon";
 import { PageHeader, Panel } from "@/components/dashboard/ui";
 import { distributions, FREE_VPS, FREE_VPS_RAM_MB, withCodename } from "@/data/plans";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
@@ -36,7 +36,7 @@ function Close16Icon() {
   );
 }
 
-const ERROR_KEYS: Record<string, "errUsed" | "errPending" | "errRate" | "errClosed" | "errScreenshot" | "errScreenshotsIdentical" | "errHost"> = {
+const ERROR_KEYS: Record<string, "errUsed" | "errPending" | "errRate" | "errClosed" | "errScreenshot" | "errScreenshotsIdentical" | "errHost" | "errAcceptUse"> = {
   free_vps_already_used: "errUsed",
   free_vps_request_pending: "errPending",
   free_vps_rate_limited: "errRate",
@@ -44,6 +44,7 @@ const ERROR_KEYS: Record<string, "errUsed" | "errPending" | "errRate" | "errClos
   screenshot_invalid: "errScreenshot",
   screenshots_identical: "errScreenshotsIdentical",
   host_unavailable: "errHost",
+  acceptable_use_required: "errAcceptUse",
 };
 
 function shortName() {
@@ -58,6 +59,7 @@ export default function FreeVps() {
   const [distro, setDistro] = createSignal(distributions.find((item) => item.name === "Ubuntu 24.04 LTS")?.name || distributions[0]?.name || "");
   const [sshKey, setSshKey] = createSignal("");
   const [hostId, setHostId] = createSignal<string | undefined>(undefined);
+  const [acceptUse, setAcceptUse] = createSignal(false);
   // The three screenshots, picked together in one field. Each keeps its SHA-256 to refuse the same image twice.
   const [shots, setShots] = createSignal<Shot[]>([]);
   const [dragOver, setDragOver] = createSignal(false);
@@ -170,6 +172,7 @@ export default function FreeVps() {
     form.set("hostname", shortName());
     if (sshKey().trim()) form.set("sshPublicKey", sshKey().trim());
     if (hostId()) form.set("hostId", hostId()!);
+    form.set("acceptUse", acceptUse() ? "yes" : "no");
     form.set("screenshot", list[0].file, list[0].file.name);
     form.set("screenshot2", list[1].file, list[1].file.name);
     form.set("screenshot3", list[2].file, list[2].file.name);
@@ -336,10 +339,11 @@ export default function FreeVps() {
                     />
                     <OsHeavyNotice distro={distro()} ramMb={FREE_VPS_RAM_MB} />
                     <TextArea id="free-ssh" label={misc().freeVpsSshKey} helper={misc().freeVpsSshKeyHelp} rows={2} value={sshKey()} onValue={setSshKey} />
+                    <Checkbox id="free-accept-use" label={copy().acceptUse} checked={acceptUse()} onChange={setAcceptUse} />
                     <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
                     <p class="kd-muted">{copy().reviewTime}</p>
                     <div>
-                      <Button icon={Gift16} disabled={loading() || outOfStock() || submitting() || shots().length !== 3} onClick={() => void submit()}>
+                      <Button icon={Gift16} disabled={loading() || outOfStock() || submitting() || shots().length !== 3 || !acceptUse()} onClick={() => void submit()}>
                         {outOfStock() ? misc().freeVpsOutOfStock : submitting() ? copy().sendingRequest : copy().sendRequest}
                       </Button>
                     </div>

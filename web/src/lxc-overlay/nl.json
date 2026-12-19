@@ -487,6 +487,9 @@
 "screenshotsCount": "{{n}} van 3 screenshots",
 "screenshotsFew": "Voeg 3 screenshots toe, één per gedeeld bericht.",
 "screenshotsMany": "Er zijn maar 3 screenshots nodig.",
-"screenshotsSame": "Deze afbeelding is al toegevoegd. Gebruik 3 verschillende screenshots."
+"screenshotsSame": "Deze afbeelding is al toegevoegd. Gebruik 3 verschillende screenshots.",
+"acceptUse": "Ik gebruik deze server niet voor phishing, spam, malware, aanvallen op andere systemen, piraterij of andere illegale activiteiten. Ik begrijp dat mijn VPS dan zonder waarschuwing wordt geschorst.",
+"acceptUseRequired": "Accepteer de gebruiksregels om je aanvraag te versturen.",
+"errAcceptUse": "Accepteer de gebruiksregels om een Free VPS aan te vragen."
 }
 }
