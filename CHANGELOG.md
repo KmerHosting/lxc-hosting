@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.94.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.93.0...v1.94.0) (2026-12-19)
+
+
+### Features
+
+* **login-log:** add entry path to KH-LOGIN lines ([#76](https://github.com/KmerHosting/lxc-hosting-rust/issues/76)) ([9fa976a](https://github.com/KmerHosting/lxc-hosting-rust/commit/9fa976a1549507e1a957019d4fd1aef58223840d))
+
 ## [1.93.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.92.0...v1.93.0) (2026-12-19)
 
 
