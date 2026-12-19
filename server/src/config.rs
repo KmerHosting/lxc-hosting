@@ -81,6 +81,11 @@ pub struct Config {
     /// KMERHOSTING_GATEWAY_SECRET: shared with the dash's API gateway (at least 32 characters).
     pub gateway_secret: Option<String>,
     pub public_origin: Option<String>,
+    /// KMERHOSTING_ADMIN_API_SECRET: shared with the admin console backend (admin-data-tools) for
+    /// the signed /api/admin routes (at least 32 characters; shorter or unset turns them off).
+    pub admin_api_secret: Option<String>,
+    /// YTS_ADMIN_ORIGIN: the admin console origin the terminal gateway accepts for admin tickets.
+    pub admin_origin: Option<String>,
     pub app_url: Option<String>,
     /// YTS_TEST_MODE=true: a test copy on the production database (DEPLOY-TEST.md). No background
     /// workers, no change through the API, no LXD or host command that changes anything, emails
@@ -107,6 +112,8 @@ impl Config {
             terminal_port: env("YTS_TERMINAL_PORT").and_then(|p| p.parse().ok()).unwrap_or(3051),
             gateway_secret: env("KMERHOSTING_GATEWAY_SECRET"),
             public_origin: env("YTS_PUBLIC_ORIGIN"),
+            admin_api_secret: env("KMERHOSTING_ADMIN_API_SECRET"),
+            admin_origin: env("YTS_ADMIN_ORIGIN"),
             app_url: env("APP_URL"),
             test_mode: env("YTS_TEST_MODE").as_deref() == Some("true"),
             web_dir: env("LXC_WEB_DIR"),
@@ -130,6 +137,8 @@ impl Config {
             terminal_port: 3051,
             gateway_secret: Some("test-gateway-secret-test-gateway-secret".into()),
             public_origin: Some("https://lxc.example.com".into()),
+            admin_api_secret: Some("test-admin-api-secret-test-admin-api-secret".into()),
+            admin_origin: Some("https://admin.example.com".into()),
             app_url: Some("https://lxc.example.com".into()),
             test_mode: false,
             web_dir: None,

@@ -30,12 +30,23 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(20 * 60);
 const SESSION_TIMEOUT: Duration = Duration::from_secs(2 * 60 * 60);
 const INPUT_BYTES_PER_SECOND: usize = 64 * 1024;
 const DEFAULT_ORIGIN: &str = "https://yourtinyserver.kmerhosting.com";
+const DEFAULT_ADMIN_ORIGIN: &str = "https://admin.dash.kmerhosting.com";
+
+/// The portal origin takes customer tickets; the admin console origin takes only admin tickets.
+pub fn origin_accepts(portal_origin: &str, admin_origin: &str, origin: Option<&str>, admin_ticket: bool) -> bool {
+    match origin {
+        Some(o) if o == portal_origin => true,
+        Some(o) if o == admin_origin => admin_ticket,
+        _ => false,
+    }
+}
 
 #[derive(Clone)]
 pub struct Gateway {
     db: Database,
     secret: Option<String>,
     allowed_origin: String,
+    admin_origin: String,
     sessions: Arc<Mutex<HashSet<String>>>,
 }
 
@@ -45,6 +56,7 @@ impl Gateway {
             db: Database::connect(config),
             secret: config.terminal_secret.clone().filter(|s| !s.is_empty()),
             allowed_origin: config.public_origin.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| DEFAULT_ORIGIN.to_string()),
+            admin_origin: config.admin_origin.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| DEFAULT_ADMIN_ORIGIN.to_string()),
             sessions: Arc::new(Mutex::new(HashSet::new())),
         }
     }
@@ -94,7 +106,8 @@ async fn handle(State(gateway): State<Gateway>, uri: Uri, headers: HeaderMap, re
     }
     let path = uri.path_and_query().map(|p| p.as_str()).unwrap_or("");
     let origin = headers.get(header::ORIGIN).and_then(|v| v.to_str().ok());
-    if path != "/terminal-ws" || origin != Some(gateway.allowed_origin.as_str()) {
+    let known_origin = origin == Some(gateway.allowed_origin.as_str()) || origin == Some(gateway.admin_origin.as_str());
+    if path != "/terminal-ws" || !known_origin {
         return forbidden();
     }
     let protocols: Vec<String> =
@@ -107,6 +120,10 @@ async fn handle(State(gateway): State<Gateway>, uri: Uri, headers: HeaderMap, re
         crate::login_log::record("lxc-terminal", false, &ip, "", "ticket_invalid", "lxc-terminal:/terminal-ws");
         return forbidden();
     };
+    if !origin_accepts(&gateway.allowed_origin, &gateway.admin_origin, origin, payload.admin.is_some()) {
+        crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "origin_mismatch", "lxc-terminal:/terminal-ws");
+        return forbidden();
+    }
     if !consume_ticket(&gateway.db, &payload).await || gateway.has_session(&payload.instance_id) {
         crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "ticket_used_or_busy", "lxc-terminal:/terminal-ws");
         return forbidden();
@@ -319,8 +336,12 @@ async fn run_session(gateway: &Gateway, socket: WebSocket, payload: &TerminalTic
         });
     }
 
-    let opened = if user == "root" { json!({}) } else { json!({ "linuxUser": user }) };
-    event(&gateway.db, payload, "Web terminal opened", opened).await;
+    let mut opened = if user == "root" { json!({}) } else { json!({ "linuxUser": user }) };
+    if let Some(admin) = &payload.admin {
+        opened["adminId"] = json!(admin);
+    }
+    let message = if payload.admin.is_some() { "Web terminal opened by a KmerHosting administrator" } else { "Web terminal opened" };
+    event(&gateway.db, payload, message, opened).await;
 
     let (mut sink, mut stream) = socket.split();
     let hard_deadline = tokio::time::Instant::now() + SESSION_TIMEOUT;
@@ -415,6 +436,17 @@ pub async fn serve(config: crate::config::Config) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn admin_origin_takes_only_admin_tickets() {
+        let (portal, admin) = ("https://lxc.example.com", "https://admin.example.com");
+        assert!(origin_accepts(portal, admin, Some(portal), false));
+        assert!(origin_accepts(portal, admin, Some(portal), true));
+        assert!(origin_accepts(portal, admin, Some(admin), true));
+        assert!(!origin_accepts(portal, admin, Some(admin), false));
+        assert!(!origin_accepts(portal, admin, Some("https://evil.example"), true));
+        assert!(!origin_accepts(portal, admin, None, true));
+    }
 
     #[test]
     fn exec_arguments_keep_the_user_out_of_the_script() {

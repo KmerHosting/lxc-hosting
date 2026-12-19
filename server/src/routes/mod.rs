@@ -1,6 +1,7 @@
 //! HTTP routes: the `/api/*` handlers of src/routes/api.*.ts, one module per area.
 
 pub mod account;
+pub mod admin;
 pub mod auth;
 pub mod databases;
 pub mod free_vps;
