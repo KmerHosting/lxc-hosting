@@ -34,6 +34,11 @@ never needs a database change. Supabase is not changed. Run everything as root o
 
 ## Environment
 
+Admin console control (`POST /api/admin`, src/routes/admin.rs): set `KMERHOSTING_ADMIN_API_SECRET`
+(32+ characters, same value as the Supabase secret of admin-data-tools) and optionally
+`YTS_ADMIN_ORIGIN` (default `https://admin.dash.kmerhosting.com`), the origin the terminal gateway
+accepts for admin tickets only. Without the secret the admin routes answer 401.
+
 Same `.env` names as the TypeScript app (`DATABASE_URL` or `PG*`, `APP_URL`, `YTS_PUBLIC_ORIGIN`,
 `YTS_SESSION_SECRET`, `KMERHOSTING_GATEWAY_SECRET`, `DASHBOARD_SSO_EXCHANGE_URL`,
 `DASHBOARD_LANGUAGE_*`, `KH_CENTRAL_BILLING_URL`, `KH_CENTRAL_BILLING_KEY`, `MAILTRAP_*`, `MAILU_*`,

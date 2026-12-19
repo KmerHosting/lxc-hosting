@@ -16,6 +16,10 @@ pub struct TerminalTicketPayload {
     /// Linux account the shell runs as; absent means root.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user: Option<String>,
+    /// Set only on tickets issued to a KmerHosting administrator from the admin console: the
+    /// admin's user id. The terminal gateway accepts the admin console origin only for these.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub admin: Option<String>,
     pub nonce: String,
     pub exp: i64,
 }
@@ -47,6 +51,32 @@ pub fn create_terminal_ticket(
     lxd_name: &str,
     user: Option<&str>,
 ) -> Result<(String, TerminalTicketPayload), String> {
+    issue(secret, user_id, instance_id, lxd_name, user, None)
+}
+
+/// A root ticket for an administrator (admin console). `user_id` stays the instance owner so the
+/// ticket row and events keep their owner; `admin_id` marks who opened it.
+pub fn create_admin_terminal_ticket(
+    secret: Option<&str>,
+    owner_id: &str,
+    instance_id: &str,
+    lxd_name: &str,
+    admin_id: &str,
+) -> Result<(String, TerminalTicketPayload), String> {
+    if admin_id.is_empty() {
+        return Err("Missing administrator".into());
+    }
+    issue(secret, owner_id, instance_id, lxd_name, None, Some(admin_id))
+}
+
+fn issue(
+    secret: Option<&str>,
+    user_id: &str,
+    instance_id: &str,
+    lxd_name: &str,
+    user: Option<&str>,
+    admin: Option<&str>,
+) -> Result<(String, TerminalTicketPayload), String> {
     if let Some(u) = user
         && !is_linux_user_name(u)
     {
@@ -59,6 +89,7 @@ pub fn create_terminal_ticket(
         instance_id: instance_id.to_string(),
         lxd_name: lxd_name.to_string(),
         user: user.map(str::to_string),
+        admin: admin.map(str::to_string),
         nonce: URL_SAFE_NO_PAD.encode(nonce),
         exp: chrono::Utc::now().timestamp() + 60,
     };
@@ -90,6 +121,11 @@ pub fn verify_terminal_ticket(secret: Option<&str>, token: &str, now: i64) -> Op
         user: match value.get("user") {
             None => None,
             Some(serde_json::Value::String(u)) if is_linux_user_name(u) => Some(u.clone()),
+            Some(_) => return None,
+        },
+        admin: match value.get("admin") {
+            None => None,
+            Some(serde_json::Value::String(a)) if !a.is_empty() && a.len() <= 64 => Some(a.clone()),
             Some(_) => return None,
         },
         exp: value.get("exp").and_then(|v| v.as_f64())? as i64,
@@ -127,6 +163,19 @@ mod tests {
         let (root, p) = create_terminal_ticket(Some("k"), "u", "i", "abc", None).unwrap();
         assert!(p.user.is_none());
         assert!(!root.contains("\"user\""));
+    }
+
+    #[test]
+    fn admin_tickets_carry_the_admin_and_stay_signed() {
+        let now = chrono::Utc::now().timestamp();
+        let (token, payload) = create_admin_terminal_ticket(Some("k"), "owner", "i", "abc", "admin-1").unwrap();
+        assert_eq!(payload.admin.as_deref(), Some("admin-1"));
+        assert!(payload.user.is_none());
+        assert_eq!(verify_terminal_ticket(Some("k"), &token, now), Some(payload));
+        assert!(create_admin_terminal_ticket(Some("k"), "owner", "i", "abc", "").is_err());
+        // A customer ticket never carries an admin.
+        let (_, customer) = create_terminal_ticket(Some("k"), "u", "i", "abc", None).unwrap();
+        assert!(customer.admin.is_none());
     }
 
     #[test]

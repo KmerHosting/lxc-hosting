@@ -10,7 +10,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 
 use crate::http::error_page;
-use crate::routes::{account, auth, databases, free_vps, hosts, instances, internal, manage, orders};
+use crate::routes::{account, admin, auth, databases, free_vps, hosts, instances, internal, manage, orders};
 use crate::state::AppState;
 
 include!(concat!(env!("OUT_DIR"), "/web_assets.rs"));
@@ -78,6 +78,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/databases/{id}", get(databases::detail).post(databases::action))
         .route("/api/databases/{id}/backups/{backup_id}", get(databases::download_backup))
         // The dash's signed API gateway (one path; the target is in the signed headers).
+        .route("/api/admin", post(admin::post))
         .route("/api/internal", get(internal::pool_only).delete(internal::pool_only).post(internal::post))
         .route("/sitemap.xml", get(account::sitemap))
         .route("/healthz", get(healthz));
