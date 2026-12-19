@@ -1,10 +1,11 @@
 import { For, Show, createMemo, createSignal, onCleanup } from "solid-js";
 import { useNavigate } from "@solidjs/router";
-import { Button, InlineNotification, Select, TextArea, TextInput } from "@/components/ui/carbon";
+import { Button, InlineNotification, Select, TextArea } from "@/components/ui/carbon";
 import { PageHeader, Panel } from "@/components/dashboard/ui";
 import { distributions, FREE_VPS, FREE_VPS_RAM_MB, withCodename } from "@/data/plans";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
+import { ServerLocation } from "@/components/ServerLocation";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { SHARE_LOCALES, SHARE_LOCALE_NAMES, pickShareLocale, shareText, shareUrl } from "@/lib/share-locale";
@@ -56,7 +57,7 @@ export default function FreeVps() {
   const { request, loaded, reload, shareCountry } = useFreeVpsRequest();
   const [distro, setDistro] = createSignal(distributions.find((item) => item.name === "Ubuntu 24.04 LTS")?.name || distributions[0]?.name || "");
   const [sshKey, setSshKey] = createSignal("");
-  const [heardFrom, setHeardFrom] = createSignal("");
+  const [hostId, setHostId] = createSignal<string | undefined>(undefined);
   // The three screenshots, picked together in one field. Each keeps its SHA-256 to refuse the same image twice.
   const [shots, setShots] = createSignal<Shot[]>([]);
   const [dragOver, setDragOver] = createSignal(false);
@@ -168,7 +169,7 @@ export default function FreeVps() {
     form.set("distribution", distro());
     form.set("hostname", shortName());
     if (sshKey().trim()) form.set("sshPublicKey", sshKey().trim());
-    if (heardFrom().trim()) form.set("heardFrom", heardFrom().trim().slice(0, 300));
+    if (hostId()) form.set("hostId", hostId()!);
     form.set("screenshot", list[0].file, list[0].file.name);
     form.set("screenshot2", list[1].file, list[1].file.name);
     form.set("screenshot3", list[2].file, list[2].file.name);
@@ -325,6 +326,7 @@ export default function FreeVps() {
                 </Panel>
                 <Panel title={copy().stepServer}>
                   <div class="kd-stack">
+                    <ServerLocation plan="free" hostId={hostId()} onChange={setHostId} name="free-host" />
                     <Select
                       id="free-distro"
                       label={misc().freeVpsOs}
@@ -334,7 +336,6 @@ export default function FreeVps() {
                     />
                     <OsHeavyNotice distro={distro()} ramMb={FREE_VPS_RAM_MB} />
                     <TextArea id="free-ssh" label={misc().freeVpsSshKey} helper={misc().freeVpsSshKeyHelp} rows={2} value={sshKey()} onValue={setSshKey} />
-                    <TextInput id="free-heard-from" label={copy().heardFrom} placeholder={copy().heardFromPlaceholder} maxLength={300} value={heardFrom()} onValue={setHeardFrom} />
                     <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
                     <p class="kd-muted">{copy().reviewTime}</p>
                     <div>
