@@ -498,6 +498,9 @@
 "screenshotsCount": "{{n}}/3 ảnh chụp màn hình",
 "screenshotsFew": "Thêm 3 ảnh chụp màn hình, mỗi lần chia sẻ một ảnh.",
 "screenshotsMany": "Chỉ cần 3 ảnh chụp màn hình.",
-"screenshotsSame": "Ảnh này đã được thêm. Hãy dùng 3 ảnh khác nhau."
+"screenshotsSame": "Ảnh này đã được thêm. Hãy dùng 3 ảnh khác nhau.",
+"acceptUse": "Tôi sẽ không dùng máy chủ này để lừa đảo (phishing), gửi thư rác, phát tán mã độc, tấn công hệ thống khác, vi phạm bản quyền hay bất kỳ hoạt động phạm pháp nào. Tôi hiểu rằng VPS của tôi sẽ bị đình chỉ mà không báo trước nếu vi phạm.",
+"acceptUseRequired": "Hãy chấp nhận quy tắc sử dụng để gửi yêu cầu.",
+"errAcceptUse": "Hãy chấp nhận quy tắc sử dụng để yêu cầu Free VPS."
 }
 }

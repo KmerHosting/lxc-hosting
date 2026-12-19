@@ -499,6 +499,9 @@
 "screenshotsCount": "{{n}} / 3 ekran görüntüsü",
 "screenshotsFew": "Her paylaşım için bir tane olmak üzere 3 ekran görüntüsü ekleyin.",
 "screenshotsMany": "Yalnızca 3 ekran görüntüsü gerekiyor.",
-"screenshotsSame": "Bu görüntü zaten eklendi. 3 farklı ekran görüntüsü kullanın."
+"screenshotsSame": "Bu görüntü zaten eklendi. 3 farklı ekran görüntüsü kullanın.",
+"acceptUse": "Bu sunucuyu oltalama, spam, kötü amaçlı yazılım, başka sistemlere saldırı, korsanlık veya herhangi bir yasa dışı faaliyet için kullanmayacağım. Aksi halde VPS'imin haber verilmeden askıya alınacağını anlıyorum.",
+"acceptUseRequired": "Talebinizi göndermek için kullanım kurallarını kabul edin.",
+"errAcceptUse": "Free VPS istemek için kullanım kurallarını kabul edin."
 }
 }

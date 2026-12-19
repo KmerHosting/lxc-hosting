@@ -598,6 +598,9 @@
 "screenshotsCount": "已添加 {{n}}/3 张截图",
 "screenshotsFew": "请添加 3 张截图，每次分享一张。",
 "screenshotsMany": "只需要 3 张截图。",
-"screenshotsSame": "这张图片已添加。请使用 3 张不同的截图。"
+"screenshotsSame": "这张图片已添加。请使用 3 张不同的截图。",
+"acceptUse": "我不会将此服务器用于网络钓鱼、垃圾邮件、恶意软件、攻击其他系统、盗版或任何违法活动。我了解，如有违反，我的 VPS 将被暂停且不另行通知。",
+"acceptUseRequired": "请接受使用规则后再发送申请。",
+"errAcceptUse": "请接受使用规则后再申请 Free VPS。"
 }
 }

@@ -495,6 +495,9 @@
 "screenshotsCount": "{{n}} dari 3 tangkapan layar",
 "screenshotsFew": "Tambahkan 3 tangkapan layar, satu untuk setiap bagikan.",
 "screenshotsMany": "Hanya perlu 3 tangkapan layar.",
-"screenshotsSame": "Gambar ini sudah ditambahkan. Gunakan 3 tangkapan layar yang berbeda."
+"screenshotsSame": "Gambar ini sudah ditambahkan. Gunakan 3 tangkapan layar yang berbeda.",
+"acceptUse": "Saya tidak akan menggunakan server ini untuk phishing, spam, malware, serangan ke sistem lain, pembajakan, atau kegiatan ilegal apa pun. Saya mengerti bahwa VPS saya akan ditangguhkan tanpa pemberitahuan jika melakukannya.",
+"acceptUseRequired": "Setujui aturan penggunaan untuk mengirim permintaan Anda.",
+"errAcceptUse": "Setujui aturan penggunaan untuk meminta Free VPS."
 }
 }
