@@ -121,7 +121,7 @@ async fn handle(State(gateway): State<Gateway>, uri: Uri, headers: HeaderMap, re
         return forbidden();
     };
     if !origin_accepts(&gateway.allowed_origin, &gateway.admin_origin, origin, payload.admin.is_some()) {
-        crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "origin_mismatch");
+        crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "origin_mismatch", "lxc-terminal:/terminal-ws");
         return forbidden();
     }
     if !consume_ticket(&gateway.db, &payload).await || gateway.has_session(&payload.instance_id) {
