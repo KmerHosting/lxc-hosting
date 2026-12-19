@@ -87,7 +87,7 @@ pub async fn kmerhosting(state: State<AppState>, req: Req) -> ApiResult {
         Ok(response) => (false, format!("http_{}", response.status().as_u16())),
         Err(_) => (false, "error".to_string()),
     };
-    crate::login_log::record("lxc-panel", success, &ip, "", &reason);
+    crate::login_log::record("lxc-panel", success, &ip, "", &reason, "lxc-panel:/api/auth/kmerhosting");
     result
 }
 

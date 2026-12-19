@@ -117,7 +117,7 @@ async fn handle(State(gateway): State<Gateway>, uri: Uri, headers: HeaderMap, re
     };
     let ip = crate::login_log::client_ip(&headers);
     let Some(payload) = verify_terminal_ticket(gateway.secret.as_deref(), &token, chrono::Utc::now().timestamp()) else {
-        crate::login_log::record("lxc-terminal", false, &ip, "", "ticket_invalid");
+        crate::login_log::record("lxc-terminal", false, &ip, "", "ticket_invalid", "lxc-terminal:/terminal-ws");
         return forbidden();
     };
     if !origin_accepts(&gateway.allowed_origin, &gateway.admin_origin, origin, payload.admin.is_some()) {
@@ -125,10 +125,10 @@ async fn handle(State(gateway): State<Gateway>, uri: Uri, headers: HeaderMap, re
         return forbidden();
     }
     if !consume_ticket(&gateway.db, &payload).await || gateway.has_session(&payload.instance_id) {
-        crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "ticket_used_or_busy");
+        crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "ticket_used_or_busy", "lxc-terminal:/terminal-ws");
         return forbidden();
     }
-    crate::login_log::record("lxc-terminal", true, &ip, &payload.user_id, "ticket");
+    crate::login_log::record("lxc-terminal", true, &ip, &payload.user_id, "ticket", "lxc-terminal:/terminal-ws");
     let (mut parts, _body) = request.into_parts();
     let Ok(upgrade) = WebSocketUpgrade::from_request_parts(&mut parts, &()).await else {
         return forbidden();

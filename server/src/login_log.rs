@@ -1,5 +1,6 @@
 //! Sign-in attempts as one journald line each (KmerHosting/kmerhosting-supabase#44):
-//! `KH-LOGIN service=lxc-panel result=failure ip=198.51.100.7 user=... reason=...`
+//! `KH-LOGIN service=lxc-panel result=failure ip=198.51.100.7 user=... reason=... entry=lxc-panel:/api/auth/kmerhosting`
+//! `entry` is the path the attempt came in by (service + request path).
 //! The host's login collector reads these lines from the journal, counts them per hour and sends
 //! the counters to the central login-attempt journal. Nothing else reads them.
 
@@ -16,19 +17,20 @@ pub fn client_ip(headers: &HeaderMap) -> String {
     headers.get("x-real-ip").and_then(|v| v.to_str().ok()).map(str::trim).filter(|v| !v.is_empty()).unwrap_or("unknown").to_string()
 }
 
-pub fn line(service: &str, success: bool, ip: &str, user: &str, reason: &str) -> String {
+pub fn line(service: &str, success: bool, ip: &str, user: &str, reason: &str, entry: &str) -> String {
     format!(
-        "KH-LOGIN service={} result={} ip={} user={} reason={}",
+        "KH-LOGIN service={} result={} ip={} user={} reason={} entry={}",
         token(service),
         if success { "success" } else { "failure" },
         token(ip),
         token(user),
-        token(reason)
+        token(reason),
+        token(entry)
     )
 }
 
-pub fn record(service: &str, success: bool, ip: &str, user: &str, reason: &str) {
-    tracing::info!(target: "kh_login", "{}", line(service, success, ip, user, reason));
+pub fn record(service: &str, success: bool, ip: &str, user: &str, reason: &str, entry: &str) {
+    tracing::info!(target: "kh_login", "{}", line(service, success, ip, user, reason, entry));
 }
 
 #[cfg(test)]
@@ -38,8 +40,8 @@ mod tests {
     #[test]
     fn one_parseable_line() {
         assert_eq!(
-            line("lxc-panel", false, "198.51.100.7", "a b\"c@x.y", ""),
-            "KH-LOGIN service=lxc-panel result=failure ip=198.51.100.7 user=abc@x.y reason=-"
+            line("lxc-panel", false, "198.51.100.7", "a b\"c@x.y", "", "lxc-panel:/api/auth/kmerhosting"),
+            "KH-LOGIN service=lxc-panel result=failure ip=198.51.100.7 user=abc@x.y reason=- entry=lxc-panel:/api/auth/kmerhosting"
         );
         let mut headers = HeaderMap::new();
         assert_eq!(client_ip(&headers), "unknown");
