@@ -176,7 +176,7 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
         parts.iter().find(|p| p.name == name && p.filename.is_none()).and_then(|p| String::from_utf8(p.data.clone()).ok()).map(|s| s.trim().to_string())
     };
     let invalid = |message: &str| refuse(400, "invalid_request", message);
-    // The customer does not choose the host: an empty or missing hostId means the default host.
+    // The customer picks the server; an empty or missing hostId means the default host.
     let host_id = text("hostId").filter(|h| !h.is_empty() && h.len() <= 64);
     let distribution = text("distribution").unwrap_or_default();
     if !crate::catalog::is_supported_distribution(&distribution) {
