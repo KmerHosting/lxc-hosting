@@ -9,7 +9,7 @@
 
 **Order, run and manage LXC virtual servers: the portal behind lxc.kmerhosting.com, in Rust and SolidJS.**
 
-[![CI](https://github.com/KmerHosting/lxc-hosting-rust/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KmerHosting/lxc-hosting-rust/actions/workflows/ci.yml)
+[![CI](https://github.com/KmerHosting/lxc-hosting/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KmerHosting/lxc-hosting/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg?logo=rust)](https://www.rust-lang.org)
 [![SolidJS 1.9](https://img.shields.io/badge/SolidJS-1.9-2c4f7c.svg?logo=solid&logoColor=white)](https://www.solidjs.com)

@@ -57,7 +57,7 @@ Tests: `test_mode_refuses_every_change_but_sign_in` and
 The dashboard address is compiled into the interface, so the build is made for the test domain.
 
 ```sh
-git clone https://github.com/KmerHosting/lxc-hosting-rust /opt/kmerhosting-test/lxc-hosting-rust
+git clone https://github.com/KmerHosting/lxc-hosting /opt/kmerhosting-test/lxc-hosting-rust
 cd /opt/kmerhosting-test/lxc-hosting-rust/web
 bun install --frozen-lockfile
 bun run i18n:build

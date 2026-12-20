@@ -2,7 +2,7 @@
 # install.sh copies this unit to /etc/systemd/system with @APP_DIR@ replaced.
 [Unit]
 Description=LXC VPS hosting web server (lxc-hosting serve)
-Documentation=https://github.com/KmerHosting/lxc-hosting-rust
+Documentation=https://github.com/KmerHosting/lxc-hosting
 After=network-online.target snap.lxd.daemon.service
 Wants=network-online.target
 

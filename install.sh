@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 APP_DIR="${YTS_APP_DIR:-/var/www/lxc.kmerhosting.com}"
-REPOSITORY="${YTS_REPOSITORY:-https://github.com/KmerHosting/lxc-hosting-rust.git}"
+REPOSITORY="${YTS_REPOSITORY:-https://github.com/KmerHosting/lxc-hosting.git}"
 # The Supabase schema (bootstrap.sql and migrations) is in lxc/supabase of the private
 # KmerHosting/kmerhosting-supabase. Only that folder is checked out, into $APP_DIR/.schema. The host
 # needs read access to it: a deploy key, or a read-only token in the URL given as YTS_SCHEMA_REPOSITORY.
