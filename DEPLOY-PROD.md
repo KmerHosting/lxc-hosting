@@ -87,7 +87,7 @@ install -d -m 0755 /opt/lxc-hosting-rust/.releases
 install -m 600 /var/www/lxc.kmerhosting.com/.env /opt/lxc-hosting-rust/.env
 sed -i '/^YTS_TEST_MODE=/d;/^HOST=/d;/^PORT=/d' /opt/lxc-hosting-rust/.env
 cd "$(mktemp -d)"
-base=https://github.com/KmerHosting/lxc-hosting-rust/releases/latest/download   # or .../releases/download/<tag>
+base=https://github.com/KmerHosting/lxc-hosting/releases/latest/download   # or .../releases/download/<tag>
 curl -fsSLO "$base/lxc-hosting-x86_64-linux.tar.gz" && curl -fsSLO "$base/lxc-hosting-x86_64-linux.tar.gz.sha256"
 sha256sum -c lxc-hosting-x86_64-linux.tar.gz.sha256
 tag=$(tar -xzOf lxc-hosting-x86_64-linux.tar.gz ./VERSION); rel=/opt/lxc-hosting-rust/.releases/$tag
@@ -98,7 +98,7 @@ install -d "$rel" && tar -xzf lxc-hosting-x86_64-linux.tar.gz -C "$rel" && echo 
 
 ```sh
 # On host77:
-git clone https://github.com/KmerHosting/lxc-hosting-rust && cd lxc-hosting-rust
+git clone https://github.com/KmerHosting/lxc-hosting && cd lxc-hosting
 (cd web && bun install --frozen-lockfile && bun run i18n:build && bun run build)
 (cd server && cargo test --locked && cargo build --release --locked)
 tag=host77-$(git rev-parse --short=12 HEAD); stage=$(mktemp -d)/$tag

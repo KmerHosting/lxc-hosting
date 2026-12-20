@@ -1,209 +1,209 @@
 # Changelog
 
-## [1.95.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.94.0...v1.95.0) (2026-12-19)
+## [1.95.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.94.0...v1.95.0) (2026-12-19)
 
 
 ### Features
 
-* **admin:** signed admin routes for LXC power actions, terminal, logs and checks ([#79](https://github.com/KmerHosting/lxc-hosting-rust/issues/79)) ([18a8e59](https://github.com/KmerHosting/lxc-hosting-rust/commit/18a8e59a72d6479310621b003daec6f2c03d0719))
+* **admin:** signed admin routes for LXC power actions, terminal, logs and checks ([#79](https://github.com/KmerHosting/lxc-hosting/issues/79)) ([18a8e59](https://github.com/KmerHosting/lxc-hosting/commit/18a8e59a72d6479310621b003daec6f2c03d0719))
 
-## [1.94.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.93.0...v1.94.0) (2026-12-19)
-
-
-### Features
-
-* **login-log:** add entry path to KH-LOGIN lines ([#76](https://github.com/KmerHosting/lxc-hosting-rust/issues/76)) ([9fa976a](https://github.com/KmerHosting/lxc-hosting-rust/commit/9fa976a1549507e1a957019d4fd1aef58223840d))
-
-## [1.93.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.92.0...v1.93.0) (2026-12-19)
+## [1.94.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.93.0...v1.94.0) (2026-12-19)
 
 
 ### Features
 
-* **security:** log LXC panel and web terminal sign-in attempts ([#73](https://github.com/KmerHosting/lxc-hosting-rust/issues/73)) ([c8eb034](https://github.com/KmerHosting/lxc-hosting-rust/commit/c8eb034ccdbf869cad0d7aaa15f6892919d600d7))
+* **login-log:** add entry path to KH-LOGIN lines ([#76](https://github.com/KmerHosting/lxc-hosting/issues/76)) ([9fa976a](https://github.com/KmerHosting/lxc-hosting/commit/9fa976a1549507e1a957019d4fd1aef58223840d))
 
-## [1.92.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.91.0...v1.92.0) (2026-12-19)
-
-
-### Features
-
-* **free-vps:** require accepting the acceptable use rules ([#72](https://github.com/KmerHosting/lxc-hosting-rust/issues/72)) ([be9cea5](https://github.com/KmerHosting/lxc-hosting-rust/commit/be9cea5f1001cc1770b0f58a687c1dddc3d1e9cb))
-
-## [1.91.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.90.0...v1.91.0) (2026-12-19)
+## [1.93.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.92.0...v1.93.0) (2026-12-19)
 
 
 ### Features
 
-* **free-vps:** let the customer choose the server again and drop the heard-from field ([#70](https://github.com/KmerHosting/lxc-hosting-rust/issues/70)) ([a805e35](https://github.com/KmerHosting/lxc-hosting-rust/commit/a805e35c13ce34331617df78f3f45d7bfb21ce3d))
+* **security:** log LXC panel and web terminal sign-in attempts ([#73](https://github.com/KmerHosting/lxc-hosting/issues/73)) ([c8eb034](https://github.com/KmerHosting/lxc-hosting/commit/c8eb034ccdbf869cad0d7aaa15f6892919d600d7))
 
-## [1.90.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.89.0...v1.90.0) (2026-12-18)
-
-
-### Features
-
-* **free-vps:** one-page form with a single 3-screenshot field ([f2c6835](https://github.com/KmerHosting/lxc-hosting-rust/commit/f2c6835b450564d34fca2e224401db83ce49e649))
-
-## [1.89.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.88.0...v1.89.0) (2026-12-18)
+## [1.92.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.91.0...v1.92.0) (2026-12-19)
 
 
 ### Features
 
-* **db:** Instant Deploy tables, bucket and instant slugs ([#63](https://github.com/KmerHosting/lxc-hosting-rust/issues/63)) ([c210feb](https://github.com/KmerHosting/lxc-hosting-rust/commit/c210feb2315e9c57ead13d0fe6c2fd9535e67d5c)), closes [#62](https://github.com/KmerHosting/lxc-hosting-rust/issues/62)
-* **instant:** Instant Deploy engine and /api/instant routes ([#64](https://github.com/KmerHosting/lxc-hosting-rust/issues/64)) ([430990d](https://github.com/KmerHosting/lxc-hosting-rust/commit/430990dc6d9b4bdb779723ea26f8d893b84799c5)), closes [#62](https://github.com/KmerHosting/lxc-hosting-rust/issues/62)
+* **free-vps:** require accepting the acceptable use rules ([#72](https://github.com/KmerHosting/lxc-hosting/issues/72)) ([be9cea5](https://github.com/KmerHosting/lxc-hosting/commit/be9cea5f1001cc1770b0f58a687c1dddc3d1e9cb))
 
-## [1.88.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.87.0...v1.88.0) (2026-12-18)
-
-
-### Features
-
-* **free-vps:** optional reason when cancelling a request ([#61](https://github.com/KmerHosting/lxc-hosting-rust/issues/61)) ([7a51671](https://github.com/KmerHosting/lxc-hosting-rust/commit/7a51671a59ea6ccc1fbc8a601717f1bffa46be57))
-
-## [1.87.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.86.1...v1.87.0) (2026-12-18)
+## [1.91.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.90.0...v1.91.0) (2026-12-19)
 
 
 ### Features
 
-* **free-vps:** localize the share text and link by the sharer's country ([a691a8a](https://github.com/KmerHosting/lxc-hosting-rust/commit/a691a8ab962597d5488343fc1b8ebdcf6330c178))
-* **free-vps:** localize the share text and link by the sharer's country ([c8e8734](https://github.com/KmerHosting/lxc-hosting-rust/commit/c8e8734af43e392321c11215d58c1e2db8ca4195)), closes [#57](https://github.com/KmerHosting/lxc-hosting-rust/issues/57)
+* **free-vps:** let the customer choose the server again and drop the heard-from field ([#70](https://github.com/KmerHosting/lxc-hosting/issues/70)) ([a805e35](https://github.com/KmerHosting/lxc-hosting/commit/a805e35c13ce34331617df78f3f45d7bfb21ce3d))
 
-## [1.86.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.86.0...v1.86.1) (2026-12-18)
+## [1.90.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.89.0...v1.90.0) (2026-12-18)
+
+
+### Features
+
+* **free-vps:** one-page form with a single 3-screenshot field ([f2c6835](https://github.com/KmerHosting/lxc-hosting/commit/f2c6835b450564d34fca2e224401db83ce49e649))
+
+## [1.89.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.88.0...v1.89.0) (2026-12-18)
+
+
+### Features
+
+* **db:** Instant Deploy tables, bucket and instant slugs ([#63](https://github.com/KmerHosting/lxc-hosting/issues/63)) ([c210feb](https://github.com/KmerHosting/lxc-hosting/commit/c210feb2315e9c57ead13d0fe6c2fd9535e67d5c)), closes [#62](https://github.com/KmerHosting/lxc-hosting/issues/62)
+* **instant:** Instant Deploy engine and /api/instant routes ([#64](https://github.com/KmerHosting/lxc-hosting/issues/64)) ([430990d](https://github.com/KmerHosting/lxc-hosting/commit/430990dc6d9b4bdb779723ea26f8d893b84799c5)), closes [#62](https://github.com/KmerHosting/lxc-hosting/issues/62)
+
+## [1.88.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.87.0...v1.88.0) (2026-12-18)
+
+
+### Features
+
+* **free-vps:** optional reason when cancelling a request ([#61](https://github.com/KmerHosting/lxc-hosting/issues/61)) ([7a51671](https://github.com/KmerHosting/lxc-hosting/commit/7a51671a59ea6ccc1fbc8a601717f1bffa46be57))
+
+## [1.87.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.86.1...v1.87.0) (2026-12-18)
+
+
+### Features
+
+* **free-vps:** localize the share text and link by the sharer's country ([a691a8a](https://github.com/KmerHosting/lxc-hosting/commit/a691a8ab962597d5488343fc1b8ebdcf6330c178))
+* **free-vps:** localize the share text and link by the sharer's country ([c8e8734](https://github.com/KmerHosting/lxc-hosting/commit/c8e8734af43e392321c11215d58c1e2db8ca4195)), closes [#57](https://github.com/KmerHosting/lxc-hosting/issues/57)
+
+## [1.86.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.86.0...v1.86.1) (2026-12-18)
 
 
 ### Bug Fixes
 
-* **free-vps:** compile cancel_request ([b4aa1eb](https://github.com/KmerHosting/lxc-hosting-rust/commit/b4aa1ebcfbe53d9a98fcc6188068330ec2250b47))
-* **free-vps:** compile cancel_request ([5280e50](https://github.com/KmerHosting/lxc-hosting-rust/commit/5280e5032c169b1865dcdd9ffa73e5805e515eb9)), closes [#54](https://github.com/KmerHosting/lxc-hosting-rust/issues/54)
-* **free-vps:** keep screenshots when a request is cancelled ([e929aba](https://github.com/KmerHosting/lxc-hosting-rust/commit/e929aba71700ecd10dfe82b933855b1281417d80))
-* **free-vps:** keep screenshots when a request is cancelled ([36cb355](https://github.com/KmerHosting/lxc-hosting-rust/commit/36cb35529c1329313a156b1a284cd2f06fefdf2f)), closes [#52](https://github.com/KmerHosting/lxc-hosting-rust/issues/52)
-* **free-vps:** satisfy clippy in cancel_request ([82f362c](https://github.com/KmerHosting/lxc-hosting-rust/commit/82f362ca5977832e5caf365413722cb90f6d29d6))
+* **free-vps:** compile cancel_request ([b4aa1eb](https://github.com/KmerHosting/lxc-hosting/commit/b4aa1ebcfbe53d9a98fcc6188068330ec2250b47))
+* **free-vps:** compile cancel_request ([5280e50](https://github.com/KmerHosting/lxc-hosting/commit/5280e5032c169b1865dcdd9ffa73e5805e515eb9)), closes [#54](https://github.com/KmerHosting/lxc-hosting/issues/54)
+* **free-vps:** keep screenshots when a request is cancelled ([e929aba](https://github.com/KmerHosting/lxc-hosting/commit/e929aba71700ecd10dfe82b933855b1281417d80))
+* **free-vps:** keep screenshots when a request is cancelled ([36cb355](https://github.com/KmerHosting/lxc-hosting/commit/36cb35529c1329313a156b1a284cd2f06fefdf2f)), closes [#52](https://github.com/KmerHosting/lxc-hosting/issues/52)
+* **free-vps:** satisfy clippy in cancel_request ([82f362c](https://github.com/KmerHosting/lxc-hosting/commit/82f362ca5977832e5caf365413722cb90f6d29d6))
 
-## [1.86.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.85.0...v1.86.0) (2026-12-18)
-
-
-### Features
-
-* **free-vps:** three shares, required country, proofs deleted after review ([#50](https://github.com/KmerHosting/lxc-hosting-rust/issues/50)) ([1b7facc](https://github.com/KmerHosting/lxc-hosting-rust/commit/1b7faccaeb55074fd8bf6ef485e8c5e2594f09dc))
-
-## [1.85.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.84.1...v1.85.0) (2026-12-18)
+## [1.86.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.85.0...v1.86.0) (2026-12-18)
 
 
 ### Features
 
-* add llms.txt to the LXC portal ([#47](https://github.com/KmerHosting/lxc-hosting-rust/issues/47)) ([bf79dc9](https://github.com/KmerHosting/lxc-hosting-rust/commit/bf79dc95f8f59ae6f4d0fec3f59e952cdd3d92a3))
+* **free-vps:** three shares, required country, proofs deleted after review ([#50](https://github.com/KmerHosting/lxc-hosting/issues/50)) ([1b7facc](https://github.com/KmerHosting/lxc-hosting/commit/1b7faccaeb55074fd8bf6ef485e8c5e2594f09dc))
 
-## [1.84.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.84.0...v1.84.1) (2026-12-18)
+## [1.85.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.84.1...v1.85.0) (2026-12-18)
+
+
+### Features
+
+* add llms.txt to the LXC portal ([#47](https://github.com/KmerHosting/lxc-hosting/issues/47)) ([bf79dc9](https://github.com/KmerHosting/lxc-hosting/commit/bf79dc95f8f59ae6f4d0fec3f59e952cdd3d92a3))
+
+## [1.84.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.84.0...v1.84.1) (2026-12-18)
 
 
 ### Bug Fixes
 
-* theme toggle works and header icons are white in dark mode ([#44](https://github.com/KmerHosting/lxc-hosting-rust/issues/44)) ([1d9c6e0](https://github.com/KmerHosting/lxc-hosting-rust/commit/1d9c6e0845213c8df6c82693c1e2cf77d2ca4497)), closes [#43](https://github.com/KmerHosting/lxc-hosting-rust/issues/43)
+* theme toggle works and header icons are white in dark mode ([#44](https://github.com/KmerHosting/lxc-hosting/issues/44)) ([1d9c6e0](https://github.com/KmerHosting/lxc-hosting/commit/1d9c6e0845213c8df6c82693c1e2cf77d2ca4497)), closes [#43](https://github.com/KmerHosting/lxc-hosting/issues/43)
 
-## [1.84.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.3...v1.84.0) (2026-12-18)
+## [1.84.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.83.3...v1.84.0) (2026-12-18)
 
 
 ### Features
 
-* **free-vps:** optional "How did you hear about KmerHosting?" field ([df33449](https://github.com/KmerHosting/lxc-hosting-rust/commit/df33449d1573c860701070a9f96c6331cc3df441))
+* **free-vps:** optional "How did you hear about KmerHosting?" field ([df33449](https://github.com/KmerHosting/lxc-hosting/commit/df33449d1573c860701070a9f96c6331cc3df441))
 
-## [1.83.3](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.2...v1.83.3) (2026-12-18)
+## [1.83.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.83.2...v1.83.3) (2026-12-18)
 
 
 ### Bug Fixes
 
-* align SSH command and port range in the access panel ([#37](https://github.com/KmerHosting/lxc-hosting-rust/issues/37)) ([7f5bd9e](https://github.com/KmerHosting/lxc-hosting-rust/commit/7f5bd9eccc2cb1fa65bf238628c0915a32693d00)), closes [#36](https://github.com/KmerHosting/lxc-hosting-rust/issues/36)
+* align SSH command and port range in the access panel ([#37](https://github.com/KmerHosting/lxc-hosting/issues/37)) ([7f5bd9e](https://github.com/KmerHosting/lxc-hosting/commit/7f5bd9eccc2cb1fa65bf238628c0915a32693d00)), closes [#36](https://github.com/KmerHosting/lxc-hosting/issues/36)
 
-## [1.83.2](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.1...v1.83.2) (2026-12-18)
-
-
-### Bug Fixes
-
-* align header search and theme buttons ([#35](https://github.com/KmerHosting/lxc-hosting-rust/issues/35)) ([abe4aff](https://github.com/KmerHosting/lxc-hosting-rust/commit/abe4aff9a461df6dbb3c65a4062b6b1dd1995017)), closes [#34](https://github.com/KmerHosting/lxc-hosting-rust/issues/34)
-
-## [1.83.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.83.0...v1.83.1) (2026-12-18)
+## [1.83.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.83.1...v1.83.2) (2026-12-18)
 
 
 ### Bug Fixes
 
-* server tiles wrap text and show country and continent ([#32](https://github.com/KmerHosting/lxc-hosting-rust/issues/32)) ([ce0b022](https://github.com/KmerHosting/lxc-hosting-rust/commit/ce0b022e47104fe7a6c90ebdb14480f6865bab19)), closes [#31](https://github.com/KmerHosting/lxc-hosting-rust/issues/31)
+* align header search and theme buttons ([#35](https://github.com/KmerHosting/lxc-hosting/issues/35)) ([abe4aff](https://github.com/KmerHosting/lxc-hosting/commit/abe4aff9a461df6dbb3c65a4062b6b1dd1995017)), closes [#34](https://github.com/KmerHosting/lxc-hosting/issues/34)
 
-## [1.83.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.82.0...v1.83.0) (2026-12-18)
-
-
-### Features
-
-* OS codenames and heavy OS warning ([#29](https://github.com/KmerHosting/lxc-hosting-rust/issues/29)) ([8d316c7](https://github.com/KmerHosting/lxc-hosting-rust/commit/8d316c78f82c49a19686d85b01b154d64a1f8916)), closes [#28](https://github.com/KmerHosting/lxc-hosting-rust/issues/28)
-
-## [1.82.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.81.0...v1.82.0) (2026-12-18)
-
-
-### Features
-
-* Free VPS needs two different shares; share networks by country ([#22](https://github.com/KmerHosting/lxc-hosting-rust/issues/22)) ([fef3dad](https://github.com/KmerHosting/lxc-hosting-rust/commit/fef3dad6423fbce7aa353be1f5ff94f740f7e00f)), closes [#21](https://github.com/KmerHosting/lxc-hosting-rust/issues/21)
+## [1.83.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.83.0...v1.83.1) (2026-12-18)
 
 
 ### Bug Fixes
 
-* remove the not-renewed note from the Free VPS card ([#27](https://github.com/KmerHosting/lxc-hosting-rust/issues/27)) ([f8f7aea](https://github.com/KmerHosting/lxc-hosting-rust/commit/f8f7aeace8598c7fab433cb226eb8ecb9c9495c6)), closes [#26](https://github.com/KmerHosting/lxc-hosting-rust/issues/26)
-* server location picker without white frame ([#25](https://github.com/KmerHosting/lxc-hosting-rust/issues/25)) ([0100e86](https://github.com/KmerHosting/lxc-hosting-rust/commit/0100e8638c985341bd604ede7d5cd64a135d790f)), closes [#24](https://github.com/KmerHosting/lxc-hosting-rust/issues/24)
+* server tiles wrap text and show country and continent ([#32](https://github.com/KmerHosting/lxc-hosting/issues/32)) ([ce0b022](https://github.com/KmerHosting/lxc-hosting/commit/ce0b022e47104fe7a6c90ebdb14480f6865bab19)), closes [#31](https://github.com/KmerHosting/lxc-hosting/issues/31)
 
-## [1.81.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.80.2...v1.81.0) (2026-12-18)
+## [1.83.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.82.0...v1.83.0) (2026-12-18)
 
 
 ### Features
 
-* clearer step bar (equal steps, aligned circle and label) ([#19](https://github.com/KmerHosting/lxc-hosting-rust/issues/19)) ([80eb075](https://github.com/KmerHosting/lxc-hosting-rust/commit/80eb075d4421ecde46f346ce441b81f07015b4e6))
+* OS codenames and heavy OS warning ([#29](https://github.com/KmerHosting/lxc-hosting/issues/29)) ([8d316c7](https://github.com/KmerHosting/lxc-hosting/commit/8d316c78f82c49a19686d85b01b154d64a1f8916)), closes [#28](https://github.com/KmerHosting/lxc-hosting/issues/28)
 
-## [1.80.2](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.80.1...v1.80.2) (2026-12-18)
+## [1.82.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.81.0...v1.82.0) (2026-12-18)
+
+
+### Features
+
+* Free VPS needs two different shares; share networks by country ([#22](https://github.com/KmerHosting/lxc-hosting/issues/22)) ([fef3dad](https://github.com/KmerHosting/lxc-hosting/commit/fef3dad6423fbce7aa353be1f5ff94f740f7e00f)), closes [#21](https://github.com/KmerHosting/lxc-hosting/issues/21)
 
 
 ### Bug Fixes
 
-* no background on hovered progress steps ([#17](https://github.com/KmerHosting/lxc-hosting-rust/issues/17)) ([326d4f9](https://github.com/KmerHosting/lxc-hosting-rust/commit/326d4f981b69ddd8cc961fa5edf113263ef92b76)), closes [#16](https://github.com/KmerHosting/lxc-hosting-rust/issues/16)
+* remove the not-renewed note from the Free VPS card ([#27](https://github.com/KmerHosting/lxc-hosting/issues/27)) ([f8f7aea](https://github.com/KmerHosting/lxc-hosting/commit/f8f7aeace8598c7fab433cb226eb8ecb9c9495c6)), closes [#26](https://github.com/KmerHosting/lxc-hosting/issues/26)
+* server location picker without white frame ([#25](https://github.com/KmerHosting/lxc-hosting/issues/25)) ([0100e86](https://github.com/KmerHosting/lxc-hosting/commit/0100e8638c985341bd604ede7d5cd64a135d790f)), closes [#24](https://github.com/KmerHosting/lxc-hosting/issues/24)
 
-## [1.80.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.80.0...v1.80.1) (2026-12-18)
+## [1.81.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.80.2...v1.81.0) (2026-12-18)
+
+
+### Features
+
+* clearer step bar (equal steps, aligned circle and label) ([#19](https://github.com/KmerHosting/lxc-hosting/issues/19)) ([80eb075](https://github.com/KmerHosting/lxc-hosting/commit/80eb075d4421ecde46f346ce441b81f07015b4e6))
+
+## [1.80.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.80.1...v1.80.2) (2026-12-18)
 
 
 ### Bug Fixes
 
-* finish provisioning when a running server has no SSH port ([#14](https://github.com/KmerHosting/lxc-hosting-rust/issues/14)) ([7d08ae8](https://github.com/KmerHosting/lxc-hosting-rust/commit/7d08ae88c97c1ed0dcecf890ecab3618edac5b2e)), closes [#13](https://github.com/KmerHosting/lxc-hosting-rust/issues/13)
+* no background on hovered progress steps ([#17](https://github.com/KmerHosting/lxc-hosting/issues/17)) ([326d4f9](https://github.com/KmerHosting/lxc-hosting/commit/326d4f981b69ddd8cc961fa5edf113263ef92b76)), closes [#16](https://github.com/KmerHosting/lxc-hosting/issues/16)
 
-## [1.80.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.79.0...v1.80.0) (2026-12-18)
-
-
-### Features
-
-* open the Free VPS ([#11](https://github.com/KmerHosting/lxc-hosting-rust/issues/11)) ([214ca29](https://github.com/KmerHosting/lxc-hosting-rust/commit/214ca29ed5a0484cfdf12987c96e5e02956e9bf6))
-
-## [1.79.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.78.0...v1.79.0) (2026-12-18)
+## [1.80.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.80.0...v1.80.1) (2026-12-18)
 
 
-### Features
+### Bug Fixes
 
-* **web:** server location step and Free VPS requests ([#7](https://github.com/KmerHosting/lxc-hosting-rust/issues/7)) ([26a223a](https://github.com/KmerHosting/lxc-hosting-rust/commit/26a223a518bac1307a6fd9057dc54ea7745732fc))
+* finish provisioning when a running server has no SSH port ([#14](https://github.com/KmerHosting/lxc-hosting/issues/14)) ([7d08ae8](https://github.com/KmerHosting/lxc-hosting/commit/7d08ae88c97c1ed0dcecf890ecab3618edac5b2e)), closes [#13](https://github.com/KmerHosting/lxc-hosting/issues/13)
 
-## [1.78.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.77.2...v1.78.0) (2026-12-18)
+## [1.80.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.79.0...v1.80.0) (2026-12-18)
 
 
 ### Features
 
-* multi-host provisioning and Free VPS requests (backend) ([#8](https://github.com/KmerHosting/lxc-hosting-rust/issues/8)) ([76975c1](https://github.com/KmerHosting/lxc-hosting-rust/commit/76975c1acba7e0b6f9dd7ec1beca2cea2ed1c7af))
+* open the Free VPS ([#11](https://github.com/KmerHosting/lxc-hosting/issues/11)) ([214ca29](https://github.com/KmerHosting/lxc-hosting/commit/214ca29ed5a0484cfdf12987c96e5e02956e9bf6))
 
-## [1.77.2](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.77.1...v1.77.2) (2026-12-18)
+## [1.79.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.78.0...v1.79.0) (2026-12-18)
+
+
+### Features
+
+* **web:** server location step and Free VPS requests ([#7](https://github.com/KmerHosting/lxc-hosting/issues/7)) ([26a223a](https://github.com/KmerHosting/lxc-hosting/commit/26a223a518bac1307a6fd9057dc54ea7745732fc))
+
+## [1.78.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.77.2...v1.78.0) (2026-12-18)
+
+
+### Features
+
+* multi-host provisioning and Free VPS requests (backend) ([#8](https://github.com/KmerHosting/lxc-hosting/issues/8)) ([76975c1](https://github.com/KmerHosting/lxc-hosting/commit/76975c1acba7e0b6f9dd7ec1beca2cea2ed1c7af))
+
+## [1.77.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.77.1...v1.77.2) (2026-12-18)
 
 
 ### Performance Improvements
 
-* **metrics:** keep counters in memory, store a sample every 5 minutes in one batch ([#3](https://github.com/KmerHosting/lxc-hosting-rust/issues/3)) ([863add0](https://github.com/KmerHosting/lxc-hosting-rust/commit/863add0b45dc7d3f9d2d7c8580929fcacb87fd41))
+* **metrics:** keep counters in memory, store a sample every 5 minutes in one batch ([#3](https://github.com/KmerHosting/lxc-hosting/issues/3)) ([863add0](https://github.com/KmerHosting/lxc-hosting/commit/863add0b45dc7d3f9d2d7c8580929fcacb87fd41))
 
-## [1.77.1](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.77.0...v1.77.1) (2026-12-15)
+## [1.77.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.77.0...v1.77.1) (2026-12-15)
 
 
 ### Bug Fixes
 
-* **install:** take the Supabase schema from KmerHosting/kmerhosting-supabase ([2cf6b4d](https://github.com/KmerHosting/lxc-hosting-rust/commit/2cf6b4d3e326f7b9bb39229b4694acb7a7d08586))
+* **install:** take the Supabase schema from KmerHosting/kmerhosting-supabase ([2cf6b4d](https://github.com/KmerHosting/lxc-hosting/commit/2cf6b4d3e326f7b9bb39229b4694acb7a7d08586))
 
-## [1.77.0](https://github.com/KmerHosting/lxc-hosting-rust/compare/v1.76.0...v1.77.0) (2026-12-15)
+## [1.77.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.76.0...v1.77.0) (2026-12-15)
 
 
 ### Features
 
-* **deploy:** static release builds from GitHub, installed without a compiler ([1e99e33](https://github.com/KmerHosting/lxc-hosting-rust/commit/1e99e3306d11c7ca83efef7d2b84ccea7ff4c361))
+* **deploy:** static release builds from GitHub, installed without a compiler ([1e99e33](https://github.com/KmerHosting/lxc-hosting/commit/1e99e3306d11c7ca83efef7d2b84ccea7ff4c361))

@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 description = "VPS Hosting (LXC): the KmerHosting customer portal and LXC provisioning platform"
 license = "AGPL-3.0-only"
-repository = "https://github.com/KmerHosting/lxc-hosting-rust"
+repository = "https://github.com/KmerHosting/lxc-hosting"
 build = "build.rs"
 
 [lib]
