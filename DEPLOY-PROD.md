@@ -27,8 +27,8 @@ never needs a database change. Supabase is not changed. Run everything as root o
 | --- | --- | --- |
 | Processes | PM2 `lxc.kmerhosting.com`, `lxc.kmerhosting.com-terminal` | systemd `lxc-hosting`, `lxc-hosting-terminal` |
 | Ports | 3050 (web, API), 3051 (terminal) | same |
-| Folder | `/var/www/lxc.kmerhosting.com` | `/opt/lxc-hosting-rust`: `.env`, releases in `.releases/<tag>`, `.live` → the live `bin/` |
-| Settings | `/var/www/lxc.kmerhosting.com/.env` | `/opt/lxc-hosting-rust/.env`, a copy |
+| Folder | `/var/www/lxc.kmerhosting.com` | `/opt/lxc-hosting`: `.env`, releases in `.releases/<tag>`, `.live` → the live `bin/` |
+| Settings | `/var/www/lxc.kmerhosting.com/.env` | `/opt/lxc-hosting/.env`, a copy |
 | nginx | `yourtinyserver` site → 3050 and 3051 | unchanged |
 | Health | | `GET /healthz` → `{"ok":true,"testMode":false}` |
 
@@ -83,14 +83,14 @@ Production has no compiler and needs none: the release is a static binary (inter
 with `deploy/` and `ops/`. No checkout is needed.
 
 ```sh
-install -d -m 0755 /opt/lxc-hosting-rust/.releases
-install -m 600 /var/www/lxc.kmerhosting.com/.env /opt/lxc-hosting-rust/.env
-sed -i '/^YTS_TEST_MODE=/d;/^HOST=/d;/^PORT=/d' /opt/lxc-hosting-rust/.env
+install -d -m 0755 /opt/lxc-hosting/.releases
+install -m 600 /var/www/lxc.kmerhosting.com/.env /opt/lxc-hosting/.env
+sed -i '/^YTS_TEST_MODE=/d;/^HOST=/d;/^PORT=/d' /opt/lxc-hosting/.env
 cd "$(mktemp -d)"
 base=https://github.com/KmerHosting/lxc-hosting/releases/latest/download   # or .../releases/download/<tag>
 curl -fsSLO "$base/lxc-hosting-x86_64-linux.tar.gz" && curl -fsSLO "$base/lxc-hosting-x86_64-linux.tar.gz.sha256"
 sha256sum -c lxc-hosting-x86_64-linux.tar.gz.sha256
-tag=$(tar -xzOf lxc-hosting-x86_64-linux.tar.gz ./VERSION); rel=/opt/lxc-hosting-rust/.releases/$tag
+tag=$(tar -xzOf lxc-hosting-x86_64-linux.tar.gz ./VERSION); rel=/opt/lxc-hosting/.releases/$tag
 install -d "$rel" && tar -xzf lxc-hosting-x86_64-linux.tar.gz -C "$rel" && echo "$rel"
 ```
 
@@ -104,8 +104,8 @@ git clone https://github.com/KmerHosting/lxc-hosting && cd lxc-hosting
 tag=host77-$(git rev-parse --short=12 HEAD); stage=$(mktemp -d)/$tag
 install -D -m 0755 server/target/release/lxc-hosting "$stage/bin/lxc-hosting"
 cp -a deploy ops "$stage/" && echo "$tag" > "$stage/VERSION"
-scp -r "$stage" root@PRODUCTION:/opt/lxc-hosting-rust/.releases/
-# Then on production: rel=/opt/lxc-hosting-rust/.releases/host77-<commit>
+scp -r "$stage" root@PRODUCTION:/opt/lxc-hosting/.releases/
+# Then on production: rel=/opt/lxc-hosting/.releases/host77-<commit>
 ```
 
 A glibc build from host77 runs on production when host77's Ubuntu is not newer
@@ -114,9 +114,9 @@ A glibc build from host77 runs on production when host77's Ubuntu is not newer
 ## 2. Dry run on the production data (read only)
 
 ```sh
-cd /opt/lxc-hosting-rust
+cd /opt/lxc-hosting
 ss -ltnH "sport = :23050" | grep -q . && echo "port 23050 is taken: use another one below"
-systemd-run --unit=lxc-rust-dryrun --working-directory=/opt/lxc-hosting-rust \
+systemd-run --unit=lxc-dryrun --working-directory=/opt/lxc-hosting \
   --setenv=HOST=127.0.0.1 --setenv=PORT=23050 "$rel/bin/lxc-hosting" serve --test-mode
 sleep 3
 curl -fsS http://127.0.0.1:23050/healthz                                   # "testMode":true
@@ -124,8 +124,8 @@ for p in / /pricing /dashboard /sitemap.xml; do
   printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:23050$p)" "$p"
 done
 curl -s -o /dev/null -w '%{http_code}\n' -X POST http://127.0.0.1:23050/api/orders   # 403
-journalctl -u lxc-rust-dryrun -n 80 --no-pager    # database reached, lxc reads work, no ERROR
-systemctl stop lxc-rust-dryrun
+journalctl -u lxc-dryrun -n 80 --no-pager    # database reached, lxc reads work, no ERROR
+systemctl stop lxc-dryrun
 ```
 
 To look at the real pages, use the test copy (`lxc-test.kmerhosting.com`, see DEPLOY-TEST.md),
@@ -136,7 +136,7 @@ which is the same binary.
 Pick a quiet moment and check that nothing is in flight:
 
 ```sh
-set -a; . /opt/lxc-hosting-rust/.env; set +a
+set -a; . /opt/lxc-hosting/.env; set +a
 psql ${DATABASE_URL:+"$DATABASE_URL"} -tAc "select 'jobs processing', count(*) from yts_jobs where status='processing'
   union all select 'emails sending', count(*) from yts_email_outbox where status='sending'"   # both 0
 ```
@@ -155,8 +155,8 @@ systemctl list-timers --all | grep -i auto-deploy             # no lxc line left
 Then:
 
 ```sh
-YTS_APP_DIR=/opt/lxc-hosting-rust YTS_BINARY="$rel/bin/lxc-hosting" bash "$rel/ops/deploy.sh"
-basename "$rel" > /opt/lxc-hosting-rust/.releases/.deployed-tag   # the updater starts from here
+YTS_APP_DIR=/opt/lxc-hosting YTS_BINARY="$rel/bin/lxc-hosting" bash "$rel/ops/deploy.sh"
+basename "$rel" > /opt/lxc-hosting/.releases/.deployed-tag   # the updater starts from here
 ```
 
 `ops/deploy.sh` builds nothing with `YTS_BINARY`: it points `.live` at the release, installs the two units,
@@ -210,7 +210,7 @@ repository). The timer checks every five minutes; a release whose health check f
 back at once and not retried.
 
 ```sh
-cd "$(readlink -f /opt/lxc-hosting-rust/.live)/.."    # the live release, which holds deploy/
+cd "$(readlink -f /opt/lxc-hosting/.live)/.."    # the live release, which holds deploy/
 install -d -m 0755 /etc/kmerhosting
 install -m 0755 deploy/release-deploy.sh /usr/local/sbin/kh-release-deploy
 install -m 0644 deploy/lxc.kmerhosting.com.release.env /etc/kmerhosting/

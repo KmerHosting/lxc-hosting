@@ -37,7 +37,7 @@ Tests: `test_mode_refuses_every_change_but_sign_in` and
 
 | What | Where |
 | --- | --- |
-| Checkout | `/opt/kmerhosting-test/lxc-hosting-rust` |
+| Checkout | `/opt/kmerhosting-test/lxc-hosting` |
 | Binary | `/opt/kmerhosting-test/bin/lxc-hosting` (interface embedded) |
 | Settings | `/opt/kmerhosting-test/lxc/.env` (mode 600, read from the working directory) |
 | Unit | `lxc-hosting-test.service` ([deploy/test/](deploy/test/lxc-hosting-test.service)) |
@@ -57,8 +57,8 @@ Tests: `test_mode_refuses_every_change_but_sign_in` and
 The dashboard address is compiled into the interface, so the build is made for the test domain.
 
 ```sh
-git clone https://github.com/KmerHosting/lxc-hosting /opt/kmerhosting-test/lxc-hosting-rust
-cd /opt/kmerhosting-test/lxc-hosting-rust/web
+git clone https://github.com/KmerHosting/lxc-hosting /opt/kmerhosting-test/lxc-hosting
+cd /opt/kmerhosting-test/lxc-hosting/web
 bun install --frozen-lockfile
 bun run i18n:build
 NEXT_PUBLIC_DASH_URL=https://dash-test.kmerhosting.com bun run build
@@ -117,7 +117,7 @@ No Supabase setting is needed for this.
 ## Update
 
 ```sh
-cd /opt/kmerhosting-test/lxc-hosting-rust && git pull --ff-only
+cd /opt/kmerhosting-test/lxc-hosting && git pull --ff-only
 # then the Build section again, and:
 systemctl restart lxc-hosting-test
 ```
