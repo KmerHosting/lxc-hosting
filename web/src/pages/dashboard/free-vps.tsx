@@ -364,19 +364,22 @@ export default function FreeVps() {
               }
             >
               {(current) => (
-                <div>
-                  <Button
-                    href={`/dashboard/instances/${current().id}`}
-                    onClick={(event) => {
-                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                      event.preventDefault();
-                      navigate(`/dashboard/instances/${encodeURIComponent(String(current().id))}`);
-                    }}
-                    icon={ChevronRight16}
-                  >
-                    Open {current().hostname}
-                  </Button>
-                </div>
+                // The request card already opens this VPS; servers without a request need their own button.
+                <Show when={request()?.instanceId !== current().id}>
+                  <div>
+                    <Button
+                      href={`/dashboard/instances/${current().id}`}
+                      onClick={(event) => {
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                        event.preventDefault();
+                        navigate(`/dashboard/instances/${encodeURIComponent(String(current().id))}`);
+                      }}
+                      icon={ChevronRight16}
+                    >
+                      {copy().openVps}
+                    </Button>
+                  </div>
+                </Show>
               )}
             </Show>
           </Show>
