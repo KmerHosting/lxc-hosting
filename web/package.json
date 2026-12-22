@@ -1,6 +1,6 @@
 {
   "name": "lxc-hosting-web",
-  "version": "1.96.4",
+  "version": "1.96.5",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
