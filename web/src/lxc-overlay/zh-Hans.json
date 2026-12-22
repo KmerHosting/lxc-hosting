@@ -567,6 +567,8 @@
 "tlReady": "VPS 已就绪",
 "requestPending": "我们的团队正在审核您的申请，审核结果将通过电子邮件通知您。",
 "requestApproved": "您的申请已审核通过，正在为您创建 VPS。",
+"setupTitle": "您的服务器正在设置中",
+"setupHelp": "通常需要 2 到 4 分钟。准备就绪后，本页会自动显示您的服务器。",
 "requestReady": "您的 VPS 已就绪。",
 "requestRejected": "很抱歉，您的申请未通过审核。",
 "rejectReason": "原因：{{reason}}",

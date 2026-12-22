@@ -464,6 +464,8 @@
 "tlReady": "VPS sẵn sàng",
 "requestPending": "Đội ngũ của chúng tôi đang xem xét yêu cầu của bạn. Bạn sẽ nhận được email khi yêu cầu được duyệt hoặc bị từ chối.",
 "requestApproved": "Yêu cầu của bạn đã được duyệt. VPS của bạn đang được tạo.",
+"setupTitle": "Máy chủ của bạn đang được thiết lập",
+"setupHelp": "Thường mất 2 đến 4 phút. Trang sẽ tự hiển thị máy chủ khi đã sẵn sàng.",
 "requestReady": "VPS của bạn đã sẵn sàng.",
 "requestRejected": "Yêu cầu của bạn đã bị từ chối.",
 "rejectReason": "Lý do: {{reason}}",

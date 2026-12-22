@@ -72,6 +72,14 @@ pub async fn list(State(state): State<AppState>, req: Req) -> ApiResult {
     Ok(ok(json!({ "instances": result.rows })))
 }
 
+/// The status of the container, or the stored one when there is no container to read.
+fn runtime_status<'a>(runtime: Option<&Value>, stored: &'a str) -> &'a str {
+    match runtime {
+        Some(runtime) => lxd::status_of(runtime),
+        None => stored,
+    }
+}
+
 pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
     let user = auth!(state, req);
     let Some((limit, before)) = parse_event_paging(&req.query()) else {
@@ -80,13 +88,19 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
     reconcile_lxd_inventory(&state, Some(&user.id), true).await?;
     let mut instance = owned!(state, user, id);
     let host = instance.host(&state.db).await?;
-    let Some(runtime) = lxd::get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten() else {
-        reconcile_lxd_inventory(&state, Some(&user.id), true).await?;
-        return Ok(error(404, "Instance not found"));
+    // No container yet while the server is being created, none when its creation failed, and none
+    // known when the host does not answer. The server is still the customer's: the page shows it
+    // with its stored status, never "Not Found".
+    let runtime = match lxd::get_lxd_instance(&host, instance.lxd_name()).await {
+        Ok(runtime) => runtime,
+        Err(e) => {
+            tracing::warn!("Unable to read {} on its host: {e}", instance.lxd_name());
+            None
+        }
     };
-    if !state.is_instance_operation_active(instance.id()) {
-        let status = lxd::status_of(&runtime);
-        let (ipv4, ipv6) = lxd::get_lxd_addresses(Some(&runtime));
+    if let Some(runtime) = runtime.as_ref().filter(|_| !state.is_instance_operation_active(instance.id())) {
+        let status = lxd::status_of(runtime);
+        let (ipv4, ipv6) = lxd::get_lxd_addresses(Some(runtime));
         let obj = instance.0.as_object_mut().expect("row");
         obj.insert("status".into(), json!(status));
         obj.insert("ipv6".into(), json!(ipv6));
@@ -147,7 +161,8 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
     let flags: HashMap<String, Value> = kinds.into_iter().map(|r| (crate::util::js_string(r.get("id")), r)).collect();
     let extra_ports = crate::catalog::extra_port_range(Some(instance.plan_code()), instance.i("sshPort"), instance.i("sshPortStart"));
     let ram_mb = instance.n("ramMb");
-    let state_of = |path: &str| runtime.pointer(path).map(crate::util::number_or_zero).filter(|n| *n != 0.0);
+    let runtime_status = runtime_status(runtime.as_ref(), str_of(&instance.0, "status")).to_string();
+    let state_of = |path: &str| runtime.as_ref().and_then(|r| r.pointer(path)).map(crate::util::number_or_zero).filter(|n| *n != 0.0);
     let domains: Vec<Value> = domains
         .rows
         .into_iter()
@@ -171,7 +186,7 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
     Ok(ok(json!({
         "instance": super::spread(instance.0.clone(), json!({ "extraPorts": extra_ports })),
         "runtime": {
-            "status": lxd::status_of(&runtime),
+            "status": runtime_status,
             "cpuUsageNs": crate::util::num(state_of("/state/cpu/usage").unwrap_or(0.0)),
             "memoryUsed": crate::util::num(state_of("/state/memory/usage").unwrap_or(0.0)),
             "memoryTotal": crate::util::num(state_of("/state/memory/total").unwrap_or(ram_mb * 1024.0 * 1024.0)),
@@ -751,6 +766,13 @@ pub async fn ssh_keys_remove(State(state): State<AppState>, Path(id): Path<Strin
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_server_without_a_container_keeps_its_stored_status() {
+        assert_eq!(super::runtime_status(None, "deploying"), "deploying");
+        assert_eq!(super::runtime_status(None, "failed"), "failed");
+        assert_eq!(super::runtime_status(Some(&serde_json::json!({ "status": "Running" })), "deploying"), "running");
+    }
+
     #[test]
     fn snapshot_names() {
         assert!(super::is_snapshot_name("daily-1"));

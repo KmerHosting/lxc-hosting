@@ -465,6 +465,8 @@
 "tlReady": "VPS hazır",
 "requestPending": "Ekibimiz talebinizi inceliyor. Onaylandığında veya reddedildiğinde e-posta alacaksınız.",
 "requestApproved": "Talebiniz onaylandı. VPS’iniz oluşturuluyor.",
+"setupTitle": "Sunucunuz hazırlanıyor",
+"setupHelp": "Bu işlem genellikle 2 ila 4 dakika sürer. Hazır olduğunda sayfa sunucunuzu kendiliğinden gösterir.",
 "requestReady": "VPS’iniz hazır.",
 "requestRejected": "Talebiniz reddedildi.",
 "rejectReason": "Neden: {{reason}}",

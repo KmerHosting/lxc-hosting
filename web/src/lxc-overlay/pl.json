@@ -462,6 +462,8 @@
 "tlReady": "VPS gotowy",
 "requestPending": "Nasz zespół sprawdza Twoje zgłoszenie. Otrzymasz e-mail, gdy zostanie zatwierdzone lub odrzucone.",
 "requestApproved": "Zgłoszenie zatwierdzone. Twój VPS jest tworzony.",
+"setupTitle": "Twój serwer jest przygotowywany",
+"setupHelp": "Zwykle trwa to od 2 do 4 minut. Strona sama pokaże serwer, gdy będzie gotowy.",
 "requestReady": "Twój VPS jest gotowy.",
 "requestRejected": "Twoje zgłoszenie zostało odrzucone.",
 "rejectReason": "Powód: {{reason}}",

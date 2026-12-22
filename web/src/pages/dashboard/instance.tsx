@@ -54,6 +54,7 @@ import { billingPeriods, billingTotal, distributions, FREE_VPS, managedMonthlyPr
 import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
 import { interpolateInstance, currentInstanceCopy } from "@/lxc-instance-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
+import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { regionLabel } from "@/lib/region";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { AppCatalogPicker, AppChoiceDetails, AppLogo, isAppSelectable } from "@/components/apps/AppCatalogPicker";
@@ -189,16 +190,19 @@ export default function InstanceDetails() {
     }
   }
 
-  // Reload now and every 10 seconds, again whenever the instance or the chart range changes.
+  // Reload now and every 10 seconds (4 while the server is being created), again whenever the instance or the chart range changes.
   createEffect(
-    on([id, range], () => {
+    on([id, range, () => settingUp()], () => {
       void load();
-      const timer = setInterval(() => void load(true), 10_000);
+      const timer = setInterval(() => void load(true), settingUp() ? 4_000 : 10_000);
       onCleanup(() => clearInterval(timer));
     }),
   );
 
   const instance = () => payload()?.instance;
+  // The order is paid or approved and the server is not created yet (2 to 4 minutes). A memo, so
+  // that only a change of state restarts the reload timer.
+  const settingUp = createMemo(() => ["paid", "provisioning"].includes(instance()?.orderStatus));
   createEffect(
     on([() => instance()?.id, () => instance()?.billingMonths], ([, months]) => {
       if (months) setRenewalMonths(months);
@@ -765,7 +769,7 @@ export default function InstanceDetails() {
   );
 
   // Values derived from the loaded instance; the main view renders only once it is there.
-  const status = () => String(instance()?.status).toLowerCase();
+  const status = () => (settingUp() ? "deploying" : String(instance()?.status).toLowerCase());
   const busy = () => Boolean(pending()) || status() === "deploying";
   const ssh = () => (instance()?.sshPort ? `ssh -p ${instance().sshPort} root@${instance().sshHost}` : "SSH will be available after provisioning.");
   const currentPlan = () => plans.find((plan) => plan.code === instance()?.planCode);
@@ -1844,7 +1848,7 @@ export default function InstanceDetails() {
               hideCloseButton
               inline
               title={detailCopy().provisioningFailed}
-              subtitle={`${instance().provisioningError || detailCopy().serverNotCreated} ${instance().compensatedAt ? detailCopy().chargeReturned : ""}`}
+              subtitle={`${detailCopy().serverNotCreated} ${instance().compensatedAt ? detailCopy().chargeReturned : ""}`}
               actionLabel={pending() === "retry-provisioning" ? detailCopy().queue : detailCopy().retryProvisioning}
               onAction={() => {
                 if (!busy()) void retryProvisioning();
@@ -1861,13 +1865,24 @@ export default function InstanceDetails() {
             />
           </Show>
 
-          <Tabs
-            label={instance().hostname}
-            class="kd-tabs"
-            panelClass="kd-tabs-panel"
-            tabs={[ui().tabOverview, ui().tabAccess, ui().tabDomains, appsCopy().tabApps, ui().tabSnapshots, ui().tabBilling, ui().tabSettings, ui().tabActivity]}
-            panels={[overviewPanel(), accessPanel(), domainsPanel(), appsPanel(), snapshotsPanel(), billingPanel(), settingsPanel(), activityPanel()]}
-          />
+          <Show when={settingUp()}>
+            <Panel title={currentHostsCopy().setupTitle}>
+              <div class="kd-stack" role="status">
+                <p>{currentHostsCopy().setupHelp}</p>
+                <SkeletonText width="100%" />
+                <SkeletonText width="70%" />
+              </div>
+            </Panel>
+          </Show>
+          <Show when={!settingUp() && !retryable()}>
+            <Tabs
+              label={instance().hostname}
+              class="kd-tabs"
+              panelClass="kd-tabs-panel"
+              tabs={[ui().tabOverview, ui().tabAccess, ui().tabDomains, appsCopy().tabApps, ui().tabSnapshots, ui().tabBilling, ui().tabSettings, ui().tabActivity]}
+              panels={[overviewPanel(), accessPanel(), domainsPanel(), appsPanel(), snapshotsPanel(), billingPanel(), settingsPanel(), activityPanel()]}
+            />
+          </Show>
 
           <Show when={rootPasswordOpen()}>
             <Modal

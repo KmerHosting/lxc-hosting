@@ -466,6 +466,8 @@
 "tlReady": "VPS 준비 완료",
 "requestPending": "저희 팀이 요청을 검토하고 있습니다. 승인 또는 거절되면 이메일을 받게 됩니다.",
 "requestApproved": "요청이 승인되었습니다. VPS를 만드는 중입니다.",
+"setupTitle": "서버를 준비하고 있습니다",
+"setupHelp": "보통 2~4분 걸립니다. 준비되면 이 페이지에 서버가 자동으로 표시됩니다.",
 "requestReady": "VPS가 준비되었습니다.",
 "requestRejected": "요청이 거절되었습니다.",
 "rejectReason": "사유: {{reason}}",

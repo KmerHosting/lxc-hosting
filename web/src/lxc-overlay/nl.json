@@ -453,6 +453,8 @@
 "tlReady": "VPS klaar",
 "requestPending": "Ons team bekijkt uw aanvraag. U krijgt een e-mail zodra die is goedgekeurd of afgewezen.",
 "requestApproved": "Uw aanvraag is goedgekeurd. Uw VPS wordt aangemaakt.",
+"setupTitle": "Je server wordt klaargezet",
+"setupHelp": "Dit duurt meestal 2 tot 4 minuten. De pagina toont je server vanzelf zodra hij klaar is.",
 "requestReady": "Uw VPS is klaar.",
 "requestRejected": "Uw aanvraag is afgewezen.",
 "rejectReason": "Reden: {{reason}}",

@@ -461,6 +461,8 @@
 "tlReady": "VPS siap",
 "requestPending": "Tim kami sedang meninjau permintaan Anda. Anda akan mendapat email saat disetujui atau ditolak.",
 "requestApproved": "Permintaan Anda disetujui. VPS Anda sedang dibuat.",
+"setupTitle": "Server Anda sedang disiapkan",
+"setupHelp": "Biasanya butuh 2 sampai 4 menit. Halaman ini akan menampilkan server Anda secara otomatis saat sudah siap.",
 "requestReady": "VPS Anda siap.",
 "requestRejected": "Permintaan Anda ditolak.",
 "rejectReason": "Alasan: {{reason}}",
