@@ -5,7 +5,8 @@ import { ActionableNotification, Button, InlineNotification, Modal, TextInput } 
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { PageHeader, Panel, money } from "@/components/dashboard/ui";
 import { billingTotal, distributions, managedMonthlyPrice, plans, type BillingMonths } from "@/data/plans";
-import { currentCheckoutCopy } from "@/lxc-provision-i18n";
+import { currentCheckoutCopy, currentProvisionCopy } from "@/lxc-provision-i18n";
+import { currentOrderCopy, stripStep } from "@/lxc-order-i18n";
 import { findApp } from "@/data/apps";
 import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
 import { regionLabel } from "@/lib/region";
@@ -26,12 +27,13 @@ type PromoQuote = { code: string; fullAmount: number; discountAmount: number; to
 type Billing = { fullName: string; addressLine1: string; city: string; postalCode: string; country: string };
 
 export default function Checkout() {
-  setHead({ meta: [{ title: "Checkout — YourTinyServer" }, { name: "robots", content: "noindex" }] });
+  setHead({ meta: [{ title: "Checkout — KmerHosting" }, { name: "robots", content: "noindex" }] });
   const location = useLocation();
   const navigate = useNavigate();
   // validateSearch: an invalid value throws a 400 that the root error boundary shows.
   const s = createMemo(() => parseCheckoutSearch(searchObject(location.search)));
   const copy = () => currentCheckoutCopy();
+  const order = () => currentOrderCopy();
   const offer = () => currentOfferCopy();
   const appsCopy = () => currentAppsCopy();
   const chosenApp = () => findApp(s().app);
@@ -89,7 +91,7 @@ export default function Checkout() {
     setPromoBusy(false);
     if (!response?.ok) {
       setPromo(null);
-      setPromoError(payload.error || "Unable to check this code.");
+      setPromoError(payload.error || order().codeError);
       return;
     }
     setPromo(payload as PromoQuote);
@@ -161,7 +163,7 @@ export default function Checkout() {
             ? currentHostsCopy().fullForPlan
             : payload.code === "host_unavailable"
               ? currentHostsCopy().errHost
-              : payload.error || "Unable to create order",
+              : payload.error || order().orderError,
         needsTopup: Boolean(payload.needsTopup),
       });
       setLoading(false);
@@ -226,14 +228,15 @@ export default function Checkout() {
     const d = distribution();
     const app = chosenApp();
     const apps = appsCopy();
+    const c = currentProvisionCopy();
     const rows: Array<[string, JSX.Element]> = [
-      ["Plan", `${p.name} · ${p.vcpu} vCPU, ${p.ram} RAM, ${p.ssd} SSD`],
-      ["Region", regionLabel(s().region)],
+      [c.planLabel, `${p.name} · ${p.vcpu} vCPU, ${p.ram} RAM, ${p.ssd} SSD`],
+      [stripStep(c.region), regionLabel(s().region)],
       ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
-      ["Billing period", `${months()} month${months() > 1 ? "s" : ""}`],
-      ["Management", managed() ? "Managed LXC (+20%)" : "Self-managed"],
-      ["OS", `${d.name} (${d.release})`],
-      ["Instance", <code>{hostname()}</code>],
+      [stripStep(c.billingPeriod), `${months()} ${months() > 1 ? c.months : c.month}`],
+      [stripStep(c.management), managed() ? `${c.managed} (+20%)` : c.selfManaged],
+      [stripStep(c.operatingSystem), `${d.name} (${d.release})`],
+      [stripStep(c.instanceName), <code>{hostname()}</code>],
       [apps.summaryApp, app ? `${app.name} (${interpolateApps(apps.byProvider, { provider: app.provider })})` : apps.none],
     ];
     if (app && s().appDomain) rows.push([apps.appAddressTitle, s().appDomain!]);
@@ -254,7 +257,7 @@ export default function Checkout() {
               {field("fullname", copy().fullName, billingName, setBillingName, "name")}
               {field("address", copy().address, billingAddress, setBillingAddress, "address-line1")}
               {field("city", copy().city, billingCity, setBillingCity, "address-level2")}
-              {field("zip", "ZIP", billingZip, setBillingZip, "postal-code")}
+              {field("zip", order().postalCode, billingZip, setBillingZip, "postal-code")}
               {field("country", copy().country, billingCountry, setBillingCountry, "country-name")}
             </div>
           </Panel>

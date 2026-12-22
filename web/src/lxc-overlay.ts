@@ -2,7 +2,7 @@ import { createSignal } from "solid-js";
 
 // Translations for the LXC portal, one JSON file per locale in ./lxc-overlay.
 // A file only holds the keys that differ from English; each section matches one copy module.
-export type LxcOverlaySection = "instance" | "ui" | "home" | "misc" | "apps" | "hosts";
+export type LxcOverlaySection = "instance" | "ui" | "home" | "misc" | "apps" | "hosts" | "order" | "offer";
 type Overlay = Partial<Record<LxcOverlaySection, Record<string, string>>>;
 
 // Vite rewrites import.meta.glob at build time; the Bun test runner has no such function.

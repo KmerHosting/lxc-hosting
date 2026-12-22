@@ -1,3 +1,5 @@
+import { currentHomeCopy } from "@/lxc-home-i18n";
+import { currentOrderCopy } from "@/lxc-order-i18n";
 import { dash } from "@/lib/app-urls";
 import { For, Show, Suspense, createMemo, createSignal, onCleanup, onMount, type JSX } from "solid-js";
 import { A, useLocation, useNavigate } from "@solidjs/router";
@@ -174,19 +176,19 @@ export function DashboardShell(props: { children?: JSX.Element }) {
       ],
     },
     {
-      title: "Database Hosting",
+      title: currentOrderCopy().databaseHosting,
       icon: DataBase16,
       items: [
-        { to: "/dashboard/databases", label: "Databases", icon: DataBase16, exact: true },
-        { to: "/dashboard/databases/new", label: "Create a database", icon: AddLarge16, exact: true },
+        { to: "/dashboard/databases", label: currentOrderCopy().databases, icon: DataBase16, exact: true },
+        { to: "/dashboard/databases/new", label: currentOrderCopy().createDatabase, icon: AddLarge16, exact: true },
       ],
     },
     {
-      title: copy().account ?? "Account",
+      title: ui().accountMenu,
       icon: UserAvatar16,
       items: [
         { to: "/dashboard/billing", label: billingCopy().title, icon: Wallet16 },
-        { to: "/dashboard/profile", label: profileCopy().profileSettings, icon: Settings16 },
+        { to: "/dashboard/profile", label: currentHomeCopy().profileSettings, icon: Settings16 },
         { to: "/dashboard/history", label: profileCopy().historyTitle, icon: RecentlyViewed16 },
       ],
     },

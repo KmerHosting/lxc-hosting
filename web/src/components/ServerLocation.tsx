@@ -3,27 +3,21 @@ import { InlineNotification, TileGroup } from "@/components/ui/carbon";
 import { StatusDot } from "@/components/dashboard/ui";
 import { HostTilesSkeleton } from "@/components/FreeVpsSkeleton";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
-import { locale } from "@/locale";
+import { countryName } from "@/lib/region";
 import { hostFits, pickHost, useHosts } from "@/lib/hosts";
 
 /** "Server location" step: one card per host from GET /api/hosts. The default host is pre-selected;
  * it only changes on its own when the chosen host does not fit the plan, and the reason is shown. */
-// Where each host is (from its IP address): country code and continent.
+// Where each host is (both are in Contabo Lauterbourg): country code and continent.
 const HOST_PLACES: Record<string, { country: string; continent: "continentEurope" }> = {
-  host77: { country: "DE", continent: "continentEurope" },
+  host77: { country: "FR", continent: "continentEurope" },
   "kmerhosting-server-1": { country: "FR", continent: "continentEurope" },
 };
 
 function hostPlace(id: string, continent: (key: "continentEurope") => string) {
   const place = HOST_PLACES[id];
   if (!place) return null;
-  let country = place.country;
-  try {
-    country = new Intl.DisplayNames([locale()], { type: "region" }).of(place.country) ?? place.country;
-  } catch {
-    // Unknown locale: keep the country code.
-  }
-  return `${country} · ${continent(place.continent)}`;
+  return `${countryName(place.country)} · ${continent(place.continent)}`;
 }
 
 export function ServerLocation(props: { plan: string; hostId: string | undefined; onChange: (hostId: string | undefined) => void; name?: string }) {
