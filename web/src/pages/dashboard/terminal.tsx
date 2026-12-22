@@ -6,7 +6,7 @@ import { Icon, type IconDescriptor } from "@/components/ui/icon";
 import { FeedbackToasts, PageBreadcrumb, PageHeader, StatusDot } from "@/components/dashboard/ui";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
-import { bufferText, copyText, downloadBlob, inputChunks, lightTerminalTheme, screenshotPng, terminalFont, terminalTheme } from "@/lib/terminal-tools";
+import { bufferText, copyText, downloadBlob, inputChunks, lightTerminalTheme, screenshotPng, sessionEndText, terminalFont, terminalTheme } from "@/lib/terminal-tools";
 import Asleep16 from "@carbon/icons/es/asleep/16";
 import Camera16 from "@carbon/icons/es/camera/16";
 import Checkmark16 from "@carbon/icons/es/checkmark/16";
@@ -330,10 +330,10 @@ export default function WebTerminal() {
               if (message.type === "output") term.write(message.data);
             } catch {}
           });
-          socket.addEventListener("close", () => {
+          socket.addEventListener("close", (event) => {
             if (disposed) return;
             setConnection("disconnected");
-            term.write(`\r\n\x1b[90m${ui().sessionEnded}\x1b[0m\r\n`);
+            term.write(`\r\n\x1b[90m${ui()[sessionEndText(event.reason)]}\x1b[0m\r\n`);
           });
           socket.addEventListener("error", () => {
             if (!disposed) setError("The terminal connection failed.");

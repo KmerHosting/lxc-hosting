@@ -3,10 +3,15 @@
 //!
 //! Checks, in the order the Node gateway made them: path exactly `/terminal-ws`, Origin equal to
 //! YTS_PUBLIC_ORIGIN, a valid HMAC ticket in Sec-WebSocket-Protocol, the ticket consumed once in
-//! yts_terminal_tickets, and no other open session for the instance. Anything else gets a plain 403.
+//! yts_terminal_tickets. Anything else gets a plain 403.
+//!
+//! One customer session per instance (and one administrator session beside it): a new one closes the
+//! previous one and takes its place. The browser is pinged, so a connection that died without a
+//! goodbye ends within a minute, and the `lxc exec` client is killed on its host when a session ends.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::io::{Read, Write};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -18,7 +23,7 @@ use axum::response::{IntoResponse, Response};
 use futures_util::{SinkExt, StreamExt};
 use portable_pty::{CommandBuilder, PtySize, native_pty_system};
 use serde_json::{Value, json};
-use tokio::sync::mpsc;
+use tokio::sync::{Notify, mpsc};
 
 use crate::db::{Database, P};
 use crate::lxd::LXD_PROJECT;
@@ -28,6 +33,13 @@ use crate::terminal_ticket::{TerminalTicketPayload, verify_terminal_ticket};
 const MAX_PAYLOAD: usize = 16 * 1024;
 const IDLE_TIMEOUT: Duration = Duration::from_secs(20 * 60);
 const SESSION_TIMEOUT: Duration = Duration::from_secs(2 * 60 * 60);
+const PING_INTERVAL: Duration = Duration::from_secs(15);
+/// Nothing received (not even a pong) for this long: the browser is gone.
+const PEER_TIMEOUT: Duration = Duration::from_secs(50);
+/// A send that does not finish in this time means the connection is dead.
+const SEND_TIMEOUT: Duration = Duration::from_secs(10);
+/// Marks the `lxc exec` client of a session on its host, so it can be found and killed.
+const SESSION_MARK: &str = "KMH_TERMINAL_SESSION";
 const INPUT_BYTES_PER_SECOND: usize = 64 * 1024;
 const DEFAULT_ORIGIN: &str = "https://yourtinyserver.kmerhosting.com";
 const DEFAULT_ADMIN_ORIGIN: &str = "https://admin.dash.kmerhosting.com";
@@ -41,13 +53,53 @@ pub fn origin_accepts(portal_origin: &str, admin_origin: &str, origin: Option<&s
     }
 }
 
+/// A session's number and the signal that it was replaced.
+pub type OpenSession = (u64, Arc<Notify>);
+
+/// The open sessions, by key. Opening a key again tells its previous session to stop.
+#[derive(Clone, Default)]
+pub struct Sessions {
+    open: Arc<Mutex<HashMap<String, OpenSession>>>,
+    next: Arc<AtomicU64>,
+}
+
+impl Sessions {
+    /// Takes the key and returns the session number and the signal that it was replaced.
+    pub fn open(&self, key: &str) -> OpenSession {
+        let number = self.next.fetch_add(1, Ordering::Relaxed);
+        let replaced = Arc::new(Notify::new());
+        let previous = self.open.lock().unwrap_or_else(|p| p.into_inner()).insert(key.to_string(), (number, replaced.clone()));
+        if let Some((_, previous)) = previous {
+            // Keeps a permit when that session is not waiting yet.
+            previous.notify_one();
+        }
+        (number, replaced)
+    }
+
+    /// Frees the key, unless a newer session holds it.
+    pub fn close(&self, key: &str, number: u64) {
+        let mut open = self.open.lock().unwrap_or_else(|p| p.into_inner());
+        if open.get(key).is_some_and(|(current, _)| *current == number) {
+            open.remove(key);
+        }
+    }
+}
+
+/// An administrator helping a customer does not close the customer's own terminal.
+fn session_key(payload: &TerminalTicketPayload) -> String {
+    match payload.admin {
+        Some(_) => format!("admin:{}", payload.instance_id),
+        None => payload.instance_id.clone(),
+    }
+}
+
 #[derive(Clone)]
 pub struct Gateway {
     db: Database,
     secret: Option<String>,
     allowed_origin: String,
     admin_origin: String,
-    sessions: Arc<Mutex<HashSet<String>>>,
+    sessions: Sessions,
 }
 
 impl Gateway {
@@ -57,11 +109,8 @@ impl Gateway {
             secret: config.terminal_secret.clone().filter(|s| !s.is_empty()),
             allowed_origin: config.public_origin.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| DEFAULT_ORIGIN.to_string()),
             admin_origin: config.admin_origin.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| DEFAULT_ADMIN_ORIGIN.to_string()),
-            sessions: Arc::new(Mutex::new(HashSet::new())),
+            sessions: Sessions::default(),
         }
-    }
-    fn has_session(&self, instance_id: &str) -> bool {
-        self.sessions.lock().unwrap_or_else(|p| p.into_inner()).contains(instance_id)
     }
 }
 
@@ -124,8 +173,8 @@ async fn handle(State(gateway): State<Gateway>, uri: Uri, headers: HeaderMap, re
         crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "origin_mismatch", "lxc-terminal:/terminal-ws");
         return forbidden();
     }
-    if !consume_ticket(&gateway.db, &payload).await || gateway.has_session(&payload.instance_id) {
-        crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "ticket_used_or_busy", "lxc-terminal:/terminal-ws");
+    if !consume_ticket(&gateway.db, &payload).await {
+        crate::login_log::record("lxc-terminal", false, &ip, &payload.user_id, "ticket_used", "lxc-terminal:/terminal-ws");
         return forbidden();
     }
     crate::login_log::record("lxc-terminal", true, &ip, &payload.user_id, "ticket", "lxc-terminal:/terminal-ws");
@@ -136,14 +185,10 @@ async fn handle(State(gateway): State<Gateway>, uri: Uri, headers: HeaderMap, re
     // ws answers with the first protocol the client offered.
     let first = protocols.first().cloned().unwrap_or_default();
     upgrade.protocols([first]).max_message_size(MAX_PAYLOAD).max_frame_size(MAX_PAYLOAD).on_upgrade(move |socket| async move {
-        {
-            let mut sessions = gateway.sessions.lock().unwrap_or_else(|p| p.into_inner());
-            if !sessions.insert(payload.instance_id.clone()) {
-                return;
-            }
-        }
-        run_session(&gateway, socket, &payload).await;
-        gateway.sessions.lock().unwrap_or_else(|p| p.into_inner()).remove(&payload.instance_id);
+        let key = session_key(&payload);
+        let (number, replaced) = gateway.sessions.open(&key);
+        run_session(&gateway, socket, &payload, &replaced).await;
+        gateway.sessions.close(&key, number);
     })
 }
 
@@ -212,12 +257,25 @@ SHELL=/bin/sh ENV="$dir/shrc" exec su -s /bin/sh -- "$u" -i"#,
 
 /// The `lxc exec` arguments for a session. The user name only ever travels as `$1`, never inside
 /// the script, and was checked against `^[a-z_][a-z0-9_-]{0,31}$` by the ticket check.
-pub fn exec_args(lxd_name: &str, user: &str) -> Vec<String> {
-    let mut args: Vec<String> =
-        ["exec", lxd_name, "--project", LXD_PROJECT, "--mode=interactive", "--env", "TERM=xterm-256color", "--env", "COLORTERM=truecolor", "--"]
-            .iter()
-            .map(|s| s.to_string())
-            .collect();
+pub fn exec_args(lxd_name: &str, user: &str, session: &str) -> Vec<String> {
+    let mark = format!("{SESSION_MARK}={session}");
+    let mut args: Vec<String> = [
+        "exec",
+        lxd_name,
+        "--project",
+        LXD_PROJECT,
+        "--mode=interactive",
+        "--env",
+        "TERM=xterm-256color",
+        "--env",
+        "COLORTERM=truecolor",
+        "--env",
+        &mark,
+        "--",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
     if user == "root" {
         args.extend(["sh".to_string(), "-lc".to_string(), root_shell_command()]);
     } else {
@@ -269,12 +327,34 @@ impl Utf8Stream {
     }
 }
 
+/// `pkill` arguments for the `lxc exec` client of one session, or of every session (empty `session`).
+/// The brackets keep the pattern from matching the shell that carries this command line.
+pub fn kill_args(session: &str) -> Vec<String> {
+    let (first, rest) = SESSION_MARK.split_at(1);
+    ["-KILL".to_string(), "-f".to_string(), "--".to_string(), format!("[{first}]{rest}={session}")].to_vec()
+}
+
+/// `lxc exec` outlives its terminal (it forwards the hangup to the shell and keeps waiting). Killing
+/// the client makes LXD end the shell. Finding nothing to kill is the normal case (exit code 1).
+async fn kill_exec_client(host: &crate::hosts::Host, session: &str) {
+    if let Err(e) = host.exec("pkill", &kill_args(session), 20_000).await
+        && e.code != Some(1)
+    {
+        tracing::warn!("Could not stop the terminal client on {}: {}", host.id, e.message);
+    }
+}
+
+/// Sends within SEND_TIMEOUT; false when the connection is dead.
+async fn send(sink: &mut futures_util::stream::SplitSink<WebSocket, Message>, message: Message) -> bool {
+    matches!(tokio::time::timeout(SEND_TIMEOUT, sink.send(message)).await, Ok(Ok(())))
+}
+
 enum Event {
     Output(String),
     Exited,
 }
 
-async fn run_session(gateway: &Gateway, socket: WebSocket, payload: &TerminalTicketPayload) {
+async fn run_session(gateway: &Gateway, socket: WebSocket, payload: &TerminalTicketPayload, replaced: &Notify) {
     let user = payload.user.clone().unwrap_or_else(|| "root".to_string());
     let pty_system = native_pty_system();
     let Ok(pair) = pty_system.openpty(PtySize { rows: 30, cols: 100, pixel_width: 0, pixel_height: 0 }) else {
@@ -284,7 +364,8 @@ async fn run_session(gateway: &Gateway, socket: WebSocket, payload: &TerminalTic
     let Ok(host) = crate::hosts::for_instance_id(&gateway.db, &payload.instance_id).await else {
         return;
     };
-    let Ok((program, args)) = host.interactive_lxc(&exec_args(&payload.lxd_name, &user)) else {
+    let session = hex::encode(rand::random::<[u8; 12]>());
+    let Ok((program, args)) = host.interactive_lxc(&exec_args(&payload.lxd_name, &user, &session)) else {
         return;
     };
     let mut command = CommandBuilder::new(program);
@@ -349,21 +430,31 @@ async fn run_session(gateway: &Gateway, socket: WebSocket, payload: &TerminalTic
     let mut window_started = Instant::now();
     let mut input_bytes = 0usize;
     let mut client_gone = false;
+    let mut ping = tokio::time::interval(PING_INTERVAL);
+    let mut last_seen = tokio::time::Instant::now();
     let reason: &str = loop {
         tokio::select! {
             _ = tokio::time::sleep_until(hard_deadline) => break "session-timeout",
             _ = tokio::time::sleep_until(idle_deadline) => break "idle-timeout",
+            _ = replaced.notified() => break "replaced",
+            _ = ping.tick() => {
+                if last_seen.elapsed() >= PEER_TIMEOUT || !send(&mut sink, Message::Ping(Default::default())).await {
+                    client_gone = true;
+                    break "connection-lost";
+                }
+            },
             ev = events_rx.recv() => match ev {
                 Some(Event::Output(data)) => {
                     let text = json!({ "type": "output", "data": data }).to_string();
-                    if sink.send(Message::Text(text.into())).await.is_err() {
+                    if !send(&mut sink, Message::Text(text.into())).await {
                         client_gone = true;
-                        break "socket-error";
+                        break "connection-lost";
                     }
                 }
                 Some(Event::Exited) | None => break "shell-exited",
             },
             msg = stream.next() => {
+                last_seen = tokio::time::Instant::now();
                 let raw: Vec<u8> = match msg {
                     None => { client_gone = true; break "client-closed" }
                     Some(Err(_)) => { client_gone = true; break "socket-error" }
@@ -402,8 +493,9 @@ async fn run_session(gateway: &Gateway, socket: WebSocket, payload: &TerminalTic
     };
     let _ = killer.kill();
     if !client_gone {
-        let _ = sink.send(Message::Close(Some(CloseFrame { code: 1000, reason: reason.into() }))).await;
+        send(&mut sink, Message::Close(Some(CloseFrame { code: 1000, reason: reason.into() }))).await;
     }
+    kill_exec_client(&host, &session).await;
     event(&gateway.db, payload, "Web terminal closed", json!({ "reason": reason })).await;
 }
 
@@ -420,6 +512,18 @@ pub fn start_ticket_cleanup(gateway: &Gateway) {
     });
 }
 
+/// Sessions end with the gateway: clients left on the hosts by a previous run are killed.
+async fn kill_leftover_clients(db: &Database) {
+    match crate::hosts::all(db).await {
+        Ok(hosts) => {
+            for host in hosts.iter().filter(|h| h.enabled) {
+                kill_exec_client(host, "").await;
+            }
+        }
+        Err(e) => tracing::warn!("Could not list the hosts to clean old terminals: {}", e.message),
+    }
+}
+
 pub async fn serve(config: crate::config::Config) -> std::io::Result<()> {
     if config.test_mode {
         // A terminal is a root shell in a customer's server: a test copy never opens one.
@@ -427,6 +531,8 @@ pub async fn serve(config: crate::config::Config) -> std::io::Result<()> {
     }
     let gateway = Gateway::new(&config);
     start_ticket_cleanup(&gateway);
+    // Before listening: afterwards it would also kill new sessions.
+    kill_leftover_clients(&gateway.db).await;
     let address = format!("127.0.0.1:{}", config.terminal_port);
     let listener = tokio::net::TcpListener::bind(&address).await?;
     tracing::info!("Terminal gateway listening on {address}");
@@ -450,20 +556,51 @@ mod tests {
 
     #[test]
     fn exec_arguments_keep_the_user_out_of_the_script() {
-        let args = exec_args("abc123", "deploy");
+        let args = exec_args("abc123", "deploy", "s1");
         assert_eq!(
-            &args[..10],
-            &["exec", "abc123", "--project", LXD_PROJECT, "--mode=interactive", "--env", "TERM=xterm-256color", "--env", "COLORTERM=truecolor", "--"]
+            &args[..9],
+            &["exec", "abc123", "--project", LXD_PROJECT, "--mode=interactive", "--env", "TERM=xterm-256color", "--env", "COLORTERM=truecolor"]
         );
-        assert_eq!(args[10..12], ["sh", "-lc"]);
-        assert!(!args[12].contains("deploy"));
-        assert_eq!(args[13..], ["sh", "deploy"]);
-        let root = exec_args("abc123", "root");
-        assert_eq!(root.len(), 13);
-        assert!(root[12].starts_with("rc=/tmp/.kmh-terminal-rc\ncat > \"$rc\" <<'KMHRC'\n[ -f /etc/bash.bashrc ]"));
-        assert!(root[12].contains("export HISTFILE=/root/.bash_history\nKMHRC"));
+        assert_eq!(args[9..12], ["--env", "KMH_TERMINAL_SESSION=s1", "--"]);
+        assert_eq!(args[12..14], ["sh", "-lc"]);
+        assert!(!args[14].contains("deploy"));
+        assert_eq!(args[15..], ["sh", "deploy"]);
+        let root = exec_args("abc123", "root", "s1");
+        assert_eq!(root.len(), 15);
+        assert!(root[14].starts_with("rc=/tmp/.kmh-terminal-rc\ncat > \"$rc\" <<'KMHRC'\n[ -f /etc/bash.bashrc ]"));
+        assert!(root[14].contains("export HISTFILE=/root/.bash_history\nKMHRC"));
         assert!(user_shell_command().contains("export HISTFILE=\"$HOME/.bash_history\"\nKMHRC"));
         assert!(user_shell_command().contains("PS1='$esc[1;32m\\u@\\h$esc[0m:$esc[1;34m\\w$esc[0m\\\\\\$ '"));
+    }
+
+    #[test]
+    fn a_new_session_replaces_the_previous_one() {
+        use futures_util::FutureExt;
+        let sessions = Sessions::default();
+        let (first, first_replaced) = sessions.open("a");
+        let (_, other_replaced) = sessions.open("b");
+        assert!(first_replaced.notified().now_or_never().is_none());
+        let (second, second_replaced) = sessions.open("a");
+        assert!(first_replaced.notified().now_or_never().is_some());
+        assert!(other_replaced.notified().now_or_never().is_none());
+        // The old session ends after the new one started: the new one keeps the key.
+        sessions.close("a", first);
+        let (third, _) = sessions.open("a");
+        assert!(second_replaced.notified().now_or_never().is_some());
+        sessions.close("a", second);
+        sessions.close("a", third);
+        assert!(!sessions.open.lock().unwrap().contains_key("a"));
+    }
+
+    #[test]
+    fn the_kill_pattern_finds_the_client_and_not_itself() {
+        let args = kill_args("abc");
+        let pattern = regex::Regex::new(args.last().unwrap()).unwrap();
+        assert!(pattern.is_match(&exec_args("x", "root", "abc").join(" ")));
+        assert!(!pattern.is_match(&exec_args("x", "root", "def").join(" ")));
+        assert!(!pattern.is_match(&format!("pkill {}", args.join(" "))));
+        let every = kill_args("");
+        assert!(regex::Regex::new(every.last().unwrap()).unwrap().is_match(&exec_args("x", "root", "def").join(" ")));
     }
 
     #[test]

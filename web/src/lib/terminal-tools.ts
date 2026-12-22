@@ -200,3 +200,12 @@ export function downloadBlob(blob: Blob, fileName: string): void {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export type SessionEndText = "sessionEnded" | "sessionReplaced" | "sessionTimeout" | "sessionLost";
+
+/** The message for a closed terminal, from the reason the gateway gives (none when the connection dropped). */
+export function sessionEndText(reason: string): SessionEndText {
+  if (reason === "replaced") return "sessionReplaced";
+  if (reason === "idle-timeout" || reason === "session-timeout") return "sessionTimeout";
+  return reason ? "sessionEnded" : "sessionLost";
+}

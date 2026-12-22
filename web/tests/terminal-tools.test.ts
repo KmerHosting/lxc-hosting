@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { bufferText, inputChunks, paletteColor } from "../src/lib/terminal-tools";
+import { bufferText, inputChunks, paletteColor, sessionEndText } from "../src/lib/terminal-tools";
 
 function fakeBuffer(lines: string[]) {
   return {
@@ -34,4 +34,12 @@ test("a large paste is split without losing or cutting characters", () => {
   expect(chunks[0].endsWith("😀")).toBe(true);
   expect(chunks.every((chunk) => chunk.length <= 2049)).toBe(true);
   expect(inputChunks("ls\r")).toEqual(["ls\r"]);
+});
+
+test("a closed terminal says why", () => {
+  expect(sessionEndText("replaced")).toBe("sessionReplaced");
+  expect(sessionEndText("idle-timeout")).toBe("sessionTimeout");
+  expect(sessionEndText("session-timeout")).toBe("sessionTimeout");
+  expect(sessionEndText("shell-exited")).toBe("sessionEnded");
+  expect(sessionEndText("")).toBe("sessionLost");
 });
