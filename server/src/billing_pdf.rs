@@ -130,8 +130,12 @@ pub fn format_billing_money(amount: f64, currency: &str) -> String {
     )
 }
 
-/// `regionLabel`: the customer-facing name of a region code.
-pub fn region_label(code: Option<&str>) -> String {
+/// Where the document's server is: the place of its host saved when the document was issued
+/// (`metadata.serverLocation`). Documents issued before places were saved keep their original text.
+pub fn region_label(code: Option<&str>, server_location: Option<&str>) -> String {
+    if let Some(place) = server_location.map(str::trim).filter(|v| !v.is_empty()) {
+        return place.to_string();
+    }
     let value = code.unwrap_or("").trim();
     if value.is_empty() {
         return String::new();
@@ -585,7 +589,7 @@ pub fn render_billing_pdf(data: &Value) -> Vec<u8> {
     let mut sections = Vec::new();
     let locality = [s("postalCode"), s("city")].into_iter().flatten().collect::<Vec<_>>().join(" ");
     if let Some(hostname) = s("hostname") {
-        let region = region_label(s("region").as_deref());
+        let region = region_label(s("region").as_deref(), s("serverLocation").as_deref());
         sections.push((
             "Server details".to_string(),
             vec![
@@ -645,7 +649,11 @@ mod tests {
         assert_eq!(format_billing_date(None), "Pending");
         assert_eq!(format_billing_money(1234.5, "usd"), "$1,234.50");
         assert_eq!(format_billing_money(-3.0, "XAF"), "-3.00 XAF");
-        assert_eq!(region_label(Some("de-fra")), "EU (Frankfurt)");
+        // Issued documents never change; new ones name the place of their own server.
+        assert_eq!(region_label(Some("de-fra"), None), "EU (Frankfurt)");
+        assert_eq!(region_label(Some("DE-FRA"), Some("France, Europe")), "France, Europe");
+        assert_eq!(region_label(Some("DE-FRA"), Some("Canada, North America")), "Canada, North America");
+        assert_eq!(region_label(Some("US-NYC"), None), "US-NYC");
         assert_eq!(compact_reference("0123456789abcdef0123456789"), "01234567...23456789");
         assert_eq!(safe("Zoë 漢"), "Zoë ?");
         assert_eq!(ascii("Yaoundé, Cameroon"), "Yaounde, Cameroon");

@@ -1,3 +1,4 @@
+import { currentHomeCopy } from "@/lxc-home-i18n";
 import { dash } from "@/lib/app-urls";
 import { Show, createSignal, type JSX } from "solid-js";
 import { A } from "@solidjs/router";
@@ -126,7 +127,7 @@ export default function ProfileSettings() {
   return (
     <>
       <PageHeader
-        title={copy().profileSettings}
+        title={currentHomeCopy().profileSettings}
         lead={copy().profileLead}
         actions={
           <Button href={dash("/?view=account")} target="_blank" rel="noreferrer" icon={Launch16}>

@@ -8,6 +8,8 @@ export type HostInfo = {
   isDefault: boolean;
   sortOrder: number;
   region?: string;
+  countryCode?: string | null;
+  continentCode?: string | null;
   plans: Record<string, { fits: boolean }>;
 };
 

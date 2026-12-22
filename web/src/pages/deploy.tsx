@@ -2,7 +2,7 @@ import { For, Match, Show, Switch, createEffect, createMemo, createSignal, onCle
 import { useLocation, useNavigate } from "@solidjs/router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { PageHeader, Panel, money } from "@/components/dashboard/ui";
-import { billingPeriods, billingTotal, managedMonthlyPrice, plans, distributions, supportLabel, codename, withCodename, type BillingMonths } from "@/data/plans";
+import { billingPeriods, billingTotal, managedMonthlyPrice, plans, distributions, codename, withCodename, type BillingMonths } from "@/data/plans";
 import { ActionableNotification, Button, InlineNotification, Modal, ProgressIndicator, RadioButtonGroup, Select, Tag, TextArea, TileGroup } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { AppCatalogPicker, AppChoiceDetails, isAppSelectable } from "@/components/apps/AppCatalogPicker";
@@ -12,7 +12,7 @@ import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
 import { parseDeploySearch, searchObject, stringifySearch } from "@/lib/deploy-search";
 import { freeGrants } from "@/lib/free-grants";
 import { currentOfferCopy } from "@/lib/offer-copy";
-import { currentProvisionCopy } from "@/lxc-provision-i18n";
+import { currentCheckoutCopy, currentProvisionCopy } from "@/lxc-provision-i18n";
 import { currentLxcCopy } from "@/i18n";
 import { scrollToStep } from "@/lib/step-scroll";
 import { regionLabel } from "@/lib/region";
@@ -22,6 +22,7 @@ import { ServerLocation } from "@/components/ServerLocation";
 import { useHosts } from "@/lib/hosts";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
+import { currentOrderCopy, stripStep } from "@/lxc-order-i18n";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import WarningFilled16 from "@carbon/icons/es/warning--filled/16";
@@ -31,8 +32,8 @@ type PlanCode = (typeof plans)[number]["code"];
 export default function Deploy() {
   setHead({
     meta: [
-      { title: "Deploy a server — YourTinyServer" },
-      { name: "description", content: "Pick a plan, region, and Linux distribution — your LXC server is ready in under a minute." },
+      { title: "Deploy a server — KmerHosting" },
+      { name: "description", content: "Pick a plan, a server and a Linux distribution — your LXC server is ready in under a minute." },
       { name: "robots", content: "noindex" },
     ],
   });
@@ -41,6 +42,9 @@ export default function Deploy() {
   const search = createMemo(() => parseDeploySearch(searchObject(location.search)));
   const hostnameTimestamp = timestampForInstanceName();
   const copy = () => currentProvisionCopy();
+  const order = () => currentOrderCopy();
+  const orderSteps = () => [order().stepPlan, order().stepSystem, order().stepApps, order().stepSettings];
+  const support = (level: string) => (level === "Recommended" ? order().popular : level === "Stable" ? order().stable : level === "Advanced" ? order().advanced : level);
   const portSpeed = () => (currentLxcCopy() as Record<string, string>).portSpeed;
   const portsLabel = () => currentExtraPortsLabel();
   const appsCopy = () => currentAppsCopy();
@@ -50,7 +54,8 @@ export default function Deploy() {
   const [sshKey, setSshKey] = createSignal("");
   const [hostId, setHostId] = createSignal<string | undefined>(undefined);
   const hostList = useHosts();
-  const hostName = () => hostList()?.find((h) => h.id === hostId())?.name;
+  const chosenHost = () => hostList()?.find((h) => h.id === hostId());
+  const hostName = () => chosenHost()?.name;
   const [billingMonths, setBillingMonths] = createSignal<BillingMonths>(1);
   const [managed, setManaged] = createSignal(false);
   const [summaryOpen, setSummaryOpen] = createSignal(false);
@@ -122,7 +127,7 @@ export default function Deploy() {
     });
   });
 
-  const stepsDone = () => reached() >= orderSteps.length - 1;
+  const stepsDone = () => reached() >= ORDER_STEP_COUNT - 1;
   const checkoutReady = () => stepsDone() && !ownDomainBlocked();
 
   function openReview() {
@@ -165,7 +170,7 @@ export default function Deploy() {
       [c.planLabel, `${plan().name} · ${plan().vcpu} vCPU, ${plan().ram} RAM, ${plan().ssd} SSD`],
       [stripStep(c.billingPeriod), `${months()} ${months() > 1 ? c.months : c.month}`],
       [stripStep(c.management), isManaged() ? `${c.managed} (+20%)` : c.selfManaged],
-      [stripStep(c.region), regionLabel(region)],
+      [stripStep(c.region), regionLabel(region, chosenHost()?.countryCode, chosenHost()?.continentCode)],
       ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
       [stripStep(c.operatingSystem), distro()],
       [stripStep(c.instanceName), <code>{hostname}</code>],
@@ -191,7 +196,7 @@ export default function Deploy() {
 
   const nextButton = () => (
     <Button icon={ChevronRight16} onClick={() => goToStep(step() + 1)}>
-      {`Next: ${orderSteps[step() + 1]}`}
+      {order().next.replace("{{step}}", orderSteps()[step() + 1])}
     </Button>
   );
 
@@ -202,7 +207,7 @@ export default function Deploy() {
         <div class="kd-stack" ref={stepsRef}>
           <ProgressIndicator
             class="kd-steps"
-            steps={orderSteps}
+            steps={orderSteps()}
             current={step()}
             spaceEqually
             // Steps already reached can be reopened; the next ones open with Next.
@@ -275,7 +280,7 @@ export default function Deploy() {
                           {option.vcpu} vCPU · {option.ram} RAM · {option.ssd} SSD
                         </span>
                         <span class="kd-muted">
-                          {option.traffic} traffic · {portSpeed()} · {portsLabel()(option.ports)}
+                          {order().traffic.replace("{{amount}}", option.traffic)} · {portSpeed()} · {portsLabel()(option.ports)}
                         </span>
                       </>
                     ),
@@ -289,14 +294,14 @@ export default function Deploy() {
                   value={String(months())}
                   disabled={freeMode()}
                   onChange={(value) => setBillingMonths(Number(value) as BillingMonths)}
-                  helper="Automatic renewals use this period. You can change it before the next renewal."
+                  helper={freeMode() ? undefined : order().renewHelp}
                   options={billingPeriods.map((period) => ({
                     value: String(period.months),
-                    text: `${period.label} · $${billingTotal(plan().price, period.months, isManaged()).toFixed(2)}`,
+                    text: `${period.months} ${period.months > 1 ? copy().months : copy().month} · $${billingTotal(plan().price, period.months, isManaged()).toFixed(2)}`,
                   }))}
                 />
               </Panel>
-              <Panel title={stripStep(copy().management)} description="Managed LXC adds KmerHosting assistance for operating system and core service administration.">
+              <Panel title={stripStep(copy().management)} description={order().managedHelp}>
                 <RadioButtonGroup
                   legend={<span class="cds--visually-hidden">{stripStep(copy().management)}</span>}
                   name="management"
@@ -341,12 +346,12 @@ export default function Deploy() {
                 />
                 <Select
                   id="linux-distribution"
-                  label="Version"
+                  label={order().version}
                   value={distro()}
                   onChange={setDistro}
                   options={distributions
                     .filter((distribution) => osFamily(distribution.name) === osFamily(distro()))
-                    .map((distribution) => ({ value: distribution.name, text: `${withCodename(distribution.name)}${codename(distribution.name) ? "" : ` · ${distribution.release}`} · ${supportLabel(distribution.support)}` }))}
+                    .map((distribution) => ({ value: distribution.name, text: `${withCodename(distribution.name)}${codename(distribution.name) ? "" : ` · ${distribution.release}`} · ${support(distribution.support)}` }))}
                 />
                 <div class="kd-order-choice">
                   <div class="kd-order-choice__head">
@@ -355,7 +360,7 @@ export default function Deploy() {
                       <span class="kd-muted">{"\u201c"}{codename(selectedDistribution().name)}{"\u201d"}</span>
                     </Show>
                     <Tag size="sm" type={selectedDistribution().support === "Recommended" ? "green" : "gray"} class="kd-tag">
-                      {supportLabel(selectedDistribution().support)}
+                      {support(selectedDistribution().support)}
                     </Tag>
                   </div>
                   <p>{selectedDistribution().description}</p>
@@ -396,16 +401,10 @@ export default function Deploy() {
             </Match>
 
             <Match when={step() === 3}>
-              <Panel title={stripStep(copy().region)}>
-                <div class="kd-order-choice">
-                  <strong>{regionLabel(region)}</strong>
-                  <span class="kd-muted">Servers run in Frankfurt for now. We are opening more datacenters step by step.</span>
-                </div>
-              </Panel>
               <Panel title={currentHostsCopy().serverLocation}>
                 <ServerLocation plan={selected()} hostId={hostId()} onChange={setHostId} name="deploy-host" />
               </Panel>
-              <Panel title={stripStep(copy().instanceName)} description="Generated automatically. The LXD instance name and hostname will match.">
+              <Panel title={stripStep(copy().instanceName)} description={order().nameHelp}>
                 <div class="kd-order-choice">
                   <code>{hostname}</code>
                 </div>
@@ -419,7 +418,7 @@ export default function Deploy() {
                   placeholder="ssh-ed25519 AAAA..."
                   value={sshKey()}
                   onValue={setSshKey}
-                  helper="If you don't add a key, we'll email you a temporary root password."
+                  helper={order().sshHelp}
                 />
               </Panel>
             </Match>
@@ -432,7 +431,7 @@ export default function Deploy() {
               </Button>
             </Show>
             <Show
-              when={step() < orderSteps.length - 1}
+              when={step() < ORDER_STEP_COUNT - 1}
               fallback={
                 <Button icon={ChevronRight16} onClick={openReview} aria-disabled={!checkoutReady() || undefined}>
                   {copy().continueCheckout}
@@ -457,7 +456,7 @@ export default function Deploy() {
                 button keeps its place from step to step; Back sits under it. */}
             <div class="kd-order-actions kd-order-steps">
               <Show
-                when={step() < orderSteps.length - 1}
+                when={step() < ORDER_STEP_COUNT - 1}
                 fallback={
                   <Button class={`kd-order-cta${checkoutReady() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} onClick={openReview} aria-disabled={!checkoutReady() || undefined}>
                     {copy().continueCheckout}
@@ -495,8 +494,8 @@ export default function Deploy() {
                 lowContrast
                 hideCloseButton
                 role="alert"
-                title="Finish every step first."
-                subtitle={`Go through ${orderSteps.join(", ")} with Next, then continue to checkout. You are on ${orderSteps[step()]}.`}
+                title={order().finishTitle}
+                subtitle={order().finishBody.replace("{{steps}}", orderSteps().join(", ")).replace("{{step}}", orderSteps()[step()])}
               />
             </Show>
             <Show when={ownDomainBlocked()}>
@@ -518,7 +517,7 @@ export default function Deploy() {
                 <dd>{sshKey().trim() ? copy().provided : copy().temporaryPassword}</dd>
               </div>
               <div>
-                <dt>Total</dt>
+                <dt>{currentCheckoutCopy().total}</dt>
                 <dd>
                   <strong>{money(total())}</strong>
                 </dd>
@@ -531,7 +530,7 @@ export default function Deploy() {
   );
 }
 
-const orderSteps = ["Plan", "System", "Apps", "Settings"];
+const ORDER_STEP_COUNT = 4;
 
 // Families of the distribution list, in catalog order, each with its real logo when one exists.
 const familyPrefixes = [
@@ -582,11 +581,6 @@ const osLogoFiles: Record<string, { file: string; mono?: boolean }> = {
 function osLogo(family: string) {
   const logo = osLogoFiles[family] ?? { file: "linux", mono: true };
   return { src: `/os-logos/${logo.file}.svg`, mono: Boolean(logo.mono) };
-}
-
-// Section titles carry their step number ("2. Billing period"); labels inside lists don't.
-function stripStep(label: string) {
-  return label.replace(/^\d+\.\s*/, "");
 }
 
 function makeHostname(_planCode: string, token: string) {

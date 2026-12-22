@@ -31,7 +31,8 @@ use crate::util::shell_quote;
 /// `yts_instances.host_id` existed.
 pub const LEGACY_HOST_ID: &str = "kmerhosting-server-1";
 
-/// Region of every host for now (both are in Germany).
+/// Region code stored on every order and server. An identifier only: customers see the place of the
+/// host (`country_code`, `continent_code`, `location` in `yts_hosts`).
 pub const DEFAULT_REGION: &str = "DE-FRA";
 
 const CACHE_TTL: Duration = Duration::from_secs(30);
@@ -53,6 +54,10 @@ pub struct Host {
     /// recommended | high_demand | maintenance
     pub status: String,
     pub sort_order: i64,
+    /// ISO country code, e.g. FR.
+    pub country_code: Option<String>,
+    /// AF | AS | EU | NA | OC | SA
+    pub continent_code: Option<String>,
 }
 
 pub type HostRef = Arc<Host>;
@@ -72,6 +77,8 @@ impl Host {
             is_default: false,
             status: "recommended".into(),
             sort_order: 100,
+            country_code: None,
+            continent_code: None,
         }
     }
 
@@ -90,6 +97,8 @@ impl Host {
             is_default: row.get("isDefault").is_some_and(crate::util::truthy),
             status,
             sort_order: row.get("sortOrder").map(crate::util::number_or_zero).unwrap_or(100.0) as i64,
+            country_code: s("countryCode"),
+            continent_code: s("continentCode"),
         }
     }
 
@@ -106,6 +115,8 @@ impl Host {
             "isDefault": self.is_default,
             "sortOrder": self.sort_order,
             "region": DEFAULT_REGION,
+            "countryCode": self.country_code,
+            "continentCode": self.continent_code,
         })
     }
 
@@ -358,7 +369,8 @@ static CACHE: LazyLock<Mutex<HostCache>> = LazyLock::new(|| Mutex::new(None));
 
 const HOSTS_SQL: &str = r#"select id,name,host(public_ipv4) as "publicIpv4",enabled,
        public_ipv6 as "publicIpv6",free_domain as "freeDomain",ssh_target as "sshTarget",
-       nginx_sites_dir as "nginxSitesDir",is_default as "isDefault",status,sort_order as "sortOrder"
+       nginx_sites_dir as "nginxSitesDir",is_default as "isDefault",status,sort_order as "sortOrder",
+       to_jsonb(yts_hosts)->>'country_code' as "countryCode",to_jsonb(yts_hosts)->>'continent_code' as "continentCode"
   from public.yts_hosts order by sort_order asc, id asc"#;
 
 /// Before the migration: the original columns only (every host local, as before).
@@ -525,7 +537,9 @@ mod tests {
     #[test]
     fn rows_parse_with_and_without_the_new_columns() {
         let h = Host::from_row(&json!({ "id": "host77", "name": "KmerHosting Server 2", "publicIpv4": "77.216.160.185", "enabled": true,
-            "sshTarget": "root@77.216.160.185", "freeDomain": "Host77.KmerHosting.com.", "isDefault": true, "status": "recommended", "sortOrder": 1 }));
+            "sshTarget": "root@77.216.160.185", "freeDomain": "Host77.KmerHosting.com.", "isDefault": true, "status": "recommended", "sortOrder": 1,
+            "countryCode": "FR", "continentCode": "EU" }));
+        assert_eq!((&h.to_public_json()["countryCode"], &h.to_public_json()["continentCode"]), (&json!("FR"), &json!("EU")));
         assert!(!h.is_local());
         assert_eq!(h.free_domain.as_deref(), Some("host77.kmerhosting.com"));
         assert_eq!(h.sort_order, 1);

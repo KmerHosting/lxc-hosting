@@ -1771,7 +1771,7 @@ export default function InstanceDetails() {
                 <StatusTag status={status()} />{" "}
                 <span class="kd-meta">
                   <span>{instance().distribution}</span>
-                  <span>{regionLabel(instance().region)}</span>
+                  <span>{regionLabel(instance().region, instance().hostCountry, instance().hostContinent)}</span>
                 </span>
               </div>
             }

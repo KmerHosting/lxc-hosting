@@ -1,12 +1,34 @@
-// Customer-facing name of a region. The stored code (e.g. "DE-FRA") stays the identifier used
-// by orders, provisioning and the database; only what customers read changes, so existing
-// instances and invoices show the new name without touching their records.
-const REGION_LABELS: Record<string, string> = {
-  "DE-FRA": "EU (Frankfurt)",
-};
+import { currentHostsCopy } from "../lxc-hosts-i18n";
+import { locale } from "../locale";
 
-export function regionLabel(code: string | null | undefined): string {
+// The place shown to customers is the one of their server's host (country and continent codes from
+// the API), in the page language: "France, Europe". The stored region code (e.g. "DE-FRA") is only an
+// identifier; it is used when the API gives no place.
+const REGION_PLACES: Record<string, { country: string; continent: string }> = { "DE-FRA": { country: "FR", continent: "EU" } };
+// Continent codes as the numbers Intl.DisplayNames translates.
+const CONTINENTS: Record<string, string> = { AF: "002", AS: "142", EU: "150", NA: "003", OC: "009", SA: "005" };
+
+function displayName(code: string) {
+  try {
+    return new Intl.DisplayNames([locale()], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code; // Unknown locale or code: keep the code.
+  }
+}
+
+/** "France, Europe" in the page language; null when the country is unknown. */
+export function placeLabel(country?: string | null, continent?: string | null, separator = ", "): string | null {
+  if (!country) return null;
+  const parts = [displayName(country)];
+  if (continent === "EU") parts.push(currentHostsCopy().continentEurope);
+  else if (continent && CONTINENTS[continent]) parts.push(displayName(CONTINENTS[continent]));
+  return parts.join(separator);
+}
+
+export function regionLabel(code: string | null | undefined, country?: string | null, continent?: string | null): string {
+  const place = placeLabel(country, continent);
+  if (place) return place;
   const value = String(code ?? "").trim();
-  if (!value) return "";
-  return REGION_LABELS[value.toUpperCase()] ?? value;
+  const known = REGION_PLACES[value.toUpperCase()];
+  return known ? placeLabel(known.country, known.continent)! : value;
 }

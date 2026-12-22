@@ -118,7 +118,7 @@ export default function InstancesList() {
                 ssh: <code>{i.sshPort ? `ssh -p ${i.sshPort} root@${i.sshHost}` : "Pending"}</code>,
                 where: (
                   <div class="kd-cell-stack">
-                    <span>{regionLabel(i.region)}</span>
+                    <span>{regionLabel(i.region, i.hostCountry, i.hostContinent)}</span>
                     <span class="kd-muted">{i.distribution}</span>
                   </div>
                 ),

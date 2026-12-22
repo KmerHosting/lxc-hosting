@@ -524,13 +524,6 @@ export const distributions: Distribution[] = [
   },
 ];
 
-export const regions = [
-  { code: "DE-FRA", city: "Frankfurt", country: "Germany", status: "Operational", latency: "12 ms EU" },
-  { code: "US-NYC", city: "New York", country: "United States", status: "Operational", latency: "8 ms US-East" },
-  { code: "US-LAX", city: "Los Angeles", country: "United States", status: "Operational", latency: "10 ms US-West" },
-  { code: "SG-SIN", city: "Singapore", country: "Singapore", status: "Degraded Performance", latency: "18 ms APAC" },
-];
-
 /** Free VPS: one per account, renewed for free each month from the dashboard (no credit used). */
 export const FREE_VPS_PLAN_CODE = "free";
 export const FREE_VPS = {

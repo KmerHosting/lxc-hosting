@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { HOSTS_EN } from "../src/lxc-hosts-i18n";
+import { ORDER_EN, stripStep } from "../src/lxc-order-i18n";
+import { OFFER_EN } from "../src/lib/offer-copy";
 import { pickHost, type HostInfo } from "../src/lib/hosts";
 
 const host = (id: string, order: number, fits: boolean, extra: Partial<HostInfo> = {}): HostInfo => ({
@@ -41,4 +43,24 @@ describe("hosts overlay", () => {
       expect(data.instance.host).toContain("{{name}}");
     });
   }
+});
+
+describe("order and offer overlay", () => {
+  const dir = new URL("../src/lxc-overlay/", import.meta.url);
+  const placeholders = (text: string) => (text.match(/\{\{\w+\}\}/g) ?? []).sort().join();
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+    it(`${file} translates every order and offer string`, () => {
+      const data = JSON.parse(readFileSync(new URL(file, dir), "utf8"));
+      for (const [section, english] of [["order", ORDER_EN], ["offer", OFFER_EN]] as const)
+        for (const [key, text] of Object.entries(english)) {
+          expect(typeof data[section]?.[key]).toBe("string");
+          expect(placeholders(data[section][key])).toBe(placeholders(text));
+        }
+    });
+  }
+  it("removes the step number in every script", () => {
+    expect(stripStep("2. Billing period")).toBe("Billing period");
+    expect(stripStep("٢. فترة الفوترة")).toBe("فترة الفوترة");
+    expect(stripStep("২. বিলিং")).toBe("বিলিং");
+  });
 });

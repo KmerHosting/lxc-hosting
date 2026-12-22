@@ -1,4 +1,4 @@
-import { locale } from "./locale";
+import { currentOrderCopy } from "./lxc-order-i18n";
 import { normalizeLocale } from "@kmerhosting/i18n";
 
 const labels: Record<string, (count: number) => string> = {
@@ -14,6 +14,6 @@ export function extraPortsLabel(locale: string | null | undefined, count: number
 }
 
 export function currentExtraPortsLabel() {
-  const code = locale();
-  return (count: number) => extraPortsLabel(code, count);
+  const text = currentOrderCopy().extraPorts;
+  return (count: number) => text.replace("{{n}}", String(count));
 }
