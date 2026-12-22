@@ -74,7 +74,10 @@ pub async fn list(State(state): State<AppState>, req: Req) -> ApiResult {
 
 /// The status of the container, or the stored one when there is no container to read.
 fn runtime_status<'a>(runtime: Option<&Value>, stored: &'a str) -> &'a str {
-    runtime.map_or(stored, lxd::status_of)
+    match runtime {
+        Some(runtime) => lxd::status_of(runtime),
+        None => stored,
+    }
 }
 
 pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
