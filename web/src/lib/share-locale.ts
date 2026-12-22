@@ -80,24 +80,6 @@ const GROUPS: Record<string, string> = {
 const COUNTRY_LOCALE: Record<string, string> = {};
 for (const [l, codes] of Object.entries(GROUPS)) for (const c of codes.split(" ")) COUNTRY_LOCALE[c] = l;
 
-// Languages that fit a country besides its main one (browser language wins when it is one of these).
-const ALSO_FITS: Record<string, string[]> = {
-  IN: ["hi", "bn", "gu", "mr", "pa", "ta", "te", "ur", "en"],
-  PK: ["ur", "pa", "en"],
-  BD: ["bn", "en"],
-  CM: ["fr", "en"],
-  CA: ["en", "fr"],
-  BE: ["fr", "nl", "de"],
-  CH: ["de", "fr", "it"],
-  LU: ["fr", "de"],
-  SG: ["zh-Hans", "en"],
-  NG: ["en"],
-  MA: ["ar", "fr"],
-  DZ: ["ar", "fr"],
-  TN: ["ar", "fr"],
-  LK: ["ta", "en"],
-};
-
 export function localeForCountry(country: string) {
   return COUNTRY_LOCALE[country.toUpperCase()] ?? "en";
 }
@@ -121,29 +103,23 @@ const ZONE_COUNTRY: Record<string, string> = {
 
 export type ShareSuggestion = { country: string | null; locale: string; source: string };
 
-// Picks the share locale: the first country found, then the browser language when it fits that country.
-export function pickShareLocale(input: { serverCountry?: string | null; formCountry?: string | null; languages?: readonly string[]; timeZone?: string | null }): ShareSuggestion {
-  const langs = (input.languages ?? []).map(localeForTag).filter((l): l is string => Boolean(l));
+// Picks the share locale: the language chosen on the site, then the browser's, then the main language of the first
+// country found, then English.
+export function pickShareLocale(input: { siteLocale?: string | null; serverCountry?: string | null; formCountry?: string | null; languages?: readonly string[]; timeZone?: string | null }): ShareSuggestion {
+  const languages = input.languages ?? [];
   const fromBrowser = (() => {
-    for (const tag of input.languages ?? []) {
+    for (const tag of languages) {
       const region = tag.split(/[-_]/)[1];
       if (region && /^[A-Za-z]{2}$/.test(region)) return region.toUpperCase();
     }
     return input.timeZone ? (ZONE_COUNTRY[input.timeZone] ?? null) : null;
   })();
-  const found: [string | null | undefined, string][] = [
-    [input.serverCountry, "server"],
-    [input.formCountry, "form"],
-    [fromBrowser, "browser"],
-  ];
-  for (const [raw, source] of found) {
-    if (!raw || !/^[A-Za-z]{2}$/.test(raw)) continue;
-    const country = raw.toUpperCase();
-    const main = localeForCountry(country);
-    const fits = new Set([main, ...(ALSO_FITS[country] ?? [])]);
-    const preferred = langs.find((l) => fits.has(l));
-    return { country, locale: preferred ?? main, source };
-  }
-  // No country: the first supported browser language, else English.
-  return { country: null, locale: langs[0] ?? "en", source: langs[0] ? "browser" : "default" };
+  const country = [input.serverCountry, input.formCountry, fromBrowser].find((c) => c && /^[A-Za-z]{2}$/.test(c))?.toUpperCase() ?? null;
+
+  const site = input.siteLocale ? localeForTag(input.siteLocale) : null;
+  if (site) return { country, locale: site, source: "site" };
+  const browser = languages.map(localeForTag).find((l): l is string => Boolean(l));
+  if (browser) return { country, locale: browser, source: "browser" };
+  if (country) return { country, locale: localeForCountry(country), source: "country" };
+  return { country: null, locale: "en", source: "default" };
 }

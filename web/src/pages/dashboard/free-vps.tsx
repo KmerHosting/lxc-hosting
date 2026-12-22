@@ -10,6 +10,7 @@ import { ServerLocation } from "@/components/ServerLocation";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { SHARE_LOCALES, SHARE_LOCALE_NAMES, pickShareLocale, shareText, shareUrl } from "@/lib/share-locale";
+import { locale as pageLocale } from "@/locale";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import Copy16 from "@carbon/icons/es/copy/16";
 import Gift16 from "@carbon/icons/es/gift/16";
@@ -73,10 +74,16 @@ export default function FreeVps() {
   const [newRequest, setNewRequest] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
   let fileInput: HTMLInputElement | undefined;
-  // Share language: picked from the known country (server, then browser and time zone), unless the customer switches it.
+  // Share language: the language chosen on the site, then the browser's, then the country's, unless the customer switches it.
   const [shareLocaleChoice, setShareLocaleChoice] = createSignal<string | null>(null);
+  // Read again when the page language changes. Without a saved choice the browser languages decide.
+  const siteLocale = () => {
+    const current = pageLocale();
+    return /(?:^|; )kh_locale=/.test(document.cookie) ? current : null;
+  };
   const suggestedShare = createMemo(() =>
     pickShareLocale({
+      siteLocale: siteLocale(),
       serverCountry: shareCountry(),
       languages: typeof navigator !== "undefined" ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : [],
       timeZone: (() => {
