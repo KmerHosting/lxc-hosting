@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.96.4](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.3...v1.96.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* order pages show France, are translated in every language and fit phones ([#106](https://github.com/KmerHosting/lxc-hosting/issues/106)) ([29917ea](https://github.com/KmerHosting/lxc-hosting/commit/29917ea0abb0dd84a70c350944a756c08f26dec5))
+
 ## [1.96.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.2...v1.96.3) (2026-12-22)
 
 
