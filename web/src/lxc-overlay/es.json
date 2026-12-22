@@ -464,6 +464,8 @@
 "tlReady": "VPS listo",
 "requestPending": "Nuestro equipo está revisando tu solicitud. Recibirás un correo cuando sea aprobada o rechazada.",
 "requestApproved": "Tu solicitud está aprobada. Se está creando tu VPS.",
+"setupTitle": "Se está preparando tu servidor",
+"setupHelp": "Suele tardar de 2 a 4 minutos. La página mostrará tu servidor automáticamente cuando esté listo.",
 "requestReady": "Tu VPS está listo.",
 "requestRejected": "Tu solicitud fue rechazada.",
 "rejectReason": "Motivo: {{reason}}",

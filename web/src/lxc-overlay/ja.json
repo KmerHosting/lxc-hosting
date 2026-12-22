@@ -466,6 +466,8 @@
 "tlReady": "VPS 準備完了",
 "requestPending": "チームがリクエストを審査しています。承認または却下されるとメールが届きます。",
 "requestApproved": "リクエストが承認されました。VPS を作成しています。",
+"setupTitle": "サーバーを準備しています",
+"setupHelp": "通常2〜4分かかります。準備ができると、このページに自動で表示されます。",
 "requestReady": "VPS の準備ができました。",
 "requestRejected": "リクエストは却下されました。",
 "rejectReason": "理由: {{reason}}",
