@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.96.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.95.2...v1.96.0) (2026-12-22)
+
+
+### Features
+
+* **web:** open the portal in the light theme by default ([#92](https://github.com/KmerHosting/lxc-hosting/issues/92)) ([2a279e5](https://github.com/KmerHosting/lxc-hosting/commit/2a279e5d7ed0f113bdea08f10649f52f77bee495)), closes [#91](https://github.com/KmerHosting/lxc-hosting/issues/91)
+
 ## [1.95.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.95.1...v1.95.2) (2026-12-22)
 
 
