@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.96.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.1...v1.96.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **web:** Free VPS share message follows the visitor's language ([#97](https://github.com/KmerHosting/lxc-hosting/issues/97)) ([5cd885b](https://github.com/KmerHosting/lxc-hosting/commit/5cd885b41583eb31b05f2540ba676c1b2592752d))
+
 ## [1.96.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.0...v1.96.1) (2026-12-22)
 
 
