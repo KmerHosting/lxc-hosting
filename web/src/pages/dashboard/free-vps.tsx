@@ -263,9 +263,9 @@ export default function FreeVps() {
                           onChange={(value: string) => setShareLocaleChoice(value)}
                         />
                       </div>
-                      <TextArea id="free-share-text" label={copy().shareMessage} rows={2} value={`${SHARE_TEXT_L()} ${SHARE_URL_L()}`} onValue={() => undefined} readOnly />
+                      <TextArea id="free-share-text" label={copy().shareMessage} rows={2} value={`${SHARE_TEXT_L()}\n${SHARE_URL_L()}`} onValue={() => undefined} readOnly />
                       <div>
-                        <Button kind="tertiary" size="md" icon={Copy16} onClick={() => void copyText("all", `${SHARE_TEXT_L()} ${SHARE_URL_L()}`)}>
+                        <Button kind="tertiary" size="md" icon={Copy16} onClick={() => void copyText("all", `${SHARE_TEXT_L()}\n${SHARE_URL_L()}`)}>
                           {copied() === "all" ? copy().copied : copy().copy}
                         </Button>
                       </div>
