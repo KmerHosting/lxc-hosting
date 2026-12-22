@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.95.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.95.0...v1.95.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **terminal:** a new web terminal replaces the old session ([#86](https://github.com/KmerHosting/lxc-hosting/issues/86)) ([6286516](https://github.com/KmerHosting/lxc-hosting/commit/6286516c94780033c51976996afa8fc1e43eae38))
+
 ## [1.95.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.94.0...v1.95.0) (2026-12-19)
 
 
