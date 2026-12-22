@@ -1,5 +1,5 @@
 import { dash } from "@/lib/app-urls";
-import { For, Show, createMemo, createSignal, onCleanup, onMount, type JSX } from "solid-js";
+import { For, Show, Suspense, createMemo, createSignal, onCleanup, onMount, type JSX } from "solid-js";
 import { A, useLocation, useNavigate } from "@solidjs/router";
 import { Theme } from "@/components/ui/carbon";
 import { Icon, type IconDescriptor } from "@/components/ui/icon";
@@ -11,6 +11,7 @@ import { currentLxcCopy } from "@/i18n";
 import { signOut } from "@/lib/sign-out";
 import { setHead } from "@/lib/head";
 import { dashTheme } from "./theme";
+import { PanelSkeleton } from "./ui";
 import { AdminViewBanner } from "./AdminViewBanner";
 import { RenewalCreditBanner } from "./RenewalCreditBanner";
 import { CommandPalette, paletteShortcut, type PaletteItem } from "./CommandPalette";
@@ -18,6 +19,7 @@ import AddLarge16 from "@carbon/icons/es/add--large/16";
 import Asleep20 from "@carbon/icons/es/asleep/20";
 import Dashboard16 from "@carbon/icons/es/dashboard/16";
 import Headset20 from "@carbon/icons/es/headset/20";
+import Launch16 from "@carbon/icons/es/launch/16";
 import Launch20 from "@carbon/icons/es/launch/20";
 import Light20 from "@carbon/icons/es/light/20";
 import Logout16 from "@carbon/icons/es/logout/16";
@@ -302,7 +304,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
           </a>
           <button
             type="button"
-            class={`cds--header__action${accountOpen() ? " cds--header__action--active" : ""}`}
+            class={`cds--header__action kd-header-icon${accountOpen() ? " cds--header__action--active" : ""}`}
             aria-label={ui().accountMenu}
             title={ui().accountMenu}
             aria-expanded={accountOpen()}
@@ -329,17 +331,17 @@ export function DashboardShell(props: { children?: JSX.Element }) {
           <ul class="cds--switcher" aria-label={ui().accountMenu}>
             <li class="cds--switcher__item">
               <a class="cds--switcher__item-link" href="/dashboard/profile" aria-label={ui().profile} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/profile")}>
-                {ui().profile}
+                <Icon icon={UserAvatar16} /> {ui().profile}
               </a>
             </li>
             <li class="cds--switcher__item">
               <a class="cds--switcher__item-link" href="/dashboard/billing" aria-label={billingCopy().title} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/billing")}>
-                {billingCopy().title}
+                <Icon icon={Wallet16} /> {billingCopy().title}
               </a>
             </li>
             <li class="cds--switcher__item">
               <a class="cds--switcher__item-link" href={dash("/")} aria-label={copy().customerDashboard ?? ""} tabIndex={accountOpen() ? 0 : -1}>
-                {copy().customerDashboard}
+                <Icon icon={Launch16} /> {copy().customerDashboard}
               </a>
             </li>
             <li class="cds--switcher__item">
@@ -347,9 +349,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
             </li>
             <li class="cds--switcher__item">
               <button type="button" class="cds--switcher__item-link" aria-label={ui().signOut} tabIndex={accountOpen() ? 0 : -1} onClick={() => void signOut()}>
-                <span class="kd-account-panel__signout">
-                  <Icon icon={Logout16} /> {ui().signOut}
-                </span>
+                <Icon icon={Logout16} /> {ui().signOut}
               </button>
             </li>
           </ul>
@@ -472,7 +472,17 @@ export function DashboardShell(props: { children?: JSX.Element }) {
           <Show when={/^\/dashboard(\/instances|\/billing)?\/?$/.test(location.pathname)}>
             <RenewalCreditBanner />
           </Show>
-          {props.children}
+          {/* First load: the page file is still on its way. */}
+          <Suspense
+            fallback={
+              <div class="kd-stack" aria-busy="true">
+                <PanelSkeleton lines={4} />
+                <PanelSkeleton lines={3} />
+              </div>
+            }
+          >
+            {props.children}
+          </Suspense>
         </div>
       </main>
     </Theme>

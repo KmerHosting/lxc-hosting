@@ -4,10 +4,8 @@ import { lxcOverlay } from "./lxc-overlay";
 
 // Text that used to be hardcoded in routes and components. Other locales load from ./lxc-overlay (section "misc").
 export const MISC_EN = {
-  signInTitle: "Sign in with KmerHosting",
   signingInTitle: "Signing you in…",
-  signInLead:
-    "LXC hosting has no separate password. Your KmerHosting account is the single identity for this service.",
+  signInLead: "Use your KmerHosting account. No separate password needed.",
   signingInLead: "Creating your LXC session from your KmerHosting account.",
   openingDashboard: "Opening your dashboard…",
   signInSlow: "Signing in is taking longer than usual. Please try again.",

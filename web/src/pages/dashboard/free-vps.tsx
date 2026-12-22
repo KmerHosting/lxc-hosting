@@ -4,6 +4,7 @@ import { Button, Checkbox, InlineNotification, Select, TextArea } from "@/compon
 import { PageHeader, Panel } from "@/components/dashboard/ui";
 import { distributions, FREE_VPS, FREE_VPS_RAM_MB, withCodename } from "@/data/plans";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
+import { FreeVpsSkeleton } from "@/components/FreeVpsSkeleton";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { ServerLocation } from "@/components/ServerLocation";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
@@ -103,6 +104,8 @@ export default function FreeVps() {
     for (const shot of shots()) URL.revokeObjectURL(shot.url);
   });
 
+  // Until both answers are in, the page shows a skeleton of the form. Signed-out visitors get the form too.
+  const waiting = () => loading() || !loaded();
   const outOfStock = () => FREE_VPS.outOfStock || closed();
   // A pending or approved request blocks a new one; a rejected one allows it.
   const requestBlocks = () => {
@@ -205,168 +208,170 @@ export default function FreeVps() {
       />
       <div class="kd-split kd-free-vps">
         <div class="kd-stack">
-          <Show when={existing()}>
-            {(current) => (
+          <Show when={!waiting()} fallback={<FreeVpsSkeleton />}>
+            <Show when={existing()}>
+              {(current) => (
+                <InlineNotification
+                  kind="info"
+                  lowContrast
+                  hideCloseButton
+                  title={misc().freeVpsAlready}
+                  subtitle={fillHosts(misc().freeVpsAlreadyText, { hostname: current().hostname })}
+                />
+              )}
+            </Show>
+            <Show when={request()}>
+              {(current) => (
+                <FreeVpsRequestPanel
+                  request={current()}
+                  onChanged={() => void reload()}
+                  onNewRequest={() => {
+                    setNewRequest(true);
+                  }}
+                />
+              )}
+            </Show>
+            <Show when={!existing() && outOfStock()}>
               <InlineNotification
-                kind="info"
+                kind="warning"
                 lowContrast
                 hideCloseButton
-                title={misc().freeVpsAlready}
-                subtitle={fillHosts(misc().freeVpsAlreadyText, { hostname: current().hostname })}
+                title={misc().freeVpsOutOfStock}
+                subtitle={copy().errClosed}
               />
-            )}
-          </Show>
-          <Show when={request()}>
-            {(current) => (
-              <FreeVpsRequestPanel
-                request={current()}
-                onChanged={() => void reload()}
-                onNewRequest={() => {
-                  setNewRequest(true);
-                }}
-              />
-            )}
-          </Show>
-          <Show when={!existing() && outOfStock()}>
-            <InlineNotification
-              kind="warning"
-              lowContrast
-              hideCloseButton
-              title={misc().freeVpsOutOfStock}
-              subtitle={copy().errClosed}
-            />
-          </Show>
-          <Show
-            when={existing()}
-            fallback={
-              <Show when={loaded() && showForm()}>
-                <Panel title={copy().stepShare}>
-                  <div class="kd-stack">
-                    <p>{copy().shareIntro}</p>
-                    <div class="kd-free-vps__lang">
-                      <Select
-                        id="free-share-language"
-                        label={copy().shareLanguage}
-                        value={shareLocale()}
-                        options={SHARE_LOCALES.map((l) => ({ value: l, text: SHARE_LOCALE_NAMES[l] ?? l }))}
-                        onChange={(value: string) => setShareLocaleChoice(value)}
-                      />
-                    </div>
-                    <TextArea id="free-share-text" label={copy().shareMessage} rows={2} value={`${SHARE_TEXT_L()} ${SHARE_URL_L()}`} onValue={() => undefined} readOnly />
-                    <div>
-                      <Button kind="tertiary" size="md" icon={Copy16} onClick={() => void copyText("all", `${SHARE_TEXT_L()} ${SHARE_URL_L()}`)}>
-                        {copied() === "all" ? copy().copied : copy().copy}
-                      </Button>
-                    </div>
-                  </div>
-                </Panel>
-                <Panel title={copy().stepShots}>
-                  <div class="kd-stack">
-                    <input
-                      ref={(el) => (fileInput = el)}
-                      id="free-screenshots"
-                      type="file"
-                      multiple
-                      accept="image/png,image/jpeg,image/webp"
-                      hidden
-                      onChange={(event) => {
-                        void addFiles(event.currentTarget.files);
-                        event.currentTarget.value = "";
-                      }}
-                    />
-                    <div
-                      class="kd-free-vps__drop"
-                      classList={{ "is-over": dragOver() }}
-                      role="button"
-                      tabindex="0"
-                      onClick={() => shots().length < 3 && fileInput?.click()}
-                      onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && shots().length < 3 && fileInput?.click()}
-                      onDragOver={(event) => {
-                        event.preventDefault();
-                        setDragOver(true);
-                      }}
-                      onDragLeave={() => setDragOver(false)}
-                      onDrop={(event) => {
-                        event.preventDefault();
-                        setDragOver(false);
-                        void addFiles(event.dataTransfer?.files ?? null);
-                      }}
-                    >
-                      <Show when={shots().length > 0} fallback={<span>{copy().screenshotsDrop}</span>}>
-                        <div class="kd-free-vps__thumbs">
-                          <For each={shots()}>
-                            {(shot, index) => (
-                              <div class="kd-free-vps__thumb">
-                                <img src={shot.url} alt={copy().screenshotPreview} />
-                                <button
-                                  type="button"
-                                  aria-label={copy().screenshotRemove}
-                                  title={copy().screenshotRemove}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    removeShot(index());
-                                  }}
-                                >
-                                  <Close16Icon />
-                                </button>
-                              </div>
-                            )}
-                          </For>
-                        </div>
-                      </Show>
-                    </div>
-                    <div class="kd-share-actions">
-                      <span class="kd-muted">{fillHosts(copy().screenshotsCount, { n: shots().length })}</span>
-                      <Show when={shots().length > 0 && shots().length < 3}>
-                        <Button kind="tertiary" size="md" icon={Upload16} onClick={() => fileInput?.click()}>
-                          {copy().screenshotsAdd}
+            </Show>
+            <Show
+              when={existing()}
+              fallback={
+                <Show when={showForm()}>
+                  <Panel title={copy().stepShare}>
+                    <div class="kd-stack">
+                      <p>{copy().shareIntro}</p>
+                      <div class="kd-free-vps__lang">
+                        <Select
+                          id="free-share-language"
+                          label={copy().shareLanguage}
+                          value={shareLocale()}
+                          options={SHARE_LOCALES.map((l) => ({ value: l, text: SHARE_LOCALE_NAMES[l] ?? l }))}
+                          onChange={(value: string) => setShareLocaleChoice(value)}
+                        />
+                      </div>
+                      <TextArea id="free-share-text" label={copy().shareMessage} rows={2} value={`${SHARE_TEXT_L()} ${SHARE_URL_L()}`} onValue={() => undefined} readOnly />
+                      <div>
+                        <Button kind="tertiary" size="md" icon={Copy16} onClick={() => void copyText("all", `${SHARE_TEXT_L()} ${SHARE_URL_L()}`)}>
+                          {copied() === "all" ? copy().copied : copy().copy}
                         </Button>
-                      </Show>
+                      </div>
                     </div>
-                    <Show when={fileError()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
-                    <p class="kd-muted">{copy().proofNotice}</p>
-                  </div>
-                </Panel>
-                <Panel title={copy().stepServer}>
-                  <div class="kd-stack">
-                    <ServerLocation plan="free" hostId={hostId()} onChange={setHostId} name="free-host" />
-                    <Select
-                      id="free-distro"
-                      label={misc().freeVpsOs}
-                      value={distro()}
-                      onChange={setDistro}
-                      options={distributions.map((item) => ({ value: item.name, text: withCodename(item.name) }))}
-                    />
-                    <OsHeavyNotice distro={distro()} ramMb={FREE_VPS_RAM_MB} />
-                    <TextArea id="free-ssh" label={misc().freeVpsSshKey} helper={misc().freeVpsSshKeyHelp} rows={2} value={sshKey()} onValue={setSshKey} />
-                    <Checkbox id="free-accept-use" label={copy().acceptUse} checked={acceptUse()} onChange={setAcceptUse} />
-                    <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
-                    <p class="kd-muted">{copy().reviewTime}</p>
-                    <div>
-                      <Button icon={Gift16} disabled={loading() || outOfStock() || submitting() || shots().length !== 3 || !acceptUse()} onClick={() => void submit()}>
-                        {outOfStock() ? misc().freeVpsOutOfStock : submitting() ? copy().sendingRequest : copy().sendRequest}
-                      </Button>
+                  </Panel>
+                  <Panel title={copy().stepShots}>
+                    <div class="kd-stack">
+                      <input
+                        ref={(el) => (fileInput = el)}
+                        id="free-screenshots"
+                        type="file"
+                        multiple
+                        accept="image/png,image/jpeg,image/webp"
+                        hidden
+                        onChange={(event) => {
+                          void addFiles(event.currentTarget.files);
+                          event.currentTarget.value = "";
+                        }}
+                      />
+                      <div
+                        class="kd-free-vps__drop"
+                        classList={{ "is-over": dragOver() }}
+                        role="button"
+                        tabindex="0"
+                        onClick={() => shots().length < 3 && fileInput?.click()}
+                        onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && shots().length < 3 && fileInput?.click()}
+                        onDragOver={(event) => {
+                          event.preventDefault();
+                          setDragOver(true);
+                        }}
+                        onDragLeave={() => setDragOver(false)}
+                        onDrop={(event) => {
+                          event.preventDefault();
+                          setDragOver(false);
+                          void addFiles(event.dataTransfer?.files ?? null);
+                        }}
+                      >
+                        <Show when={shots().length > 0} fallback={<span>{copy().screenshotsDrop}</span>}>
+                          <div class="kd-free-vps__thumbs">
+                            <For each={shots()}>
+                              {(shot, index) => (
+                                <div class="kd-free-vps__thumb">
+                                  <img src={shot.url} alt={copy().screenshotPreview} />
+                                  <button
+                                    type="button"
+                                    aria-label={copy().screenshotRemove}
+                                    title={copy().screenshotRemove}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      removeShot(index());
+                                    }}
+                                  >
+                                    <Close16Icon />
+                                  </button>
+                                </div>
+                              )}
+                            </For>
+                          </div>
+                        </Show>
+                      </div>
+                      <div class="kd-share-actions">
+                        <span class="kd-muted">{fillHosts(copy().screenshotsCount, { n: shots().length })}</span>
+                        <Show when={shots().length > 0 && shots().length < 3}>
+                          <Button kind="tertiary" size="md" icon={Upload16} onClick={() => fileInput?.click()}>
+                            {copy().screenshotsAdd}
+                          </Button>
+                        </Show>
+                      </div>
+                      <Show when={fileError()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
+                      <p class="kd-muted">{copy().proofNotice}</p>
                     </div>
-                  </div>
-                </Panel>
-              </Show>
-            }
-          >
-            {(current) => (
-              <div>
-                <Button
-                  href={`/dashboard/instances/${current().id}`}
-                  onClick={(event) => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                    event.preventDefault();
-                    navigate(`/dashboard/instances/${encodeURIComponent(String(current().id))}`);
-                  }}
-                  icon={ChevronRight16}
-                >
-                  Open {current().hostname}
-                </Button>
-              </div>
-            )}
+                  </Panel>
+                  <Panel title={copy().stepServer}>
+                    <div class="kd-stack">
+                      <ServerLocation plan="free" hostId={hostId()} onChange={setHostId} name="free-host" />
+                      <Select
+                        id="free-distro"
+                        label={misc().freeVpsOs}
+                        value={distro()}
+                        onChange={setDistro}
+                        options={distributions.map((item) => ({ value: item.name, text: withCodename(item.name) }))}
+                      />
+                      <OsHeavyNotice distro={distro()} ramMb={FREE_VPS_RAM_MB} />
+                      <TextArea id="free-ssh" label={misc().freeVpsSshKey} helper={misc().freeVpsSshKeyHelp} rows={2} value={sshKey()} onValue={setSshKey} />
+                      <Checkbox id="free-accept-use" label={copy().acceptUse} checked={acceptUse()} onChange={setAcceptUse} />
+                      <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
+                      <p class="kd-muted">{copy().reviewTime}</p>
+                      <div>
+                        <Button icon={Gift16} disabled={outOfStock() || submitting() || shots().length !== 3 || !acceptUse()} onClick={() => void submit()}>
+                          {outOfStock() ? misc().freeVpsOutOfStock : submitting() ? copy().sendingRequest : copy().sendRequest}
+                        </Button>
+                      </div>
+                    </div>
+                  </Panel>
+                </Show>
+              }
+            >
+              {(current) => (
+                <div>
+                  <Button
+                    href={`/dashboard/instances/${current().id}`}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                      event.preventDefault();
+                      navigate(`/dashboard/instances/${encodeURIComponent(String(current().id))}`);
+                    }}
+                    icon={ChevronRight16}
+                  >
+                    Open {current().hostname}
+                  </Button>
+                </div>
+              )}
+            </Show>
           </Show>
         </div>
         <aside class="kd-stack">

@@ -301,9 +301,8 @@
 "selfHostBody": "为团队成员创建账户，并按需为每个人设置资源限制，也可以不设限制。每个人都能使用与这里相同的工具：SSH、浏览器 root 终端、快照、监控指标以及支持 HTTPS 的自定义域名。"
 },
 "misc": {
-"signInTitle": "使用 KmerHosting 登录",
 "signingInTitle": "正在为您登录…",
-"signInLead": "LXC 托管没有单独的密码。您的 KmerHosting 账户是此服务的唯一身份。",
+"signInLead": "使用您的 KmerHosting 账户，无需单独的密码。",
 "signingInLead": "正在通过您的 KmerHosting 账户创建 LXC 会话。",
 "openingDashboard": "正在打开您的控制台…",
 "continueWithKmer": "使用 KmerHosting 账户继续",
@@ -526,7 +525,7 @@
 },
 "hosts": {
 "serverLocation": "服务器节点",
-"serverLocationHelp": "选择部署 VPS 的节点。VPS 创建后将一直运行在该节点上，无法更换。",
+"serverLocationHelp": "选择部署 VPS 的节点。",
 "badgeRecommended": "推荐",
 "badgeHighDemand": "需求较高 · 高峰时段可能较慢",
 "badgeMaintenance": "维护中",
@@ -536,7 +535,7 @@
 "hostsLoadError": "节点列表加载失败，您的订单将使用推荐节点。",
 "stepServer": "3. 您的服务器",
 "stepShare": "1. 在 3 个地方分享这条消息",
-"shareIntro": "复制带链接的消息，发布到 3 个不同的地方：群组或社交媒体帖子。",
+"shareIntro": "复制消息，发布到 3 个不同的主机托管、编程或其他计算机科学主题的群组。",
 "proofNotice": "截图仅用于审核您的申请，审核后即删除。",
 "reviewTime": "审核需要 5 分钟到 1 小时。",
 "shareText": "在 KmerHosting 获取拥有完整 root 权限的专属 VPS，每月 $1 起。",

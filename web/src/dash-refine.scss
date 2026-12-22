@@ -332,6 +332,8 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 .kd-panel .cds--radio-button-group ~ .cds--form-item { margin-block: 1rem 0; }
 .kd-panel .cds--form-item + .cds--btn,
 .kd-panel .cds--radio-button-group + .cds--btn { margin-block-start: 1rem; }
+// Promo code: Apply sits beside the field, not under it.
+.kd-panel .kd-promo-row > .cds--form-item + .cds--btn { margin-block-start: 0; }
 // Dark logos (MariaDB seal, SQLite feather) drawn white in the dark theme.
 :is(.cds--g90, .cds--g100) :is(.kd-db-tile, .kd-db-engine) img:is([src$="mariadb.svg"], [src$="sqlite.svg"]) { filter: brightness(0) invert(1); }
 // Order summary: checkout button looks disabled until every step is done (still clickable to warn).

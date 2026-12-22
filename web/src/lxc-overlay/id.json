@@ -236,9 +236,8 @@
 "selfHostBody": "Buat akun untuk tim Anda dan berikan batas sesuai keinginan, atau tanpa batas. Semua orang mendapat alat yang sama seperti di sini: SSH, terminal web root, snapshot, metrik, dan domain kustom dengan HTTPS."
 },
 "misc": {
-"signInTitle": "Masuk dengan KmerHosting",
 "signingInTitle": "Sedang memasukkan Anda…",
-"signInLead": "Hosting LXC tidak memiliki kata sandi terpisah. Akun KmerHosting Anda adalah identitas tunggal untuk layanan ini.",
+"signInLead": "Gunakan akun KmerHosting Anda. Tidak perlu kata sandi terpisah.",
 "signingInLead": "Membuat sesi LXC dari akun KmerHosting Anda.",
 "openingDashboard": "Membuka dasbor Anda…",
 "continueWithKmer": "Lanjutkan dengan KmerHosting",
@@ -420,7 +419,7 @@
 },
 "hosts": {
 "serverLocation": "Lokasi server",
-"serverLocationHelp": "Pilih server yang akan menghosting VPS Anda. VPS tetap berada di server ini.",
+"serverLocationHelp": "Pilih server yang akan menghosting VPS Anda.",
 "badgeRecommended": "Disarankan",
 "badgeHighDemand": "Permintaan tinggi · bisa lebih lambat di jam sibuk",
 "badgeMaintenance": "Dalam pemeliharaan",
@@ -430,7 +429,7 @@
 "hostsLoadError": "Daftar server tidak dapat dimuat. Pesanan Anda memakai server yang disarankan.",
 "stepServer": "3. Server Anda",
 "stepShare": "1. Bagikan pesan ini di 3 tempat",
-"shareIntro": "Salin pesan beserta tautannya dan unggah di 3 tempat berbeda: grup atau postingan di media sosial Anda.",
+"shareIntro": "Salin pesan dan unggah di 3 grup berbeda tentang hosting, pemrograman, atau topik ilmu komputer lainnya.",
 "proofNotice": "Tangkapan layar hanya dipakai untuk memeriksa permintaan Anda, lalu dihapus.",
 "reviewTime": "Peninjauan memakan waktu 5 menit hingga 1 jam.",
 "shareText": "Dapatkan VPS Anda sendiri dengan akses root penuh mulai $1 per bulan di KmerHosting.",

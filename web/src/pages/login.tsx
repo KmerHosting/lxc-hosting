@@ -4,6 +4,7 @@ import { useSearchParams } from "@solidjs/router";
 import { isRtl, localeCookie, normalizeLocale } from "@kmerhosting/i18n";
 import { AuthHandoff } from "@/components/site/AuthHandoff";
 import { HandoffScreen } from "@/components/site/HandoffScreen";
+import { currentLxcCopy } from "@/i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { setHead } from "@/lib/head";
 
@@ -90,7 +91,14 @@ export default function Login() {
   });
 
   return (
-    <Show when={hasTicket} fallback={<AuthHandoff title={t().signInTitle} lead={t().signInLead} action={{ href: LXC_SIGN_IN_URL, label: t().continueWithKmer }} />}>
+    <Show when={hasTicket} fallback={
+        <AuthHandoff
+          title={currentLxcCopy().signIn}
+          lead={t().signInLead}
+          action={{ href: LXC_SIGN_IN_URL, label: t().continueWithKmer }}
+          secondary={{ href: dash("/register"), label: currentLxcCopy().createAccount }}
+        />
+      }>
       {/* Coming from the Dashboard with a ticket: the same hand-off screen as the Dashboard sign-in
           (logo, spinner, one line), or the error with a way to try again. */}
       <HandoffScreen

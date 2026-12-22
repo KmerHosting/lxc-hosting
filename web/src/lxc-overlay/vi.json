@@ -239,9 +239,8 @@
 "selfHostBody": "Tạo tài khoản cho nhóm của bạn và đặt giới hạn tùy ý cho từng người, hoặc không giới hạn. Mọi người đều có cùng công cụ như ở đây: SSH, terminal web root, snapshot, số liệu và tên miền riêng với HTTPS."
 },
 "misc": {
-"signInTitle": "Đăng nhập bằng KmerHosting",
 "signingInTitle": "Đang đăng nhập…",
-"signInLead": "Dịch vụ LXC không có mật khẩu riêng. Tài khoản KmerHosting là danh tính duy nhất cho dịch vụ này.",
+"signInLead": "Dùng tài khoản KmerHosting của bạn. Không cần mật khẩu riêng.",
 "signingInLead": "Đang tạo phiên LXC từ tài khoản KmerHosting của bạn.",
 "openingDashboard": "Đang mở bảng điều khiển…",
 "continueWithKmer": "Tiếp tục với KmerHosting",
@@ -423,7 +422,7 @@
 },
 "hosts": {
 "serverLocation": "Vị trí máy chủ",
-"serverLocationHelp": "Chọn máy chủ sẽ lưu trữ VPS của bạn. VPS sẽ ở lại trên máy chủ này.",
+"serverLocationHelp": "Chọn máy chủ sẽ lưu trữ VPS của bạn.",
 "badgeRecommended": "Khuyên dùng",
 "badgeHighDemand": "Nhu cầu cao · có thể chậm hơn vào giờ cao điểm",
 "badgeMaintenance": "Đang bảo trì",
@@ -433,7 +432,7 @@
 "hostsLoadError": "Không tải được danh sách máy chủ. Đơn hàng của bạn dùng máy chủ khuyên dùng.",
 "stepServer": "3. Máy chủ của bạn",
 "stepShare": "1. Chia sẻ tin nhắn này ở 3 nơi",
-"shareIntro": "Sao chép tin nhắn kèm liên kết và đăng ở 3 nơi khác nhau: nhóm hoặc bài viết trên mạng xã hội của bạn.",
+"shareIntro": "Sao chép tin nhắn và đăng trong 3 nhóm khác nhau về hosting, lập trình hoặc bất kỳ chủ đề khoa học máy tính nào khác.",
 "proofNotice": "Ảnh chụp màn hình chỉ dùng để kiểm tra yêu cầu, sau đó sẽ bị xóa.",
 "reviewTime": "Việc xét duyệt mất từ 5 phút đến 1 giờ.",
 "shareText": "Sở hữu VPS riêng với toàn quyền root chỉ từ $1 mỗi tháng tại KmerHosting.",

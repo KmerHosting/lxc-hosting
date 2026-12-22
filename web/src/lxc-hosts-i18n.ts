@@ -4,7 +4,7 @@ import { lxcOverlay } from "./lxc-overlay";
 // Server location step and Free VPS requests. Other locales load from ./lxc-overlay (section "hosts").
 export const HOSTS_EN = {
   serverLocation: "Server location",
-  serverLocationHelp: "Choose the server that will host your VPS. It stays on this server.",
+  serverLocationHelp: "Choose the server that will host your VPS.",
   badgeRecommended: "Recommended",
   continentEurope: "Europe",
   badgeHighDemand: "High demand · may be slower at peak times",
@@ -15,7 +15,7 @@ export const HOSTS_EN = {
   hostsLoadError: "The server list could not be loaded. Your order uses the recommended server.",
   stepServer: "3. Your server",
   stepShare: "1. Share this message in 3 places",
-  shareIntro: "Copy the message with its link and post it in 3 different places: groups or posts on your social media.",
+  shareIntro: "Copy the message and post it in 3 different groups about hosting, programming or any other computer science topic.",
   proofNotice: "Screenshots are only used to check your request, then deleted.",
   reviewTime: "Review takes 5 minutes to 1 hour.",
   shareText: "Get your own VPS with full root access from $1 per month at KmerHosting.",

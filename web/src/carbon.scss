@@ -651,7 +651,6 @@
     span { @include type-style('label-01'); color: $text-secondary; overflow-wrap: anywhere; }
   }
   .cds--switcher { padding-block-start: $spacing-03; }
-  .kd-account-panel__signout { display: inline-flex; align-items: center; gap: $spacing-03; }
 }
 
 .kd-sidenav {
@@ -1300,9 +1299,9 @@ html { scroll-behavior: smooth; }
 .kh-auth__card {
   display: flex;
   flex-direction: column;
-  gap: $spacing-05;
+  gap: $spacing-06;
   inline-size: 100%;
-  max-inline-size: 28rem;
+  max-inline-size: 24rem;
 
   > * { margin: 0 !important; animation: kh-auth-rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
@@ -1322,28 +1321,49 @@ html { scroll-behavior: smooth; }
 @include breakpoint(lg) { .kh-auth__mobile-logo { display: none; } }
 
 .kh-auth__lead {
-  @include type-style('body-02');
+  @include type-style('body-01');
   color: $text-secondary;
 }
 
-.kh-auth__action.cds--btn {
-  inline-size: 100%;
-  max-inline-size: none;
-  border-radius: 0.75rem;
-  transition: background-color 160ms ease, transform 160ms ease;
+.kh-auth__heading {
+  display: grid;
+  gap: $spacing-03;
+  > * { margin: 0 !important; padding: 0; }
+}
 
-  &:active { transform: scale(0.985); }
+.kh-auth__actions {
+  display: grid;
+  gap: $spacing-04;
+  // The two buttons share one width, height and corner radius.
+  .cds--btn {
+    inline-size: 100%;
+    max-inline-size: none;
+    min-block-size: 2.75rem;
+    margin: 0;
+    align-items: center;
+    padding-block: 0;
+    border-radius: 0.75rem;
+  }
+  .cds--btn__icon { inset-block-start: auto; margin-block: 0; }
 }
 
 .kh-auth__foot {
   @include type-style('body-compact-01');
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  padding-block-start: $spacing-05 !important;
-  border-block-start: 1px solid $border-subtle;
+  gap: $spacing-03 $spacing-05;
 
-  a { color: $link-primary; text-decoration: none; }
-  a:hover { text-decoration: underline; }
+  a,
+  a:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-03;
+    color: $text-secondary;
+    text-decoration: none;
+  }
+  a:hover { color: $text-primary; }
+  svg { flex: none; margin: 0; fill: currentColor; }
 }
 
 @keyframes kh-auth-rise {
@@ -1887,7 +1907,7 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
 .kh-hero--float .kh-hero__price-row .kh-hero__price { margin: 0; }
 .kh-hero--float .kh-hero__inner .kh-actions { margin-block-start: 0; }
 // Hand-off title at the same modest size as the Dashboard sign-in.
-.kh-auth__card h1 { font-size: 2rem; font-weight: 400; line-height: 1.25; }
+.kh-auth__card h1 { font-size: 1.75rem; font-weight: 400; line-height: 1.25; }
 
 // Search fields at the same 32px height as the other fields (Carbon's size modifier won before).
 @include breakpoint(md) {
@@ -1906,11 +1926,23 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
 .kd-account-panel .cds--switcher__item-link {
   display: flex;
   align-items: center;
+  gap: $spacing-03;
   min-block-size: 2.25rem;
   padding-inline: $spacing-04;
   border-radius: 0.5rem;
   font-size: 0.875rem;
   transition: background-color 110ms ease, color 110ms ease;
+  svg { flex: none; }
+}
+// Sign out is a real button: drop the site's default white button box so it reads like the links.
+.kd-account-panel button.cds--switcher__item-link {
+  inline-size: 100%;
+  justify-content: flex-start;
+  margin: 0;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+  &:not(:hover) { background: transparent; }
 }
 .kd-account-panel .cds--switcher__item-link:hover {
   background: $layer-hover-01;
@@ -2468,3 +2500,11 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
   &, &:visited { color: $link-primary; }
   &:hover { color: $link-primary-hover; }
 }
+
+// ---- Loading placeholders shaped like the Free VPS form ------------------------------------
+.kd-skeleton-field.cds--skeleton__placeholder { inline-size: 100%; block-size: 2rem; }
+.kd-skeleton-field--short.cds--skeleton__placeholder { max-inline-size: 16rem; }
+.kd-skeleton-area.cds--skeleton__placeholder { inline-size: 100%; block-size: 4.5rem; }
+.kd-skeleton-button.cds--skeleton__placeholder { inline-size: 8rem; block-size: 2rem; }
+.kd-skeleton-tile.cds--skeleton__placeholder { inline-size: 100%; block-size: 6rem; }
+.kd-host-grid:has(> .kd-skeleton-tile) { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: $spacing-05; }

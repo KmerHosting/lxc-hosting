@@ -1,6 +1,7 @@
 import { Show, createEffect, createSignal } from "solid-js";
 import { InlineNotification, TileGroup } from "@/components/ui/carbon";
 import { StatusDot } from "@/components/dashboard/ui";
+import { HostTilesSkeleton } from "@/components/FreeVpsSkeleton";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { locale } from "@/locale";
 import { hostFits, pickHost, useHosts } from "@/lib/hosts";
@@ -58,6 +59,9 @@ export function ServerLocation(props: { plan: string; hostId: string | undefined
 
   return (
     <div class="kd-stack">
+      <Show when={!hosts()}>
+        <HostTilesSkeleton />
+      </Show>
       <Show when={hosts() && hosts()!.length === 0}>
         <InlineNotification kind="warning" lowContrast hideCloseButton title={copy().hostsLoadError} />
       </Show>
