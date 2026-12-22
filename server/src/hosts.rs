@@ -336,9 +336,11 @@ pub fn ssh_args(target: &str, remote_line: &str, tty: bool) -> Result<Vec<String
     if tty {
         args.push("-tt".into());
     }
-    for option in
-        ["BatchMode=yes", "ControlMaster=auto", "ControlPath=/run/lxc-hosting-ssh-%C", "ControlPersist=10m", "ConnectTimeout=15", "ServerAliveInterval=30"]
-    {
+    // Commands share one connection. A terminal gets its own: sshd allows 10 sessions per
+    // connection (MaxSessions), and long terminals would use them up.
+    let sharing: &[&str] =
+        if tty { &["ControlMaster=no", "ControlPath=none"] } else { &["ControlMaster=auto", "ControlPath=/run/lxc-hosting-ssh-%C", "ControlPersist=10m"] };
+    for &option in ["BatchMode=yes"].iter().chain(sharing).chain(&["ConnectTimeout=15", "ServerAliveInterval=30"]) {
         args.push("-o".into());
         args.push(option.into());
     }
@@ -559,7 +561,9 @@ mod tests {
         assert_eq!(&args[dash + 1..], &["root@1.2.3.4".to_string(), "echo hi".to_string()]);
         assert!(args.contains(&"ControlPath=/run/lxc-hosting-ssh-%C".to_string()));
         assert!(args.contains(&"BatchMode=yes".to_string()));
-        assert_eq!(ssh_args("h", "x", true).unwrap()[0], "-tt");
+        let terminal = ssh_args("h", "x", true).unwrap();
+        assert_eq!(terminal[0], "-tt");
+        assert!(terminal.contains(&"ControlPath=none".to_string()));
     }
 
     /// What the remote shell receives must give back the exact words, whatever they contain.

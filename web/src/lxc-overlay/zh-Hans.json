@@ -237,7 +237,10 @@
 "connecting": "正在连接…",
 "disconnected": "已断开",
 "unavailable": "不可用",
-"sessionEnded": "会话已结束。"
+"sessionEnded": "会话已结束。",
+"sessionReplaced": "会话已关闭：此终端已在其他标签页或窗口中重新打开。",
+"sessionTimeout": "会话已达到时间限制并关闭。请重新连接以继续。",
+"sessionLost": "连接已断开。请重新连接以继续。"
 },
 "home": {
 "skipToMain": "跳到主要内容",
