@@ -353,20 +353,21 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 // ---- Text areas and selects keep the full rounded field border --------------------------------
 // styles.css has global textarea/select rules with border-bottom only (!important); with the
 // rounded corners that drew a curved bottom line, blue on focus. Same field look as inputs.
-.kh-carbon :is(textarea.cds--text-area, select.cds--select-input) {
+// On :root, not .kh-carbon: pop-ups are drawn outside the page's .kh-carbon element.
+:root :is(textarea.cds--text-area, select.cds--select-input) {
   border: 1px solid var(--kh-field-border) !important;
   border-radius: var(--kh-field-radius) !important;
   background-color: var(--cds-background) !important;
   box-shadow: none !important;
 }
-.kh-carbon :is(textarea.cds--text-area, select.cds--select-input):hover { border-color: var(--kh-field-hover) !important; }
-.kh-carbon :is(textarea.cds--text-area, select.cds--select-input):focus {
+:root :is(textarea.cds--text-area, select.cds--select-input):hover { border-color: var(--kh-field-hover) !important; }
+:root :is(textarea.cds--text-area, select.cds--select-input):focus {
   outline: none !important;
   border-color: var(--kh-brand) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--kh-brand) 25%, transparent) !important;
 }
-.kh-carbon .cds--text-area__wrapper[data-invalid] textarea.cds--text-area,
-.kh-carbon .cds--select-input__wrapper[data-invalid] select.cds--select-input { border-color: var(--cds-support-error) !important; }
+:root .cds--text-area__wrapper[data-invalid] textarea.cds--text-area,
+:root .cds--select-input__wrapper[data-invalid] select.cds--select-input { border-color: var(--cds-support-error) !important; }
 
 // Native dropdown lists (select options) follow the theme: no white text on a light list in dark.
 .kh-carbon select :is(option, optgroup) { background-color: #ffffff !important; color: #161616 !important; }
