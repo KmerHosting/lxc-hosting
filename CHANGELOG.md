@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.95.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.95.1...v1.95.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **web:** polish the Free VPS page, account menu, checkout and sign-in ([#89](https://github.com/KmerHosting/lxc-hosting/issues/89)) ([157ba7d](https://github.com/KmerHosting/lxc-hosting/commit/157ba7d45fd75ceb750ef8a6e34c9bea8107c6d9)), closes [#88](https://github.com/KmerHosting/lxc-hosting/issues/88)
+
 ## [1.95.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.95.0...v1.95.1) (2026-12-22)
 
 
