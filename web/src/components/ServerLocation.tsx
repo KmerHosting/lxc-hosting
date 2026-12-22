@@ -8,10 +8,10 @@ import { hostFits, pickHost, useHosts } from "@/lib/hosts";
 
 /** "Server location" step: one card per host from GET /api/hosts. The default host is pre-selected;
  * it only changes on its own when the chosen host does not fit the plan, and the reason is shown. */
-// Where each host is (from its IP address): country code and continent.
+// Where each host is: country code and continent.
 const HOST_PLACES: Record<string, { country: string; continent: "continentEurope" }> = {
-  host77: { country: "DE", continent: "continentEurope" },
-  "kmerhosting-server-1": { country: "FR", continent: "continentEurope" },
+  host77: { country: "FR", continent: "continentEurope" },
+  "kmerhosting-server-1": { country: "DE", continent: "continentEurope" },
 };
 
 function hostPlace(id: string, continent: (key: "continentEurope") => string) {

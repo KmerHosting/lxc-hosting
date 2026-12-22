@@ -31,7 +31,7 @@ use crate::util::shell_quote;
 /// `yts_instances.host_id` existed.
 pub const LEGACY_HOST_ID: &str = "kmerhosting-server-1";
 
-/// Region of every host for now (both are in Germany).
+/// Region code stored for every host for now. The country customers see is set in ServerLocation.tsx.
 pub const DEFAULT_REGION: &str = "DE-FRA";
 
 const CACHE_TTL: Duration = Duration::from_secs(30);

@@ -396,12 +396,6 @@ export default function Deploy() {
             </Match>
 
             <Match when={step() === 3}>
-              <Panel title={stripStep(copy().region)}>
-                <div class="kd-order-choice">
-                  <strong>{regionLabel(region)}</strong>
-                  <span class="kd-muted">Servers run in Frankfurt for now. We are opening more datacenters step by step.</span>
-                </div>
-              </Panel>
               <Panel title={currentHostsCopy().serverLocation}>
                 <ServerLocation plan={selected()} hostId={hostId()} onChange={setHostId} name="deploy-host" />
               </Panel>
