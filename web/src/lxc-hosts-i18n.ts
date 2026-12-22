@@ -18,7 +18,6 @@ export const HOSTS_EN = {
   shareIntro: "Copy the message and post it in 3 different groups about hosting, programming or any other computer science topic.",
   proofNotice: "Screenshots are only used to check your request, then deleted.",
   reviewTime: "Review takes 5 minutes to 1 hour.",
-  shareText: "Get your own VPS with full root access from $1 per month at KmerHosting.",
   shareLanguage: "Share language",
   shareMessage: "Message to share",
   copy: "Copy",

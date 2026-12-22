@@ -15,17 +15,19 @@ describe("share locale", () => {
     for (const l of SHARE_LOCALES) expect(isShareUrl(shareUrl(l))).toBe(true);
     expect(isShareUrl("https://example.com/services/lxc-vps-hosting")).toBe(false);
   });
-  test("server country wins, then form, then browser, then English", () => {
-    expect(pickShareLocale({ serverCountry: "CN", formCountry: "FR", languages: ["en-US"] }).locale).toBe("zh-Hans");
-    expect(pickShareLocale({ formCountry: "BR", languages: ["en-US"] }).locale).toBe("pt");
-    expect(pickShareLocale({ languages: ["ru-RU"] }).locale).toBe("ru");
-    expect(pickShareLocale({ timeZone: "Asia/Dhaka" }).locale).toBe("bn");
-    expect(pickShareLocale({}).locale).toBe("en");
+  test("the language chosen on the site wins, then the browser's", () => {
+    expect(pickShareLocale({ siteLocale: "fr", serverCountry: "CN", languages: ["en-US"] }).locale).toBe("fr");
+    expect(pickShareLocale({ siteLocale: "en", serverCountry: "CM", languages: ["fr-FR"] }).locale).toBe("en");
+    expect(pickShareLocale({ siteLocale: "zh-Hant", languages: ["en-US"] }).locale).toBe("zh-Hans");
+    expect(pickShareLocale({ serverCountry: "CM", languages: ["de-DE"] }).locale).toBe("de");
+    expect(pickShareLocale({ serverCountry: "CN", languages: ["en-US"] }).locale).toBe("en");
+    expect(pickShareLocale({ languages: ["sv-SE", "pt-BR"] }).locale).toBe("pt");
   });
-  test("a fitting browser language is preferred", () => {
-    expect(pickShareLocale({ serverCountry: "IN", languages: ["ta-IN"] }).locale).toBe("ta");
-    expect(pickShareLocale({ serverCountry: "CM", languages: ["en-GB"] }).locale).toBe("en");
-    expect(pickShareLocale({ serverCountry: "CM", languages: ["de-DE"] }).locale).toBe("fr");
+  test("then the country, then English", () => {
+    expect(pickShareLocale({ serverCountry: "CN", formCountry: "FR" }).locale).toBe("zh-Hans");
+    expect(pickShareLocale({ formCountry: "BR", languages: ["sv-SE"] }).locale).toBe("pt");
+    expect(pickShareLocale({ timeZone: "Asia/Dhaka" }).locale).toBe("bn");
     expect(pickShareLocale({ serverCountry: "NG" }).locale).toBe("en");
+    expect(pickShareLocale({}).locale).toBe("en");
   });
 });

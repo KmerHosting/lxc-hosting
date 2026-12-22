@@ -5,33 +5,33 @@
 export const SHARE_SITE = "https://kmerhosting.com";
 export const SHARE_PATH = "/services/lxc-vps-hosting";
 
-// "$1" and "KmerHosting" stay unchanged in every language.
+// Worded as a personal post; the link follows it. "$1" and "KmerHosting" stay unchanged in every language.
 export const SHARE_TEXTS: Record<string, string> = {
-  en: "Get your own VPS with full root access from $1 per month at KmerHosting.",
-  ar: "احصل على خادم VPS خاص بك بصلاحيات root كاملة بدءًا من $1 شهريًا لدى KmerHosting.",
-  bn: "KmerHosting-এ মাসে $1 থেকে পূর্ণ root অ্যাক্সেসসহ নিজের VPS নিন।",
-  de: "Hol dir deinen eigenen VPS mit vollem Root-Zugriff ab $1 pro Monat bei KmerHosting.",
-  es: "Consigue tu propio VPS con acceso root completo desde $1 al mes en KmerHosting.",
-  fa: "VPS اختصاصی خود را با دسترسی کامل root از ماهانه $1 در KmerHosting دریافت کنید.",
-  fr: "Obtenez votre propre VPS avec accès root complet à partir de $1 par mois chez KmerHosting.",
-  gu: "KmerHosting પર દર મહિને $1 થી સંપૂર્ણ root એક્સેસ સાથે તમારું પોતાનું VPS મેળવો.",
-  hi: "KmerHosting पर $1 प्रति माह से पूर्ण root एक्सेस वाला अपना VPS पाएँ।",
-  id: "Dapatkan VPS Anda sendiri dengan akses root penuh mulai $1 per bulan di KmerHosting.",
-  it: "Ottieni il tuo VPS con accesso root completo da $1 al mese su KmerHosting.",
-  ja: "KmerHosting で、フル root アクセス付きの自分だけの VPS を月額 $1 から。",
-  ko: "KmerHosting에서 전체 root 권한이 있는 나만의 VPS를 월 $1부터 시작하세요.",
-  mr: "KmerHosting वर दरमहा $1 पासून पूर्ण root अ‍ॅक्सेससह तुमचा स्वतःचा VPS मिळवा.",
-  nl: "Krijg je eigen VPS met volledige root-toegang vanaf $1 per maand bij KmerHosting.",
-  pa: "KmerHosting 'ਤੇ ਪ੍ਰਤੀ ਮਹੀਨਾ $1 ਤੋਂ ਪੂਰੀ root ਪਹੁੰਚ ਵਾਲਾ ਆਪਣਾ VPS ਲਓ।",
-  pl: "Zdobądź własny VPS z pełnym dostępem root już od $1 miesięcznie w KmerHosting.",
-  pt: "Tenha seu próprio VPS com acesso root completo a partir de $1 por mês na KmerHosting.",
-  ru: "Получите собственный VPS с полным root-доступом от $1 в месяц в KmerHosting.",
-  ta: "KmerHosting-இல் மாதம் $1 முதல் முழு root அணுகலுடன் உங்கள் சொந்த VPS-ஐப் பெறுங்கள்.",
-  te: "KmerHosting లో నెలకు $1 నుండి పూర్తి root యాక్సెస్‌తో మీ సొంత VPS పొందండి.",
-  tr: "KmerHosting'de ayda $1'dan başlayan fiyatlarla tam root erişimli kendi VPS'inizi edinin.",
-  ur: "KmerHosting پر $1 ماہانہ سے مکمل root رسائی کے ساتھ اپنا VPS حاصل کریں۔",
-  vi: "Sở hữu VPS riêng với toàn quyền root chỉ từ $1 mỗi tháng tại KmerHosting.",
-  "zh-Hans": "在 KmerHosting 获取拥有完整 root 权限的专属 VPS，每月 $1 起。",
+  en: "Just found KmerHosting, VPS with root access from $1 a month",
+  ar: "اكتشفت للتو KmerHosting، خادم VPS بصلاحيات root بدءًا من $1 شهريًا",
+  bn: "এইমাত্র KmerHosting খুঁজে পেলাম, মাসে $1 থেকে root অ্যাক্সেসসহ VPS",
+  de: "Gerade KmerHosting entdeckt, VPS mit Root-Zugriff ab $1 im Monat",
+  es: "Acabo de descubrir KmerHosting, VPS con acceso root desde $1 al mes",
+  fa: "تازه KmerHosting را پیدا کردم، VPS با دسترسی root از ماهی $1",
+  fr: "Je viens de découvrir KmerHosting, des VPS avec accès root à partir de $1 par mois",
+  gu: "હમણાં જ KmerHosting મળ્યું, મહિને $1 થી root એક્સેસ સાથે VPS",
+  hi: "अभी-अभी KmerHosting मिला, $1 प्रति माह से root एक्सेस वाला VPS",
+  id: "Baru nemu KmerHosting, VPS dengan akses root mulai $1 per bulan",
+  it: "Ho appena scoperto KmerHosting, VPS con accesso root da $1 al mese",
+  ja: "KmerHosting を見つけました。root アクセス付きの VPS が月額 $1 から",
+  ko: "방금 KmerHosting을 발견했어요. root 권한이 있는 VPS가 월 $1부터",
+  mr: "आत्ताच KmerHosting सापडले, दरमहा $1 पासून root अ‍ॅक्सेससह VPS",
+  nl: "Net KmerHosting ontdekt, VPS met root-toegang vanaf $1 per maand",
+  pa: "ਹੁਣੇ KmerHosting ਮਿਲਿਆ, $1 ਪ੍ਰਤੀ ਮਹੀਨਾ ਤੋਂ root ਪਹੁੰਚ ਵਾਲਾ VPS",
+  pl: "Nowe odkrycie, KmerHosting, VPS z dostępem root od $1 miesięcznie",
+  pt: "Acabei de descobrir a KmerHosting, VPS com acesso root a partir de $1 por mês",
+  ru: "Моя находка, KmerHosting, VPS с root-доступом от $1 в месяц",
+  ta: "இப்போதுதான் KmerHosting-ஐக் கண்டேன், மாதம் $1 முதல் root அணுகலுடன் VPS",
+  te: "ఇప్పుడే KmerHosting కనుగొన్నాను, నెలకు $1 నుండి root యాక్సెస్‌తో VPS",
+  tr: "KmerHosting'i yeni keşfettim, ayda $1'dan başlayan root erişimli VPS",
+  ur: "ابھی KmerHosting ملا، $1 ماہانہ سے root رسائی کے ساتھ VPS",
+  vi: "Mình vừa tìm thấy KmerHosting, VPS có quyền root từ $1 mỗi tháng",
+  "zh-Hans": "刚发现 KmerHosting，带 root 权限的 VPS，每月 $1 起",
 };
 
 export const SHARE_LOCALES = Object.keys(SHARE_TEXTS);
@@ -80,24 +80,6 @@ const GROUPS: Record<string, string> = {
 const COUNTRY_LOCALE: Record<string, string> = {};
 for (const [l, codes] of Object.entries(GROUPS)) for (const c of codes.split(" ")) COUNTRY_LOCALE[c] = l;
 
-// Languages that fit a country besides its main one (browser language wins when it is one of these).
-const ALSO_FITS: Record<string, string[]> = {
-  IN: ["hi", "bn", "gu", "mr", "pa", "ta", "te", "ur", "en"],
-  PK: ["ur", "pa", "en"],
-  BD: ["bn", "en"],
-  CM: ["fr", "en"],
-  CA: ["en", "fr"],
-  BE: ["fr", "nl", "de"],
-  CH: ["de", "fr", "it"],
-  LU: ["fr", "de"],
-  SG: ["zh-Hans", "en"],
-  NG: ["en"],
-  MA: ["ar", "fr"],
-  DZ: ["ar", "fr"],
-  TN: ["ar", "fr"],
-  LK: ["ta", "en"],
-};
-
 export function localeForCountry(country: string) {
   return COUNTRY_LOCALE[country.toUpperCase()] ?? "en";
 }
@@ -121,29 +103,23 @@ const ZONE_COUNTRY: Record<string, string> = {
 
 export type ShareSuggestion = { country: string | null; locale: string; source: string };
 
-// Picks the share locale: the first country found, then the browser language when it fits that country.
-export function pickShareLocale(input: { serverCountry?: string | null; formCountry?: string | null; languages?: readonly string[]; timeZone?: string | null }): ShareSuggestion {
-  const langs = (input.languages ?? []).map(localeForTag).filter((l): l is string => Boolean(l));
+// Picks the share locale: the language chosen on the site, then the browser's, then the main language of the first
+// country found, then English.
+export function pickShareLocale(input: { siteLocale?: string | null; serverCountry?: string | null; formCountry?: string | null; languages?: readonly string[]; timeZone?: string | null }): ShareSuggestion {
+  const languages = input.languages ?? [];
   const fromBrowser = (() => {
-    for (const tag of input.languages ?? []) {
+    for (const tag of languages) {
       const region = tag.split(/[-_]/)[1];
       if (region && /^[A-Za-z]{2}$/.test(region)) return region.toUpperCase();
     }
     return input.timeZone ? (ZONE_COUNTRY[input.timeZone] ?? null) : null;
   })();
-  const found: [string | null | undefined, string][] = [
-    [input.serverCountry, "server"],
-    [input.formCountry, "form"],
-    [fromBrowser, "browser"],
-  ];
-  for (const [raw, source] of found) {
-    if (!raw || !/^[A-Za-z]{2}$/.test(raw)) continue;
-    const country = raw.toUpperCase();
-    const main = localeForCountry(country);
-    const fits = new Set([main, ...(ALSO_FITS[country] ?? [])]);
-    const preferred = langs.find((l) => fits.has(l));
-    return { country, locale: preferred ?? main, source };
-  }
-  // No country: the first supported browser language, else English.
-  return { country: null, locale: langs[0] ?? "en", source: langs[0] ? "browser" : "default" };
+  const country = [input.serverCountry, input.formCountry, fromBrowser].find((c) => c && /^[A-Za-z]{2}$/.test(c))?.toUpperCase() ?? null;
+
+  const site = input.siteLocale ? localeForTag(input.siteLocale) : null;
+  if (site) return { country, locale: site, source: "site" };
+  const browser = languages.map(localeForTag).find((l): l is string => Boolean(l));
+  if (browser) return { country, locale: browser, source: "browser" };
+  if (country) return { country, locale: localeForCountry(country), source: "country" };
+  return { country: null, locale: "en", source: "default" };
 }
