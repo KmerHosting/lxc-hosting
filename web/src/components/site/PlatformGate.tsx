@@ -10,6 +10,7 @@ import Headset16 from "@carbon/icons/es/headset/16";
 import Home16 from "@carbon/icons/es/home/16";
 import Login16 from "@carbon/icons/es/login/16";
 import Renew16 from "@carbon/icons/es/renew/16";
+import { createRetry } from "../../lib/error-retry";
 
 // The status screens' language: the language event, else the saved kh_locale cookie, else <html lang>.
 function statusLocale() {
@@ -50,12 +51,13 @@ const KIND_STATUS: Record<StatusKind, number> = { notFound: 404, forbidden: 403,
 
 export function LxcStatusScreen(props: { kind?: StatusKind; status?: number; onRetry?: () => void; fullPage?: boolean }) {
   const locale = statusLocale();
+  const onRetry = createRetry(() => props.onRetry);
   const view = () => {
     const copy = statusCopy(locale());
     const code = props.status ?? KIND_STATUS[props.kind ?? "error"];
     const home: StatusAction = { label: copy.home, href: "/", icon: Home16 };
     const support: StatusAction = { label: copy.support, href: "mailto:support@kmerhosting.com", kind: "tertiary", icon: Headset16 };
-    const retry: StatusAction = { label: copy.retry, onClick: props.onRetry ?? (() => window.location.reload()), icon: Renew16 };
+    const retry: StatusAction = { label: copy.retry, onClick: onRetry, icon: Renew16 };
     let text = copy.errorBody;
     let actions: StatusAction[] = [retry, { ...home, kind: "tertiary" }];
     if (code === 401) {

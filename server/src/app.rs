@@ -150,6 +150,33 @@ async fn test_mode_guard(State(state): State<AppState>, request: Request, next: 
     next.run(request).await
 }
 
+/// A page opened before an update still asks for the files of the version it was loaded with.
+/// Answering 404 would leave it on an error screen, so a missing script reloads the page instead,
+/// which then loads the current version. It does so once per 20 seconds, to never loop.
+const STALE_SCRIPT: &str = r#"const key = "kh-stale-reload";
+let last = 0;
+try { last = Number(sessionStorage.getItem(key)) || 0; } catch {}
+if (Date.now() - last < 20000) throw new Error("This file is not part of the current version.");
+let saved = false;
+try { sessionStorage.setItem(key, String(Date.now())); saved = true; } catch {}
+if (!saved) throw new Error("This file is not part of the current version.");
+location.reload();
+await new Promise(() => {});
+export {};
+"#;
+
+/// Content type and body for a built script or style sheet this version does not have.
+fn stale_asset(path: &str) -> Option<(&'static str, &'static str)> {
+    let name = path.strip_prefix("/assets/")?;
+    if name.ends_with(".js") {
+        Some(("text/javascript; charset=utf-8", STALE_SCRIPT))
+    } else if name.ends_with(".css") {
+        Some(("text/css; charset=utf-8", ""))
+    } else {
+        None
+    }
+}
+
 /// Anything that is not an API route: a file of the built interface, else its index.html (the
 /// client-side router renders the page, its own not-found page included).
 async fn fallback(State(state): State<AppState>, request: Request) -> Response {
@@ -162,6 +189,9 @@ async fn fallback(State(state): State<AppState>, request: Request) -> Response {
     }
     if let Some(response) = static_file(&state, &path).await {
         return response;
+    }
+    if let Some((mime, body)) = stale_asset(&path) {
+        return ([(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, "no-store")], body).into_response();
     }
     match static_file(&state, "/index.html").await {
         Some(mut response) => {
@@ -300,6 +330,16 @@ pub async fn serve(state: AppState) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_build_files_reload_the_page() {
+        let (mime, body) = stale_asset("/assets/old-abc123.js").unwrap();
+        assert!(mime.starts_with("text/javascript"));
+        assert!(body.contains("location.reload()"));
+        assert_eq!(stale_asset("/assets/old-abc123.css").unwrap().1, "");
+        assert!(stale_asset("/assets/logo.png").is_none());
+        assert!(stale_asset("/old.js").is_none());
+    }
     use crate::config::Config;
     use crate::http::read_json;
     use axum::http::Request as HttpRequest;
