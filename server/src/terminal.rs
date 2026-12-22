@@ -53,16 +53,19 @@ pub fn origin_accepts(portal_origin: &str, admin_origin: &str, origin: Option<&s
     }
 }
 
+/// A session's number and the signal that it was replaced.
+pub type OpenSession = (u64, Arc<Notify>);
+
 /// The open sessions, by key. Opening a key again tells its previous session to stop.
 #[derive(Clone, Default)]
 pub struct Sessions {
-    open: Arc<Mutex<HashMap<String, (u64, Arc<Notify>)>>>,
+    open: Arc<Mutex<HashMap<String, OpenSession>>>,
     next: Arc<AtomicU64>,
 }
 
 impl Sessions {
     /// Takes the key and returns the session number and the signal that it was replaced.
-    pub fn open(&self, key: &str) -> (u64, Arc<Notify>) {
+    pub fn open(&self, key: &str) -> OpenSession {
         let number = self.next.fetch_add(1, Ordering::Relaxed);
         let replaced = Arc::new(Notify::new());
         let previous = self.open.lock().unwrap_or_else(|p| p.into_inner()).insert(key.to_string(), (number, replaced.clone()));
