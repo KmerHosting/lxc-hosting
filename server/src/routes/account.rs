@@ -82,6 +82,7 @@ pub async fn document_download(State(state): State<AppState>, Path(id): Path<Str
                   p.name as "planName",
                   coalesce(i.distribution, o.distribution) as distribution,
                   coalesce(i.region, o.region) as region,
+                  d.metadata->>'serverLocation' as "serverLocation",
                   coalesce(o.paid_at, o.created_at) as "purchasedAt",
                   i.renews_at as "renewsAt"
            from public.yts_billing_documents d

@@ -56,7 +56,9 @@ pub async fn list(State(state): State<AppState>, req: Req) -> ApiResult {
                   p.vcpu, p.ram_mb as "ramMb", p.disk_gb as "diskGb",
                   coalesce(p.traffic_quota_gb::numeric/1000, p.traffic_tb)::float8 as "trafficTb", p.snapshots,
                   coalesce(i.host_id, o.host_id) as "hostId",
-                  (select h.name from public.yts_hosts h where h.id=coalesce(i.host_id, o.host_id)) as "hostName"
+                  (select h.name from public.yts_hosts h where h.id=coalesce(i.host_id, o.host_id)) as "hostName",
+                  (select to_jsonb(h)->>'country_code' from public.yts_hosts h where h.id=coalesce(i.host_id, o.host_id)) as "hostCountry",
+                  (select to_jsonb(h)->>'continent_code' from public.yts_hosts h where h.id=coalesce(i.host_id, o.host_id)) as "hostContinent"
            from public.yts_instances i
            join public.yts_plans p on p.code = i.plan_code
            left join public.yts_orders o on o.id = i.order_id

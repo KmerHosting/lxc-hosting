@@ -130,22 +130,17 @@ pub fn format_billing_money(amount: f64, currency: &str) -> String {
     )
 }
 
-/// Documents issued from this moment name the servers' place as "France, Europe". Older invoices and
-/// receipts keep the text they were issued with.
-const FRANCE_LABEL_FROM: &str = "2026-12-23T00:00:00Z";
-
-/// The customer-facing name of a region code on a document issued at `issued_at`.
-pub fn region_label(code: Option<&str>, issued_at: Option<&str>) -> String {
+/// Where the document's server is: the place of its host saved when the document was issued
+/// (`metadata.serverLocation`). Documents issued before places were saved keep their original text.
+pub fn region_label(code: Option<&str>, server_location: Option<&str>) -> String {
+    if let Some(place) = server_location.map(str::trim).filter(|v| !v.is_empty()) {
+        return place.to_string();
+    }
     let value = code.unwrap_or("").trim();
     if value.is_empty() {
         return String::new();
     }
-    if value.to_uppercase() != "DE-FRA" {
-        return value.to_string();
-    }
-    let date = |v: &str| chrono::DateTime::parse_from_rfc3339(v).ok();
-    let is_new = issued_at.and_then(date).zip(date(FRANCE_LABEL_FROM)).is_some_and(|(issued, from)| issued >= from);
-    if is_new { "France, Europe".into() } else { "EU (Frankfurt)".into() }
+    if value.to_uppercase() == "DE-FRA" { "EU (Frankfurt)".into() } else { value.to_string() }
 }
 
 fn compact_reference(value: &str) -> String {
@@ -594,7 +589,7 @@ pub fn render_billing_pdf(data: &Value) -> Vec<u8> {
     let mut sections = Vec::new();
     let locality = [s("postalCode"), s("city")].into_iter().flatten().collect::<Vec<_>>().join(" ");
     if let Some(hostname) = s("hostname") {
-        let region = region_label(s("region").as_deref(), s("issuedAt").as_deref());
+        let region = region_label(s("region").as_deref(), s("serverLocation").as_deref());
         sections.push((
             "Server details".to_string(),
             vec![
@@ -654,10 +649,10 @@ mod tests {
         assert_eq!(format_billing_date(None), "Pending");
         assert_eq!(format_billing_money(1234.5, "usd"), "$1,234.50");
         assert_eq!(format_billing_money(-3.0, "XAF"), "-3.00 XAF");
-        // Issued documents never change; only new ones name France.
-        assert_eq!(region_label(Some("de-fra"), Some("2026-12-22T23:59:59.999Z")), "EU (Frankfurt)");
-        assert_eq!(region_label(Some("de-fra"), Some("2026-12-23T00:00:00.000Z")), "France, Europe");
-        assert_eq!(region_label(Some("DE-FRA"), None), "EU (Frankfurt)");
+        // Issued documents never change; new ones name the place of their own server.
+        assert_eq!(region_label(Some("de-fra"), None), "EU (Frankfurt)");
+        assert_eq!(region_label(Some("DE-FRA"), Some("France, Europe")), "France, Europe");
+        assert_eq!(region_label(Some("DE-FRA"), Some("Canada, North America")), "Canada, North America");
         assert_eq!(region_label(Some("US-NYC"), None), "US-NYC");
         assert_eq!(compact_reference("0123456789abcdef0123456789"), "01234567...23456789");
         assert_eq!(safe("Zoë 漢"), "Zoë ?");

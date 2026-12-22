@@ -54,7 +54,8 @@ export default function Deploy() {
   const [sshKey, setSshKey] = createSignal("");
   const [hostId, setHostId] = createSignal<string | undefined>(undefined);
   const hostList = useHosts();
-  const hostName = () => hostList()?.find((h) => h.id === hostId())?.name;
+  const chosenHost = () => hostList()?.find((h) => h.id === hostId());
+  const hostName = () => chosenHost()?.name;
   const [billingMonths, setBillingMonths] = createSignal<BillingMonths>(1);
   const [managed, setManaged] = createSignal(false);
   const [summaryOpen, setSummaryOpen] = createSignal(false);
@@ -169,7 +170,7 @@ export default function Deploy() {
       [c.planLabel, `${plan().name} · ${plan().vcpu} vCPU, ${plan().ram} RAM, ${plan().ssd} SSD`],
       [stripStep(c.billingPeriod), `${months()} ${months() > 1 ? c.months : c.month}`],
       [stripStep(c.management), isManaged() ? `${c.managed} (+20%)` : c.selfManaged],
-      [stripStep(c.region), regionLabel(region)],
+      [stripStep(c.region), regionLabel(region, chosenHost()?.countryCode, chosenHost()?.continentCode)],
       ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
       [stripStep(c.operatingSystem), distro()],
       [stripStep(c.instanceName), <code>{hostname}</code>],

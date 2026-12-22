@@ -222,7 +222,8 @@ export default function Checkout() {
   });
 
   const hostList = useHosts();
-  const hostName = () => hostList()?.find((h) => h.id === s().hostId)?.name;
+  const chosenHost = () => hostList()?.find((h) => h.id === s().hostId);
+  const hostName = () => chosenHost()?.name;
   const orderRows = createMemo(() => {
     const p = plan();
     const d = distribution();
@@ -231,7 +232,7 @@ export default function Checkout() {
     const c = currentProvisionCopy();
     const rows: Array<[string, JSX.Element]> = [
       [c.planLabel, `${p.name} · ${p.vcpu} vCPU, ${p.ram} RAM, ${p.ssd} SSD`],
-      [stripStep(c.region), regionLabel(s().region)],
+      [stripStep(c.region), regionLabel(s().region, chosenHost()?.countryCode, chosenHost()?.continentCode)],
       ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
       [stripStep(c.billingPeriod), `${months()} ${months() > 1 ? c.months : c.month}`],
       [stripStep(c.management), managed() ? `${c.managed} (+20%)` : c.selfManaged],
