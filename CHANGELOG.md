@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.96.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.2...v1.96.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* show a setup screen while a server is being created ([#100](https://github.com/KmerHosting/lxc-hosting/issues/100)) ([b41ac2f](https://github.com/KmerHosting/lxc-hosting/commit/b41ac2f42f848d4e2c213055c875025a0c75bc12))
+
 ## [1.96.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.1...v1.96.2) (2026-12-22)
 
 
