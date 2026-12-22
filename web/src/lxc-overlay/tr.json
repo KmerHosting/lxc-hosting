@@ -240,9 +240,8 @@
 "selfHostBody": "Ekibiniz için hesaplar oluşturun ve her birine istediğiniz sınırları verin, ya da hiç vermeyin. Herkes burada olduğu gibi aynı araçlara sahip olur: SSH, root web terminali, snapshot'lar, metrikler ve HTTPS’li özel alan adları."
 },
 "misc": {
-"signInTitle": "KmerHosting ile giriş yap",
 "signingInTitle": "Giriş yapılıyor…",
-"signInLead": "LXC barındırmanın ayrı bir parolası yoktur. KmerHosting hesabınız bu hizmet için tek kimliktir.",
+"signInLead": "KmerHosting hesabınızı kullanın. Ayrı bir parola gerekmez.",
 "signingInLead": "KmerHosting hesabınızdan LXC oturumunuz oluşturuluyor.",
 "openingDashboard": "Paneliniz açılıyor…",
 "continueWithKmer": "KmerHosting ile devam et",
@@ -424,7 +423,7 @@
 },
 "hosts": {
 "serverLocation": "Sunucu konumu",
-"serverLocationHelp": "VPS’inizi barındıracak sunucuyu seçin. VPS bu sunucuda kalır.",
+"serverLocationHelp": "VPS’inizi barındıracak sunucuyu seçin.",
 "badgeRecommended": "Önerilen",
 "badgeHighDemand": "Yoğun talep · yoğun saatlerde daha yavaş olabilir",
 "badgeMaintenance": "Bakımda",
@@ -434,7 +433,7 @@
 "hostsLoadError": "Sunucu listesi yüklenemedi. Siparişiniz önerilen sunucuyu kullanır.",
 "stepServer": "3. Sunucunuz",
 "stepShare": "1. Bu mesajı 3 yerde paylaşın",
-"shareIntro": "Mesajı bağlantısıyla kopyalayın ve 3 farklı yerde paylaşın: gruplar veya sosyal medya gönderileri.",
+"shareIntro": "Mesajı kopyalayın ve hosting, programlama veya başka bir bilgisayar bilimi konusuyla ilgili 3 farklı grupta paylaşın.",
 "proofNotice": "Ekran görüntüleri yalnızca talebinizi kontrol etmek için kullanılır, sonra silinir.",
 "reviewTime": "İnceleme 5 dakika ile 1 saat sürer.",
 "shareText": "KmerHosting'de aylık 1 $'dan başlayan fiyatlarla tam root erişimli kendi VPS'inizi edinin.",

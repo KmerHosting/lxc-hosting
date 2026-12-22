@@ -2,19 +2,23 @@ import { For, Show, type JSX } from "solid-js";
 import { Button, InlineLoading, Theme } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { dashTheme } from "@/components/dashboard/theme";
-import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
-import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
+import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
+import { currentMiscCopy } from "@/lxc-misc-i18n";
+import ArrowLeft16 from "@carbon/icons/es/arrow--left/16";
+import Headset16 from "@carbon/icons/es/headset/16";
+import Login16 from "@carbon/icons/es/login/16";
+import UserFollow16 from "@carbon/icons/es/user--follow/16";
 
 // Sign-in, registration and recovery all happen on the central KmerHosting account; these pages
 // explain that and hand the visitor over to it (same split screen as the Dashboard sign-in).
 const SLIDES = [
+  { name: "LXC", main: "/auth/lxc-overview-960.webp", detail: "/auth/lxc-terminal-960.webp" },
   { name: "DirectAdmin", main: "/auth/panel-dark-960.webp", detail: "/auth/softaculous-960.webp" },
   { name: "Webmail", main: "/auth/webmail-960.webp", detail: "/auth/panel-apps-960.webp" },
-  { name: "LXC", main: "/auth/lxc-overview-960.webp", detail: "/auth/lxc-terminal-960.webp" },
 ] as const;
 
-export function AuthHandoff(props: { title: string; lead: JSX.Element; action?: { href: string; label: string }; loading?: string; children?: JSX.Element }) {
-  const { theme } = dashTheme();
+export function AuthHandoff(props: { title: string; lead: JSX.Element; action?: { href: string; label: string }; secondary?: { href: string; label: string }; loading?: string; children?: JSX.Element }) {
+  const { theme, isDark } = dashTheme();
   return (
     <Theme theme={theme()} class="kh-carbon kh-auth">
       <aside class="kh-auth__brand" aria-hidden="true">
@@ -38,28 +42,42 @@ export function AuthHandoff(props: { title: string; lead: JSX.Element; action?: 
       <main id="main-content" class="kh-auth__main">
         <div class="kh-auth__card">
           <a class="kh-auth__mobile-logo" href="/" aria-label="VPS Hosting (LXC) home">
-            <img src="/brand/logo-blue-transparent.png" alt="" />
+            <img src={isDark() ? "/brand/logo-white-transparent.png" : "/brand/logo-blue-transparent.png"} alt="" />
           </a>
-          <h1>{props.title}</h1>
-          <div class="kh-auth__lead">{props.lead}</div>
+          <div class="kh-auth__heading">
+            <h1>{props.title}</h1>
+            <div class="kh-auth__lead">{props.lead}</div>
+          </div>
           <Show when={props.loading}>
             <InlineLoading description={props.loading} />
           </Show>
           <Show when={props.action}>
             {(action) => (
-              <Button href={action().href} size="lg" icon={ChevronRight16} class="kh-auth__action">
-                {action().label}
-              </Button>
+              <div class="kh-auth__actions">
+                <Button href={action().href} icon={Login16}>
+                  {action().label}
+                </Button>
+                <Show when={props.secondary}>
+                  {(secondary) => (
+                    <Button kind="tertiary" href={secondary().href} icon={UserFollow16}>
+                      {secondary().label}
+                    </Button>
+                  )}
+                </Show>
+              </div>
             )}
           </Show>
           {props.children}
-          <p class="kh-auth__foot">
+          <nav class="kh-auth__foot">
             <a href="/">
-              <Icon icon={ChevronLeft16} style={{ "vertical-align": "middle" }} />
-              Back to LXC hosting
+              <Icon icon={ArrowLeft16} />
+              {currentMiscCopy().backToLxc}
             </a>
-            <a href="mailto:support@kmerhosting.com">Support</a>
-          </p>
+            <a href="mailto:support@kmerhosting.com">
+              <Icon icon={Headset16} />
+              {currentDashboardCopy().support}
+            </a>
+          </nav>
         </div>
       </main>
     </Theme>

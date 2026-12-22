@@ -229,9 +229,8 @@
 "selfHostBody": "Maak accounts aan voor je team en geef ieder de limieten die je wilt, of geen. Iedereen krijgt dezelfde tools als hier: SSH, een root-webterminal, snapshots, statistieken en eigen domeinen met HTTPS."
 },
 "misc": {
-"signInTitle": "Inloggen met KmerHosting",
 "signingInTitle": "Je wordt ingelogd…",
-"signInLead": "LXC-hosting heeft geen apart wachtwoord. Je KmerHosting-account is de enige identiteit voor deze dienst.",
+"signInLead": "Gebruik je KmerHosting-account. Geen apart wachtwoord nodig.",
 "signingInLead": "Je LXC-sessie wordt aangemaakt vanuit je KmerHosting-account.",
 "openingDashboard": "Je dashboard wordt geopend…",
 "continueWithKmer": "Doorgaan met KmerHosting",
@@ -412,7 +411,7 @@
 },
 "hosts": {
 "serverLocation": "Serverlocatie",
-"serverLocationHelp": "Kies de server waarop uw VPS draait. Hij blijft op deze server.",
+"serverLocationHelp": "Kies de server waarop uw VPS draait.",
 "badgeRecommended": "Aanbevolen",
 "badgeHighDemand": "Hoge vraag · kan trager zijn op drukke momenten",
 "badgeMaintenance": "In onderhoud",
@@ -422,7 +421,7 @@
 "hostsLoadError": "De serverlijst kon niet worden geladen. Uw bestelling gebruikt de aanbevolen server.",
 "stepServer": "3. Je server",
 "stepShare": "1. Deel dit bericht op 3 plekken",
-"shareIntro": "Kopieer het bericht met de link en plaats het op 3 verschillende plekken: groepen of berichten op je sociale media.",
+"shareIntro": "Kopieer het bericht en plaats het in 3 verschillende groepen over hosting, programmeren of een ander informaticaonderwerp.",
 "proofNotice": "Screenshots worden alleen gebruikt om je aanvraag te controleren en daarna verwijderd.",
 "reviewTime": "De controle duurt 5 minuten tot 1 uur.",
 "shareText": "Krijg je eigen VPS met volledige root-toegang vanaf $1 per maand bij KmerHosting.",

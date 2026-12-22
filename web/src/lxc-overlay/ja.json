@@ -241,9 +241,8 @@
 "selfHostBody": "チームのアカウントを作成し、それぞれ好きな制限を設定できます（制限なしも可能）。ここと同じツールをすべて利用できます: SSH、root Web ターミナル、snapshot、メトリクス、HTTPS 対応のカスタムドメイン。"
 },
 "misc": {
-"signInTitle": "KmerHosting でサインイン",
 "signingInTitle": "サインイン中…",
-"signInLead": "LXC ホスティングには別のパスワードはありません。KmerHosting アカウントがこのサービスの唯一の ID です。",
+"signInLead": "KmerHosting アカウントをご利用ください。別のパスワードは不要です。",
 "signingInLead": "KmerHosting アカウントから LXC セッションを作成しています。",
 "openingDashboard": "ダッシュボードを開いています…",
 "continueWithKmer": "KmerHosting で続行",
@@ -425,7 +424,7 @@
 },
 "hosts": {
 "serverLocation": "サーバーの場所",
-"serverLocationHelp": "VPS をホストするサーバーを選んでください。VPS はこのサーバー上に置かれます。",
+"serverLocationHelp": "VPS をホストするサーバーを選んでください。",
 "badgeRecommended": "おすすめ",
 "badgeHighDemand": "高需要 · ピーク時は遅くなる場合があります",
 "badgeMaintenance": "メンテナンス中",
@@ -435,7 +434,7 @@
 "hostsLoadError": "サーバー一覧を読み込めませんでした。ご注文はおすすめのサーバーを使用します。",
 "stepServer": "3. サーバー",
 "stepShare": "1. このメッセージを3か所で共有",
-"shareIntro": "リンク付きのメッセージをコピーし、3つの異なる場所（グループやSNSの投稿）に投稿してください。",
+"shareIntro": "メッセージをコピーし、ホスティング、プログラミング、その他のコンピューターサイエンスに関する3つの異なるグループに投稿してください。",
 "proofNotice": "スクリーンショットは申請の確認にのみ使用し、その後削除します。",
 "reviewTime": "審査には5分から1時間かかります。",
 "shareText": "KmerHosting で、フル root アクセス付きの自分だけの VPS を月額 $1 から。",

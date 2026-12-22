@@ -232,9 +232,8 @@
 "selfHostBody": "Legen Sie Konten für Ihr Team an und vergeben Sie jedem die gewünschten Limits oder keine. Alle erhalten dieselben Werkzeuge wie hier: SSH, ein Root-Web-Terminal, Snapshots, Metriken und eigene Domains mit HTTPS."
 },
 "misc": {
-"signInTitle": "Mit KmerHosting anmelden",
 "signingInTitle": "Sie werden angemeldet…",
-"signInLead": "LXC-Hosting hat kein separates Passwort. Ihr KmerHosting-Konto ist die einzige Identität für diesen Dienst.",
+"signInLead": "Verwenden Sie Ihr KmerHosting-Konto. Kein separates Passwort nötig.",
 "signingInLead": "Ihre LXC-Sitzung wird aus Ihrem KmerHosting-Konto erstellt.",
 "openingDashboard": "Ihr Dashboard wird geöffnet…",
 "continueWithKmer": "Weiter mit KmerHosting",
@@ -415,7 +414,7 @@
 },
 "hosts": {
 "serverLocation": "Serverstandort",
-"serverLocationHelp": "Wählen Sie den Server, auf dem Ihr VPS läuft. Er bleibt auf diesem Server.",
+"serverLocationHelp": "Wählen Sie den Server, auf dem Ihr VPS läuft.",
 "badgeRecommended": "Empfohlen",
 "badgeHighDemand": "Hohe Nachfrage · kann zu Stoßzeiten langsamer sein",
 "badgeMaintenance": "In Wartung",
@@ -425,7 +424,7 @@
 "hostsLoadError": "Die Serverliste konnte nicht geladen werden. Ihre Bestellung nutzt den empfohlenen Server.",
 "stepServer": "3. Ihr Server",
 "stepShare": "1. Teilen Sie diese Nachricht an 3 Orten",
-"shareIntro": "Kopieren Sie die Nachricht mit ihrem Link und posten Sie sie an 3 verschiedenen Orten: Gruppen oder Beiträge in Ihren sozialen Netzwerken.",
+"shareIntro": "Kopieren Sie die Nachricht und posten Sie sie in 3 verschiedenen Gruppen zu Hosting, Programmierung oder einem anderen Informatikthema.",
 "proofNotice": "Screenshots dienen nur zur Prüfung Ihrer Anfrage und werden danach gelöscht.",
 "reviewTime": "Die Prüfung dauert 5 Minuten bis 1 Stunde.",
 "shareText": "Hol dir deinen eigenen VPS mit vollem Root-Zugriff ab 1 $ pro Monat bei KmerHosting.",
