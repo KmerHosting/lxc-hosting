@@ -1,6 +1,6 @@
 import { createEffect, createSignal } from "solid-js";
 
-// Dashboard colour theme, shared by every tab (localStorage + a window event), dark by default.
+// Dashboard colour theme, shared by every tab (localStorage + a window event), light by default.
 export type DashTheme = "white" | "g100";
 
 const STORAGE_KEY = "kmerhosting-lxc-theme";
@@ -11,12 +11,12 @@ function read(): DashTheme {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === "white" || saved === "g100") return saved;
   } catch {
-    // Storage blocked: dark theme.
+    // Storage blocked: light theme.
   }
-  return "g100";
+  return "white";
 }
 
-const [theme, setTheme] = createSignal<DashTheme>(typeof window === "undefined" ? "g100" : read());
+const [theme, setTheme] = createSignal<DashTheme>(typeof window === "undefined" ? "white" : read());
 
 if (typeof window !== "undefined") {
   const sync = () => {
