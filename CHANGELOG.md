@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.96.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.0...v1.96.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* reload open tabs after an update ([#95](https://github.com/KmerHosting/lxc-hosting/issues/95)) ([00bad9f](https://github.com/KmerHosting/lxc-hosting/commit/00bad9f86585358a01266799d39e20ffc3f41f67))
+
 ## [1.96.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.95.2...v1.96.0) (2026-12-22)
 
 
