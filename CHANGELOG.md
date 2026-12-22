@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.96.5](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.4...v1.96.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* **web:** keep one button to open the Free VPS ([#109](https://github.com/KmerHosting/lxc-hosting/issues/109)) ([693ab44](https://github.com/KmerHosting/lxc-hosting/commit/693ab445ab4c4db7a1378bd74192e3f60368fa27))
+
 ## [1.96.4](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.3...v1.96.4) (2026-12-22)
 
 
