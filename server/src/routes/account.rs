@@ -278,7 +278,10 @@ pub async fn promo_quote(State(state): State<AppState>, req: Req) -> ApiResult {
     // Same checks as the order, including one use per account.
     let result = state
         .db
-        .query("select public.promo_discount_micros_for_user($1,'lxc',$2,$3) as discount", params![&code, js_round(full_amount * 1_000_000.0) as i64, &user.id])
+        .query(
+            "select public.promo_discount_micros_for_order($1,'lxc',$2,$3,$4) as discount",
+            params![&code, js_round(full_amount * 1_000_000.0) as i64, &user.id, months as i32],
+        )
         .await;
     match result {
         Ok(rows) => {

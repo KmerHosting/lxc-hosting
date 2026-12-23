@@ -77,7 +77,7 @@ export default function Checkout() {
     }),
   );
 
-  async function applyPromo() {
+  async function applyPromo(fromLink = false) {
     const code = promoInput().trim();
     if (!code) return;
     setPromoBusy(true);
@@ -89,6 +89,8 @@ export default function Checkout() {
     }).catch(() => null);
     const payload = response ? await response.json().catch(() => ({})) : {};
     setPromoBusy(false);
+    // Signed out: the code stays in the field, the page asks to sign in when ordering.
+    if (fromLink && response?.status === 401) return;
     if (!response?.ok) {
       setPromo(null);
       setPromoError(payload.error || order().codeError);
@@ -96,6 +98,14 @@ export default function Checkout() {
     }
     setPromo(payload as PromoQuote);
   }
+
+  // The code of a promo banner link is applied when the page opens.
+  onMount(() => {
+    const code = s().promo;
+    if (!code || s().free) return;
+    setPromoInput(code);
+    void applyPromo(true);
+  });
   const [loading, setLoading] = createSignal(false);
   const [checkoutError, setCheckoutError] = createSignal<{ message: string; needsTopup?: boolean } | null>(null);
   const [billingName, setBillingName] = createSignal("");
