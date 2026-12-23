@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.98.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.98.1...v1.98.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* stop a paid VPS at the end of its period when auto-renew is off ([#141](https://github.com/KmerHosting/lxc-hosting/issues/141)) ([2b8a453](https://github.com/KmerHosting/lxc-hosting/commit/2b8a4536c09e518ca3caa1df3e5bba2afc95990d))
+
 ## [1.98.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.98.0...v1.98.1) (2026-12-23)
 
 
