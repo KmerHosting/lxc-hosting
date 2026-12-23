@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.100.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.99.0...v1.100.0) (2026-12-23)
+
+
+### Features
+
+* promo codes for a minimum billing period and banner order links ([#147](https://github.com/KmerHosting/lxc-hosting/issues/147)) ([f941881](https://github.com/KmerHosting/lxc-hosting/commit/f9418812d8bbc9bc2ec9ed45367d2b2ba75ad8fa))
+
 ## [1.99.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.98.2...v1.99.0) (2026-12-23)
 
 
