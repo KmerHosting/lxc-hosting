@@ -1194,7 +1194,8 @@ html { scroll-behavior: smooth; }
 // a centred card. Motion stops for reduced-motion users.
 .kh-auth {
   display: grid;
-  min-block-size: 100dvh;
+  // The body already adds the height of the promo banner on top.
+  min-block-size: calc(100dvh - var(--kh-promo-offset, 0px));
   background: $background;
   color: $text-primary;
 
