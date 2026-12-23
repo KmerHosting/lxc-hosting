@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.98.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.98.0...v1.98.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* safe deletion when a host is down, one net charge per billing retry ([#138](https://github.com/KmerHosting/lxc-hosting/issues/138)) ([323a3d5](https://github.com/KmerHosting/lxc-hosting/commit/323a3d510169271a0dcf3f03354ab78ada0795d5)), closes [#137](https://github.com/KmerHosting/lxc-hosting/issues/137)
+
 ## [1.98.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.6...v1.98.0) (2026-12-23)
 
 
