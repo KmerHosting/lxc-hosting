@@ -1106,7 +1106,7 @@ pub async fn cleanup_failed_provisioning(state: &AppState, order_id: &str) -> Re
     let Some(instance) = result.into_first() else { return Ok(()) };
     let host = &*hosts::for_order(&state.db, order_id).await?;
     let name = s(&instance, "lxdName");
-    if get_lxd_instance(host, &name).await.ok().flatten().is_some() {
+    if get_lxd_instance(host, &name).await?.is_some() {
         delete_managed_instance(host, &name, instance.get("sshPort").and_then(Value::as_i64)).await?;
     }
     Ok(())

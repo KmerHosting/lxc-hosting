@@ -240,7 +240,8 @@ async fn collect(db: &crate::db::Database, client: &crate::db::Db, collector: &m
                 coalesce(p.traffic_quota_gb::numeric/1000, p.traffic_tb)::float8 as "trafficTb",i.billing_cycle_started_at as "billingCycleStartedAt",
                 i.renews_at as "renewsAt",i.traffic_status as "trafficStatus",
                 (select (t.rx_bytes+t.tx_bytes)::text from public.yts_instance_traffic_monthly t
-                  where t.instance_id=i.id and t.period_start=i.billing_cycle_started_at) as "usedBytes",
+                  where t.instance_id=i.id
+                    and t.period_start=date_trunc('milliseconds', i.billing_cycle_started_at)) as "usedBytes",
                 {} as "hostId"
          from public.yts_instances i join public.yts_plans p on p.code=i.plan_code
          left join public.yts_orders o on o.id=i.order_id
@@ -373,7 +374,7 @@ async fn collect(db: &crate::db::Database, client: &crate::db::Db, collector: &m
             .query(
                 &format!(
                     "update public.yts_instances i set status=$1, ipv4={ipv4_sql}, ipv6=$3, updated_at=now()
-          where i.id=$4 and (i.status is distinct from $1 or i.ipv4 is distinct from {ipv4_sql} or i.ipv6 is distinct from $3)"
+          where i.id=$4 and i.status <> 'deleted' and (i.status is distinct from $1 or i.ipv4 is distinct from {ipv4_sql} or i.ipv6 is distinct from $3)"
                 ),
                 params![status, ipv4, ipv6, id],
             )
