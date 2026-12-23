@@ -111,6 +111,8 @@ pub struct CentralApplied {
     pub balance: f64,
     pub balance_micros: f64,
     pub applied: bool,
+    /// Not applied: the amount recorded by the first request with this key, when it is told.
+    pub recorded_amount: Option<f64>,
     pub ledger_id: Option<String>,
 }
 
@@ -137,6 +139,7 @@ pub async fn apply_central_credit(state: &AppState, input: &CreditInput) -> Resu
         balance: central_micros_to_usd(balance_micros)?,
         balance_micros,
         applied: payload.get("applied") != Some(&Value::Bool(false)),
+        recorded_amount: payload.get("amountMicros").and_then(Value::as_f64).map(|m| m / USD_MICROS_PER_DOLLAR),
         ledger_id: payload.get("ledgerId").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string),
     })
 }
