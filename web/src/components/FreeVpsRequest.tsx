@@ -61,8 +61,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
       { label: c.tlReview, tone: r.status === "pending" ? "information" : "positive" },
     ];
     if (r.status === "rejected") out.push({ label: c.tlRejected, tone: "negative", when: r.reviewedAt });
-    else out.push({ label: c.tlApproved, tone: r.status === "approved" ? "positive" : "neutral", when: r.status === "approved" ? r.reviewedAt : null });
-    if (r.status !== "rejected") out.push({ label: c.tlReady, tone: ready() ? "positive" : r.status === "approved" ? "information" : "neutral" });
+    else out.push({ label: c.tlReady, tone: ready() ? "positive" : r.status === "approved" ? "information" : "neutral" });
     return out;
   };
   const lead = () => {

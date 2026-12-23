@@ -1,5 +1,6 @@
 import { For } from "solid-js";
-import { Button, Tag, Tile } from "@/components/ui/carbon";
+import { Button, Tile } from "@/components/ui/carbon";
+import { StatusDot } from "@/components/dashboard/ui";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { distributions, supportLabel } from "@/data/plans";
 import { CarbonPage, PageHero, PageSection } from "@/components/site/Page";
@@ -33,9 +34,9 @@ export default function DistributionsPage() {
               <Tile class="kh-card">
                 <div class="kh-card__header">
                   <h3>{distribution.name}</h3>
-                  <Tag type={distribution.support === "Recommended" ? "green" : "gray"}>
+                  <StatusDot tone={distribution.support === "Recommended" ? "positive" : "neutral"}>
                     {supportLabel(distribution.support)}
-                  </Tag>
+                  </StatusDot>
                 </div>
                 <p>{distribution.description}</p>
                 <dl class="kh-card__facts">

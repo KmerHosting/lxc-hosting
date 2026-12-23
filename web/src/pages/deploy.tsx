@@ -1,9 +1,9 @@
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, onCleanup, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { PageHeader, Panel, money } from "@/components/dashboard/ui";
+import { PageHeader, Panel, StatusDot, money } from "@/components/dashboard/ui";
 import { billingPeriods, billingTotal, managedMonthlyPrice, plans, distributions, codename, withCodename, type BillingMonths } from "@/data/plans";
-import { ActionableNotification, Button, InlineNotification, Modal, ProgressIndicator, RadioButtonGroup, Select, Tag, TextArea, TileGroup } from "@/components/ui/carbon";
+import { ActionableNotification, Button, InlineNotification, Modal, ProgressIndicator, RadioButtonGroup, Select, TextArea, TileGroup } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { AppCatalogPicker, AppChoiceDetails, isAppSelectable } from "@/components/apps/AppCatalogPicker";
 import { DomainChoice, dnsCheck, domainInputKey } from "@/components/apps/DomainChoice";
@@ -359,9 +359,9 @@ export default function Deploy() {
                     <Show when={codename(selectedDistribution().name)}>
                       <span class="kd-muted">{"\u201c"}{codename(selectedDistribution().name)}{"\u201d"}</span>
                     </Show>
-                    <Tag size="sm" type={selectedDistribution().support === "Recommended" ? "green" : "gray"} class="kd-tag">
+                    <StatusDot tone={selectedDistribution().support === "Recommended" ? "positive" : "neutral"}>
                       {support(selectedDistribution().support)}
-                    </Tag>
+                    </StatusDot>
                   </div>
                   <p>{selectedDistribution().description}</p>
                   <span class="kd-muted">

@@ -18,7 +18,7 @@ import Upload16 from "@carbon/icons/es/upload/16";
 
 // Free VPS: one small server per account, free while the customer renews it each month.
 // Sharing the link is optional (up to three screenshots). The customer picks the OS and sends a request (POST /api/free-vps/requests). The server picks the host.
-// The team reviews it; approval creates the server.
+// An administrator activates it; the portal then creates the server.
 const MAX_SHOT = 5 * 1024 * 1024;
 const SHOT_TYPES = ["image/png", "image/jpeg", "image/webp"];
 type InstanceRow = { id: string; hostname: string; planCode: string; status: string };
