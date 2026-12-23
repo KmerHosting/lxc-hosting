@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.97.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.0...v1.97.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* simplify the Free VPS request texts and show OS support as a dot ([#117](https://github.com/KmerHosting/lxc-hosting/issues/117)) ([5c452b4](https://github.com/KmerHosting/lxc-hosting/commit/5c452b44e765e9a86365087aec829a7193990a85))
+
 ## [1.97.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.5...v1.97.0) (2026-12-23)
 
 
