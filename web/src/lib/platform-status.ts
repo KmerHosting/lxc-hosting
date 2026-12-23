@@ -9,8 +9,9 @@ export type PlatformState = {
   expectedEnd: string | null;
 };
 
-export const PLATFORM_STATUS_URL =
-  "https://igihzeyfgwhnuiflamvn.supabase.co/functions/v1/dashboard-platform-status";
+// Served by the website, which keeps one copy for every platform: asking the Edge Function from
+// each open tab filled the Supabase log quota.
+export const PLATFORM_STATUS_URL = "https://kmerhosting.com/api/platform-status";
 
 const open: PlatformState = { maintenance: false, reason: null, expectedEnd: null };
 
