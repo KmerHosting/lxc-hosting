@@ -298,7 +298,7 @@ pub fn request_refusal(closed: bool, pending: bool, requests_today: f64) -> Opti
         return Some(refuse(409, "free_vps_closed", "The Free VPS is closed right now. Try again later."));
     }
     if pending {
-        return Some(refuse(409, "free_vps_request_pending", "Your Free VPS request is already under review."));
+        return Some(refuse(409, "free_vps_request_pending", "Your Free VPS request is already in preparation."));
     }
     if requests_today >= MAX_REQUESTS_PER_DAY {
         return Some(refuse(429, "free_vps_rate_limited", "Too many Free VPS requests today. Try again tomorrow."));
@@ -429,7 +429,7 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
             delete_screenshot(state, path).await;
         }
         if e.code() == "23505" {
-            return Ok(Err(refuse(409, "free_vps_request_pending", "Your Free VPS request is already under review.")));
+            return Ok(Err(refuse(409, "free_vps_request_pending", "Your Free VPS request is already in preparation.")));
         }
         return Err(e);
     }
