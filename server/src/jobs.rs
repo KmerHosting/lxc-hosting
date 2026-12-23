@@ -180,6 +180,53 @@ async fn compensate_job(state: &AppState, job: &Job, error_message: &str) -> Res
     result
 }
 
+/// Whether a Free VPS order was withdrawn after it was queued: its request is no longer approved,
+/// or its server or order is already cancelled. Paid orders are left to the refund path.
+async fn free_order_withdrawn(state: &AppState, order_id: &str) -> Result<bool> {
+    let result = state
+        .db
+        .query(
+            "select 1 as withdrawn from public.yts_orders o
+              where o.id=$1 and o.plan_code='free' and (
+                o.status='cancelled'
+                or exists (select 1 from public.lxc_free_vps_requests r where r.order_id=o.id and r.status in ('rejected','cancelled'))
+                or exists (select 1 from public.yts_instances i where i.order_id=o.id and i.billing_status='cancelled'))",
+            params![order_id],
+        )
+        .await?;
+    Ok(result.first().is_some())
+}
+
+/// Ends the job of a withdrawn Free VPS order: no server is left behind, nothing is retried.
+/// When the container cannot be removed the job stays claimed, and is taken again 10 minutes later.
+async fn withdraw_job(state: &AppState, job: &Job) -> Result<()> {
+    crate::lxd::cleanup_failed_provisioning(state, &job.order_id).await?;
+    let client = state.db.connect_client().await?;
+    client.begin().await?;
+    let result = async {
+        client.query("select set_config('yts.explicit_instance_delete','on',true)", params![]).await?;
+        client
+            .query("update public.yts_instances set status='deleted',billing_status='cancelled',updated_at=now() where order_id=$1", params![&job.order_id])
+            .await?;
+        client.query("update public.yts_orders set status='cancelled',updated_at=now() where id=$1", params![&job.order_id]).await?;
+        release_allocation(&client, &job.order_id).await?;
+        client
+            .query(
+                "update public.yts_jobs set status='cancelled',last_error='Order withdrawn before the server was ready',
+                   locked_at=null,locked_by=null,updated_at=now() where id=$1",
+                params![&job.id],
+            )
+            .await?;
+        client.commit().await?;
+        Ok(())
+    }
+    .await;
+    if result.is_err() {
+        client.rollback().await;
+    }
+    result
+}
+
 async fn fail_job(state: &AppState, job: &Job, message: &str) -> Result<()> {
     if job.attempts < job.max_attempts {
         let delay = [1, 5, 15].get((job.attempts - 1).max(0) as usize).copied().unwrap_or(15);
@@ -208,7 +255,18 @@ pub async fn process_provisioning_jobs(state: &AppState, limit: usize) -> Result
     let mut processed = 0;
     while processed < limit {
         let Some(job) = claim_job(state).await? else { break };
-        match crate::lxd::provision_order(state, &job.order_id).await {
+        processed += 1;
+        if free_order_withdrawn(state, &job.order_id).await? {
+            withdraw_job(state, &job).await?;
+            continue;
+        }
+        let provisioned = crate::lxd::provision_order(state, &job.order_id).await;
+        // Creating a server takes minutes: the order may have been withdrawn meanwhile.
+        if free_order_withdrawn(state, &job.order_id).await? {
+            withdraw_job(state, &job).await?;
+            continue;
+        }
+        match provisioned {
             Ok(instance_id) => {
                 let done = async {
                     complete_job(state, &job, &instance_id).await?;
@@ -227,7 +285,6 @@ pub async fn process_provisioning_jobs(state: &AppState, limit: usize) -> Result
             }
             Err(e) => fail_job(state, &job, &e.message).await?,
         }
-        processed += 1;
     }
     Ok(processed)
 }

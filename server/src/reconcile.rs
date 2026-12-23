@@ -93,7 +93,7 @@ pub async fn reconcile_lxd_inventory(state: &AppState, user_id: Option<&str>, sy
                 &format!(
                     "update public.yts_instances i set status=$1, ipv4={ipv4_sql},
            ipv6=coalesce($3, i.ipv6), updated_at=now()
-         where i.id=$4 and (i.status is distinct from $1
+         where i.id=$4 and i.status <> 'deleted' and (i.status is distinct from $1
            or i.ipv4 is distinct from {ipv4_sql}
            or i.ipv6 is distinct from coalesce($3, i.ipv6))"
                 ),

@@ -196,3 +196,32 @@ fn renewal_notices_come_from_the_central_job_and_failures_mail_twice() {
     lacks(&banner, "WINDOW_MS", "RenewalCreditBanner.tsx");
     has(&banner, "raw.signature === shortfall.signature", "RenewalCreditBanner.tsx");
 }
+
+// A Free VPS order withdrawn while its server is being created must not end as a running server.
+#[test]
+fn withdrawn_free_orders_are_checked_before_and_after_provisioning() {
+    let jobs = source("src/jobs.rs");
+    let worker = &jobs[jobs.find("pub async fn process_provisioning_jobs").unwrap()..];
+    let provision = worker.find("provision_order(state").unwrap();
+    let complete = worker.find("complete_job(state").unwrap();
+    let check = "free_order_withdrawn(state, &job.order_id).await?";
+    assert!(worker[..provision].contains(check), "jobs.rs must check before creating the server");
+    assert!(worker[provision..complete].contains(check), "jobs.rs must check again before activating the order");
+}
+
+// period_start is written from a date with milliseconds; billing_cycle_started_at has microseconds.
+// Compared as they are they never match, and the monthly traffic quota is never applied.
+#[test]
+fn the_traffic_quota_reads_the_period_at_the_precision_it_was_written() {
+    let metrics = source("src/metrics.rs");
+    has(&metrics, "t.period_start=date_trunc('milliseconds', i.billing_cycle_started_at)", "metrics.rs");
+    lacks(&metrics, "t.period_start=i.billing_cycle_started_at", "metrics.rs");
+}
+
+// The LXD list may be older than a deletion that just finished: a deleted server stays deleted.
+#[test]
+fn status_sync_never_revives_a_deleted_server() {
+    for file in ["src/metrics.rs", "src/reconcile.rs"] {
+        has(&source(file), "where i.id=$4 and i.status <> 'deleted' and (i.status is distinct from $1", file);
+    }
+}
