@@ -56,7 +56,7 @@ export default function Deploy() {
   const hostList = useHosts();
   const chosenHost = () => hostList()?.find((h) => h.id === hostId());
   const hostName = () => chosenHost()?.name;
-  const [billingMonths, setBillingMonths] = createSignal<BillingMonths>(1);
+  const [billingMonths, setBillingMonths] = createSignal<BillingMonths>(search().months ?? 1);
   const [managed, setManaged] = createSignal(false);
   const [summaryOpen, setSummaryOpen] = createSignal(false);
   // The order is split in steps: plan, system, apps, then settings. The summary stays beside them.
@@ -157,6 +157,7 @@ export default function Deploy() {
       // Offers not read yet: keep what the link asked for, checkout reads them again.
       free: grants() ? freeMode() : search().free === true,
       app: chosenApp()?.slug,
+      ...(search().promo ? { promo: search().promo } : {}),
       ...(chosenAppDomain() ? { appDomain: chosenAppDomain() } : {}),
     };
     navigate(`/checkout${stringifySearch(checkoutSearch)}`);

@@ -148,11 +148,13 @@ pub fn host_unavailable() -> axum::response::Response {
 }
 
 /// Errors raised by the promo / grant SQL functions, shown to the customer as is.
-const PROMO_ERRORS: [(&str, u16, &str); 7] = [
+const PROMO_ERRORS: [(&str, u16, &str); 9] = [
     ("promo_code_invalid", 400, "This promo code is invalid."),
     ("promo_code_expired", 409, "This promo code has expired."),
     ("promo_code_not_started", 409, "This promo code is not active yet."),
     ("promo_code_already_used", 409, "You have already used this promo code."),
+    ("promo_code_yearly_only", 409, "This promo code is for 12-month orders only. Choose 12 months to use it."),
+    ("promo_code_period_too_short", 409, "This promo code needs a longer billing period. Choose more months to use it."),
     ("free_grant_not_found", 404, "No free offer is available for this plan on your account."),
     ("free_grant_already_claimed", 409, "Your free offer has already been used."),
     ("free_grant_expired", 409, "Your free offer has expired."),
@@ -360,8 +362,8 @@ pub async fn place_order(
             // One use per account, checked here too; promo_record_redemption enforces it again under a lock.
             let promo = client
                 .query(
-                    "select public.promo_discount_micros_for_user($1,'lxc',$2,$3) as discount",
-                    params![code, js_round(amount * 1_000_000.0) as i64, user_id],
+                    "select public.promo_discount_micros_for_order($1,'lxc',$2,$3,$4) as discount",
+                    params![code, js_round(amount * 1_000_000.0) as i64, user_id, billing_months as i32],
                 )
                 .await?;
             let micros = promo.first().and_then(|r| r.get("discount")).filter(|v| truthy(v)).map(zod::js_number).unwrap_or(0.0);
@@ -556,6 +558,7 @@ mod tests {
     #[test]
     fn promo_errors() {
         assert_eq!(promo_error("ERROR: promo_code_expired").unwrap().0, 409);
+        assert_eq!(promo_error("ERROR: promo_code_yearly_only").unwrap().0, 409);
         assert!(promo_error("other").is_none());
         assert!(is_custom_plan_code("custom-deadbeef"));
         assert!(!is_custom_plan_code("custom-DEADBEEF"));

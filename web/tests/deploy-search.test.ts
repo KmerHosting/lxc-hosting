@@ -21,6 +21,18 @@ describe("deploy page link", () => {
   });
 });
 
+describe("promo banner link", () => {
+  test("carries the period and the code to checkout", () => {
+    expect(read("?months=12&promo=holiday50")).toEqual({ months: 12, promo: "HOLIDAY50" });
+    expect(parseCheckoutSearch(searchObject(stringifySearch({ months: 12, promo: "HOLIDAY50" })))).toMatchObject({ months: 12, promo: "HOLIDAY50" });
+  });
+
+  test("ignores values that cannot be used", () => {
+    expect(read("?months=5&promo=a%20b")).toEqual({});
+    expect(parseCheckoutSearch(searchObject("?promo=x")).promo).toBeUndefined();
+  });
+});
+
 describe("checkout page link", () => {
   test("reads back what the deploy page writes", () => {
     const query = stringifySearch({ plan: "t4g", region: "DE-FRA", distro: "Debian 12", hostname: "123456", sshKey: "", months: 3, managed: true, free: false, app: "wordpress" });

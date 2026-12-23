@@ -4,7 +4,7 @@
 // unexpected `free` value is ignored instead of breaking the page.
 export const DEPLOY_PLANS = ["t512", "t1g", "t2g", "t4g", "t8g", "t12g", "t16g"] as const;
 export type DeployPlan = (typeof DEPLOY_PLANS)[number];
-export type DeploySearch = { plan?: DeployPlan; free?: boolean; app?: string };
+export type DeploySearch = { plan?: DeployPlan; free?: boolean; app?: string; months?: 1 | 3 | 6 | 12; promo?: string };
 
 export class SearchError extends Error {
   status = 400;
@@ -45,7 +45,18 @@ export function parseDeploySearch(search: Record<string, unknown>): DeploySearch
     if (typeof search.app !== "string" || search.app.length > 40) throw new SearchError("Invalid app");
     out.app = search.app;
   }
+  // months=12&promo=<code> comes from a promo banner: the period is preselected and checkout applies
+  // the code. Values that cannot be used are ignored, so an old link still opens the page.
+  if ([1, 3, 6, 12].includes(Number(search.months))) out.months = Number(search.months) as DeploySearch["months"];
+  const promo = promoCode(search.promo);
+  if (promo) out.promo = promo;
   return out;
+}
+
+/** A promo code from a link, or undefined when it cannot be one (same rule as promo_codes.code). */
+function promoCode(value: unknown) {
+  const code = String(value ?? "").trim().toUpperCase();
+  return /^[A-Z0-9-]{4,40}$/.test(code) ? code : undefined;
 }
 
 export type CheckoutSearch = {
@@ -60,6 +71,7 @@ export type CheckoutSearch = {
   app?: string;
   appDomain?: string;
   hostId?: string;
+  promo?: string;
 };
 
 /** The checkout route's zod schema (validateSearch), field by field; an invalid value is a 400. */
@@ -109,6 +121,7 @@ export function parseCheckoutSearch(search: Record<string, unknown>): CheckoutSe
     app: optional("app", 40),
     appDomain: optional("appDomain", 253),
     hostId: optional("hostId", 64),
+    promo: promoCode(search.promo),
   };
 }
 
