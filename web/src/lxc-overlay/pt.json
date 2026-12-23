@@ -463,6 +463,8 @@
 "setupTitle": "O seu servidor está a ser preparado",
 "setupHelp": "Normalmente demora 2 a 4 minutos. A página mostra o servidor automaticamente quando estiver pronto.",
 "requestReady": "O seu VPS está pronto.",
+"requestSuspended": "Seu VPS está suspenso.",
+"requestSuspendedUntil": "Seu VPS está suspenso. Renove-o antes de {{date}} para evitar a exclusão.",
 "requestRejected": "A sua solicitação foi recusada.",
 "rejectReason": "Motivo: {{reason}}",
 "requestServer": "Servidor: {{name}}",

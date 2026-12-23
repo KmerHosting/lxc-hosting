@@ -463,6 +463,8 @@
 "setupTitle": "Server Anda sedang disiapkan",
 "setupHelp": "Biasanya butuh 2 sampai 4 menit. Halaman ini akan menampilkan server Anda secara otomatis saat sudah siap.",
 "requestReady": "VPS Anda siap.",
+"requestSuspended": "VPS Anda ditangguhkan.",
+"requestSuspendedUntil": "VPS Anda ditangguhkan. Perpanjang sebelum {{date}} agar tidak dihapus.",
 "requestRejected": "Permintaan Anda ditolak.",
 "rejectReason": "Alasan: {{reason}}",
 "requestServer": "Server: {{name}}",

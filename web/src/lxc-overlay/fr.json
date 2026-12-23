@@ -366,6 +366,8 @@
 "setupTitle": "Votre serveur est en cours d'installation",
 "setupHelp": "Cela prend généralement 2 à 4 minutes. La page affichera votre serveur automatiquement dès qu'il sera prêt.",
 "requestReady": "Votre VPS est prêt.",
+"requestSuspended": "Votre VPS est suspendu.",
+"requestSuspendedUntil": "Votre VPS est suspendu. Renouvelez-le avant le {{date}} pour éviter sa suppression.",
 "requestRejected": "Votre demande a été refusée.",
 "rejectReason": "Motif : {{reason}}",
 "requestServer": "Serveur : {{name}}",

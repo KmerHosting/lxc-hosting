@@ -3,6 +3,8 @@ import { useNavigate } from "@solidjs/router";
 import { Button, InlineNotification, Modal, TextArea } from "@/components/ui/carbon";
 import { Panel, StatusDot, type StatusTone } from "@/components/dashboard/ui";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
+import { currentMiscCopy } from "@/lxc-misc-i18n";
+import { freeVpsRequestState } from "@/lib/free-vps-request";
 import { loadHosts } from "@/lib/hosts";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 
@@ -20,6 +22,7 @@ export type FreeVpsRequest = {
   orderId?: string | null;
   instanceId?: string | null;
   instanceStatus?: string | null;
+  deleteAt?: string | null;
 };
 
 /** The latest request, or null (none, cancelled or not readable). */
@@ -52,7 +55,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
   void loadHosts().then((list) => setHostName(list?.find((h) => h.id === props.request.hostId)?.name ?? null));
 
   const req = () => props.request;
-  const ready = () => req().status === "approved" && req().instanceStatus === "running";
+  const state = () => freeVpsRequestState(req());
   const steps = (): Array<{ label: string; tone: StatusTone; when?: string | null }> => {
     const c = copy();
     const r = req();
@@ -61,14 +64,19 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
       { label: c.tlReview, tone: r.status === "pending" ? "information" : "positive" },
     ];
     if (r.status === "rejected") out.push({ label: c.tlRejected, tone: "negative", when: r.reviewedAt });
-    else out.push({ label: c.tlReady, tone: ready() ? "positive" : r.status === "approved" ? "information" : "neutral" });
+    else if (state() === "suspended") out.push({ label: currentMiscCopy().filterSuspended, tone: "negative" });
+    else out.push({ label: c.tlReady, tone: state() === "ready" ? "positive" : r.status === "approved" ? "information" : "neutral" });
     return out;
   };
   const lead = () => {
     const c = copy();
     if (req().status === "pending") return c.requestPending;
     if (req().status === "rejected") return c.requestRejected;
-    return ready() ? c.requestReady : c.requestApproved;
+    if (state() === "suspended") {
+      const removal = req().deleteAt;
+      return removal ? fillHosts(c.requestSuspendedUntil, { date: date(removal) }) : c.requestSuspended;
+    }
+    return state() === "ready" ? c.requestReady : c.requestApproved;
   };
 
   // Cancel dialog: optional reason, quick-pick chips plus free text.

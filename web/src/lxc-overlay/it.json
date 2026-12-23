@@ -459,6 +459,8 @@
 "setupTitle": "Il tuo server è in preparazione",
 "setupHelp": "Di solito servono da 2 a 4 minuti. La pagina mostrerà il server automaticamente quando sarà pronto.",
 "requestReady": "Il tuo VPS è pronto.",
+"requestSuspended": "Il tuo VPS è sospeso.",
+"requestSuspendedUntil": "Il tuo VPS è sospeso. Rinnovalo prima del {{date}} per evitarne l'eliminazione.",
 "requestRejected": "La tua richiesta è stata rifiutata.",
 "rejectReason": "Motivo: {{reason}}",
 "requestServer": "Server: {{name}}",

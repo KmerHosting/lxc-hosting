@@ -57,6 +57,8 @@ export const HOSTS_EN = {
   requestPending: "We are preparing your VPS. You will get an email when its creation starts.",
   requestApproved: "Your VPS is being created.",
   requestReady: "Your VPS is ready.",
+  requestSuspended: "Your VPS is suspended.",
+  requestSuspendedUntil: "Your VPS is suspended. Renew it before {{date}} to avoid deletion.",
   setupTitle: "Your server is being set up",
   setupHelp: "This usually takes 2 to 4 minutes. The page opens your server by itself when it is ready.",
   requestRejected: "Your request was rejected.",

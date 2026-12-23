@@ -468,6 +468,8 @@
 "setupTitle": "サーバーを準備しています",
 "setupHelp": "通常2〜4分かかります。準備ができると、このページに自動で表示されます。",
 "requestReady": "VPS の準備ができました。",
+"requestSuspended": "VPS は停止されています。",
+"requestSuspendedUntil": "VPS は停止されています。削除を避けるには {{date}} までに更新してください。",
 "requestRejected": "リクエストは却下されました。",
 "rejectReason": "理由: {{reason}}",
 "requestServer": "サーバー: {{name}}",

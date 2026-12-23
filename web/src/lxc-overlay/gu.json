@@ -468,6 +468,8 @@
     "setupTitle": "તમારું સર્વર તૈયાર થઈ રહ્યું છે",
     "setupHelp": "સામાન્ય રીતે 2 થી 4 મિનિટ લાગે છે. તૈયાર થતાં જ આ પેજ તમારું સર્વર આપમેળે બતાવશે.",
     "requestReady": "તમારો VPS તૈયાર છે.",
+    "requestSuspended": "તમારું VPS સ્થગિત છે.",
+    "requestSuspendedUntil": "તમારું VPS સ્થગિત છે. તેને કાઢી નાખવાથી બચાવવા {{date}} પહેલાં રિન્યૂ કરો.",
     "requestRejected": "તમારી વિનંતી નામંજૂર કરવામાં આવી.",
     "rejectReason": "કારણ: {{reason}}",
     "requestServer": "સર્વર: {{name}}",

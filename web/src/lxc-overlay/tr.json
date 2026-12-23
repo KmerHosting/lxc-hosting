@@ -467,6 +467,8 @@
 "setupTitle": "Sunucunuz hazırlanıyor",
 "setupHelp": "Bu işlem genellikle 2 ila 4 dakika sürer. Hazır olduğunda sayfa sunucunuzu kendiliğinden gösterir.",
 "requestReady": "VPS’iniz hazır.",
+"requestSuspended": "VPS'iniz askıya alındı.",
+"requestSuspendedUntil": "VPS'iniz askıya alındı. Silinmesini önlemek için {{date}} tarihinden önce yenileyin.",
 "requestRejected": "Talebiniz reddedildi.",
 "rejectReason": "Neden: {{reason}}",
 "requestServer": "Sunucu: {{name}}",

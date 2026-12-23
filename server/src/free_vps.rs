@@ -311,12 +311,28 @@ pub fn request_refusal(closed: bool, pending: bool, requests_today: f64) -> Opti
 const REQUEST_COLUMNS: &str = r#"r.id,r.status,r.host_id as "hostId",r.distribution,r.hostname,r.share_note as "shareNote",
        r.reject_reason as "rejectReason",r.created_at as "createdAt",r.reviewed_at as "reviewedAt",r.order_id as "orderId",
        (select i.id from public.yts_instances i where i.order_id=r.order_id order by i.created_at desc limit 1) as "instanceId",
-       (select i.status from public.yts_instances i where i.order_id=r.order_id order by i.created_at desc limit 1) as "instanceStatus""#;
+       (select case when i.status <> 'deleted' and i.billing_status in ('suspended','cancelled') then 'suspended' else i.status end
+          from public.yts_instances i where i.order_id=r.order_id order by i.created_at desc limit 1) as "instanceStatus",
+       (select i.delete_at from public.yts_instances i where i.order_id=r.order_id order by i.created_at desc limit 1) as "deleteAt""#;
 
+/// An approved request whose server is gone: deleted, or never created and its order closed.
+/// The customer sees nothing for it and can send a new request.
+const SERVER_GONE: &str = r#"q.status='approved' and (
+         coalesce(q."instanceStatus",'')='deleted'
+         or (q."instanceId" is null and exists (
+           select 1 from public.yts_orders o where o.id=q."orderId" and o.status in ('cancelled','refunded','failed'))))"#;
+
+/// The latest request, or null when there is none or when its server no longer exists.
 pub async fn latest_request(state: &AppState, user_id: &str) -> Result<Option<Value>> {
     Ok(state
         .db
-        .query(&format!("select {REQUEST_COLUMNS} from public.lxc_free_vps_requests r where r.user_id=$1 order by r.created_at desc limit 1"), params![user_id])
+        .query(
+            &format!(
+                "select q.* from (select {REQUEST_COLUMNS} from public.lxc_free_vps_requests r
+                  where r.user_id=$1 order by r.created_at desc limit 1) q where not ({SERVER_GONE})"
+            ),
+            params![user_id],
+        )
         .await?
         .into_first())
 }

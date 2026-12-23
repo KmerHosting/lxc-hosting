@@ -469,6 +469,8 @@
 "setupTitle": "سرور شما در حال آماده‌سازی است",
 "setupHelp": "این کار معمولاً ۲ تا ۴ دقیقه طول می‌کشد. وقتی سرور آماده شود، این صفحه خودکار آن را نشان می‌دهد.",
 "requestReady": "VPS شما آماده است.",
+"requestSuspended": "VPS شما معلق شده است.",
+"requestSuspendedUntil": "VPS شما معلق شده است. برای جلوگیری از حذف، پیش از {{date}} آن را تمدید کنید.",
 "requestRejected": "درخواست شما رد شد.",
 "rejectReason": "دلیل: {{reason}}",
 "requestServer": "سرور: {{name}}",

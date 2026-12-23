@@ -466,6 +466,8 @@
 "setupTitle": "Máy chủ của bạn đang được thiết lập",
 "setupHelp": "Thường mất 2 đến 4 phút. Trang sẽ tự hiển thị máy chủ khi đã sẵn sàng.",
 "requestReady": "VPS của bạn đã sẵn sàng.",
+"requestSuspended": "VPS của bạn đã bị tạm ngưng.",
+"requestSuspendedUntil": "VPS của bạn đã bị tạm ngưng. Hãy gia hạn trước {{date}} để tránh bị xóa.",
 "requestRejected": "Yêu cầu của bạn đã bị từ chối.",
 "rejectReason": "Lý do: {{reason}}",
 "requestServer": "Máy chủ: {{name}}",

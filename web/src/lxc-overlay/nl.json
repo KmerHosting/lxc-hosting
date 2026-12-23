@@ -455,6 +455,8 @@
 "setupTitle": "Je server wordt klaargezet",
 "setupHelp": "Dit duurt meestal 2 tot 4 minuten. De pagina toont je server vanzelf zodra hij klaar is.",
 "requestReady": "Uw VPS is klaar.",
+"requestSuspended": "Uw VPS is opgeschort.",
+"requestSuspendedUntil": "Uw VPS is opgeschort. Verleng hem vóór {{date}} om verwijdering te voorkomen.",
 "requestRejected": "Uw aanvraag is afgewezen.",
 "rejectReason": "Reden: {{reason}}",
 "requestServer": "Server: {{name}}",

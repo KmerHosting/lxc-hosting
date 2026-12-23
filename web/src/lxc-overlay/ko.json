@@ -468,6 +468,8 @@
 "setupTitle": "서버를 준비하고 있습니다",
 "setupHelp": "보통 2~4분 걸립니다. 준비되면 이 페이지에 서버가 자동으로 표시됩니다.",
 "requestReady": "VPS가 준비되었습니다.",
+"requestSuspended": "VPS가 정지되었습니다.",
+"requestSuspendedUntil": "VPS가 정지되었습니다. 삭제를 피하려면 {{date}} 전에 갱신하세요.",
 "requestRejected": "요청이 거절되었습니다.",
 "rejectReason": "사유: {{reason}}",
 "requestServer": "서버: {{name}}",

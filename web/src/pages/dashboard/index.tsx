@@ -24,6 +24,7 @@ import { plans } from "@/data/plans";
 import { freeGrants } from "@/lib/free-grants";
 import { currentOfferCopy } from "@/lib/offer-copy";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
+import { freeVpsRequestState } from "@/lib/free-vps-request";
 import Activity20 from "@carbon/icons/es/activity/20";
 import AddLarge16 from "@carbon/icons/es/add--large/16";
 import Receipt20 from "@carbon/icons/es/receipt/20";
@@ -58,12 +59,12 @@ function FreeOfferBanner() {
   );
 }
 
-// Shown on the home page while a Free VPS request is open (pending, or approved and not running yet).
+// Shown on the home page while a Free VPS request is open (pending, or its server is being created or suspended).
 function OpenFreeVpsRequest() {
   const { request, reload } = useFreeVpsRequest();
   const open = () => {
     const current = request();
-    return current && (current.status === "pending" || (current.status === "approved" && current.instanceStatus !== "running")) ? current : null;
+    return current && ["pending", "creating", "suspended"].includes(freeVpsRequestState(current)) ? current : null;
   };
   return <Show when={open()}>{(current) => <FreeVpsRequestPanel request={current()} onChanged={() => void reload()} compact />}</Show>;
 }

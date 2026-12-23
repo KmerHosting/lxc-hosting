@@ -470,6 +470,8 @@
 "setupTitle": "Ваш сервер настраивается",
 "setupHelp": "Обычно это занимает от 2 до 4 минут. Страница сама покажет сервер, когда он будет готов.",
 "requestReady": "Ваш VPS готов.",
+"requestSuspended": "Ваш VPS приостановлен.",
+"requestSuspendedUntil": "Ваш VPS приостановлен. Продлите его до {{date}}, чтобы избежать удаления.",
 "requestRejected": "Ваша заявка отклонена.",
 "rejectReason": "Причина: {{reason}}",
 "requestServer": "Сервер: {{name}}",

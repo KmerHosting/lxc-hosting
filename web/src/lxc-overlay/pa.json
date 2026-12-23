@@ -468,6 +468,8 @@
     "setupTitle": "ਤੁਹਾਡਾ ਸਰਵਰ ਤਿਆਰ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ",
     "setupHelp": "ਆਮ ਤੌਰ 'ਤੇ 2 ਤੋਂ 4 ਮਿੰਟ ਲੱਗਦੇ ਹਨ। ਤਿਆਰ ਹੋਣ 'ਤੇ ਇਹ ਪੰਨਾ ਤੁਹਾਡਾ ਸਰਵਰ ਆਪਣੇ ਆਪ ਦਿਖਾਏਗਾ।",
     "requestReady": "ਤੁਹਾਡਾ VPS ਤਿਆਰ ਹੈ।",
+    "requestSuspended": "ਤੁਹਾਡਾ VPS ਮੁਅੱਤਲ ਹੈ।",
+    "requestSuspendedUntil": "ਤੁਹਾਡਾ VPS ਮੁਅੱਤਲ ਹੈ। ਮਿਟਾਏ ਜਾਣ ਤੋਂ ਬਚਾਉਣ ਲਈ {{date}} ਤੋਂ ਪਹਿਲਾਂ ਇਸਨੂੰ ਰੀਨਿਊ ਕਰੋ।",
     "requestRejected": "ਤੁਹਾਡੀ ਬੇਨਤੀ ਰੱਦ ਕਰ ਦਿੱਤੀ ਗਈ।",
     "rejectReason": "ਕਾਰਨ: {{reason}}",
     "requestServer": "ਸਰਵਰ: {{name}}",
