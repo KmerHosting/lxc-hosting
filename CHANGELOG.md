@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.97.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.2...v1.97.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **free-vps:** show suspended and removed servers correctly on the request page ([#123](https://github.com/KmerHosting/lxc-hosting/issues/123)) ([fea8627](https://github.com/KmerHosting/lxc-hosting/commit/fea8627f8c52fc940a578843596f254e47212b44))
+
 ## [1.97.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.1...v1.97.2) (2026-12-23)
 
 
