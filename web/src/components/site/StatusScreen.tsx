@@ -20,6 +20,12 @@ export function StatusScreen(props: {
   actions?: StatusAction[];
   fullPage?: boolean;
   logo?: JSX.Element;
+  /** Shows a moving bar instead of the title, which stays for screen readers (503). */
+  loading?: boolean;
+  /** Buttons in the top corner (503). */
+  tools?: JSX.Element;
+  /** Last button of the row: opens the support pop-up. */
+  support?: JSX.Element;
   children?: JSX.Element;
 }) {
   return (
@@ -30,13 +36,19 @@ export function StatusScreen(props: {
           {props.code}
         </p>
       </Show>
+      <Show when={props.tools}>
+        <div class="kh-status__tools">{props.tools}</div>
+      </Show>
       <div class="kh-status__body">
         <Show when={props.logo}>
           <div class="kh-status__logo">{props.logo}</div>
         </Show>
-        <h1 id="kh-status-title" class="kh-status__title">
+        <h1 id="kh-status-title" class={props.loading ? "cds--visually-hidden" : "kh-status__title"}>
           {props.title}
         </h1>
+        <Show when={props.loading}>
+          <div class="kh-status__bar" aria-hidden="true" />
+        </Show>
         <p class="kh-status__text">{props.text}</p>
         <Show when={props.meta}>
           <p class="kh-status__meta">
@@ -54,6 +66,7 @@ export function StatusScreen(props: {
                 </Button>
               )}
             </For>
+            {props.support}
           </div>
         </Show>
       </div>
