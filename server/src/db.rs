@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use bytes::BytesMut;
-use deadpool_postgres::{Manager, ManagerConfig, Object, Pool, RecyclingMethod};
+use deadpool_postgres::{Manager, ManagerConfig, Object, Pool, QueueMode, RecyclingMethod};
 use postgres_types::{Format, IsNull, Kind, ToSql, Type};
 use serde_json::{Map, Value};
 use tokio_postgres::Row;
@@ -207,6 +207,10 @@ impl QueryResult {
     }
 }
 
+/// A connection unused for this long is closed, checked every `IDLE_SWEEP`.
+const IDLE_CONNECTION: Duration = Duration::from_secs(120);
+const IDLE_SWEEP: Duration = Duration::from_secs(30);
+
 #[derive(Clone)]
 pub struct Database {
     pool: Pool,
@@ -254,15 +258,33 @@ impl Database {
         let pool = if config.pg_ssl_disabled {
             pg.ssl_mode(tokio_postgres::config::SslMode::Disable);
             let manager = Manager::from_config(pg, tokio_postgres::NoTls, manager_config);
-            Pool::builder(manager).max_size(10).build().expect("database pool")
+            Pool::builder(manager).max_size(10).queue_mode(QueueMode::Lifo).build().expect("database pool")
         } else {
             // Same as node-postgres `ssl: { rejectUnauthorized: false }`: encrypted, certificate not verified.
             pg.ssl_mode(tokio_postgres::config::SslMode::Require);
             let tls = tokio_postgres_rustls::MakeRustlsConnect::new(insecure_tls_config());
             let manager = Manager::from_config(pg, tls, manager_config);
-            Pool::builder(manager).max_size(10).build().expect("database pool")
+            Pool::builder(manager).max_size(10).queue_mode(QueueMode::Lifo).build().expect("database pool")
         };
         Database { pool }
+    }
+
+    /// Closes the connections nobody used for a while. Each open one costs memory on the small
+    /// database server. The most recently used connection is taken first (`QueueMode::Lifo`), so
+    /// the spare ones really stay idle. The limit stays at 10: some jobs hold a lock on one
+    /// connection while they query on another.
+    pub fn close_idle_connections(&self) {
+        self.pool.retain(|_, metrics| metrics.last_used() < IDLE_CONNECTION);
+    }
+
+    pub fn start_idle_sweep(&self) {
+        let database = self.clone();
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(IDLE_SWEEP).await;
+                database.close_idle_connections();
+            }
+        });
     }
 
     /// A one-off query on any pooled connection (`query()` in db.ts).

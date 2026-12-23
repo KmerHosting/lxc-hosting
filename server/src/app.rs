@@ -302,6 +302,7 @@ pub fn content_type(path: &str) -> &'static str {
 
 /// The loops src/server.ts started when the server module loaded.
 pub fn start_workers(state: &AppState) {
+    state.db.start_idle_sweep();
     crate::metrics::start_metrics_collector(state);
     crate::subscriptions::start_billing_collector(state);
     crate::email_outbox::start_email_dispatcher(state);
