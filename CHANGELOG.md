@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.100.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.100.0...v1.100.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* sign-in pages fit in one view with the promo banner ([#150](https://github.com/KmerHosting/lxc-hosting/issues/150)) ([d9d6eda](https://github.com/KmerHosting/lxc-hosting/commit/d9d6eda97c69adb715e8e041107903ef4c43f578)), closes [#149](https://github.com/KmerHosting/lxc-hosting/issues/149)
+
 ## [1.100.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.99.0...v1.100.0) (2026-12-23)
 
 
