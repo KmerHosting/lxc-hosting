@@ -3,10 +3,10 @@ import { Theme } from "@/components/ui/carbon";
 import { dashTheme } from "@/components/dashboard/theme";
 import { ConnectionStatus } from "./ConnectionStatus";
 import { StatusScreen, type StatusAction } from "./StatusScreen";
+import { StatusPageLink, StatusSupport, StatusTools } from "./StatusSupport";
 import { fetchPlatformState, formatExpectedEnd, type PlatformState } from "@/lib/platform-status";
 import { httpStatusPhrase } from "@/lib/http-status";
 import { statusCopy } from "@/lib/status-copy";
-import Headset16 from "@carbon/icons/es/headset/16";
 import Home16 from "@carbon/icons/es/home/16";
 import Login16 from "@carbon/icons/es/login/16";
 import Renew16 from "@carbon/icons/es/renew/16";
@@ -56,26 +56,30 @@ export function LxcStatusScreen(props: { kind?: StatusKind; status?: number; onR
     const copy = statusCopy(locale());
     const code = props.status ?? KIND_STATUS[props.kind ?? "error"];
     const home: StatusAction = { label: copy.home, href: "/", icon: Home16 };
-    const support: StatusAction = { label: copy.support, href: "mailto:support@kmerhosting.com", kind: "tertiary", icon: Headset16 };
     const retry: StatusAction = { label: copy.retry, onClick: onRetry, icon: Renew16 };
     let text = copy.errorBody;
+    let support = false;
     let actions: StatusAction[] = [retry, { ...home, kind: "tertiary" }];
     if (code === 401) {
       text = copy.unauthorizedBody;
-      actions = [{ label: copy.signIn, href: "/login", icon: Login16 }, support];
+      actions = [{ label: copy.signIn, href: "/login", icon: Login16 }];
+      support = true;
     } else if (code === 403) {
       text = copy.forbiddenBody;
-      actions = [home, support];
+      actions = [home];
+      support = true;
     } else if (code === 404 || code === 410) {
       text = copy.notFoundBody;
-      actions = [home, support];
+      actions = [home];
+      support = true;
     } else if (code === 429) {
       text = copy.tooManyBody;
     } else if (code >= 400 && code < 500) {
       text = copy.badRequestBody;
-      actions = [home, support];
+      actions = [home];
+      support = true;
     }
-    return { code, text, actions };
+    return { code, text, actions, support: support ? copy.support : null };
   };
   return (
     <StatusFrame>
@@ -86,6 +90,7 @@ export function LxcStatusScreen(props: { kind?: StatusKind; status?: number; onR
         title={httpStatusPhrase(view().code)}
         text={view().text}
         actions={view().actions}
+        support={<Show when={view().support}>{(label) => <StatusSupport label={label()} locale={locale()} />}</Show>}
       />
     </StatusFrame>
   );
@@ -126,15 +131,16 @@ export function PlatformGate(props: { children: JSX.Element }) {
         <StatusFrame>
           <StatusScreen
             fullPage
+            loading
+            statusLink={<StatusPageLink locale={locale()} />}
+            tools={<StatusTools locale={locale()} homeLabel={copy().home} />}
             logo={<StatusLogo />}
             code="503"
             title={httpStatusPhrase(503)}
             text={state()?.reason || copy().maintenanceBody}
             meta={end() ? copy().maintenanceBack.replace("{{time}}", end()!) : copy().maintenanceSoon}
-            actions={[
-              { label: copy().reload, onClick: () => window.location.reload(), icon: Renew16 },
-              { label: copy().support, href: "mailto:support@kmerhosting.com", kind: "tertiary", icon: Headset16 },
-            ]}
+            actions={[{ label: copy().reload, onClick: () => window.location.reload(), icon: Renew16 }]}
+            support={<StatusSupport label={copy().support} locale={locale()} />}
           />
         </StatusFrame>
       </Show>
