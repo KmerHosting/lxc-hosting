@@ -5,8 +5,10 @@
 //! No argument is ever spliced into the command line unquoted, so customer input (host names,
 //! keys, passwords, snapshot names) cannot inject shell syntax.
 
+use std::collections::HashMap;
 use std::process::Stdio;
-use std::time::Duration;
+use std::sync::{Arc, LazyLock, Mutex};
+use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use tokio::io::AsyncReadExt;
@@ -259,6 +261,58 @@ pub async fn list_lxd_instances(host: &Host) -> Result<Vec<Value>> {
         Ok(_) => Ok(vec![]),
         Err(e) => Err(Error::msg(e.to_string())),
     }
+}
+
+/// How long a listing is shared between pages, and how long a failed one is not tried again.
+const SHARED_LIST_TTL: Duration = Duration::from_secs(3);
+const SHARED_LIST_ERROR_TTL: Duration = Duration::from_secs(5);
+
+struct SharedList {
+    started: Instant,
+    finished: Instant,
+    result: std::result::Result<Arc<Vec<Value>>, String>,
+}
+
+impl SharedList {
+    /// A listing started before the last change on the host is out of date. A failure is kept
+    /// whatever changed, so a slow host is not asked again by every waiting page.
+    fn is_fresh(&self, now: Instant, last_change: Option<Instant>) -> bool {
+        let age = now.saturating_duration_since(self.finished);
+        match self.result {
+            Ok(_) => age < SHARED_LIST_TTL && last_change.is_none_or(|change| self.started > change),
+            Err(_) => age < SHARED_LIST_ERROR_TTL,
+        }
+    }
+}
+
+type SharedListSlot = Arc<tokio::sync::Mutex<Option<SharedList>>>;
+static SHARED_LISTS: LazyLock<Mutex<HashMap<String, SharedListSlot>>> = LazyLock::new(Default::default);
+static LAST_CHANGES: LazyLock<Mutex<HashMap<String, Instant>>> = LazyLock::new(Default::default);
+
+/// Called after every `lxc` command that can change something on the host.
+pub(crate) fn note_host_change(host_id: &str) {
+    LAST_CHANGES.lock().unwrap_or_else(|p| p.into_inner()).insert(host_id.to_string(), Instant::now());
+}
+
+/// The listing for pages that refresh by themselves: one `lxc list` at a time per host, shared by
+/// everyone who asks meanwhile. Listing a host reads the state of all its servers, so one listing
+/// per open page overloads it. Operations that need the exact state use `list_lxd_instances`.
+pub async fn shared_lxd_instances(host: &Host) -> Result<Arc<Vec<Value>>> {
+    let slot = SHARED_LISTS.lock().unwrap_or_else(|p| p.into_inner()).entry(host.id.clone()).or_default().clone();
+    let host = host.clone();
+    // Its own task: a visitor who leaves must not cancel the listing others wait for.
+    let listing = tokio::spawn(async move {
+        let mut cached = slot.lock().await;
+        let last_change = LAST_CHANGES.lock().unwrap_or_else(|p| p.into_inner()).get(&host.id).copied();
+        if let Some(list) = cached.as_ref().filter(|list| list.is_fresh(Instant::now(), last_change)) {
+            return list.result.clone();
+        }
+        let started = Instant::now();
+        let result = list_lxd_instances(&host).await.map(Arc::new).map_err(|e| e.to_string());
+        *cached = Some(SharedList { started, finished: Instant::now(), result: result.clone() });
+        result
+    });
+    listing.await.map_err(|e| Error::msg(e.to_string()))?.map_err(Error::msg)
 }
 
 pub async fn get_lxd_instance(host: &Host, name: &str) -> Result<Option<Value>> {
@@ -736,6 +790,43 @@ fn take_pending_root_password(state: &AppState, order_id: &str) -> Option<String
     entry.filter(|(_, until)| *until >= now).map(|(p, _)| p)
 }
 
+/// The settings (`key=value`) of `wanted` that the profile does not have yet.
+fn profile_changes(profile: &Value, wanted: &[(&str, String)]) -> Vec<String> {
+    let config = profile.get("config");
+    wanted
+        .iter()
+        .filter(|(key, value)| config.and_then(|c| c.get(key)).and_then(Value::as_str) != Some(value.as_str()))
+        .map(|(key, value)| format!("{key}={value}"))
+        .collect()
+}
+
+/// Gives a shared profile these settings and root disk size, creating it from "LXC 512" the first
+/// time. LXD applies each profile change to every server that uses it, which takes minutes on a
+/// full host: nothing is written when the profile is already right.
+pub async fn ensure_shared_profile(host: &Host, profile: &str, wanted: &[(&str, String)], root_size: &str, unset: &[&str]) -> Result<()> {
+    let path = format!("/1.0/profiles/{}?project={LXD_PROJECT}", profile.replace(' ', "%20"));
+    if lxc(host, args!["profile", "show", profile, "--project", LXD_PROJECT]).await.is_err() {
+        lxc(host, args!["profile", "copy", "LXC 512", profile, "--project", LXD_PROJECT]).await?;
+    }
+    let current: Value = serde_json::from_str(&lxc(host, args!["query", path]).await?.stdout).map_err(|e| Error::msg(e.to_string()))?;
+    let changes = profile_changes(&current, wanted);
+    if !changes.is_empty() {
+        let mut command = args!["profile", "set", profile];
+        command.extend(changes);
+        command.extend(args!["--project", LXD_PROJECT]);
+        lxc(host, command).await?;
+    }
+    for key in unset {
+        if current.get("config").and_then(|c| c.get(key)).is_some() {
+            let _ = lxc(host, args!["profile", "unset", profile, key, "--project", LXD_PROJECT]).await;
+        }
+    }
+    if current.pointer("/devices/root/size").and_then(Value::as_str) != Some(root_size) {
+        lxc(host, args!["profile", "device", "set", profile, "root", "size", root_size, "--project", LXD_PROJECT]).await?;
+    }
+    Ok(())
+}
+
 /// Creates a profile by copying `from` and marking it as `product`, CPU allowance removed.
 async fn ensure_sized_profile(host: &Host, profile: &str, from: &str, product: &str) -> Result<()> {
     if lxc(host, args!["profile", "show", profile, "--project", LXD_PROJECT]).await.is_ok() {
@@ -761,17 +852,9 @@ pub async fn ensure_custom_plan_profile(host: &Host, profile: &str) -> Result<()
 
 /// Free VPS profile from "LXC 512": one full core, 256 MB RAM, 3 GB disk.
 pub async fn ensure_free_vps_profile(host: &Host, profile: &str) -> Result<()> {
-    if lxc(host, args!["profile", "show", profile, "--project", LXD_PROJECT]).await.is_err() {
-        lxc(host, args!["profile", "copy", "LXC 512", profile, "--project", LXD_PROJECT]).await?;
-    }
-    for (key, value) in
-        [("limits.memory", "256MiB"), ("limits.cpu", "1"), ("limits.processes", "300"), ("user.price", "$0/month"), ("user.product", "free-vps")]
-    {
-        lxc(host, args!["profile", "set", profile, key, value, "--project", LXD_PROJECT]).await?;
-    }
-    let _ = lxc(host, args!["profile", "unset", profile, "limits.cpu.allowance", "--project", LXD_PROJECT]).await;
-    lxc(host, args!["profile", "device", "set", profile, "root", "size", "3GiB", "--project", LXD_PROJECT]).await?;
-    Ok(())
+    let wanted = [("limits.memory", "256MiB"), ("limits.cpu", "1"), ("limits.processes", "300"), ("user.price", "$0/month"), ("user.product", "free-vps")]
+        .map(|(key, value)| (key, value.to_string()));
+    ensure_shared_profile(host, profile, &wanted, "3GiB", &["limits.cpu.allowance"]).await
 }
 
 fn s(v: &Value, k: &str) -> String {
@@ -1116,5 +1199,36 @@ mod tests {
     fn uri_component_encoding() {
         assert_eq!(encode_uri_component("LXC 512"), "LXC%20512");
         assert_eq!(encode_uri_component("a/b?c"), "a%2Fb%3Fc");
+    }
+}
+
+#[cfg(test)]
+mod shared_state_tests {
+    use super::*;
+
+    #[test]
+    fn a_profile_that_is_already_right_needs_no_change() {
+        let profile = json!({ "config": { "limits.cpu": "1", "limits.memory": "256MiB" } });
+        let wanted = |memory: &str| [("limits.cpu", "1".to_string()), ("limits.memory", memory.to_string())];
+        assert!(profile_changes(&profile, &wanted("256MiB")).is_empty());
+        assert_eq!(profile_changes(&profile, &wanted("512MiB")), ["limits.memory=512MiB"]);
+        assert_eq!(profile_changes(&json!({}), &wanted("256MiB")).len(), 2);
+    }
+
+    #[test]
+    fn a_shared_listing_expires_and_never_hides_a_change() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let list = |result| SharedList { started: at(1000), finished: at(2000), result };
+        let ok = list(Ok(Arc::new(vec![])));
+        assert!(ok.is_fresh(at(4000), None));
+        assert!(!ok.is_fresh(at(5000), None));
+        assert!(ok.is_fresh(at(3000), Some(at(500))));
+        // The change ended while the listing was running, or after it.
+        assert!(!ok.is_fresh(at(3000), Some(at(1500))));
+        assert!(!ok.is_fresh(at(3000), Some(at(2500))));
+        let failed = list(Err("slow".into()));
+        assert!(failed.is_fresh(at(6000), Some(at(2500))));
+        assert!(!failed.is_fresh(at(7000), None));
     }
 }

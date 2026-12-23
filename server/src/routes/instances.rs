@@ -93,8 +93,8 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
     // No container yet while the server is being created, none when its creation failed, and none
     // known when the host does not answer. The server is still the customer's: the page shows it
     // with its stored status, never "Not Found".
-    let runtime = match lxd::get_lxd_instance(&host, instance.lxd_name()).await {
-        Ok(runtime) => runtime,
+    let runtime = match lxd::shared_lxd_instances(&host).await {
+        Ok(list) => list.iter().find(|i| i.get("name").and_then(Value::as_str) == Some(instance.lxd_name())).cloned(),
         Err(e) => {
             tracing::warn!("Unable to read {} on its host: {e}", instance.lxd_name());
             None
