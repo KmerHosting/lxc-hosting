@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.97.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.1...v1.97.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* read the shared platform status and close idle database connections ([#120](https://github.com/KmerHosting/lxc-hosting/issues/120)) ([c827e7c](https://github.com/KmerHosting/lxc-hosting/commit/c827e7c67eee8247f6a21bf700bae7a910d6fe05))
+
 ## [1.97.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.0...v1.97.1) (2026-12-23)
 
 
