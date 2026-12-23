@@ -36,7 +36,7 @@ enum SubscriptionAction {
     ScheduleCancel,
     Resume,
     SetBillingPeriod,
-    RenewFree,
+    ReactivateFree,
 }
 
 /// `inputSchema`: action enum and an optional billingMonths of 1, 3, 6 or 12.
@@ -46,7 +46,8 @@ fn parse_subscription(raw: &Value) -> Option<(SubscriptionAction, Option<i64>)> 
         "schedule_cancel" => SubscriptionAction::ScheduleCancel,
         "resume" => SubscriptionAction::Resume,
         "set_billing_period" => SubscriptionAction::SetBillingPeriod,
-        "renew_free" => SubscriptionAction::RenewFree,
+        // "renew_free": pages opened before the free indefinitely rule.
+        "reactivate_free" | "renew_free" => SubscriptionAction::ReactivateFree,
         _ => return None,
     };
     let months = match obj.get("billingMonths") {
@@ -82,51 +83,48 @@ pub async fn subscription(State(state): State<AppState>, Path(id): Path<String>,
 
 async fn subscription_locked(state: &AppState, instance: &Owned, action: SubscriptionAction, months: Option<i64>) -> ApiResult {
     let id = instance.id();
-    // Free VPS: renewed for free by the customer, at most 7 days before the end of the month,
-    // or while it is stopped for not being renewed (before its deletion date).
+    // Free VPS: free indefinitely. The only action is to reactivate one that became inactive.
     if instance.plan_code() == "free" {
         match action {
             SubscriptionAction::ScheduleCancel => return Ok(error(409, "A Free VPS has no renewal to cancel: delete it from the server page.")),
-            SubscriptionAction::RenewFree => {}
+            SubscriptionAction::ReactivateFree => {}
             _ => return Ok(error(409, "Billing periods do not apply to a Free VPS.")),
         }
-        let now = now_ms();
-        let renews_at = instance.opt("renewsAt").and_then(ms_of);
-        let stopped = instance.billing_status() == "suspended" && instance.opt("deleteAt").and_then(ms_of).is_none_or(|d| d > now);
-        if !stopped && instance.billing_status() != "active" {
-            return Ok(error(409, "This Free VPS can no longer be renewed."));
+        let inactive = instance.billing_status() == "suspended" && instance.opt("deleteAt").and_then(ms_of).is_none_or(|d| d > now_ms());
+        if !inactive && instance.billing_status() != "active" {
+            return Ok(error(409, "This Free VPS can no longer be reactivated."));
         }
-        let window = crate::catalog::catalog().free_vps.renew_window_days as i64;
-        // `renewsAt - now > window` is false for an invalid date (NaN).
-        if !stopped && renews_at.is_some_and(|r| r - now > window * 86_400_000) {
-            return Ok(respond(
-                409,
-                json!({ "error": format!("You can renew your Free VPS in the last {window} days of the month."), "renewsAt": instance.v("renewsAt") }),
-            ));
-        }
-        let renewed = state
+        // The traffic month goes on when it is not over; otherwise a new one starts now.
+        let reactivated = state
             .db
             .query(
                 r#"update public.yts_instances
-               set billing_status='active', suspended_at=null, delete_at=null, grace_ends_at=null,
-                   billing_cycle_started_at=case when renews_at <= now() then now() else renews_at end,
-                   renews_at=greatest(renews_at, now()) + interval '1 month', updated_at=now()
+               set billing_status='active', suspended_at=null, delete_at=null, grace_ends_at=null, last_used_at=now(),
+                   billing_cycle_started_at=case when renews_at <= now() then now() else billing_cycle_started_at end,
+                   renews_at=case when renews_at <= now() then now() + interval '1 month' else renews_at end, updated_at=now()
                where id=$1 returning renews_at as "renewsAt""#,
                 params![id],
             )
             .await?;
-        let renewed_at = renewed.first().and_then(|r| r.get("renewsAt")).cloned().unwrap_or(Value::Null);
-        if stopped {
-            if let Ok(host) = instance.host(&state.db).await {
-                let _ = perform_instance_action(&host, instance.lxd_name(), "start").await;
+        let renews_at = reactivated.first().and_then(|r| r.get("renewsAt")).cloned().unwrap_or(Value::Null);
+        if inactive {
+            let started = match instance.host(&state.db).await {
+                Ok(host) => perform_instance_action(&host, instance.lxd_name(), "start").await.map(|_| ()),
+                Err(e) => Err(e),
+            };
+            match started {
+                Ok(()) => {
+                    state.db.query("update public.yts_instances set status='running', updated_at=now() where id=$1 and status='stopped'", params![id]).await?;
+                }
+                // Active again: the page shows its Start button.
+                Err(e) => tracing::error!("Reactivated Free VPS {id} did not start: {}", e.message),
             }
-            state.db.query("update public.yts_instances set status='running', updated_at=now() where id=$1 and status='stopped'", params![id]).await?;
+            record_instance_event(&state.db, instance, "info", "Free VPS reactivated", json!({})).await?;
         }
-        record_instance_event(&state.db, instance, "info", "Free VPS renewed for one month", json!({ "renewsAt": renewed_at })).await?;
-        return Ok(ok(json!({ "ok": true, "billingStatus": "active", "renewsAt": renewed_at })));
+        return Ok(ok(json!({ "ok": true, "billingStatus": "active", "renewsAt": renews_at })));
     }
     match action {
-        SubscriptionAction::RenewFree => Ok(error(409, "Only a Free VPS can be renewed for free.")),
+        SubscriptionAction::ReactivateFree => Ok(error(409, "Only a Free VPS can be reactivated for free.")),
         SubscriptionAction::SetBillingPeriod => {
             let Some(months) = months else { return Ok(error(400, "Choose a valid billing period")) };
             if instance.billing_status() != "active" || !instance.b("autoRenew") {

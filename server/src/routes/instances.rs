@@ -30,7 +30,10 @@ async fn owned_or_404(state: &AppState, user_id: &str, id: &str) -> Result<Resul
 macro_rules! owned {
     ($state:expr, $user:expr, $id:expr) => {
         match owned_or_404(&$state, &$user.id, &$id).await? {
-            Ok(instance) => instance,
+            Ok(instance) => {
+                crate::free_usage::record_owner_use(&$state, &$user, &instance).await;
+                instance
+            }
             Err(response) => return Ok(response),
         }
     };

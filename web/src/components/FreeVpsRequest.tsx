@@ -15,7 +15,6 @@ export type FreeVpsRequest = {
   hostId: string;
   distribution: string;
   hostname: string;
-  shareNote?: string | null;
   rejectReason?: string | null;
   createdAt: string;
   reviewedAt?: string | null;
@@ -29,19 +28,16 @@ export type FreeVpsRequest = {
 export function useFreeVpsRequest() {
   const [request, setRequest] = createSignal<FreeVpsRequest | null>(null);
   const [loaded, setLoaded] = createSignal(false);
-  // Country the server already knows for this user (share link language), or null.
-  const [shareCountry, setShareCountry] = createSignal<string | null>(null);
   const reload = async () => {
     const payload = await fetch("/api/free-vps/requests/me")
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
     const next = (payload?.request ?? null) as FreeVpsRequest | null;
     setRequest(next && next.status !== "cancelled" ? next : null);
-    setShareCountry(typeof payload?.share?.country === "string" ? payload.share.country : null);
     setLoaded(true);
   };
   void reload();
-  return { request, loaded, reload, shareCountry };
+  return { request, loaded, reload };
 }
 
 const date = (value?: string | null) => (value ? new Date(value).toLocaleString() : "");
@@ -136,7 +132,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
           </span>
         </Show>
         <Show when={error()}>{(text) => <InlineNotification kind="error" lowContrast hideCloseButton title={text()} />}</Show>
-        <div class="kd-share-actions">
+        <div class="kd-button-row">
           <Show when={req().instanceId}>
             <Button
               icon={ChevronRight16}
@@ -176,7 +172,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
           <div class="kd-stack">
             <p>{copy().cancelReasonLabel}</p>
             <span class="kd-muted">{copy().cancelReasonHelp}</span>
-            <div class="kd-share-actions" role="group" aria-label={copy().cancelReasonLabel}>
+            <div class="kd-button-row" role="group" aria-label={copy().cancelReasonLabel}>
               <For each={chips()}>
                 {(chip) => (
                   <button

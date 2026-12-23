@@ -305,6 +305,7 @@ pub fn start_workers(state: &AppState) {
     state.db.start_idle_sweep();
     crate::metrics::start_metrics_collector(state);
     crate::subscriptions::start_billing_collector(state);
+    crate::free_usage::start_free_usage_worker(state);
     crate::email_outbox::start_email_dispatcher(state);
     crate::jobs::start_provisioning_worker(state);
     crate::domain_proxy::start_domain_proxy_collector(state);

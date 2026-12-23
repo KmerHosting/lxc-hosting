@@ -179,17 +179,17 @@ fn template_content(template: &str, payload: &Map<String, Value>) -> (&'static s
             "#d67700",
         ),
         "cancellation-removed" => ("Cancellation removed", format!("Automatic renewal has been restored for {hostname}."), "#0e8420"),
-        "free-reminder" => (
-            "Renew your Free VPS",
+        "free-unused" => (
+            "Your Free VPS is not used",
             format!(
-                "{hostname} is free while you use it: renew it for free from your dashboard before the end of the month to keep it running. No credit is charged."
+                "{hostname} is free indefinitely, but it has not been used for 27 days. To keep it active, open its page in your dashboard or sign in to it over SSH. Without use, it becomes inactive on the date below. You can reactivate it with one click."
             ),
             "#d67700",
         ),
-        "free-expired" => (
-            "Free VPS stopped",
+        "free-inactive" => (
+            "Your Free VPS is inactive",
             format!(
-                "{hostname} was stopped because it was not renewed. Renew it for free from your dashboard within 7 days to restart it; after that it is deleted with its data."
+                "{hostname} was not used for 30 days, so it was stopped. Its data is kept. Reactivate it for free with one click from its page in your dashboard. If it stays inactive for 30 more days, it is deleted with its data."
             ),
             "#c7162b",
         ),
@@ -236,6 +236,7 @@ fn build_details(payload: &Map<String, Value>) -> String {
         ("Amount", money(payload.get("amount"))),
         ("Account credit", money(payload.get("balance"))),
         ("Renewal date", format_date(payload.get("renewsAt"))),
+        ("Inactive on", format_date(payload.get("inactiveAt"))),
         ("Next attempt", format_date(payload.get("nextAttempt"))),
         ("Grace period ends", format_date(payload.get("graceEndsAt"))),
         ("Cancellation date", format_date(payload.get("cancelAt"))),
@@ -314,14 +315,19 @@ mod tests {
 
     #[test]
     fn free_vps_emails_render_with_the_reason() {
-        let payload = json!({ "hostname": "my-free", "reason": "The screenshot does not show <the link>" });
+        let payload = json!({ "hostname": "my-free", "reason": "Not available for <this use>" });
         let html = render_email("free-vps-rejected", payload.as_object().unwrap());
         assert!(html.contains("Free VPS request not approved"));
         assert!(html.contains("Reason"));
-        assert!(html.contains("&lt;the link&gt;"));
+        assert!(html.contains("&lt;this use&gt;"));
         let approved = render_email("free-vps-approved", payload.as_object().unwrap());
         assert!(approved.contains("my-free is being created"));
         assert!(render_email("free-vps-received", &Map::new()).contains("Free VPS request received"));
+        let dates = json!({ "hostname": "my-free", "inactiveAt": "2027-01-22T00:00:00.000Z", "deleteAt": "2027-02-21T00:00:00.000Z" });
+        let unused = render_email("free-unused", dates.as_object().unwrap());
+        assert!(unused.contains("free indefinitely") && unused.contains("Inactive on") && unused.contains("Jan 22, 2027"));
+        let inactive = render_email("free-inactive", dates.as_object().unwrap());
+        assert!(inactive.contains("one click") && inactive.contains("Feb 21, 2027"));
     }
 
     #[test]

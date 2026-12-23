@@ -21,7 +21,7 @@ KmerHosting is an independent hosting provider (spelled "KmerHosting", official 
 
 When ordering you choose where your server runs:
 
-- Host77: Germany (Europe). Recommended; the newer server and the default.
+- Host77: France (Europe). Recommended; the newer server and the default.
 - Host173: France (Europe). High demand, can be slower at peak times.
 
 A host with no room left for the chosen plan is marked "Full for this plan" and cannot be selected. A server stays on the host it was created on.
@@ -29,8 +29,8 @@ A host with no room left for the chosen plan is marked "Full for this plan" and 
 ## Free VPS (on request)
 
 - One Free VPS per account, no payment or card: 1 vCPU, 256 MB RAM, 3 GB disk, 3 GB traffic per month, root access, no snapshots.
-- It is not created instantly. The customer chooses a host and an OS, accepts the acceptable-use rule, and sends the request. Sharing is optional: a customer who wants to help can share https://kmerhosting.com/services/lxc-vps-hosting in up to three groups and add up to three screenshots, which are deleted afterwards. It is usually ready in 5 minutes to 1 hour, depending on how many requests are ahead, and an email is sent when its creation starts. The request status goes Sent, In preparation, then VPS ready.
-- It stays free while renewed: use "Renew for free" in the last 7 days of each month. If it is not renewed, it is stopped at the end of the month and deleted with its data 7 days later.
+- It is not created instantly. The customer chooses a host and an OS, accepts the acceptable-use rule, and sends the request. The server is created after approval. It is usually ready in 5 minutes to 1 hour, depending on how many requests are ahead, and an email is sent when its creation starts. The request status goes Sent, In preparation, then VPS ready.
+- It is free indefinitely. After 30 days without use it becomes inactive: it is stopped and its data is kept. The customer can reactivate it with one click on the server page. After 30 more days, it is deleted with its data. Opening the server page, using the terminal or signing in over SSH counts as use.
 - A Free VPS can be upgraded to a paid plan and keeps the same server, data and SSH port.
 - Free VPS places are limited; requests close when none are left.
 
@@ -48,7 +48,7 @@ Ubuntu, Debian, Alpine, Enterprise Linux (AlmaLinux, Rocky Linux, CentOS), Fedor
 ## Documentation
 
 - [VPS Hosting (LXC)](https://kmerhosting.com/docs/services/lxc-vps): ordering, hosts, power controls, snapshots, apps, domains, network and ports.
-- [Free VPS](https://kmerhosting.com/docs/services/free-vps): request flow, renewal, limits and upgrading to a paid plan.
+- [Free VPS](https://kmerhosting.com/docs/services/free-vps): request flow, inactivity rule, limits and upgrading to a paid plan.
 - [Database Hosting](https://kmerhosting.com/docs/services/database-hosting): PostgreSQL, MariaDB, MongoDB, Redis and SQLite servers.
 - [Regions, IP addresses and networking](https://kmerhosting.com/docs/platform/regions-and-networking)
 - [Troubleshooting](https://kmerhosting.com/docs/troubleshooting/overview)

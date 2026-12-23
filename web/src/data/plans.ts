@@ -524,12 +524,12 @@ export const distributions: Distribution[] = [
   },
 ];
 
-/** Free VPS: one per account, renewed for free each month from the dashboard (no credit used). */
+/** Free VPS: one per account, on request, free indefinitely (inactive after 30 days without use). */
 export const FREE_VPS_PLAN_CODE = "free";
 export const FREE_VPS = {
   code: FREE_VPS_PLAN_CODE,
   name: "Free VPS",
-  /** No new Free VPS can be created while true; existing ones keep renewing. */
+  /** No new Free VPS can be created while true; existing ones stay. */
   outOfStock: false,
   vcpu: "1 vCPU",
   ram: "256 MB RAM",
@@ -537,10 +537,6 @@ export const FREE_VPS = {
   traffic: "3 GB traffic per month",
   port: "200 Mbit/s port",
   snapshots: "No snapshots",
-  /** Days before the end of the month when "Renew for free" becomes available. */
-  renewWindowDays: 7,
-  /** Days a stopped free server is kept before deletion. */
-  keepStoppedDays: 7,
 } as const;
 
 // What customers read next to a system: the "Recommended" one is shown as "Most popular".

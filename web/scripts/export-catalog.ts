@@ -11,7 +11,7 @@ import { FREE_VPS, MANAGED_PRICE_MULTIPLIER, distributions, plans } from "../src
 const catalog = {
   plans: plans.map(({ code, name, price, vcpu, ports, snapshots }) => ({ code, name, price, vcpu, ports, snapshots })),
   distributions: distributions.map(({ name, alias }) => ({ name, alias })),
-  freeVps: { outOfStock: FREE_VPS.outOfStock, renewWindowDays: FREE_VPS.renewWindowDays, keepStoppedDays: FREE_VPS.keepStoppedDays },
+  freeVps: { outOfStock: FREE_VPS.outOfStock },
   managedPriceMultiplier: MANAGED_PRICE_MULTIPLIER,
   extraPorts: { base: EXTRA_PORT_BASE, slot: EXTRA_PORT_SLOT, last: EXTRA_PORT_LAST, customPlanPorts: CUSTOM_PLAN_PORTS },
   apps: APP_CATALOG,

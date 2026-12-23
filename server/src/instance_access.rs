@@ -98,7 +98,7 @@ pub fn owned_instance_sql() -> String {
             i.cancel_at as "cancelAt", i.grace_ends_at as "graceEndsAt",
             i.suspended_at as "suspendedAt", i.delete_at as "deleteAt",
             i.renewal_attempts as "renewalAttempts",
-            i.created_at as "createdAt", i.renews_at as "renewsAt",
+            i.created_at as "createdAt", i.renews_at as "renewsAt", i.last_used_at as "lastUsedAt",
             o.status as "orderStatus",o.provisioning_error as "provisioningError",
             o.compensated_at as "compensatedAt",i.traffic_status as "trafficStatus",i.pool_id as "poolId",
             coalesce(i.host_id, o.host_id) as "hostId",
