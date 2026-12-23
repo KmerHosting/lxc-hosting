@@ -40,13 +40,13 @@ pub async fn inventory_by_host(db: &crate::db::Database, host_ids: &[String]) ->
                 continue;
             }
         };
-        match lxd::list_lxd_instances(&host).await {
+        match lxd::shared_lxd_instances(&host).await {
             Ok(containers) if containers.is_empty() => {
                 tracing::error!("Skipping the LXD inventory of {host_id}: empty list while database instances exist");
             }
             Ok(containers) => {
-                for c in containers {
-                    merged.insert((host_id.clone(), str_of(&c, "name").to_string()), c);
+                for c in containers.iter() {
+                    merged.insert((host_id.clone(), str_of(c, "name").to_string()), c.clone());
                 }
             }
             Err(e) => tracing::error!("Unable to list LXD instances on {host_id} for inventory reconciliation: {e}"),

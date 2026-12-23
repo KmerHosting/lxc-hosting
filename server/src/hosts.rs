@@ -162,10 +162,19 @@ impl Host {
     /// password changes that redact their own errors).
     pub(crate) async fn lxc_unchecked(&self, args: &[String], timeout_ms: u64) -> Result<Output, CommandError> {
         let line = lxd::lxc_command_line(args);
-        match self.ssh_args(&remote_bash_line(&line), false)? {
+        let reads_only = lxd::lxc_reads_only(args);
+        let mut remote = remote_bash_line(&line);
+        if reads_only {
+            remote = remote_time_limit(&remote, timeout_ms);
+        }
+        let result = match self.ssh_args(&remote, false)? {
             None => lxd::exec_unchecked("bash", &["-lc".to_string(), line], None, timeout_ms).await,
             Some(ssh) => lxd::exec_unchecked("ssh", &ssh, None, timeout_ms).await,
+        };
+        if !reads_only {
+            lxd::note_host_change(&self.id);
         }
+        result
     }
 
     /// Runs `lxc <args>` on this host with `input` on its stdin (e.g. a script for `lxc exec ...
@@ -175,10 +184,12 @@ impl Host {
             return Err(lxd::test_mode_refusal(&format!("lxc {}", args.first().map(String::as_str).unwrap_or_default())).into());
         }
         let line = remote_command_line("lxc", args);
-        Ok(match self.ssh_args(&remote_bash_line(&line), false)? {
-            None => lxd::exec_unchecked("bash", &["-lc".to_string(), line], Some(input), timeout_ms).await?,
-            Some(ssh) => lxd::exec_unchecked("ssh", &ssh, Some(input), timeout_ms).await?,
-        })
+        let result = match self.ssh_args(&remote_bash_line(&line), false)? {
+            None => lxd::exec_unchecked("bash", &["-lc".to_string(), line], Some(input), timeout_ms).await,
+            Some(ssh) => lxd::exec_unchecked("ssh", &ssh, Some(input), timeout_ms).await,
+        };
+        lxd::note_host_change(&self.id);
+        Ok(result?)
     }
 
     /// Runs a program on this host (`execFile`). In test mode only the read-only programs run.
@@ -338,6 +349,13 @@ pub fn remote_bash_line(quoted_line: &str) -> String {
     format!("bash -lc {}", shell_quote(quoted_line))
 }
 
+/// Ends a remote command that reads when its time is up. Stopping the local `ssh` does not stop the
+/// command on the host, where abandoned listings would pile up. Commands that change something are
+/// left to finish.
+fn remote_time_limit(remote_line: &str, timeout_ms: u64) -> String {
+    format!("timeout -k 5 {} {remote_line}", timeout_ms.div_ceil(1000).max(1))
+}
+
 /// The ssh arguments (without the `ssh` program itself).
 pub fn ssh_args(target: &str, remote_line: &str, tty: bool) -> Result<Vec<String>, CommandError> {
     if !is_valid_ssh_target(target) {
@@ -347,8 +365,8 @@ pub fn ssh_args(target: &str, remote_line: &str, tty: bool) -> Result<Vec<String
     if tty {
         args.push("-tt".into());
     }
-    // Commands share one connection. A terminal gets its own: sshd allows 10 sessions per
-    // connection (MaxSessions), and long terminals would use them up.
+    // Commands share one connection. A terminal gets its own: sshd limits the sessions per
+    // connection (MaxSessions, 10 by default), and long terminals would use them up.
     let sharing: &[&str] =
         if tty { &["ControlMaster=no", "ControlPath=none"] } else { &["ControlMaster=auto", "ControlPath=/run/lxc-hosting-ssh-%C", "ControlPersist=10m"] };
     for &option in ["BatchMode=yes"].iter().chain(sharing).chain(&["ConnectTimeout=15", "ServerAliveInterval=30"]) {
@@ -597,6 +615,16 @@ mod tests {
         let words: Vec<String> = String::from_utf8(out.stdout).unwrap().split('\0').map(str::to_string).collect();
         assert_eq!(&words[..args.len()], args.as_slice());
         assert!(!std::path::Path::new("/tmp/pwned").exists());
+    }
+
+    #[test]
+    fn remote_reads_stop_on_the_host_when_their_time_is_up() {
+        assert_eq!(remote_time_limit("bash -lc 'x'", 30_000), "timeout -k 5 30 bash -lc 'x'");
+        let started = std::time::Instant::now();
+        let line = remote_time_limit(&remote_bash_line("sleep 20 </dev/null"), 900);
+        let status = std::process::Command::new("sh").arg("-c").arg(&line).status().expect("sh");
+        assert_eq!(status.code(), Some(124));
+        assert!(started.elapsed() < Duration::from_secs(10));
     }
 
     #[test]

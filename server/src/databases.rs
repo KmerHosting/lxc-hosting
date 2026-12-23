@@ -337,22 +337,13 @@ async fn private_dir(path: &str) {
 /// Creates the plan's LXD profile ("DB Starter" etc.) from "LXC 512" the first time it is used.
 pub async fn ensure_database_profile(host: &crate::hosts::Host, plan_code: &str, profile: &str) -> Result<()> {
     let Some(plan) = find_database_plan(plan_code) else { return Ok(()) };
-    let shown = run_lxc(host, &strings(&["profile", "show", profile, "--project", LXD_PROJECT]), LXC_TIMEOUT).await;
-    if !shown.is_ok_and(|out| !out.stdout.is_empty()) {
-        run_lxc(host, &strings(&["profile", "copy", "LXC 512", profile, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
-    }
     let settings = [
         ("limits.memory", format!("{}MiB", plan.ram_mb)),
         ("limits.cpu", plan.vcpu.to_string()),
         ("user.price", format!("${}/month", js_number_string(plan.price))),
         ("user.product", "database".to_string()),
     ];
-    for (key, value) in settings {
-        run_lxc(host, &strings(&["profile", "set", profile, key, &value, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
-    }
-    let size = format!("{}GiB", plan.disk_gb);
-    run_lxc(host, &strings(&["profile", "device", "set", profile, "root", "size", &size, "--project", LXD_PROJECT]), LXC_TIMEOUT).await?;
-    Ok(())
+    crate::lxd::ensure_shared_profile(host, profile, &settings, &format!("{}GiB", plan.disk_gb), &[]).await
 }
 
 // ---- TLS ------------------------------------------------------------------------------------
