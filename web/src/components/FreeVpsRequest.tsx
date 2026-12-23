@@ -78,7 +78,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
   const [note, setNote] = createSignal("");
   const chips = () => {
     const c = copy();
-    return [c.cancelChipSlow, c.cancelChipProvider, c.cancelChipMistake, c.cancelChipNoNeed, c.cancelChipShare, c.cancelChipLocation, c.cancelChipSystem];
+    return [c.cancelChipSlow, c.cancelChipProvider, c.cancelChipMistake, c.cancelChipNoNeed, c.cancelChipLocation, c.cancelChipSystem];
   };
   const togglePick = (chip: string) => setPicked((list) => (list.includes(chip) ? list.filter((x) => x !== chip) : [...list, chip]));
   const reason = () => [...picked(), note().trim()].filter(Boolean).join("; ").slice(0, 500);
