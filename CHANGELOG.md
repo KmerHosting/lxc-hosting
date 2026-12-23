@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.97.5](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.4...v1.97.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* apply the traffic quota and stop withdrawn Free VPS orders ([#129](https://github.com/KmerHosting/lxc-hosting/issues/129)) ([9b1d2f7](https://github.com/KmerHosting/lxc-hosting/commit/9b1d2f715e3bc5f1fce40ac584b0e1d69459a2a7))
+
 ## [1.97.4](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.3...v1.97.4) (2026-12-23)
 
 
