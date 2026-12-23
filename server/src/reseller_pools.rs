@@ -341,14 +341,16 @@ pub async fn delete_pool_instance(state: &AppState, user_id: &str, pool_id: &str
     let Some(_guard) = state.instance_operation(instance.id()) else {
         return Ok(fail(409, "operation_in_progress", "Another action is already in progress."));
     };
+    // A host that does not answer is an error, not a missing VPS: nothing is removed or released.
+    let host = instance.host(&state.db).await?;
+    let exists = get_lxd_instance(&host, instance.lxd_name()).await?.is_some();
     remove_instance_domain_proxies(state, instance.id()).await?;
     if let Err(e) = state.db.query("delete from public.yts_instance_apps where instance_id=$1", params![instance.id()]).await
         && e.code() != "42P01"
     {
         return Err(e.into());
     }
-    let host = instance.host(&state.db).await?;
-    if get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten().is_some() {
+    if exists {
         delete_managed_instance(&host, instance.lxd_name(), instance.i("sshPort")).await?;
     }
     let client = state.db.connect_client().await?;

@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use crate::central_credit::{CreditInput, apply_central_credit};
+use crate::central_credit::{CentralApplied, CreditInput, apply_central_credit};
 use crate::db::{Db, P, PendingCentralDebit};
 use crate::error::{Error, Result};
 use crate::params;
@@ -45,15 +45,16 @@ pub async fn reverse_uncommitted_central_debits(state: &AppState, pending: Vec<P
             tracing::error!("Central debit left in place: local transaction still in progress {}", entry.idempotency_key);
             continue;
         }
-        let input = CreditInput {
+        let debit = CreditInput {
             user_id: entry.user_id.clone(),
-            kind: "refund".into(),
-            amount: entry.amount.abs(),
-            description: format!("Reversal (local transaction rolled back): {}", entry.description),
-            idempotency_key: format!("{}:local-rollback", entry.idempotency_key),
+            kind: String::new(),
+            amount: entry.amount,
+            description: entry.description.clone(),
+            idempotency_key: entry.idempotency_key.clone(),
             order_id: entry.order_id.clone(),
             payment_id: entry.payment_id.clone(),
         };
+        let input = reversal_of(&debit, entry.amount);
         if let Err(e) = apply_central_credit(state, &input).await {
             tracing::error!("Central debit reversal failed {}: {e}", entry.idempotency_key);
         }
@@ -110,9 +111,52 @@ pub async fn add_ledger_entry(state: &AppState, client: Option<&Db>, input: &Led
     result
 }
 
+/// The refund of a central debit whose local transaction was not saved. Its key comes from the key
+/// of the debit, so a debit is given back once, whoever asks for it and however often.
+fn reversal_of(debit: &CreditInput, amount: f64) -> CreditInput {
+    CreditInput {
+        kind: "refund".into(),
+        amount: amount.abs(),
+        description: format!("Reversal (local transaction rolled back): {}", debit.description),
+        idempotency_key: format!("{}:local-rollback", debit.idempotency_key),
+        ..debit.clone()
+    }
+}
+
+/// How many saved-nowhere attempts of one debit are looked through before giving up.
+const MAX_DEBIT_ATTEMPTS: usize = 50;
+
+/// Applies a debit so that the customer ends up paying once. A key already known centrally belongs
+/// to an earlier attempt that was not saved locally (crash, lost answer, rollback): that debit is
+/// given back first, and only then is the next key tried. Keys follow a fixed order (`KEY`,
+/// `KEY:r:1`, `KEY:r:2`, ...), so every earlier attempt is found. Returns the entry applied.
+async fn charge_once<F, Fut>(debit: CreditInput, apply: F) -> Result<(CentralApplied, CreditInput)>
+where
+    F: Fn(CreditInput) -> Fut,
+    Fut: Future<Output = Result<CentralApplied>>,
+{
+    for attempt in 0..MAX_DEBIT_ATTEMPTS {
+        let mut entry = debit.clone();
+        if attempt > 0 {
+            entry.idempotency_key = format!("{}:r:{attempt}", debit.idempotency_key);
+        }
+        let central = apply(entry.clone()).await?;
+        if central.applied {
+            return Ok((central, entry));
+        }
+        apply(reversal_of(&entry, central.recorded_amount.unwrap_or(entry.amount))).await?;
+    }
+    Err(Error::msg("CENTRAL_DEBIT_ATTEMPTS_EXHAUSTED"))
+}
+
 async fn ledger_entry(state: &AppState, db: &Db, input: &LedgerInput) -> Result<f64> {
     let key = input.idempotency_key.as_deref().filter(|k| !k.is_empty());
     if let Some(key) = key {
+        // One transaction at a time per key. With the lock held, a missing local row means that no
+        // earlier transaction with this key was saved, so its central debit must be given back.
+        if input.amount < 0.0 {
+            db.query("select pg_advisory_xact_lock(hashtextextended($1::text, 0))", params![key]).await?;
+        }
         let existing = db.query(r#"select balance_after as "balanceAfter" from public.yts_credit_ledger where idempotency_key=$1"#, params![key]).await?;
         if let Some(row) = existing.first() {
             return Ok(crate::util::num_of(row, "balanceAfter"));
@@ -124,24 +168,20 @@ async fn ledger_entry(state: &AppState, db: &Db, input: &LedgerInput) -> Result<
         None
     };
     let central_key = key.map(str::to_string).unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
-    let mut central_input = CreditInput {
+    let central_input = CreditInput {
         user_id: input.user_id.clone(),
         kind: input.kind.clone(),
         amount: input.amount,
         description: input.description.clone(),
-        idempotency_key: central_key.clone(),
+        idempotency_key: central_key,
         order_id: input.order_id.clone(),
         payment_id: input.payment_id.clone(),
     };
-    let mut central = apply_central_credit(state, &central_input).await?;
-    if let Some(txid) = &txid
-        && !central.applied
-    {
-        // The key is known centrally but not locally: an earlier local transaction with this key
-        // rolled back and its central debit was reversed. Charge again under a fresh key.
-        central_input.idempotency_key = format!("{central_key}:r:{txid}");
-        central = apply_central_credit(state, &central_input).await?;
-    }
+    let (central, central_input) = if txid.is_some() {
+        charge_once(central_input, |entry| async move { apply_central_credit(state, &entry).await }).await?
+    } else {
+        (apply_central_credit(state, &central_input).await?, central_input)
+    };
     if let Some(txid) = &txid
         && central.applied
     {
@@ -168,7 +208,8 @@ async fn ledger_entry(state: &AppState, db: &Db, input: &LedgerInput) -> Result<
         )
         .await?;
     let Some(row) = balance_result.first() else {
-        return Err(Error::msg("INSUFFICIENT_CREDIT"));
+        // Not INSUFFICIENT_CREDIT: the debit was applied, so the caller must roll back.
+        return Err(Error::msg("CREDIT_ACCOUNT_NOT_FOUND"));
     };
     let balance = crate::util::num_of(row, "creditBalance");
     db.query(
@@ -273,9 +314,78 @@ mod tests {
         assert!(source.contains("select txid_current()::text as txid"));
         assert!(source.contains("select txid_status($1::bigint) as status"));
         assert!(source.contains(r#"if status.as_deref() == Some("committed") {"#));
-        assert!(source.contains(r#"format!("{}:local-rollback", entry.idempotency_key)"#));
-        assert!(source.contains(r#"format!("{central_key}:r:{txid}")"#));
+        assert!(source.contains(r#"format!("{}:local-rollback", debit.idempotency_key)"#));
         let db = include_str!("db.rs");
         assert!(db.contains("hook(pending)"));
+    }
+
+    /// A central ledger in memory, with the rules of dashboard_apply_product_credit.
+    #[derive(Default)]
+    struct Central(std::cell::RefCell<Vec<(String, f64)>>);
+
+    impl Central {
+        async fn apply(&self, e: CreditInput) -> Result<CentralApplied> {
+            let mut rows = self.0.borrow_mut();
+            let total: f64 = rows.iter().map(|r| r.1).sum();
+            let known = rows.iter().find(|r| r.0 == e.idempotency_key).map(|r| r.1);
+            if known.is_none() {
+                if total + e.amount < 0.0 {
+                    return Err(Error::msg("INSUFFICIENT_CREDIT"));
+                }
+                rows.push((e.idempotency_key, e.amount));
+            }
+            Ok(CentralApplied { balance: 0.0, balance_micros: 0.0, applied: known.is_none(), recorded_amount: known, ledger_id: None })
+        }
+        fn balance(&self) -> f64 {
+            self.0.borrow().iter().map(|r| r.1).sum()
+        }
+        async fn charge(&self, amount: f64) -> Result<CreditInput> {
+            charge_once(debit(amount), |e| self.apply(e)).await.map(|r| r.1)
+        }
+    }
+
+    fn debit(amount: f64) -> CreditInput {
+        CreditInput {
+            user_id: "u".into(),
+            kind: "renewal".into(),
+            amount,
+            description: "d".into(),
+            idempotency_key: "k".into(),
+            order_id: None,
+            payment_id: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn an_unsaved_debit_is_given_back_before_the_next_charge() {
+        let central = Central::default();
+        central.0.borrow_mut().push(("topup".into(), 10.0));
+        // Attempts that were debited and never saved, the last at another price: one charge remains.
+        for (attempt, amount) in [-6.0, -6.0, -6.0, -8.0].into_iter().enumerate() {
+            let entry = central.charge(amount).await.unwrap();
+            assert_eq!(entry.idempotency_key, if attempt == 0 { "k".to_string() } else { format!("k:r:{attempt}") });
+            assert_eq!(central.balance(), 10.0 + amount);
+        }
+        // The reversal of the connection hook, late or repeated, changes nothing more.
+        central.apply(reversal_of(&debit(-6.0), -6.0)).await.unwrap();
+        assert_eq!(central.balance(), 2.0);
+    }
+
+    #[tokio::test]
+    async fn a_debit_already_reversed_is_not_refunded_twice() {
+        let central = Central::default();
+        central.0.borrow_mut().push(("topup".into(), 6.0));
+        central.charge(-6.0).await.unwrap();
+        central.apply(reversal_of(&debit(-6.0), -6.0)).await.unwrap();
+        central.charge(-6.0).await.unwrap();
+        assert_eq!(central.balance(), 0.0);
+    }
+
+    #[tokio::test]
+    async fn insufficient_credit_charges_nothing() {
+        let central = Central::default();
+        central.0.borrow_mut().push(("topup".into(), 5.0));
+        assert_eq!(central.charge(-6.0).await.unwrap_err().message, "INSUFFICIENT_CREDIT");
+        assert_eq!(central.balance(), 5.0);
     }
 }

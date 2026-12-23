@@ -81,7 +81,13 @@ fn sessions_follow_the_central_account() {
 #[test]
 fn central_debits_of_a_rolled_back_transaction_are_refunded() {
     let billing = source("src/billing.rs");
-    for needle in ["select txid_current()::text as txid", "select txid_status($1::bigint)", ":local-rollback", ":r:{txid}"] {
+    for needle in [
+        "select txid_current()::text as txid",
+        "select txid_status($1::bigint)",
+        ":local-rollback",
+        ":r:{attempt}",
+        "pg_advisory_xact_lock(hashtextextended($1::text, 0))",
+    ] {
         has(&billing, needle, "billing.rs");
     }
     has(&source("src/jobs.rs"), r#"retry_count as "retryCount""#, "jobs.rs");
@@ -233,4 +239,23 @@ fn the_quota_rate_is_one_the_kernel_accepts() {
     let rate = lxd.split("const QUOTA_RATE: &str = \"").nth(1).and_then(|r| r.split("kbit").next()).and_then(|r| r.parse::<u32>().ok());
     assert!(rate.is_some_and(|r| r >= 32), "QUOTA_RATE must be at least 32kbit");
     lacks(&lxd, "=1kbit", "lxd.rs");
+}
+
+/// A host that does not answer must never read as "this server does not exist": the deletion paths
+/// would mark the server deleted and give its address and ports to someone else.
+#[test]
+fn deletions_never_ignore_a_failed_host_lookup() {
+    for (name, source, function) in [
+        ("subscriptions.rs", include_str!("../src/subscriptions.rs"), "async fn execute_lifecycle_action"),
+        ("reseller_pools.rs", include_str!("../src/reseller_pools.rs"), "pub async fn delete_pool_instance"),
+        ("lxd.rs", include_str!("../src/lxd.rs"), "pub async fn provision_order"),
+        ("lxd.rs", include_str!("../src/lxd.rs"), "async fn prepare_provisioning"),
+    ] {
+        let start = source.find(function).unwrap_or_else(|| panic!("{function} not found in {name}"));
+        let body = &source[start..];
+        let body = &body[..body.find("\n}\n").unwrap_or(body.len())];
+        let lookup = body.find("get_lxd_instance(").unwrap_or_else(|| panic!("no lookup in {function}"));
+        let line = body[lookup..].lines().next().unwrap_or("");
+        assert!(line.contains(".await?"), "{name} {function}: {line}");
+    }
 }

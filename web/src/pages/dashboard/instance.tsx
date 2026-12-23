@@ -1575,7 +1575,7 @@ export default function InstanceDetails() {
             `${instance().billingMonths} month${instance().billingMonths > 1 ? "s" : ""} for $${periodTotal(instance().billingMonths).toFixed(2)}`,
           )}
           {row(detailCopy().nextRenewal, new Date(instance().renewsAt).toLocaleString())}
-          {row(detailCopy().automaticRenewal, instance().autoRenew ? detailCopy().enabled : detailCopy().disabled)}
+          <Show when={instance().planCode !== "free"}>{row(detailCopy().automaticRenewal, instance().autoRenew ? detailCopy().enabled : detailCopy().disabled)}</Show>
           <Show when={instance().graceEndsAt}>{row(detailCopy().gracePeriod, new Date(instance().graceEndsAt).toLocaleString())}</Show>
           <Show when={instance().deleteAt}>{row(detailCopy().permanentDeletion, new Date(instance().deleteAt).toLocaleString())}</Show>
         </dl>

@@ -10,7 +10,6 @@ use crate::billing::{LedgerInput, add_ledger_entry};
 use crate::billing_events::{Email, Event, PaidDocuments, create_paid_documents, insert_event, iso, iso_ms, js_date_string, ms_of, round_money};
 use crate::capacity::release_allocation;
 use crate::catalog::{billing_total, is_custom_plan, managed_monthly_price};
-use crate::central_credit::get_central_credit_balance;
 use crate::db::{Db, P};
 use crate::domain_proxy::remove_instance_domain_proxies;
 use crate::email_outbox::{LifecycleEmail, queue_lifecycle_email};
@@ -185,28 +184,39 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
         .await?;
         return Ok(Some(action("stop", "cancelled")));
     }
-    if auto_renew && renews_at <= now && (matches!(billing_status, "active" | "past_due") || (force_suspended && billing_status == "suspended")) {
+    // A Free VPS is never renewed here, whatever its auto_renew says: the customer renews it.
+    if plan_code != "free"
+        && auto_renew
+        && renews_at <= now
+        && (matches!(billing_status, "active" | "past_due") || (force_suspended && billing_status == "suspended"))
+    {
         let months = int(&instance, "billingMonths");
         let managed = instance.get("managed").is_some_and(truthy);
         let blocks = int(&instance, "storageAddonBlocks");
         let price = round_money(billing_total(num_of(&instance, "price"), months, managed) + storage_addon_period_price(blocks, months)?);
-        let balance = get_central_credit_balance(state, user_id).await?.balance;
         let renewal_key = format!("renewal:{id}:{renews_at_iso}");
-        if balance >= price {
-            let next_balance = add_ledger_entry(
-                state,
-                Some(client),
-                &LedgerInput {
-                    user_id: user_id.into(),
-                    order_id: order_id.map(str::to_string),
-                    kind: "renewal".into(),
-                    description: "LXC server renewal".into(),
-                    amount: -price,
-                    idempotency_key: Some(renewal_key.clone()),
-                    ..Default::default()
-                },
-            )
-            .await?;
+        // Charge first, without comparing the balance: an earlier attempt that was debited but not
+        // saved lowers the balance, and add_ledger_entry gives that debit back before charging.
+        let charged = add_ledger_entry(
+            state,
+            Some(client),
+            &LedgerInput {
+                user_id: user_id.into(),
+                order_id: order_id.map(str::to_string),
+                kind: "renewal".into(),
+                description: "LXC server renewal".into(),
+                amount: -price,
+                idempotency_key: Some(renewal_key.clone()),
+                ..Default::default()
+            },
+        )
+        .await;
+        let next_balance = match charged {
+            Ok(balance) => Some(balance),
+            Err(e) if e.message == "INSUFFICIENT_CREDIT" => None,
+            Err(e) => return Err(e),
+        };
+        if let Some(next_balance) = next_balance {
             let storage = if blocks != 0 { format!(" + {} GB storage", blocks * STORAGE_ADDON_GB_PER_BLOCK) } else { String::new() };
             create_paid_documents(
                 client,
@@ -324,7 +334,9 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
 async fn execute_lifecycle_action(state: &AppState, action: &LifecycleAction) {
     let outcome: Result<()> = async {
         let host = crate::hosts::for_instance_id(&state.db, &action.instance_id).await?;
-        let runtime = get_lxd_instance(&host, &action.lxd_name).await.ok().flatten();
+        // A host that does not answer is not a missing server: stop here, before anything is removed
+        // or released. A due deletion stays due and is tried again by the next billing cycle.
+        let runtime = get_lxd_instance(&host, &action.lxd_name).await?;
         let status = match &runtime {
             Some(r) => map_lxd_status(r.get("status").and_then(Value::as_str)),
             None => "failed",
@@ -377,14 +389,17 @@ async fn execute_lifecycle_action(state: &AppState, action: &LifecycleAction) {
         let _ = state
             .db
             .query(
-                "insert into public.yts_events (user_id, order_id, instance_id, level, message, metadata)
-       values ($1,$2,$3,'error',$4,$5)",
+                // One event a day: a deletion is retried at every cycle while its host is down.
+                "insert into public.yts_events (user_id, order_id, instance_id, level, message, metadata, event_key)
+       values ($1,$2,$3,'error',$4,$5,$6)
+       on conflict (event_key) where event_key is not null do nothing",
                 params![
                     &action.user_id,
                     action.order_id.as_deref(),
                     &action.instance_id,
                     format!("Billing lifecycle {} failed", action.kind),
-                    P::json(&json!({ "error": e.message, "reason": action.reason }))
+                    P::json(&json!({ "error": e.message, "reason": action.reason })),
+                    format!("lifecycle-failed:{}:{}:{}", action.instance_id, action.kind, chrono::Utc::now().format("%F"))
                 ],
             )
             .await;
