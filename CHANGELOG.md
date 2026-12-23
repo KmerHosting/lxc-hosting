@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.97.4](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.3...v1.97.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **hosts:** stop host commands from piling up and blocking deployments ([#126](https://github.com/KmerHosting/lxc-hosting/issues/126)) ([27aa753](https://github.com/KmerHosting/lxc-hosting/commit/27aa7535f124539c93365271e0aaba1ffc0b5ebc)), closes [#125](https://github.com/KmerHosting/lxc-hosting/issues/125)
+
 ## [1.97.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.2...v1.97.3) (2026-12-23)
 
 
