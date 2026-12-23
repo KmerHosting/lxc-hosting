@@ -38,7 +38,7 @@ fn metrics_inventory_gaps_never_delete_customer_instances_or_billing_state() {
 fn promo_preview_and_order_check_one_use_per_account() {
     for file in ["src/routes/account.rs", "src/routes/orders.rs"] {
         let text = source(file);
-        has(&text, "promo_discount_micros_for_user($1,'lxc',$2,$3)", file);
+        has(&text, "promo_discount_micros_for_order($1,'lxc',$2,$3,$4)", file);
         lacks(&text, "promo_discount_micros($1,'lxc',$2)", file);
     }
     let orders = source("src/routes/orders.rs");
