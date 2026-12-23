@@ -62,6 +62,12 @@ async fn process_instance_billing(state: &AppState, instance_id: &str, force_sus
     }
 }
 
+/// `LXC_KEEP_AFTER_EXPIRY`: server names, separated by commas, that are not stopped when their paid
+/// period ends with automatic renewal off. A cancellation the customer scheduled still applies.
+fn kept_after_expiry(list: Option<&str>, lxd_name: &str) -> bool {
+    list.unwrap_or("").split(',').map(str::trim).any(|name| !name.is_empty() && name == lxd_name)
+}
+
 async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_suspended: bool) -> Result<Option<LifecycleAction>> {
     let result = client
         .query(
@@ -154,10 +160,18 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
     }
     let cancel_due = billing_status == "cancellation_scheduled" && opt(&instance, "cancelAt").and_then(ms_of).is_some_and(|c| c <= now);
     // Automatic renewal turned off without a scheduled cancellation: ends with its paid period.
-    let renewal_off = plan_code != "free" && !auto_renew && billing_status == "active" && renews_at <= now;
+    let renewal_off = plan_code != "free"
+        && !auto_renew
+        && billing_status == "active"
+        && renews_at <= now
+        && !kept_after_expiry(crate::config::env("LXC_KEEP_AFTER_EXPIRY").as_deref(), str_of(&instance, "lxdName"));
     if cancel_due || renewal_off {
         let ended_at = js_date_string(opt(&instance, "cancelAt").unwrap_or(str_of(&instance, "renewsAt")));
         let removal = iso_ms(now + 7 * DAY_MS);
+        if renewal_off {
+            // The DB guard only knows scheduled cancellations: tell it this end is explicit too.
+            client.query("select set_config('yts.explicit_instance_delete','on',true)", params![]).await?;
+        }
         client
             .query(
                 "update public.yts_instances
@@ -908,4 +922,17 @@ pub async fn apply_paid_plan_change(state: &AppState, change_id: &str) -> Result
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::kept_after_expiry;
+
+    #[test]
+    fn only_named_servers_are_kept_after_expiry() {
+        assert!(kept_after_expiry(Some("aaa111, bbb222"), "bbb222"));
+        assert!(!kept_after_expiry(Some("aaa111"), "aaa11"));
+        assert!(!kept_after_expiry(Some(" , "), ""));
+        assert!(!kept_after_expiry(None, "aaa111"));
+    }
 }

@@ -405,6 +405,8 @@ pub async fn set_pool_status(state: &AppState, user_id: &str, pool_id: &str, bod
             pool = changed.into_first().unwrap_or(Value::Null);
         }
         if status == "cancelled" {
+            // The DB guard blocks a jump to cancelled unless it is told that it is explicit.
+            client.query("select set_config('yts.explicit_instance_delete','on',true)", params![]).await?;
             client
                 .query(
                     "update public.yts_instances

@@ -259,3 +259,15 @@ fn deletions_never_ignore_a_failed_host_lookup() {
         assert!(line.contains(".await?"), "{name} {function}: {line}");
     }
 }
+
+/// The DB trigger yts_guard_instance_billing_cancellation refuses active -> cancelled unless the
+/// transaction says it is explicit; without it an expired server would run unpaid for ever.
+#[test]
+fn ending_a_server_tells_the_database_guard() {
+    for source in [include_str!("../src/subscriptions.rs"), include_str!("../src/reseller_pools.rs")] {
+        let update = source.find("set billing_status='cancelled'").expect("cancellation update");
+        let before = &source[..update];
+        let flag = before.rfind("set_config('yts.explicit_instance_delete','on',true)").expect("guard flag");
+        assert!(update - flag < 400, "the guard flag must be set just before the cancellation");
+    }
+}
