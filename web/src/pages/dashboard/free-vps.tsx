@@ -17,7 +17,7 @@ import Gift16 from "@carbon/icons/es/gift/16";
 import Upload16 from "@carbon/icons/es/upload/16";
 
 // Free VPS: one small server per account, free while the customer renews it each month.
-// The customer shares the link in three places, drops the three screenshots at once, picks the OS and sends a request (POST /api/free-vps/requests). The server picks the host.
+// Sharing the link is optional (up to three screenshots). The customer picks the OS and sends a request (POST /api/free-vps/requests). The server picks the host.
 // The team reviews it; approval creates the server.
 const MAX_SHOT = 5 * 1024 * 1024;
 const SHOT_TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -62,7 +62,7 @@ export default function FreeVps() {
   const [sshKey, setSshKey] = createSignal("");
   const [hostId, setHostId] = createSignal<string | undefined>(undefined);
   const [acceptUse, setAcceptUse] = createSignal(false);
-  // The three screenshots, picked together in one field. Each keeps its SHA-256 to refuse the same image twice.
+  // Up to three optional screenshots, picked together in one field. Each keeps its SHA-256 to refuse the same image twice.
   const [shots, setShots] = createSignal<Shot[]>([]);
   const [dragOver, setDragOver] = createSignal(false);
   const [fileError, setFileError] = createSignal<string | null>(null);
@@ -174,7 +174,6 @@ export default function FreeVps() {
 
   async function submit() {
     const list = shots();
-    if (list.length !== 3) return setFileError(copy().screenshotsFew);
     setSubmitting(true);
     setError(null);
     const form = new FormData();
@@ -183,9 +182,7 @@ export default function FreeVps() {
     if (sshKey().trim()) form.set("sshPublicKey", sshKey().trim());
     if (hostId()) form.set("hostId", hostId()!);
     form.set("acceptUse", acceptUse() ? "yes" : "no");
-    form.set("screenshot", list[0].file, list[0].file.name);
-    form.set("screenshot2", list[1].file, list[1].file.name);
-    form.set("screenshot3", list[2].file, list[2].file.name);
+    list.forEach((shot, i) => form.set(i === 0 ? "screenshot" : `screenshot${i + 1}`, shot.file, shot.file.name));
     form.set("shareUrl", SHARE_URL_L());
     const response = await fetch("/api/free-vps/requests", { method: "POST", body: form }).catch(() => null);
     const payload = response ? await response.json().catch(() => ({})) : {};
@@ -354,7 +351,7 @@ export default function FreeVps() {
                       <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
                       <p class="kd-muted">{copy().reviewTime}</p>
                       <div>
-                        <Button icon={Gift16} disabled={outOfStock() || submitting() || shots().length !== 3 || !acceptUse()} onClick={() => void submit()}>
+                        <Button icon={Gift16} disabled={outOfStock() || submitting() || !acceptUse()} onClick={() => void submit()}>
                           {outOfStock() ? misc().freeVpsOutOfStock : submitting() ? copy().sendingRequest : copy().sendRequest}
                         </Button>
                       </div>

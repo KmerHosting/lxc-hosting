@@ -204,7 +204,7 @@ fn template_content(template: &str, payload: &Map<String, Value>) -> (&'static s
         ),
         "free-vps-received" => (
             "Free VPS request received",
-            "We received your Free VPS request and its screenshot. Our team reviews it and activates your server after verification; you get an email either way.".into(),
+            "We received your Free VPS request. Our team reviews it and activates your server after verification; you get an email either way.".into(),
             "#1a73e8",
         ),
         "free-vps-approved" => (

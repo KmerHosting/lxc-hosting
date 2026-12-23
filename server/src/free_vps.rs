@@ -1,7 +1,7 @@
-//! Free VPS on manual approval (#6): requests with a share screenshot, the customer's view of
+//! Free VPS on manual approval (#6): requests with optional share screenshots, the customer's view of
 //! them, and the approval worker that turns an approved request into a free order.
 //!
-//! - `POST /api/free-vps/requests` (multipart): eligibility checks, the screenshot to the private
+//! - `POST /api/free-vps/requests` (multipart): eligibility checks, any screenshots to the private
 //!   Supabase Storage bucket `free-vps-proofs`, a `pending` row. Nothing is provisioned.
 //! - The admin console only changes the row (approved / rejected).
 //! - The worker (jobs loop) picks approved rows without an order, re-checks one per account and
@@ -28,7 +28,7 @@ pub const BUCKET: &str = "free-vps-proofs";
 pub const MAX_SCREENSHOT_BYTES: usize = 5 * 1024 * 1024;
 /// Request bodies of the upload route (three screenshots + fields + multipart overhead).
 pub const BODY_LIMIT: usize = 16 * 1024 * 1024;
-/// Multipart names of the three share screenshots: three different shares (places) are required.
+/// Multipart names of the share screenshots: sharing is optional, up to three.
 pub const SCREENSHOT_FIELDS: [&str; 3] = ["screenshot", "screenshot2", "screenshot3"];
 /// Attempts per user per rolling 24 hours (every request counts, cancelled or not).
 pub const MAX_REQUESTS_PER_DAY: f64 = 3.0;
@@ -138,7 +138,7 @@ pub struct RequestInput {
     pub share_note: Option<String>,
     /// Optional answer to "How did you hear about KmerHosting?" (300 characters at most).
     pub heard_from: Option<String>,
-    /// The three share screenshots, in order.
+    /// The share screenshots, in order (none when the customer did not share).
     pub screenshots: Vec<Proof>,
     /// ISO 3166 alpha-2 code of the customer's country.
     pub country: Option<String>,
@@ -204,7 +204,7 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
     for name in SCREENSHOT_FIELDS {
         let file = parts.iter().find(|p| p.name == name && p.filename.is_some());
         let Some(file) = file.filter(|f| !f.data.is_empty()) else {
-            return Err(screenshot_invalid("Upload three screenshots, one for each share."));
+            continue;
         };
         if file.data.len() > MAX_SCREENSHOT_BYTES {
             return Err(screenshot_invalid("A screenshot is larger than 5 MB."));
@@ -215,7 +215,7 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
         screenshots.push(Proof { data: file.data.clone(), extension, mime });
     }
     if screenshots_identical(&screenshots) {
-        return Err(refuse(400, "screenshots_identical", "The three screenshots must show three different shares."));
+        return Err(refuse(400, "screenshots_identical", "Each screenshot must show a different share."));
     }
     // Optional: the form no longer asks for it, but a sent value must be a country code.
     let country = text("country").map(|c| c.to_ascii_uppercase()).filter(|c| !c.is_empty());
@@ -385,8 +385,8 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
         client
             .query(
                 "insert into public.lxc_free_vps_requests
-                   (id,user_id,host_id,distribution,hostname,ssh_public_key,share_url,share_note,screenshot_path,screenshot_path_2,screenshot_path_3,user_country,request_ip,request_country,heard_from)
-                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)",
+                   (id,user_id,host_id,distribution,hostname,ssh_public_key,share_url,share_note,screenshot_path,screenshot_path_2,screenshot_path_3,user_country,request_ip,request_country,heard_from,share_count)
+                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)",
                 params![
                     &id,
                     who.user_id,
@@ -396,13 +396,14 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
                     input.ssh_public_key.clone(),
                     &input.share_url,
                     input.share_note.clone(),
-                    &paths[0],
-                    &paths[1],
-                    &paths[2],
+                    paths.first().cloned(),
+                    paths.get(1).cloned(),
+                    paths.get(2).cloned(),
                     input.country.clone(),
                     who.ip,
                     who.country,
-                    input.heard_from.clone()
+                    input.heard_from.clone(),
+                    paths.len() as i16
                 ],
             )
             .await?;
@@ -737,16 +738,15 @@ mod tests {
         // A text file named .png is refused.
         let data = body("b", &fields(), Some(("x.png", b"#!/bin/sh\nrm -rf /")));
         assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshot_invalid");
-        // No file.
-        let data = body("b", &fields(), None);
-        assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshot_invalid");
+        // Sharing is optional: no file, or only some of them.
+        for (a, b, c, count) in [(None, None, None, 0), (Some(PNG), None, None, 1), (Some(PNG), Some(PNG2), None, 2), (None, None, Some(PNG3), 1)] {
+            let data = body_with("b", &fields(), a.map(|d| ("x.png", d)), b, c);
+            assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap().screenshots.len(), count);
+        }
         // Too large.
         let mut big = PNG.to_vec();
         big.resize(MAX_SCREENSHOT_BYTES + 1, 0);
         let data = body("b", &fields(), Some(("x.png", &big)));
-        assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshot_invalid");
-        // Only two shares.
-        let data = body_with("b", &fields(), Some(("x.png", PNG)), Some(PNG2), None);
         assert_eq!(parse_request(&parse_multipart(&data, "b").unwrap()).unwrap_err().1, "screenshot_invalid");
         // The same image twice, in any pair.
         for (a, b, c) in [(PNG, PNG, PNG3), (PNG, PNG2, PNG), (PNG, PNG2, PNG2)] {

@@ -51,7 +51,7 @@ absent or `false`.
 Two names are new (Free VPS requests, #6): `YTS_SUPABASE_URL` (default: the production project,
 `https://igihzeyfgwhnuiflamvn.supabase.co`) and `YTS_SUPABASE_SERVICE_KEY` (the service role key;
 it uploads the share screenshots to the private bucket `free-vps-proofs`). Without the key the
-server still runs, but every Free VPS request is refused with `503 screenshot_upload_failed`.
+server still runs, but every Free VPS request with a screenshot is refused with `503 screenshot_upload_failed`.
 
 `DASHBOARD_SSO_EXCHANGE_URL` may be absent, as on production today. Both versions then use the
 same built-in value, the `dashboard-sso-exchange` function of the production Supabase project
@@ -280,7 +280,7 @@ firewall and backups live on the portal machine). Reseller pool servers go to th
 
 ### Free VPS requests (#6)
 
-Customers send a request with a screenshot (`POST /api/free-vps/requests`); admins approve or
+Customers send a request, with up to three optional share screenshots (`POST /api/free-vps/requests`); admins approve or
 reject it in the admin console; the portal's worker (every 15 s, with the provisioning queue)
 turns an approved request into a free order on the chosen host. Needs: the migration (table
 `lxc_free_vps_requests` and the private bucket `free-vps-proofs`), `YTS_SUPABASE_SERVICE_KEY`,
