@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.97.6](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.5...v1.97.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* use a traffic limit rate the kernel accepts ([#132](https://github.com/KmerHosting/lxc-hosting/issues/132)) ([14614d2](https://github.com/KmerHosting/lxc-hosting/commit/14614d28ff516bc91c5728723014bdbddd25bcf9))
+
 ## [1.97.5](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.4...v1.97.5) (2026-12-23)
 
 
