@@ -606,10 +606,15 @@ pub async fn write_instance_authorized_keys(host: &Host, name: &str, content: &s
     lxc_t(host, exec_sh(name, &script), 30_000).await.map(|_| ())
 }
 
+/// Rate of a server above its monthly traffic quota. The kernel refuses anything under about
+/// 31 kbit/s with the burst LXD uses ("burst out of range"): 1kbit was never applied.
+const QUOTA_RATE: &str = "64kbit";
+
 pub async fn set_instance_traffic_blocked(host: &Host, name: &str, blocked: bool) -> Result<()> {
     if blocked {
         let _ = lxc_t(host, args!["config", "device", "override", name, "eth0", "--project", LXD_PROJECT], 30_000).await;
-        lxc_t(host, args!["config", "device", "set", name, "eth0", "limits.ingress=1kbit", "limits.egress=1kbit", "--project", LXD_PROJECT], 30_000).await?;
+        let (ingress, egress) = (format!("limits.ingress={QUOTA_RATE}"), format!("limits.egress={QUOTA_RATE}"));
+        lxc_t(host, args!["config", "device", "set", name, "eth0", ingress, egress, "--project", LXD_PROJECT], 30_000).await?;
         return Ok(());
     }
     // Only lift the block: the eth0 override also holds the network isolation keys. Put back the

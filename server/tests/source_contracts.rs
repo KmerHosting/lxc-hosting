@@ -225,3 +225,12 @@ fn status_sync_never_revives_a_deleted_server() {
         has(&source(file), "where i.id=$4 and i.status <> 'deleted' and (i.status is distinct from $1", file);
     }
 }
+
+// With LXD's 1 MiB burst, tc refuses a police rate under about 31 kbit/s and the limit is not applied.
+#[test]
+fn the_quota_rate_is_one_the_kernel_accepts() {
+    let lxd = source("src/lxd.rs");
+    let rate = lxd.split("const QUOTA_RATE: &str = \"").nth(1).and_then(|r| r.split("kbit").next()).and_then(|r| r.parse::<u32>().ok());
+    assert!(rate.is_some_and(|r| r >= 32), "QUOTA_RATE must be at least 32kbit");
+    lacks(&lxd, "=1kbit", "lxd.rs");
+}
