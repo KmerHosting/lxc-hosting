@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.97.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.5...v1.97.0) (2026-12-23)
+
+
+### Features
+
+* make sharing optional for the Free VPS ([#112](https://github.com/KmerHosting/lxc-hosting/issues/112)) ([a5fb662](https://github.com/KmerHosting/lxc-hosting/commit/a5fb6626ffebd7cff2e889cc251a25c2be724cc4))
+
 ## [1.96.5](https://github.com/KmerHosting/lxc-hosting/compare/v1.96.4...v1.96.5) (2026-12-22)
 
 
