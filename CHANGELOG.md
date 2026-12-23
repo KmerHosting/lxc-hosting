@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.98.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.6...v1.98.0) (2026-12-23)
+
+
+### Features
+
+* loading bar and support pop-up on the status screens ([#135](https://github.com/KmerHosting/lxc-hosting/issues/135)) ([84d6571](https://github.com/KmerHosting/lxc-hosting/commit/84d65713fe6e1155159710eadd2fcd7b1921060f))
+
 ## [1.97.6](https://github.com/KmerHosting/lxc-hosting/compare/v1.97.5...v1.97.6) (2026-12-23)
 
 
