@@ -468,6 +468,8 @@
 "setupTitle": "آپ کا سرور تیار کیا جا رہا ہے",
 "setupHelp": "عام طور پر 2 سے 4 منٹ لگتے ہیں۔ تیار ہوتے ہی یہ صفحہ آپ کا سرور خود بخود دکھا دے گا۔",
 "requestReady": "آپ کا VPS تیار ہے۔",
+"requestSuspended": "آپ کا VPS معطل ہے۔",
+"requestSuspendedUntil": "آپ کا VPS معطل ہے۔ حذف ہونے سے بچانے کے لیے {{date}} سے پہلے اس کی تجدید کریں۔",
 "requestRejected": "آپ کی درخواست مسترد کر دی گئی۔",
 "rejectReason": "وجہ: {{reason}}",
 "requestServer": "سرور: {{name}}",

@@ -468,6 +468,8 @@
     "setupTitle": "तुमचा सर्व्हर तयार केला जात आहे",
     "setupHelp": "साधारणपणे 2 ते 4 मिनिटे लागतात. तयार झाल्यावर हे पेज तुमचा सर्व्हर आपोआप दाखवेल.",
     "requestReady": "तुमचा VPS तयार आहे.",
+    "requestSuspended": "तुमचा VPS निलंबित आहे.",
+    "requestSuspendedUntil": "तुमचा VPS निलंबित आहे. तो हटवला जाऊ नये म्हणून {{date}} पूर्वी त्याचे नूतनीकरण करा.",
     "requestRejected": "तुमची विनंती नाकारण्यात आली.",
     "rejectReason": "कारण: {{reason}}",
     "requestServer": "सर्व्हर: {{name}}",

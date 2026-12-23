@@ -569,6 +569,8 @@
 "setupTitle": "您的服务器正在设置中",
 "setupHelp": "通常需要 2 到 4 分钟。准备就绪后，本页会自动显示您的服务器。",
 "requestReady": "您的 VPS 已就绪。",
+"requestSuspended": "您的 VPS 已暂停。",
+"requestSuspendedUntil": "您的 VPS 已暂停。请在 {{date}} 之前续期，以免被删除。",
 "requestRejected": "很抱歉，您的申请未通过审核。",
 "rejectReason": "原因：{{reason}}",
 "requestServer": "节点：{{name}}",

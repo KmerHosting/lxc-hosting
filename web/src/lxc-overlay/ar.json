@@ -469,6 +469,8 @@
 "setupTitle": "يجري إعداد خادمك",
 "setupHelp": "يستغرق ذلك عادةً من دقيقتين إلى 4 دقائق. ستعرض هذه الصفحة خادمك تلقائيًا عندما يصبح جاهزًا.",
 "requestReady": "VPS الخاص بك جاهز.",
+"requestSuspended": "خادم VPS الخاص بك موقوف.",
+"requestSuspendedUntil": "خادم VPS الخاص بك موقوف. جدّده قبل {{date}} لتجنب الحذف.",
 "requestRejected": "تم رفض طلبك.",
 "rejectReason": "السبب: {{reason}}",
 "requestServer": "الخادم: {{name}}",

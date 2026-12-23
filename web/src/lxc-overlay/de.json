@@ -458,6 +458,8 @@
 "setupTitle": "Dein Server wird eingerichtet",
 "setupHelp": "Das dauert in der Regel 2 bis 4 Minuten. Die Seite zeigt deinen Server automatisch an, sobald er bereit ist.",
 "requestReady": "Ihr VPS ist bereit.",
+"requestSuspended": "Ihr VPS ist gesperrt.",
+"requestSuspendedUntil": "Ihr VPS ist gesperrt. Verlängern Sie ihn vor dem {{date}}, um die Löschung zu vermeiden.",
 "requestRejected": "Ihre Anfrage wurde abgelehnt.",
 "rejectReason": "Grund: {{reason}}",
 "requestServer": "Server: {{name}}",
