@@ -438,7 +438,7 @@ export function ActionableNotification(props: {
       role={props.role ?? "alertdialog"}
     >
       <div class="cds--actionable-notification__details">
-        <Icon icon={NOTIFICATION_ICONS[props.kind]} size={20} class="cds--actionable-notification__icon" title={`${props.kind} icon`} />
+        <Icon icon={NOTIFICATION_ICONS[props.kind]} size={20} class="cds--inline-notification__icon" title={`${props.kind} icon`} />
         <div class="cds--actionable-notification__text-wrapper">
           <div class="cds--actionable-notification__content">
             <Show when={props.title}>
