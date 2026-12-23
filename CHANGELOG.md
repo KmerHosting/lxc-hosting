@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.99.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.98.2...v1.99.0) (2026-12-23)
+
+
+### Features
+
+* Free VPS free indefinitely, requests without sharing, upgrade notice ([#144](https://github.com/KmerHosting/lxc-hosting/issues/144)) ([682bcc6](https://github.com/KmerHosting/lxc-hosting/commit/682bcc6922adc1c40fc80a215ca6370b77a525ad))
+
 ## [1.98.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.98.1...v1.98.2) (2026-12-23)
 
 
