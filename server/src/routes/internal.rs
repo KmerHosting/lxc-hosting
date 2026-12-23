@@ -272,6 +272,10 @@ pub async fn post(State(state): State<AppState>, req: Req) -> ApiResult {
     let Some(instance) = get_owned_instance(&state.db, user_id, &instance_id).await? else {
         return Ok(api_error(404, "instance_not_found", "Instance not found."));
     };
+    // Metrics are also read by scripts and administrator views: they are not a use.
+    if route != "metrics" {
+        crate::free_usage::record_api_use(&state, &instance).await;
+    }
     match route.as_str() {
         "actions" => actions(&state, &instance, &raw).await,
         "metrics" => metrics(&state, &instance).await,
@@ -505,6 +509,9 @@ async fn subscription(state: &AppState, instance: &Owned, raw: &str) -> ApiResul
     let (true, Some(enabled)) = (field_is(&body, "action", "set_auto_renew"), enabled) else {
         return Ok(api_error(400, "invalid_subscription_action", "Unsupported subscription action."));
     };
+    if instance.plan_code() == "free" {
+        return Ok(api_error(409, "free_vps_no_renewal", "A Free VPS is free indefinitely: it has no renewal to change."));
+    }
     if !enabled {
         if billing_blocked(instance) {
             return Ok(api_error(409, "service_inactive", "This instance is already inactive."));

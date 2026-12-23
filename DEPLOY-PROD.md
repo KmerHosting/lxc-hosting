@@ -49,9 +49,8 @@ is no longer read: `YTS_OTP_SECRET` (sign-in moved to the central account). `YTS
 absent or `false`.
 
 Two names are new (Free VPS requests, #6): `YTS_SUPABASE_URL` (default: the production project,
-`https://igihzeyfgwhnuiflamvn.supabase.co`) and `YTS_SUPABASE_SERVICE_KEY` (the service role key;
-it uploads the share screenshots to the private bucket `free-vps-proofs`). Without the key the
-server still runs, but every Free VPS request with a screenshot is refused with `503 screenshot_upload_failed`.
+`https://igihzeyfgwhnuiflamvn.supabase.co`) and `YTS_SUPABASE_SERVICE_KEY` (the service role
+key). Free VPS requests no longer use them: a request has no screenshot.
 
 `DASHBOARD_SSO_EXCHANGE_URL` may be absent, as on production today. Both versions then use the
 same built-in value, the `dashboard-sso-exchange` function of the production Supabase project
@@ -280,10 +279,15 @@ firewall and backups live on the portal machine). Reseller pool servers go to th
 
 ### Free VPS requests (#6)
 
-Customers send a request, with up to three optional share screenshots (`POST /api/free-vps/requests`); admins approve or
+Customers send a request (`POST /api/free-vps/requests`); admins approve or
 reject it in the admin console; the portal's worker (every 15 s, with the provisioning queue)
 turns an approved request into a free order on the chosen host. Needs: the migration (table
-`lxc_free_vps_requests` and the private bucket `free-vps-proofs`), `YTS_SUPABASE_SERVICE_KEY`,
-and `client_max_body_size 6m` in the portal's nginx site (see `deploy/nginx/yourtinyserver.conf`).
+`lxc_free_vps_requests`).
 The Free VPS stays closed while `freeVps.outOfStock` is true in the catalog: requests are then
 refused with `free_vps_closed` (an already approved request is still honoured).
+
+A Free VPS is free indefinitely (`server/src/free_usage.rs`): its traffic month rolls over by itself.
+`yts_instances.last_used_at` is the last time its owner opened the server page, acted on it or signed
+in over SSH (read from `/var/log/wtmp` inside the server, every 6 hours). Not used for 27 days: one
+email. 30 days: stopped, data kept, one click to reactivate. 30 more days: deleted.
+**Apply `db/migrations/20261223230000_free_vps_last_used.sql` before installing the release that uses it.**

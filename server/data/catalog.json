@@ -216,9 +216,7 @@
     }
   ],
   "freeVps": {
-    "outOfStock": false,
-    "renewWindowDays": 7,
-    "keepStoppedDays": 7
+    "outOfStock": false
   },
   "managedPriceMultiplier": 1.2,
   "extraPorts": {

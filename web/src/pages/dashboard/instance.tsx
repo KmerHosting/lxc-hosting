@@ -50,7 +50,7 @@ import Login16 from "@carbon/icons/es/login/16";
 import { FeedbackToasts, Kpi, PageHeader, Panel, SimpleTable, StatusDot, StatusTag, KpiRowSkeleton, PanelSkeleton, PageBreadcrumb } from "@/components/dashboard/ui";
 import { LineChart } from "@/components/dashboard/LineChart";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
-import { billingPeriods, billingTotal, distributions, FREE_VPS, managedMonthlyPrice, plans, supportLabel, withCodename, type BillingMonths } from "@/data/plans";
+import { billingPeriods, billingTotal, distributions, managedMonthlyPrice, plans, supportLabel, withCodename, type BillingMonths } from "@/data/plans";
 import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
 import { interpolateInstance, currentInstanceCopy } from "@/lxc-instance-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
@@ -383,6 +383,28 @@ export default function InstanceDetails() {
       setUpgradeOpen(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to calculate upgrade price");
+    } finally {
+      setPending(null);
+    }
+  };
+
+  // Free VPS stopped after 30 days without use: active and started again with one click.
+  const reactivate = async () => {
+    setPending("reactivate");
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/instances/${id()}/subscription`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "reactivate_free" }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || misc().freeVpsReactivateFailed);
+      setMessage(misc().freeVpsReactivated);
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : misc().freeVpsReactivateFailed);
     } finally {
       setPending(null);
     }
@@ -829,6 +851,25 @@ export default function InstanceDetails() {
   const trafficUsed = () => Number(payload()?.traffic?.rxBytes || 0) + Number(payload()?.traffic?.txBytes || 0);
   const trafficQuota = () => Math.max(1, Number(payload()?.traffic?.quotaBytes || 0));
   const trafficPercent = () => Math.min(100, (trafficUsed() / trafficQuota()) * 100);
+  // Upgrade notice: disk or monthly traffic at 80% or more, or traffic blocked.
+  const trafficBlocked = () => instance()?.trafficStatus === "blocked";
+  const nextPlan = () => (showUpgradeRow() ? availableUpgrades()[0] : undefined);
+  const limitsReached = () => {
+    const disk = Math.min(100, Math.floor((usedDiskGb() / Math.max(1, currentStorageGb())) * 100));
+    const traffic = Math.floor(trafficPercent());
+    return [
+      ...(trafficBlocked() ? [detailCopy().trafficQuota] : traffic >= 80 ? [interpolateInstance(misc().almostFullTraffic, { percent: traffic })] : []),
+      ...(disk >= 80 ? [interpolateInstance(misc().almostFullDisk, { percent: disk })] : []),
+    ];
+  };
+  const nextPlanLabel = () => {
+    const plan = nextPlan();
+    if (!plan) return undefined;
+    if (pending() === "upgrade-quote") return detailCopy().calculating;
+    const price = managedMonthlyPrice(plan.price, instance().managed);
+    return instance().planCode === "free" ? interpolateInstance(misc().upgradeFor, { price }) : `${plan.name} - $${price.toFixed(2)}/mo`;
+  };
+  const showLimitNotice = () => !billingBlocked() && (trafficBlocked() || (limitsReached().length > 0 && Boolean(nextPlan())));
   const retryable = () => status() === "failed" && ["failed", "refunded"].includes(instance()?.orderStatus);
   const billingTagStatus = () =>
     instance()?.billingStatus === "active" ? "running" : instance()?.billingStatus === "past_due" || instance()?.billingStatus === "cancellation_scheduled" ? "stopped" : "failed";
@@ -1548,12 +1589,13 @@ export default function InstanceDetails() {
       when={instance().planCode !== "free"}
       fallback={
         <>
-          <FreeVpsRenewal
-            id={id()}
-            renewsAt={instance().renewsAt}
-            billingStatus={String(instance().billingStatus)}
+          <FreeVpsPanel
+            inactiveSince={instance().billingStatus === "suspended" ? instance().suspendedAt : null}
+            lastUsedAt={instance().lastUsedAt || null}
             deleteAt={instance().deleteAt || null}
-            onDone={() => load(true)}
+            busy={busy()}
+            reactivating={pending() === "reactivate"}
+            onReactivate={() => void reactivate()}
           />
           <Show when={showUpgradeRow()}>
             <Panel title={detailCopy().upgradePlan}>{upgradeRow()}</Panel>
@@ -1827,7 +1869,22 @@ export default function InstanceDetails() {
               title={interpolateInstance(detailCopy().pastDue, { date: new Date(instance().graceEndsAt).toLocaleString() })}
             />
           </Show>
-          <Show when={instance().billingStatus === "suspended"}>
+          <Show when={instance().planCode === "free" && instance().billingStatus === "suspended"}>
+            <ActionableNotification
+              kind="warning"
+              role="status"
+              lowContrast
+              hideCloseButton
+              inline
+              title={misc().freeVpsInactiveHelp}
+              subtitle={`${misc().freeVpsDeletedOn}: ${new Date(instance().deleteAt).toLocaleString()}`}
+              actionLabel={pending() === "reactivate" ? misc().freeVpsReactivating : misc().freeVpsReactivate}
+              onAction={() => {
+                if (!busy()) void reactivate();
+              }}
+            />
+          </Show>
+          <Show when={instance().planCode !== "free" && instance().billingStatus === "suspended"}>
             <InlineNotification kind="error" lowContrast hideCloseButton title={interpolateInstance(detailCopy().suspended, { date: new Date(instance().deleteAt).toLocaleString() })} />
           </Show>
           <Show when={instance().billingStatus === "cancellation_scheduled"}>
@@ -1855,13 +1912,24 @@ export default function InstanceDetails() {
               }}
             />
           </Show>
-          <Show when={instance().trafficStatus === "blocked"}>
-            <InlineNotification
-              kind="error"
+          <Show when={showLimitNotice()}>
+            <ActionableNotification
+              kind={trafficBlocked() ? "error" : "warning"}
+              role="status"
               lowContrast
               hideCloseButton
-              title={detailCopy().trafficQuota}
-              subtitle={interpolateInstance(detailCopy().networkLimited, { date: new Date(payload().traffic.periodEnd).toLocaleString() })}
+              inline
+              title={limitsReached().join(" · ")}
+              subtitle={[
+                trafficBlocked() ? interpolateInstance(detailCopy().networkLimited, { date: new Date(payload().traffic.periodEnd).toLocaleString() }) : "",
+                nextPlan() ? interpolateInstance(misc().upgradeGives, { plan: nextPlan()!.name, ram: nextPlan()!.ram, disk: nextPlan()!.ssd, traffic: nextPlan()!.traffic }) : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              actionLabel={nextPlanLabel()}
+              onAction={() => {
+                if (!busy() && nextPlan()) void reviewUpgrade(nextPlan()!.code);
+              }}
             />
           </Show>
 
@@ -2124,6 +2192,9 @@ export default function InstanceDetails() {
                 )}
               </Show>
               <p class="kd-muted kd-modal-note">{detailCopy().accountCreditCharge}</p>
+              <Show when={Number(upgradeQuote()?.amount || 0) < 5}>
+                <p class="kd-muted kd-modal-note">{misc().upgradeTopUp}</p>
+              </Show>
             </Modal>
           </Show>
 
@@ -2192,71 +2263,50 @@ export default function InstanceDetails() {
   );
 }
 
-// Free VPS: no billing, renewed for free in the last days of the month (or while stopped).
-function FreeVpsRenewal(props: { id: string; renewsAt: string; billingStatus: string; deleteAt: string | null; onDone: () => void | Promise<void> }) {
-  const [busy, setBusy] = createSignal(false);
-  const [note, setNote] = createSignal<{ kind: "success" | "error"; text: string } | null>(null);
+// Free VPS: free indefinitely; stopped after 30 days without use, reactivated with one click.
+function FreeVpsPanel(props: { inactiveSince: string | null; lastUsedAt: string | null; deleteAt: string | null; busy: boolean; reactivating: boolean; onReactivate: () => void }) {
   const misc = () => currentMiscCopy();
-  const stopped = () => props.billingStatus === "suspended";
-  const daysLeft = () => Math.ceil((new Date(props.renewsAt).getTime() - Date.now()) / 86400_000);
-  const canRenew = () => stopped() || daysLeft() <= FREE_VPS.renewWindowDays;
-  async function renew() {
-    setBusy(true);
-    setNote(null);
-    const response = await fetch(`/api/instances/${props.id}/subscription`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "renew_free" }),
-    }).catch(() => null);
-    const result = response ? await response.json().catch(() => ({})) : {};
-    if (response?.ok) {
-      setNote({ kind: "success", text: interpolateInstance(misc().freeVpsRenewed, { date: new Date(result.renewsAt).toLocaleDateString() }) });
-      await props.onDone();
-    } else {
-      setNote({ kind: "error", text: result.error || misc().freeVpsRenewFailed });
-    }
-    setBusy(false);
-  }
+  const inactive = () => Boolean(props.inactiveSince);
+  const dates = () =>
+    (inactive()
+      ? [
+          [misc().freeVpsInactiveSince, props.inactiveSince],
+          [misc().freeVpsDeletedOn, props.deleteAt],
+        ]
+      : [[misc().freeVpsLastUsed, props.lastUsedAt]]
+    ).filter((row): row is [string, string] => Boolean(row[1]));
   return (
     <Panel
       title="Free VPS"
       description={misc().freeVpsPanelHelp}
-      aside={<StatusTag status={stopped() ? "stopped" : "running"} label={stopped() ? misc().freeVpsStopped : misc().freeVpsActive} />}
+      aside={<StatusTag status={inactive() ? "stopped" : "running"} label={inactive() ? misc().freeVpsStopped : misc().freeVpsActive} />}
     >
       <dl class="kd-dl">
         <div>
           <dt>{misc().freeVpsPrice}</dt>
           <dd>$0.00</dd>
         </div>
-        <div>
-          <dt>{stopped() ? misc().freeVpsStoppedSince : misc().freeVpsFreeUntil}</dt>
-          <dd>{new Date(props.renewsAt).toLocaleString()}</dd>
-        </div>
-        <Show when={stopped() && props.deleteAt}>
-          <div>
-            <dt>{misc().freeVpsDeletedOn}</dt>
-            <dd>{new Date(props.deleteAt!).toLocaleString()}</dd>
-          </div>
-        </Show>
+        <For each={dates()}>
+          {([label, value]) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{new Date(value).toLocaleString()}</dd>
+            </div>
+          )}
+        </For>
       </dl>
-      <div class="kd-action-row">
-        <div>
-          <h3>{misc().freeVpsRenew}</h3>
-          <p>
-            {stopped()
-              ? misc().freeVpsStoppedHelp
-              : canRenew()
-                ? misc().freeVpsRenewNow
-                : interpolateInstance(misc().freeVpsRenewOpens, { days: FREE_VPS.renewWindowDays, date: new Date(new Date(props.renewsAt).getTime() - FREE_VPS.renewWindowDays * 86400_000).toLocaleDateString() })}
-          </p>
-          <Show when={note()}>{(current) => <InlineNotification kind={current().kind} lowContrast hideCloseButton title={current().text} />}</Show>
+      <Show when={inactive()} fallback={<p class="kd-muted">{misc().freeVpsKeepActive}</p>}>
+        <div class="kd-action-row">
+          <div>
+            <p>{misc().freeVpsInactiveHelp}</p>
+          </div>
+          <div class="kd-action-row__controls">
+            <Button icon={Renew16} disabled={props.busy} onClick={() => props.onReactivate()}>
+              {props.reactivating ? misc().freeVpsReactivating : misc().freeVpsReactivate}
+            </Button>
+          </div>
         </div>
-        <div class="kd-action-row__controls">
-          <Button icon={Renew16} disabled={busy() || !canRenew()} onClick={() => void renew()}>
-            {busy() ? misc().freeVpsRenewing : misc().freeVpsRenew}
-          </Button>
-        </div>
-      </div>
+      </Show>
     </Panel>
   );
 }

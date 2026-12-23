@@ -39,14 +39,7 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
 pub async fn me(State(state): State<AppState>, req: Req) -> ApiResult {
     let user = auth!(state, req);
     let request = free_vps::latest_request(&state, &user.id).await?;
-    // Share step: the country we already know for this user (own data only) and the website locale for it.
-    let ip_country = req.header("cf-ipcountry").map(str::trim).filter(|v| v.len() == 2);
-    let known = crate::share_locale::known_country(&state.db, &user.id, ip_country).await.ok().flatten();
-    let share = known.map(|(country, source)| {
-        let locale = crate::share_locale::locale_for_country(&country);
-        json!({ "country": country, "source": source, "locale": locale, "url": crate::share_locale::share_url(locale) })
-    });
-    Ok(respond(200, json!({ "request": request, "share": share })))
+    Ok(respond(200, json!({ "request": request })))
 }
 
 /// DELETE: cancels the user's own pending request.

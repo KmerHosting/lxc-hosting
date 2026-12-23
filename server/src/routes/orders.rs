@@ -174,7 +174,7 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
         // A Free VPS is only created by the approval worker, from a request (POST /api/free-vps/requests).
         return Ok(respond(
             409,
-            json!({ "error": "The Free VPS is now given on request: share the link, upload a screenshot and our team activates it after review.", "code": "free_vps_requires_request" }),
+            json!({ "error": "The Free VPS is available on request, after approval: send your request from the dashboard.", "code": "free_vps_requires_request" }),
         ));
     }
     let custom = is_custom_plan(Some(&input.plan));

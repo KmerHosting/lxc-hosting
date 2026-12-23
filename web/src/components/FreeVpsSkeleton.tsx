@@ -10,22 +10,10 @@ export function HostTilesSkeleton() {
   );
 }
 
-/** The three steps of the Free VPS form, while the account's request and servers load. */
+/** The Free VPS form, while the account's request and servers load. */
 export function FreeVpsSkeleton() {
   return (
     <div class="kd-stack" aria-busy="true">
-      <section class="kd-panel">
-        <SkeletonText heading width="45%" />
-        <SkeletonText width="90%" />
-        <div class="cds--skeleton__placeholder kd-skeleton-field kd-skeleton-field--short" />
-        <div class="cds--skeleton__placeholder kd-skeleton-area" />
-        <div class="cds--skeleton__placeholder kd-skeleton-button" />
-      </section>
-      <section class="kd-panel">
-        <SkeletonText heading width="38%" />
-        <div class="cds--skeleton__placeholder kd-skeleton-area" />
-        <SkeletonText width="30%" />
-      </section>
       <section class="kd-panel">
         <SkeletonText heading width="28%" />
         <SkeletonText width="60%" />

@@ -27,8 +27,6 @@ pub struct Distribution {
 #[serde(rename_all = "camelCase")]
 pub struct FreeVps {
     pub out_of_stock: bool,
-    pub renew_window_days: u32,
-    pub keep_stopped_days: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]

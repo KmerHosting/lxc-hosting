@@ -1066,7 +1066,7 @@ async fn prepare_provisioning(state: &AppState, client: &Db, order_id: &str) -> 
            billing_months,managed,billing_cycle_started_at,renews_at,auto_renew,pool_id,host_id)
          values ($1,$2,$3,$4,$5,'deploying',$6,$7,$8,$9,$10,$11,$12::smallint,$13,now(),now()+make_interval(months => $14::integer),
            -- A free-grant order never renews by itself: the customer chooses to pay when it ends.
-           -- A Free VPS neither: the customer renews it for free from the dashboard each month.
+           -- A Free VPS neither: it is free indefinitely.
            -- A pool VPS is billed through its pool in the dash, never renewed here.
            not (coalesce((select o.free_grant from public.yts_orders o where o.id=$2),false) or $3 = 'free' or $15::uuid is not null),
            $15::uuid,$16) returning id",
