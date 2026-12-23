@@ -131,7 +131,7 @@
 
 .cds--inline-notification,
 .cds--toast-notification,
-.cds--actionable-notification { overflow: hidden; }
+.cds--actionable-notification { overflow: hidden; --kh-notice: var(--cds-support-info); }
 
 // Notifications keep Carbon's square corners. Toasts are square on every side; inline notices
 // carry a coloured bar on their left edge, so that edge stays square and only the far side is
@@ -150,7 +150,6 @@
 // surface, normal text colour, and no full-width top/bottom lines (Carbon's ::before frame).
 .cds--inline-notification.cds--inline-notification--low-contrast.cds--inline-notification--low-contrast,
 .cds--actionable-notification.cds--actionable-notification--low-contrast.cds--actionable-notification--low-contrast {
-  --kh-notice: var(--cds-support-info);
   background: color-mix(in srgb, var(--kh-notice) 12%, var(--cds-layer-01));
   color: var(--cds-text-primary);
   border-inline-start: 3px solid var(--kh-notice);
