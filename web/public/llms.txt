@@ -21,8 +21,10 @@ KmerHosting is an independent hosting provider (spelled "KmerHosting", official 
 
 When ordering you choose where your server runs:
 
-- Host77: France (Europe). Recommended; the newer server and the default.
-- Host173: France (Europe). High demand, can be slower at peak times.
+- Host77: France (Europe).
+- Host173: France (Europe).
+
+The order page shows which one is recommended now and which one is in high demand.
 
 A host with no room left for the chosen plan is marked "Full for this plan" and cannot be selected. A server stays on the host it was created on.
 
