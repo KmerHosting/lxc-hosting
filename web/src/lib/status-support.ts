@@ -6,8 +6,10 @@ export type StatusSupportCopy = {
   close: string;
   lightTheme: string;
   darkTheme: string;
+  status: string;
 };
 
+export const STATUS_PAGE_URL = "https://status.kmerhosting.com/";
 export const STATUS_HOME_URL = "https://kmerhosting.com/";
 export const STATUS_SUPPORT_EMAIL = "support@kmerhosting.com";
 export const STATUS_WHATSAPP_NUMBER = "+237 694 19 34 93";
@@ -20,6 +22,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Close",
     lightTheme: "Use light theme",
     darkTheme: "Use dark theme",
+    status: "System status",
   },
   "fr": {
     liveChat: "Chat en direct",
@@ -27,6 +30,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Fermer",
     lightTheme: "Utiliser le thème clair",
     darkTheme: "Utiliser le thème sombre",
+    status: "État des services",
   },
   "es": {
     liveChat: "Chat en vivo",
@@ -34,6 +38,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Cerrar",
     lightTheme: "Usar tema claro",
     darkTheme: "Usar tema oscuro",
+    status: "Estado de los servicios",
   },
   "pt": {
     liveChat: "Chat em direto",
@@ -41,6 +46,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Fechar",
     lightTheme: "Usar tema claro",
     darkTheme: "Usar tema escuro",
+    status: "Estado dos serviços",
   },
   "de": {
     liveChat: "Live-Chat",
@@ -48,6 +54,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Schließen",
     lightTheme: "Helles Design verwenden",
     darkTheme: "Dunkles Design verwenden",
+    status: "Systemstatus",
   },
   "zh-Hans": {
     liveChat: "在线聊天",
@@ -55,6 +62,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "关闭",
     lightTheme: "使用浅色主题",
     darkTheme: "使用深色主题",
+    status: "服务状态",
   },
   "ar": {
     liveChat: "الدردشة المباشرة",
@@ -62,6 +70,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "إغلاق",
     lightTheme: "استخدام المظهر الفاتح",
     darkTheme: "استخدام المظهر الداكن",
+    status: "حالة الخدمات",
   },
   "hi": {
     liveChat: "लाइव चैट",
@@ -69,6 +78,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "बंद करें",
     lightTheme: "हल्की थीम उपयोग करें",
     darkTheme: "गहरी थीम उपयोग करें",
+    status: "सेवाओं की स्थिति",
   },
   "bn": {
     liveChat: "লাইভ চ্যাট",
@@ -76,6 +86,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "বন্ধ করুন",
     lightTheme: "হালকা থিম ব্যবহার করুন",
     darkTheme: "গাঢ় থিম ব্যবহার করুন",
+    status: "পরিষেবার অবস্থা",
   },
   "id": {
     liveChat: "Chat langsung",
@@ -83,6 +94,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Tutup",
     lightTheme: "Gunakan tema terang",
     darkTheme: "Gunakan tema gelap",
+    status: "Status layanan",
   },
   "ja": {
     liveChat: "ライブチャット",
@@ -90,6 +102,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "閉じる",
     lightTheme: "ライトテーマを使用",
     darkTheme: "ダークテーマを使用",
+    status: "サービスの稼働状況",
   },
   "ru": {
     liveChat: "Онлайн-чат",
@@ -97,6 +110,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Закрыть",
     lightTheme: "Светлая тема",
     darkTheme: "Тёмная тема",
+    status: "Состояние сервисов",
   },
   "it": {
     liveChat: "Chat dal vivo",
@@ -104,6 +118,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Chiudi",
     lightTheme: "Usa il tema chiaro",
     darkTheme: "Usa il tema scuro",
+    status: "Stato dei servizi",
   },
   "ko": {
     liveChat: "실시간 채팅",
@@ -111,6 +126,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "닫기",
     lightTheme: "밝은 테마 사용",
     darkTheme: "어두운 테마 사용",
+    status: "서비스 상태",
   },
   "tr": {
     liveChat: "Canlı sohbet",
@@ -118,6 +134,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Kapat",
     lightTheme: "Açık temayı kullan",
     darkTheme: "Koyu temayı kullan",
+    status: "Hizmet durumu",
   },
   "vi": {
     liveChat: "Trò chuyện trực tiếp",
@@ -125,6 +142,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Đóng",
     lightTheme: "Dùng giao diện sáng",
     darkTheme: "Dùng giao diện tối",
+    status: "Trạng thái dịch vụ",
   },
   "ur": {
     liveChat: "لائیو چیٹ",
@@ -132,6 +150,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "بند کریں",
     lightTheme: "ہلکی تھیم استعمال کریں",
     darkTheme: "گہری تھیم استعمال کریں",
+    status: "سروسز کی حالت",
   },
   "nl": {
     liveChat: "Livechat",
@@ -139,6 +158,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Sluiten",
     lightTheme: "Licht thema gebruiken",
     darkTheme: "Donker thema gebruiken",
+    status: "Servicestatus",
   },
   "pl": {
     liveChat: "Czat na żywo",
@@ -146,6 +166,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "Zamknij",
     lightTheme: "Użyj jasnego motywu",
     darkTheme: "Użyj ciemnego motywu",
+    status: "Stan usług",
   },
   "fa": {
     liveChat: "گفتگوی زنده",
@@ -153,6 +174,7 @@ const copy: Record<string, StatusSupportCopy> = {
     close: "بستن",
     lightTheme: "استفاده از پوسته روشن",
     darkTheme: "استفاده از پوسته تیره",
+    status: "وضعیت سرویس‌ها",
   },
 };
 

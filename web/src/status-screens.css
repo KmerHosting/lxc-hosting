@@ -275,6 +275,27 @@
   gap: 0.25rem;
 }
 
+/* Link to the public status page, in the opposite corner. */
+.kh-status .kh-status__status-link {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  color: var(--cds-text-primary);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.kh-status .kh-status__status-link:hover { background: var(--cds-background-hover); }
+.kh-status .kh-status__status-link:focus-visible { outline: 2px solid var(--cds-focus); }
+.kh-status__status-link svg { flex: none; fill: currentColor; }
+
 .kh-status__tools .cds--btn { border-radius: 999px; color: var(--cds-icon-primary); }
 .kh-status__tools .cds--btn svg { fill: currentColor; }
 

@@ -3,7 +3,7 @@ import { Button, Modal } from "@/components/ui/carbon";
 import { Icon, type IconDescriptor } from "@/components/ui/icon";
 import { dashTheme } from "@/components/dashboard/theme";
 import { openLiveChat } from "@/lib/live-chat";
-import { STATUS_HOME_URL, STATUS_SUPPORT_EMAIL, STATUS_WHATSAPP_NUMBER, STATUS_WHATSAPP_URL, statusSupportCopy } from "@/lib/status-support";
+import { STATUS_HOME_URL, STATUS_PAGE_URL, STATUS_SUPPORT_EMAIL, STATUS_WHATSAPP_NUMBER, STATUS_WHATSAPP_URL, statusSupportCopy } from "@/lib/status-support";
 import Asleep20 from "@carbon/icons/es/asleep/20";
 import Chat20 from "@carbon/icons/es/chat/20";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
@@ -93,5 +93,15 @@ export function StatusTools(props: { locale: string; homeLabel: string }) {
       <Button kind="ghost" iconOnly icon={Home20} href={STATUS_HOME_URL} label={props.homeLabel} align="bottom" />
       <Button kind="ghost" iconOnly icon={theme.isDark() ? Light20 : Asleep20} label={theme.isDark() ? copy().lightTheme : copy().darkTheme} align="bottom" onClick={theme.toggle} />
     </>
+  );
+}
+
+/** Link to the public status page, in the other top corner. */
+export function StatusPageLink(props: { locale: string }) {
+  return (
+    <a class="kh-status__status-link" href={STATUS_PAGE_URL} target="_blank" rel="noopener noreferrer">
+      {statusSupportCopy(props.locale).status}
+      <Icon icon={Launch16} />
+    </a>
   );
 }

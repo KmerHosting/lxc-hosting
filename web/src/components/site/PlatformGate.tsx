@@ -3,7 +3,7 @@ import { Theme } from "@/components/ui/carbon";
 import { dashTheme } from "@/components/dashboard/theme";
 import { ConnectionStatus } from "./ConnectionStatus";
 import { StatusScreen, type StatusAction } from "./StatusScreen";
-import { StatusSupport, StatusTools } from "./StatusSupport";
+import { StatusPageLink, StatusSupport, StatusTools } from "./StatusSupport";
 import { fetchPlatformState, formatExpectedEnd, type PlatformState } from "@/lib/platform-status";
 import { httpStatusPhrase } from "@/lib/http-status";
 import { statusCopy } from "@/lib/status-copy";
@@ -132,6 +132,7 @@ export function PlatformGate(props: { children: JSX.Element }) {
           <StatusScreen
             fullPage
             loading
+            statusLink={<StatusPageLink locale={locale()} />}
             tools={<StatusTools locale={locale()} homeLabel={copy().home} />}
             logo={<StatusLogo />}
             code="503"
