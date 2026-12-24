@@ -19,7 +19,7 @@ export default function Abuse() {
           <Prose>
             <Tile class="kh-note">
               <p>
-                YourTinyServer is operated by <strong>KmerHosting LLC</strong>. This AUP is aligned
+                VPS Hosting (LXC) is operated by <strong>KmerHosting LLC</strong>. This AUP is aligned
                 with, and incorporates by reference, the policy published at{" "}
                 <a
                   href="https://kmerhosting.com/legal/abuse"
