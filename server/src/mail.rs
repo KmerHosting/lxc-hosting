@@ -81,7 +81,8 @@ async fn send_via_mailtrap(http: &reqwest::Client, input: &TransactionalEmail<'_
     let token = env("MAILTRAP_TOKEN").ok_or_else(|| Error::msg("MAILTRAP_TOKEN is not configured"))?;
     let (email, name) = sender();
     let response = http
-        .post("https://send.api.mailtrap.io/api/send")
+        .post(env("MAILTRAP_API_URL").unwrap_or_else(|| "https://send.api.mailtrap.io/api/send".into()))
+        .timeout(std::time::Duration::from_secs(60))
         .bearer_auth(token)
         .json(&json!({
             "from": { "email": email, "name": name },
