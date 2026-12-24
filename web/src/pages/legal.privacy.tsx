@@ -20,7 +20,7 @@ export default function Privacy() {
 
             <Tile class="kh-note">
               <p>
-                KmerHosting LXC is operated by <strong>KmerHosting LLC</strong>. This Privacy Policy
+                VPS Hosting (LXC) is operated by <strong>KmerHosting LLC</strong>. This Privacy Policy
                 is aligned with, and incorporates by reference, the policy published at{" "}
                 <a
                   href="https://kmerhosting.com/legal/privacy"

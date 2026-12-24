@@ -20,7 +20,7 @@ export default function Terms() {
 
             <Tile class="kh-note">
               <p>
-                KmerHosting LXC is a product of <strong>KmerHosting LLC</strong>. These Terms are
+                VPS Hosting (LXC) is a product of <strong>KmerHosting LLC</strong>. These Terms are
                 aligned with, and incorporate by reference, the Terms of Service published at{" "}
                 <a
                   href="https://kmerhosting.com/legal/terms"
@@ -35,7 +35,7 @@ export default function Terms() {
 
             <h2>1. Service</h2>
             <p>
-              KmerHosting LXC provides LXC-based Linux server instances. The Service does
+              VPS Hosting (LXC) provides LXC-based Linux server instances. The Service does
               <strong> not</strong> include domain name registration, SSL certificate issuance,
               professional email hosting, or website builder tools. Those products may be purchased
               separately from KmerHosting or any third-party registrar.
@@ -74,7 +74,7 @@ export default function Terms() {
 
             <h2>7. Notices</h2>
             <p>
-              No affiliation notice: KmerHosting LXC is not affiliated with, endorsed by, or
+              No affiliation notice: VPS Hosting (LXC) is not affiliated with, endorsed by, or
               sponsored by Canonical Ltd. The interface uses Canonical's Vanilla Framework under its
               open source license.
             </p>
