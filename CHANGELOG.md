@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.101.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.100.2...v1.101.0) (2026-12-24)
+
+
+### Features
+
+* promotional banner in every language ([#156](https://github.com/KmerHosting/lxc-hosting/issues/156)) ([8db6b81](https://github.com/KmerHosting/lxc-hosting/commit/8db6b8189be80ccd1ef55f22a2a0a594ae1242d5)), closes [#155](https://github.com/KmerHosting/lxc-hosting/issues/155)
+
 ## [1.100.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.100.1...v1.100.2) (2026-12-24)
 
 
