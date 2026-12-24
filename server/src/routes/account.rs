@@ -385,6 +385,10 @@ pub async fn custom_offer(State(state): State<AppState>, Path(id): Path<String>,
     })
 }
 
+/// Last day the public pages changed. Search engines ignore dates that move without a change,
+/// so update it only with the pages.
+const PAGES_UPDATED: &str = "2026-12-24";
+
 const SITEMAP: [(&str, &str, &str); 10] = [
     ("/", "weekly", "1.0"),
     ("/pricing", "weekly", "0.9"),
@@ -410,8 +414,7 @@ pub fn sitemap_xml(lastmod: &str) -> String {
 }
 
 pub async fn sitemap() -> Response {
-    let lastmod = chrono::Utc::now().format("%Y-%m-%d").to_string();
-    let mut response = Response::new(Body::from(sitemap_xml(&lastmod)));
+    let mut response = Response::new(Body::from(sitemap_xml(PAGES_UPDATED)));
     *response.status_mut() = StatusCode::OK;
     response.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/xml"));
     response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=3600"));
