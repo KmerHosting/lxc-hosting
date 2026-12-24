@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.101.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.101.1...v1.101.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* keep sign-in working when the database's usual address is unreachable ([#164](https://github.com/KmerHosting/lxc-hosting/issues/164)) ([2d2a0eb](https://github.com/KmerHosting/lxc-hosting/commit/2d2a0eb92ae3dfc27708b63e976e29fc7668015c)), closes [#163](https://github.com/KmerHosting/lxc-hosting/issues/163)
+
 ## [1.101.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.101.0...v1.101.1) (2026-12-24)
 
 
