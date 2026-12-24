@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.103.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.102.0...v1.103.0) (2026-12-24)
+
+
+### Features
+
+* VPS web addresses and apps use the customer's own domain ([#176](https://github.com/KmerHosting/lxc-hosting/issues/176)) ([807dc1a](https://github.com/KmerHosting/lxc-hosting/commit/807dc1a4cb78a5d9a6cf9a1c76f9a6f9ca38a5af))
+
 ## [1.102.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.101.4...v1.102.0) (2026-12-24)
 
 
