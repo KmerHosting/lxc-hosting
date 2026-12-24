@@ -218,7 +218,7 @@ fn template_content(template: &str, payload: &Map<String, Value>) -> (&'static s
             "Your Free VPS request was not approved. The reason is below. You can send a new request from your dashboard.".into(),
             "#c7162b",
         ),
-        _ => ("Email delivery test", "Mailtrap delivery for YourTinyServer lifecycle notifications is configured correctly.".into(), "#0e8420"),
+        _ => ("Email delivery test", "Mailtrap delivery for KmerHosting LXC lifecycle notifications is configured correctly.".into(), "#0e8420"),
     }
 }
 
@@ -275,7 +275,7 @@ pub fn render_email(template: &str, payload: &Map<String, Value>) -> String {
   <div style="max-width:620px;margin:0 auto;background:#fff;border-top:6px solid #1a73e8">
     <div style="padding:28px 32px 20px;border-bottom:1px solid #d9d9d9">
       <div style="font-size:22px;font-weight:700">KmerHosting</div>
-      <div style="margin-top:4px;color:#666;font-size:13px">YourTinyServer</div>
+      <div style="margin-top:4px;color:#666;font-size:13px">LXC servers</div>
     </div>
     <div style="padding:30px 32px">
       <h1 style="margin:0 0 18px;font-size:26px;line-height:1.2">{t}</h1>

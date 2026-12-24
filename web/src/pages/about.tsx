@@ -14,7 +14,7 @@ export default function About() {
       <SiteHeader />
       <CarbonPage>
         <PageHero
-          title={<>About YourTinyServer</>}
+          title={<>About KmerHosting LXC</>}
           lead={
             "Tiny Linux servers. Full root access. Built for developers who want a real server, not a shared hosting sandbox."
           }
@@ -22,8 +22,8 @@ export default function About() {
         <PageSection narrow>
           <Prose>
             <p>
-              YourTinyServer is a product of <strong>KmerHosting LLC</strong>, an independent
-              hosting company operating cloud infrastructure since 2019. We built YourTinyServer
+              KmerHosting LXC is a product of <strong>KmerHosting LLC</strong>, an independent
+              hosting company operating cloud infrastructure since 2019. We built KmerHosting LXC
               around a single idea: give developers the smallest, fastest, cheapest root Linux
               server that can still run a real workload.
             </p>
@@ -37,7 +37,7 @@ export default function About() {
 
             <h2>What we don't do</h2>
             <p>
-              YourTinyServer does not sell <strong>domain names</strong>,
+              KmerHosting LXC does not sell <strong>domain names</strong>,
               <strong> SSL certificates</strong>, <strong>professional email addresses</strong>,
               website builders, or managed WordPress. If you need any of those, buy them from{" "}
               <a href="https://kmerhosting.com" target="_blank" rel="noopener noreferrer">
@@ -48,7 +48,7 @@ export default function About() {
 
             <h2>Parent company</h2>
             <p>
-              YourTinyServer is operated by KmerHosting LLC. Corporate information, shared legal
+              KmerHosting LXC is operated by KmerHosting LLC. Corporate information, shared legal
               terms and support policies are aligned with those published on{" "}
               <a href="https://kmerhosting.com" target="_blank" rel="noopener noreferrer">
                 kmerhosting.com

@@ -22,7 +22,7 @@ export default function Contact() {
           title="Contact us"
           lead={
             <>
-              YourTinyServer is operated by <strong>KmerHosting LLC</strong>. Send your request
+              KmerHosting LXC is operated by <strong>KmerHosting LLC</strong>. Send your request
               directly by email using the appropriate address below.
             </>
           }
