@@ -363,7 +363,7 @@ function footerGroups(copy: SiteShellCopy, locale: KmerLocale): FooterGroupData[
         page(copy.pricing, "/pricing"),
         page(copy.compare, "/compare"),
         external(copy.forum, "https://forum.kmerhosting.com"),
-        external(copy.blog, "https://blog.kmerhosting.com"),
+        external(copy.blog, "https://kmerhosting.com/blog"),
       ],
     },
     {
