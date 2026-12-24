@@ -74,7 +74,6 @@ export default function Deploy() {
   const [appSlug, setAppSlug] = createSignal<string | null>(findApp(search().app)?.slug ?? null);
   // Address of the app: free KmerHosting subdomain, or the customer's own domain once its DNS
   // points to the shared IPv4 of the host (POST /api/domains/check). The order API checks again.
-  const [appOwnDomain, setAppOwnDomain] = createSignal(false);
   const [appDomain, setAppDomain] = createSignal("");
   const [hostIp, setHostIp] = createSignal("");
   const appDns = dnsCheck("/api/domains/check");
@@ -102,9 +101,8 @@ export default function Deploy() {
   const total = () => (freeMode() ? 0 : billingTotal(plan().price, months(), isManaged()));
   const resources = () => PLAN_RESOURCES[plan().code];
   const chosenApp = () => findApp(appSlug());
-  const ownDomainBlocked = () => Boolean(chosenApp() && appOwnDomain() && !appDns.verified(appDomain()));
-  const chosenAppDomain = () => (chosenApp() && appOwnDomain() && !ownDomainBlocked() ? domainInputKey(appDomain()) : "");
-  const appAddressLabel = () => chosenAppDomain() || appsCopy().modeFree;
+  const ownDomainBlocked = () => Boolean(chosenApp() && !appDns.verified(appDomain()));
+  const chosenAppDomain = () => (chosenApp() && !ownDomainBlocked() ? domainInputKey(appDomain()) : "");
 
   // A smaller plan or another distribution can make the chosen app unavailable: fall back to None.
   createEffect(() => {
@@ -114,7 +112,7 @@ export default function Deploy() {
 
   // The address the app's A record must point to, shown in the DNS steps.
   createEffect(() => {
-    if (!chosenApp() || !appOwnDomain() || hostIp()) return;
+    if (!chosenApp() || hostIp()) return;
     let cancelled = false;
     fetch("/api/domains/check")
       .then((response) => (response.ok ? response.json() : null))
@@ -177,7 +175,7 @@ export default function Deploy() {
       [stripStep(c.instanceName), <code>{hostname}</code>],
       [apps.summaryApp, app ? `${app.name} (${interpolateApps(apps.byProvider, { provider: app.provider })})` : apps.none],
     ];
-    if (app) rows.push([apps.appAddressTitle, ownDomainBlocked() ? apps.modeOwn : appAddressLabel()]);
+    if (app) rows.push([apps.appAddressTitle, chosenAppDomain() || apps.modeOwn]);
     return rows;
   });
 
@@ -385,13 +383,10 @@ export default function Deploy() {
                         <DomainChoice
                           idPrefix="deploy-app"
                           copy={appsCopy()}
-                          own={appOwnDomain()}
-                          onOwnChange={setAppOwnDomain}
                           domain={appDomain()}
                           onDomainChange={setAppDomain}
                           dns={appDns}
                           ip={hostIp()}
-                          freeHelp={appsCopy().appFreeHelp}
                           ownLastStep={appsCopy().ownStep3App}
                         />
                       </div>
@@ -502,7 +497,7 @@ export default function Deploy() {
             <Show when={ownDomainBlocked()}>
               <p class="kd-order-blocked" id="deploy-checkout-blocked" role="status">
                 <Icon icon={WarningFilled16} />
-                {appsCopy().checkoutDnsRequired}
+                {appsCopy().dnsCheckFirst}
               </p>
             </Show>
           </Panel>

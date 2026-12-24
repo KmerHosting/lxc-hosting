@@ -164,7 +164,7 @@ pub fn normalize_own_domain(value: &str) -> Result<String> {
 fn normalize_own_domain_in(value: &str, zones: &[String]) -> Result<String> {
     let domain = normalize_domain(value)?;
     if is_generated_zone_domain(&domain) {
-        return Err(Error::msg(format!("{domain} is a generated KmerHosting subdomain. Use the free subdomain option instead.")));
+        return Err(Error::msg(format!("{domain} is a KmerHosting subdomain. Use your own domain.")));
     }
     if in_zones(&domain, zones) {
         return Err(Error::msg(format!("{domain} belongs to KmerHosting and cannot be used as your own domain")));

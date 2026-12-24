@@ -1,13 +1,13 @@
 import { For, Show, createSignal } from "solid-js";
-import { Button, CodeSnippet, ContentSwitcher, TextInput } from "@/components/ui/carbon";
+import { Button, CodeSnippet, InlineNotification, TextInput } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { interpolateApps, type LxcAppsCopy } from "@/lxc-apps-i18n";
 import CheckmarkFilled16 from "@carbon/icons/es/checkmark--filled/16";
 import Renew16 from "@carbon/icons/es/renew/16";
 import WarningFilled16 from "@carbon/icons/es/warning--filled/16";
 
-// Free KmerHosting subdomain or the customer's own domain, with the DNS check an own domain must
-// pass first. Shared by the Web domains panel, the "Install an open-source app" dialog, the
+// The customer's own domain, with the DNS check it must pass first (new free KmerHosting
+// subdomains are closed). Shared by the Web domains panel, the "Install an open-source app" dialog, the
 // "Change address" dialog and the deploy page. The server checks the DNS again on every create.
 
 export type DnsCheck = { domain: string; expected: string; addresses: string[]; points: boolean };
@@ -193,44 +193,35 @@ export function DomainDnsField(props: {
   );
 }
 
-/** Free subdomain / own domain switch with the matching help, steps and DNS check. */
+/** Says that free KmerHosting subdomains are closed. */
+export function OwnDomainOnly(props: { copy: LxcAppsCopy }) {
+  return <InlineNotification kind="info" lowContrast hideCloseButton title={props.copy.freeClosedTitle} subtitle={props.copy.freeClosedText} />;
+}
+
+/** Own domain: the notice, the steps and the DNS check. */
 export function DomainChoice(props: {
   idPrefix: string;
   copy: LxcAppsCopy;
-  own: boolean;
-  onOwnChange: (own: boolean) => void;
   domain: string;
   onDomainChange: (value: string) => void;
   dns: DnsCheckState;
   ip: string;
-  freeHelp: string;
   ownLastStep: string;
   disabled?: boolean;
 }) {
   return (
     <div class="kd-domain-mode">
-      <ContentSwitcher
-        size="md"
-        selected={props.own ? "own" : "free"}
-        onChange={(name) => props.onOwnChange(name === "own")}
-        label={props.copy.domainModeLabel}
-        items={[
-          { name: "free", text: props.copy.modeFree, disabled: props.disabled },
-          { name: "own", text: props.copy.modeOwn, disabled: props.disabled },
-        ]}
+      <OwnDomainOnly copy={props.copy} />
+      <OwnDomainSteps copy={props.copy} ip={props.ip} lastStep={props.ownLastStep} />
+      <DomainDnsField
+        id={`${props.idPrefix}-domain`}
+        copy={props.copy}
+        domain={props.domain}
+        onDomainChange={props.onDomainChange}
+        dns={props.dns}
+        disabled={props.disabled}
+        label={props.copy.ownDomainLabel}
       />
-      <Show when={props.own} fallback={<p class="kd-domain-mode__help">{props.freeHelp}</p>}>
-        <OwnDomainSteps copy={props.copy} ip={props.ip} lastStep={props.ownLastStep} />
-        <DomainDnsField
-          id={`${props.idPrefix}-domain`}
-          copy={props.copy}
-          domain={props.domain}
-          onDomainChange={props.onDomainChange}
-          dns={props.dns}
-          disabled={props.disabled}
-          label={props.copy.ownDomainLabel}
-        />
-      </Show>
     </div>
   );
 }

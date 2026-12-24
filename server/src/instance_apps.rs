@@ -15,11 +15,12 @@ use crate::db::{Db, P};
 use crate::domain_proxy::{ProxyInput, assert_domain_dns_ready_live, provision_domain_proxy, remove_domain_proxy, wait_for_https};
 use crate::error::{Error, Result};
 use crate::instance_access::{Owned, record_instance_event};
+use crate::instance_domains::OWN_DOMAIN_REQUIRED;
 use crate::lxd::{LXD_PROJECT, run_lxc};
 use crate::network::instance_ipv4_sql;
 use crate::params;
 use crate::state::AppState;
-use crate::subdomains::{is_generated_zone_domain, reserve_subdomain};
+use crate::subdomains::is_generated_zone_domain;
 use crate::util::{js_slice, num_of, str_of};
 use crate::zod;
 
@@ -107,23 +108,11 @@ pub async fn prepare_own_app_domain(state: &AppState, raw_domain: &str, public_h
     Ok(check.domain)
 }
 
-async fn insert_app(
-    state: &AppState,
-    client: &Db,
-    instance_id: &str,
-    user_id: &str,
-    app: &CatalogApp,
-    source: &str,
-    domain: Option<String>,
-) -> Result<Option<Value>> {
+async fn insert_app(client: &Db, instance_id: &str, user_id: &str, app: &CatalogApp, source: &str, domain: String) -> Result<Option<Value>> {
     let existing = client.query("select 1 from public.yts_instance_apps where instance_id=$1 and app_slug=$2", params![instance_id, &app.slug]).await?;
     if existing.first().is_some() {
         return Ok(None);
     }
-    let domain = match domain {
-        Some(d) => d,
-        None => reserve_subdomain(state, "app", Some(instance_id), Some(client)).await?,
-    };
     let result = client
         .query(
             &format!(
@@ -161,18 +150,24 @@ pub async fn queue_order_app(state: &AppState, order_id: &str) -> Result<Option<
     };
     let user_id = str_of(row, "userId");
     let Some(app) = find_app(slug).filter(|a| has_recipe(&a.slug)) else { return Ok(None) };
-    // Own domain chosen on the deploy page; taken by someone else meanwhile: a free subdomain.
-    let mut domain = None;
-    let mut domain_note = None;
-    if let Some(app_domain) = row.get("appDomain").and_then(Value::as_str).filter(|s| !s.is_empty()) {
-        match assert_app_domain_available(state, app_domain, Some(instance_id), None).await {
-            Ok(()) => domain = Some(app_domain.to_string()),
-            Err(e) => domain_note = Some(format!("{}. A free KmerHosting subdomain is used instead.", message(&e))),
+    // Own domain chosen on the deploy page. Missing, or taken by someone else meanwhile: the app is
+    // not installed, and the customer can install it from the Apps tab.
+    let checked = match row.get("appDomain").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+        Some(d) => assert_app_domain_available(state, d, Some(instance_id), None).await.map(|_| d.to_string()).map_err(|e| message(&e)),
+        None => Err(OWN_DOMAIN_REQUIRED.to_string()),
+    };
+    let domain = match checked {
+        Ok(d) => d,
+        Err(reason) => {
+            let metadata = json!({ "app": app.slug, "note": reason });
+            record_instance_event(&state.db, &owner(instance_id, user_id, Some(order_id)), "warning", &format!("{} was not installed", app.name), metadata)
+                .await?;
+            return Ok(None);
         }
-    }
+    };
     let client = state.db.connect_client().await?;
     client.begin().await?;
-    let queued = match insert_app(state, &client, instance_id, user_id, app, "order", domain).await {
+    let queued = match insert_app(&client, instance_id, user_id, app, "order", domain).await {
         Ok(q) => {
             client.commit().await?;
             q
@@ -184,10 +179,7 @@ pub async fn queue_order_app(state: &AppState, order_id: &str) -> Result<Option<
     };
     drop(client);
     if let Some(q) = &queued {
-        let mut metadata = json!({ "app": app.slug, "domain": q.get("domain") });
-        if let Some(note) = domain_note {
-            metadata["note"] = json!(note);
-        }
+        let metadata = json!({ "app": app.slug, "domain": q.get("domain") });
         record_instance_event(&state.db, &owner(instance_id, user_id, Some(order_id)), "info", &format!("{} installation queued", app.name), metadata).await?;
     }
     Ok(queued)
@@ -264,13 +256,11 @@ pub async fn request_app_install(state: &AppState, instance: &Owned, raw: &Value
         Ok(app) => app,
         Err(e) => return Ok(err(400, e)),
     };
-    let mut own_domain = None;
-    if let Some(d) = raw_domain {
-        match prepare_own_app_domain(state, &d, ssh_host, Some(instance.id())).await {
-            Ok(d) => own_domain = Some(d),
-            Err(e) => return Ok(err(400, message(&e))),
-        }
-    }
+    let Some(raw_domain) = raw_domain else { return Ok(err(400, OWN_DOMAIN_REQUIRED)) };
+    let own_domain = match prepare_own_app_domain(state, &raw_domain, ssh_host, Some(instance.id())).await {
+        Ok(d) => d,
+        Err(e) => return Ok(err(400, message(&e))),
+    };
     let client = state.db.connect_client().await?;
     client.begin().await?;
     let result: Result<std::result::Result<Option<Value>, AppResult>> = async {
@@ -289,7 +279,7 @@ pub async fn request_app_install(state: &AppState, instance: &Owned, raw: &Value
         if num_of(&row, "count") >= MAX_APPS_PER_INSTANCE as f64 {
             return Ok(Err(err(409, format!("A server can have at most {MAX_APPS_PER_INSTANCE} catalog apps"))));
         }
-        Ok(Ok(insert_app(state, &client, instance.id(), instance.user_id(), app, "dashboard", own_domain).await?))
+        Ok(Ok(insert_app(&client, instance.id(), instance.user_id(), app, "dashboard", own_domain).await?))
     }
     .await;
     match result {
@@ -835,13 +825,12 @@ fn parse_domain_change(raw: &Value) -> std::result::Result<(String, bool, Option
         None => None,
     };
     if free == domain.is_some() {
-        return Err("Choose a free subdomain or enter your domain".into());
+        return Err("Enter your own domain".into());
     }
     Ok((id.to_string(), free, domain))
 }
 
-/// "Change address" of an installed app: a new free subdomain or an own domain pointing to the
-/// server. Runs in the background (status "moving").
+/// "Change address" of an installed app: an own domain pointing to the server. Runs in the background (status "moving").
 pub async fn request_app_domain_change(state: &AppState, instance: &Owned, raw: &Value) -> Result<AppResult> {
     let (id, _free, raw_domain) = match parse_domain_change(raw) {
         Ok(v) => v,
@@ -878,7 +867,7 @@ pub async fn request_app_domain_change(state: &AppState, instance: &Owned, raw: 
             }
             domain
         }
-        None => reserve_subdomain(state, "app", Some(instance.id()), None).await?,
+        None => return Ok(err(400, OWN_DOMAIN_REQUIRED)),
     };
     let updated = state
         .db
@@ -1197,7 +1186,7 @@ mod tests {
         assert!(parse_domain_change(&json!({ "id": id, "action": "domain", "free": true, "domain": "  " })).is_ok());
         assert_eq!(parse_domain_change(&json!({ "id": 1 })).unwrap_err(), "Invalid input: expected string, received number");
         assert_eq!(parse_domain_change(&json!("x")).unwrap_err(), "Invalid input: expected object, received string");
-        assert_eq!(parse_domain_change(&json!({ "id": id, "action": "domain" })).unwrap_err(), "Choose a free subdomain or enter your domain");
+        assert_eq!(parse_domain_change(&json!({ "id": id, "action": "domain" })).unwrap_err(), "Enter your own domain");
         assert_eq!(parse_domain_change(&json!({ "id": id, "action": "domain", "domain": "a.com" })).unwrap().2.as_deref(), Some("a.com"));
     }
 }

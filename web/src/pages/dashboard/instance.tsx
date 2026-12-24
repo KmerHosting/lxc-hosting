@@ -5,7 +5,6 @@ import {
   Button,
   CarbonLink,
   CodeSnippet,
-  ContentSwitcher,
   InlineNotification,
   Modal,
   NumberInput,
@@ -58,7 +57,7 @@ import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { regionLabel } from "@/lib/region";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { AppCatalogPicker, AppChoiceDetails, AppLogo, isAppSelectable } from "@/components/apps/AppCatalogPicker";
-import { DomainChoice, DomainDnsField, OwnDomainSteps, dnsCheck } from "@/components/apps/DomainChoice";
+import { DomainDnsField, DomainChoice, OwnDomainOnly, OwnDomainSteps, dnsCheck } from "@/components/apps/DomainChoice";
 import { appAddressUpdate, appFit, findApp, formatDisk } from "@/data/apps";
 import { appLogoUrl } from "@/data/app-logos";
 import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
@@ -146,15 +145,12 @@ export default function InstanceDetails() {
   const [domainPort, setDomainPort] = createSignal<number | null>(null);
   const [editingDomainId, setEditingDomainId] = createSignal<string | null>(null);
   // The Web domains form starts on the free KmerHosting subdomain; the customer can switch to their own domain.
-  const [freeSubdomain, setFreeSubdomain] = createSignal(true);
   const [appPickerOpen, setAppPickerOpen] = createSignal(false);
   const [appChoice, setAppChoice] = createSignal<string | null>(null);
   // The install dialog has two steps so the address choice cannot be missed: 1 app, 2 address.
   const [appStep, setAppStep] = createSignal<1 | 2>(1);
-  const [appOwnDomain, setAppOwnDomain] = createSignal(false);
   const [appDomain, setAppDomain] = createSignal("");
   const [moveTarget, setMoveTarget] = createSignal<{ id: string; slug: string; name: string; domain: string } | null>(null);
-  const [moveOwnDomain, setMoveOwnDomain] = createSignal(false);
   const [moveDomain, setMoveDomain] = createSignal("");
   const dnsEndpoint = () => `/api/instances/${id()}/domains/check`;
   const webDns = dnsCheck(dnsEndpoint());
@@ -536,9 +532,7 @@ export default function InstanceDetails() {
         body: JSON.stringify(
           editing
             ? { id: editing, targetPort: domainPort() }
-            : freeSubdomain()
-              ? { free: true, targetPort: domainPort() }
-              : { domain: domainName(), targetPort: domainPort() },
+            : { domain: domainName(), targetPort: domainPort() },
         ),
       });
       const result = await response.json();
@@ -560,14 +554,8 @@ export default function InstanceDetails() {
   const retryDomain = (domain: { domain: string; targetPort: number; generated?: boolean }) => {
     setEditingDomainId(null);
     setDomainPort(domain.targetPort);
-    if (domain.generated) {
-      setFreeSubdomain(true);
-      setDomainName("");
-    } else {
-      setFreeSubdomain(false);
-      setDomainName(domain.domain);
-      void webDns.run(domain.domain);
-    }
+    setDomainName(domain.domain);
+    if (!domain.generated) void webDns.run(domain.domain);
     document.getElementById("web-domain-add-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -722,15 +710,14 @@ export default function InstanceDetails() {
   const installApp = async () => {
     const slug = appChoice();
     if (!slug) return;
-    if (appOwnDomain() && !appDns.verified(appDomain())) return;
-    const ok = await appRequest("app-install", "POST", appOwnDomain() ? { slug, domain: appDomain().trim() } : { slug }, (name) =>
+    if (!appDns.verified(appDomain())) return;
+    const ok = await appRequest("app-install", "POST", { slug, domain: appDomain().trim() }, (name) =>
       interpolateApps(appsCopy().queuedMessage, { app: name }),
     );
     if (ok) {
       setAppPickerOpen(false);
       setAppStep(1);
       setAppChoice(null);
-      setAppOwnDomain(false);
       setAppDomain("");
       appDns.reset();
     }
@@ -738,7 +725,6 @@ export default function InstanceDetails() {
 
   const openMoveDialog = (app: { id: string; slug: string; domain: string }, name: string) => {
     setMoveTarget({ id: app.id, slug: app.slug, name, domain: app.domain });
-    setMoveOwnDomain(false);
     setMoveDomain("");
     moveDns.reset();
   };
@@ -746,11 +732,11 @@ export default function InstanceDetails() {
   const changeAppAddress = async () => {
     const target = moveTarget();
     if (!target) return;
-    if (moveOwnDomain() && !moveDns.verified(moveDomain())) return;
+    if (!moveDns.verified(moveDomain())) return;
     const ok = await appRequest(
       `app-move-${target.id}`,
       "PATCH",
-      moveOwnDomain() ? { id: target.id, action: "domain", domain: moveDomain().trim() } : { id: target.id, action: "domain", free: true },
+      { id: target.id, action: "domain", domain: moveDomain().trim() },
       (name) => interpolateApps(appsCopy().moveQueued, { app: name }),
     );
     if (ok) setMoveTarget(null);
@@ -1112,9 +1098,7 @@ export default function InstanceDetails() {
         ? detailCopy().saveRouting
         : editingDomainId()
           ? detailCopy().saveRouting
-          : freeSubdomain()
-            ? appsCopy().createSubdomain
-            : detailCopy().addDomain;
+          : detailCopy().addDomain;
 
   const domainsPanel = () => (
     <Panel
@@ -1132,35 +1116,17 @@ export default function InstanceDetails() {
         </p>
         <Show when={!editingDomainId()}>
           <div class="kd-domain-mode">
-            <ContentSwitcher
-              size="md"
-              selected={freeSubdomain() ? "free" : "own"}
-              onChange={(name) => setFreeSubdomain(name === "free")}
-              label={appsCopy().domainModeLabel}
-              items={[
-                { name: "free", text: appsCopy().modeFree, disabled: busy() || billingBlocked() },
-                { name: "own", text: appsCopy().modeOwn, disabled: busy() || billingBlocked() },
-              ]}
+            <OwnDomainOnly copy={appsCopy()} />
+            <OwnDomainSteps copy={appsCopy()} ip={instance().sshHost || ""} lastStep={appsCopy().ownStep3Domains} />
+            <DomainDnsField
+              id="web-domain"
+              copy={appsCopy()}
+              domain={domainName()}
+              onDomainChange={setDomainName}
+              dns={webDns}
+              disabled={busy() || billingBlocked()}
+              label={appsCopy().ownDomainLabel}
             />
-            <Show
-              when={freeSubdomain()}
-              fallback={
-                <>
-                  <OwnDomainSteps copy={appsCopy()} ip={instance().sshHost || ""} lastStep={appsCopy().ownStep3Domains} />
-                  <DomainDnsField
-                    id="web-domain"
-                    copy={appsCopy()}
-                    domain={domainName()}
-                    onDomainChange={setDomainName}
-                    dns={webDns}
-                    disabled={busy() || billingBlocked()}
-                    label={appsCopy().ownDomainLabel}
-                  />
-                </>
-              }
-            >
-              <p class="kd-domain-mode__help">{appsCopy().freeModeHelp}</p>
-            </Show>
           </div>
         </Show>
         <form
@@ -1189,7 +1155,7 @@ export default function InstanceDetails() {
             type="submit"
             icon={Earth16}
             disabled={
-              busy() || billingBlocked() || !domainPort() || (!editingDomainId() && domainLimitReached()) || (!freeSubdomain() && !editingDomainId() && !webDns.verified(domainName()))
+              busy() || billingBlocked() || !domainPort() || (!editingDomainId() && domainLimitReached()) || (!editingDomainId() && !webDns.verified(domainName()))
             }
           >
             {domainSubmitLabel()}
@@ -1365,7 +1331,6 @@ export default function InstanceDetails() {
           disabled={busy() || billingBlocked() || status() !== "running" || apps().length >= 5}
           onClick={() => {
             setAppChoice(null);
-            setAppOwnDomain(false);
             setAppDomain("");
             appDns.reset();
             setAppStep(1);
@@ -2005,7 +1970,7 @@ export default function InstanceDetails() {
                     : interpolateApps(appsCopy().installNamed, { app: chosenApp()?.name || "" })
               }
               secondaryText={appStep() === 1 ? detailCopy().cancelButton : appsCopy().backStep}
-              primaryDisabled={busy() || !chosenSelectable() || (appStep() === 2 && appOwnDomain() && !appDns.verified(appDomain()))}
+              primaryDisabled={busy() || !chosenSelectable() || (appStep() === 2 && !appDns.verified(appDomain()))}
               onClose={() => {
                 if (!busy()) setAppPickerOpen(false);
               }}
@@ -2076,13 +2041,10 @@ export default function InstanceDetails() {
                         <DomainChoice
                           idPrefix="app-install"
                           copy={appsCopy()}
-                          own={appOwnDomain()}
-                          onOwnChange={setAppOwnDomain}
                           domain={appDomain()}
                           onDomainChange={setAppDomain}
                           dns={appDns}
                           ip={instance().sshHost || ""}
-                          freeHelp={appsCopy().appFreeHelp}
                           ownLastStep={appsCopy().ownStep3App}
                           disabled={busy()}
                         />
@@ -2100,7 +2062,7 @@ export default function InstanceDetails() {
                 heading={interpolateApps(appsCopy().moveTitle, { app: target().name })}
                 primaryText={pending()?.startsWith("app-move-") ? detailCopy().working : appsCopy().changeAddress}
                 secondaryText={detailCopy().cancelButton}
-                primaryDisabled={busy() || (moveOwnDomain() && !moveDns.verified(moveDomain()))}
+                primaryDisabled={busy() || !moveDns.verified(moveDomain())}
                 onClose={() => {
                   if (!busy()) setMoveTarget(null);
                 }}
@@ -2112,13 +2074,10 @@ export default function InstanceDetails() {
                 <DomainChoice
                   idPrefix="app-move"
                   copy={appsCopy()}
-                  own={moveOwnDomain()}
-                  onOwnChange={setMoveOwnDomain}
                   domain={moveDomain()}
                   onDomainChange={setMoveDomain}
                   dns={moveDns}
                   ip={instance().sshHost || ""}
-                  freeHelp={appsCopy().moveFreeHelp}
                   ownLastStep={appsCopy().ownStep3App}
                   disabled={busy()}
                 />
