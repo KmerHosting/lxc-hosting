@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.101.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.101.2...v1.101.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* link the blog at its new address ([#167](https://github.com/KmerHosting/lxc-hosting/issues/167)) ([593b7bd](https://github.com/KmerHosting/lxc-hosting/commit/593b7bd31f92af89d0d46baab4b30e68d88e2b3e)), closes [#166](https://github.com/KmerHosting/lxc-hosting/issues/166)
+
 ## [1.101.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.101.1...v1.101.2) (2026-12-24)
 
 
