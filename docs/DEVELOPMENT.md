@@ -102,6 +102,7 @@ For interface work, `bun run dev` in `web/` starts Vite. Set `LXC_WEB_DIR` to se
 | `YTS_LXD_DOMAIN`, `YTS_ACME_EMAIL`, `YTS_RESERVED_DOMAINS` | Host domains and certificates |
 | `YTS_TEST_MODE` | When `true`, a read-only test copy (see [DEPLOY-TEST.md](../DEPLOY-TEST.md)); emails are logged instead of sent |
 | `MAILTRAP_TOKEN`, `MAILTRAP_SENDER_EMAIL`, `MAILTRAP_SENDER_NAME` | Transactional email |
+| `MAILTRAP_API_URL` | Optional. Another address that accepts the same send requests |
 
 ## Testing and CI
 
