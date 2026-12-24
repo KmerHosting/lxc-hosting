@@ -303,7 +303,7 @@ create_profile() {
   # security.nesting is required, not only for Docker in the guest: on Ubuntu 22.04 hosts LXD's
   # AppArmor profile without it denies the mounts systemd 259+ uses for credentials, and Ubuntu
   # 26.04 guests then fail to boot (#369).
-  lxc profile set "$name" limits.cpu="$cpu" limits.memory="$memory" security.nesting=true \
+  lxc profile set "$name" limits.cpu="$cpu" limits.memory="$memory" limits.processes=4096 security.nesting=true \
     security.syscalls.intercept.mknod=true security.syscalls.intercept.setxattr=true \
     snapshots.expiry=4w user.traffic="$traffic" user.snapshots="$snapshots" user.price="\$$price/month" \
     --project "$LXD_PROJECT"
