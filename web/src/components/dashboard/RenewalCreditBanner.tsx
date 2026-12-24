@@ -7,7 +7,8 @@
 import { dash } from "@/lib/app-urls";
 import { Show, createMemo, createSignal, onMount } from "solid-js";
 import { ActionableNotification } from "@/components/ui/carbon";
-import { campaignText, topupBonusCampaign } from "@/components/site/PromoBanner";
+import { topupBonusCampaign } from "@/components/site/PromoBanner";
+import { campaignText } from "@/lib/campaign-text";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { RENEWAL_DAY_MS, renewalWarningDays } from "@/lib/renewal-window";
 import { money } from "./ui";
@@ -141,7 +142,7 @@ export function RenewalCreditBanner() {
   };
   const bonus = () => {
     const current = campaign();
-    return current ? campaignText(current, lang().startsWith("fr")) : "";
+    return current ? campaignText(current, lang()) : "";
   };
 
   return (
