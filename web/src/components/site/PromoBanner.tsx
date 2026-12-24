@@ -9,6 +9,7 @@ import Checkmark16 from '@carbon/icons/es/checkmark/16'
 import ChevronRight16 from '@carbon/icons/es/chevron--right/16'
 import Close16 from '@carbon/icons/es/close/16'
 import Copy16 from '@carbon/icons/es/copy/16'
+import { bannerWords, campaignAction, campaignText } from '@/lib/campaign-text'
 
 type Surface = 'dash' | 'website' | 'lxc'
 
@@ -21,6 +22,7 @@ export type SiteCampaign = {
   promoCode: string | null
   message: { en: string; fr: string }
   actionLabel: { en: string | null; fr: string | null }
+  translations?: Record<string, { message?: string; action?: string }>
   actionUrl: string | null
   startsAt: string
   endsAt: string
@@ -29,33 +31,6 @@ export type SiteCampaign = {
 const CAMPAIGNS_URL = 'https://igihzeyfgwhnuiflamvn.supabase.co/functions/v1/dashboard-site-campaigns'
 const DASH_URL = dash("/")
 const HIDDEN_KEY = (id: string) => `kh-campaign-hidden:${id}`
-
-const ui = {
-  en: { action: 'Get the offer', copy: 'Copy code', copied: 'Copied', copyLabel: (code: string) => `Copy the code ${code}`, close: (label: string) => `Hide the ${label} banner` },
-  fr: { action: 'Profiter de l’offre', copy: 'Copier le code', copied: 'Copié', copyLabel: (code: string) => `Copier le code ${code}`, close: (label: string) => `Masquer la bannière ${label}` },
-}
-
-/** "1er décembre", "15 janvier": the short French month ends with a dot ("déc."), which doubled the
- *  full stop at the end of a message. */
-function frenchDate(value: Date) {
-  const day = Number(value.toLocaleDateString('fr-FR', { day: 'numeric', timeZone: 'Africa/Douala' }))
-  const month = value.toLocaleDateString('fr-FR', { month: 'long', timeZone: 'Africa/Douala' })
-  return `${day === 1 ? '1er' : day} ${month}`
-}
-
-/** Fills {percent}, {min}, {code} and {end} so the text follows the campaign settings. */
-export function campaignText(campaign: SiteCampaign, french: boolean) {
-  const minimum = campaign.minTopupMicros ? Number((campaign.minTopupMicros / 1_000_000).toFixed(2)) : 0
-  // The end date is exclusive (00:00 the next day), so show the last full day.
-  const lastDay = new Date(Date.parse(campaign.endsAt) - 1000)
-  const end = french ? frenchDate(lastDay) : lastDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Africa/Douala' })
-  // Function replacers, so a "$" in a value is never read as a replacement pattern.
-  return (french ? campaign.message.fr : campaign.message.en)
-    .replaceAll('{percent}', () => String(campaign.percent ?? ''))
-    .replaceAll('{min}', () => (minimum ? (french ? `${minimum} $` : `$${minimum}`) : ''))
-    .replaceAll('{code}', () => campaign.promoCode || '')
-    .replaceAll('{end}', () => end)
-}
 
 /** Where the button goes when the campaign has no link of its own. */
 function defaultLink(campaign: SiteCampaign, surface: Surface) {
@@ -99,8 +74,8 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
   let ref: HTMLDivElement | undefined
   let viewportRef: HTMLDivElement | undefined
   let textRef: HTMLSpanElement | undefined
-  const french = () => String(props.locale || '').startsWith('fr')
-  const copy = () => (french() ? ui.fr : ui.en)
+  const locale = () => String(props.locale || 'en')
+  const words = () => bannerWords(locale())
 
   onMount(() => {
     let cancelled = false
@@ -158,8 +133,8 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
   return (
     <Show when={campaign()}>
       {(current) => {
-        const label = () => <><strong>{current().label}</strong>: {campaignText(current(), french())}</>
-        const actionLabel = () => (french() ? current().actionLabel.fr : current().actionLabel.en) || copy().action
+        const label = () => <><strong>{current().label}</strong>: {campaignText(current(), locale())}</>
+        const actionLabel = () => campaignAction(current(), locale())
         const topUpHere = () => current().purpose === 'topup_bonus' && !current().actionUrl && props.onTopUp
         const link = () => defaultLink(current(), props.surface)
         return (
@@ -172,8 +147,8 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
             </div>
             <Show when={code()}>
               {(value) => (
-                <Button size="sm" kind="ghost" class="promo-banner__action" icon={copied() ? Checkmark16 : Copy16} aria-label={copy().copyLabel(value())} onClick={() => void copyCode()}>
-                  {copied() ? copy().copied : copy().copy}
+                <Button size="sm" kind="ghost" class="promo-banner__action" icon={copied() ? Checkmark16 : Copy16} aria-label={`${words().copy}: ${value()}`} onClick={() => void copyCode()}>
+                  {copied() ? words().copied : words().copy}
                 </Button>
               )}
             </Show>
@@ -185,7 +160,7 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
               <Button size="sm" kind="ghost" class="promo-banner__action" icon={ChevronRight16} onClick={() => props.onTopUp?.()}>{actionLabel()}</Button>
             </Show>
             <span class="promo-banner__close">
-              <Button size="sm" kind="ghost" iconOnly bareIcon align="bottom-end" label={copy().close(current().label)} icon={Close16} onClick={hide} />
+              <Button size="sm" kind="ghost" iconOnly bareIcon align="bottom-end" label={`${words().close}: ${current().label}`} icon={Close16} onClick={hide} />
             </span>
           </div>
         )
