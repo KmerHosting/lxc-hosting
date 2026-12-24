@@ -35,6 +35,27 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     })
 }
 
+/// GET, public: whether new requests are closed.
+pub async fn status() -> ApiResult {
+    Ok(respond(200, json!({ "closed": free_vps::closed() })))
+}
+
+/// POST: puts the signed-in account on the Free VPS waitlist. Optional JSON body {"locale": "fr"}.
+pub async fn join_waitlist(State(state): State<AppState>, req: Req) -> ApiResult {
+    let user = auth!(state, req);
+    same_origin!(state, req);
+    let body = serde_json::from_slice::<serde_json::Value>(&req.body).unwrap_or_default();
+    let locale = free_vps::clean_locale(body.get("locale").and_then(|v| v.as_str()));
+    free_vps::join_waitlist(&state, &user.email, locale).await?;
+    Ok(respond(200, json!({ "ok": true })))
+}
+
+/// GET: whether the signed-in account is on the waitlist.
+pub async fn waitlist(State(state): State<AppState>, req: Req) -> ApiResult {
+    let user = auth!(state, req);
+    Ok(respond(200, json!({ "joined": free_vps::on_waitlist(&state, &user.email).await? })))
+}
+
 /// GET: the user's latest request, or null.
 pub async fn me(State(state): State<AppState>, req: Req) -> ApiResult {
     let user = auth!(state, req);

@@ -303,7 +303,7 @@ pub async fn place_order(
             return Err(Error::msg("FREE_VPS_ALREADY_USED"));
         }
         // An approved request is honoured even if the Free VPS was closed after it was sent.
-        if catalog().free_vps.out_of_stock && !input.approved_request {
+        if crate::free_vps::closed() && !input.approved_request {
             return Err(Error::msg("FREE_VPS_SOLD_OUT"));
         }
         let max = crate::config::env("YTS_FREE_VPS_MAX").map(|v| zod::js_number(&Value::String(v))).unwrap_or(100.0);
