@@ -31,6 +31,8 @@ never needs a database change. Supabase is not changed. Run everything as root o
 | Settings | `/var/www/lxc.kmerhosting.com/.env` | `/opt/lxc-hosting/.env`, a copy |
 | nginx | `yourtinyserver` site → 3050 and 3051 | unchanged |
 | Health | | `GET /healthz` → `{"ok":true,"testMode":false}` |
+| Database check | | `GET /healthz/db` → `200` when the database answers, `503` when not; the uptime monitor uses it |
+| Second database address | | `PGFALLBACKHOST`, `PGFALLBACKUSER` in `.env` (session pooler, IPv4), used when the direct IPv6 address can't be reached |
 
 ## Environment
 
