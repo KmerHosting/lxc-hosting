@@ -7,7 +7,7 @@ use serde_json::{Map, Value, json};
 use crate::billing::{DocumentsInput, LedgerInput, add_ledger_entry, create_billing_documents};
 use crate::billing_profile::{parse_billing_profile, save_billing_profile};
 use crate::capacity::{host_public_ipv4, reserve_allocation};
-use crate::catalog::{billing_total, catalog, is_custom_plan, js_round, plan_resources};
+use crate::catalog::{billing_total, is_custom_plan, js_round, plan_resources};
 use crate::db::{Db, P};
 use crate::error::{Error, Result};
 use crate::http::{ApiResult, Req, error, json as respond};
