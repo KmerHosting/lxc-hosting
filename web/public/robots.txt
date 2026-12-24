@@ -1,12 +1,12 @@
+# Search engines and AI assistants are welcome on every public page.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+
+# Account data, payment steps and links that hold a personal code.
+Disallow: /api/
 Disallow: /dashboard
 Disallow: /checkout
-Disallow: /deploy
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
 Disallow: /reset-password
-Disallow: /api/
 
-Sitemap: https://yourtinyserver.kmerhosting.com/sitemap.xml
+Sitemap: https://lxc.kmerhosting.com/sitemap.xml

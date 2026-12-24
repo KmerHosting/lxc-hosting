@@ -5,8 +5,8 @@ import { publicSeo } from "@/lib/seo";
 import { setHead } from "@/lib/head";
 export default function Terms() {
   setHead(publicSeo({
-      title: "Terms of Service — YourTinyServer",
-      description: "YourTinyServer Terms of Service, aligned with KmerHosting LLC.",
+      title: "Terms of Service — KmerHosting",
+      description: "KmerHosting Terms of Service for VPS Hosting (LXC).",
       path: "/legal/terms",
     }));
   return (

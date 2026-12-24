@@ -21,7 +21,7 @@ const rows: [string, string, string][] = [
 
 export default function LxcVsKvm() {
   setHead(publicSeo({
-      title: "LXC vs KVM — YourTinyServer",
+      title: "LXC vs KVM — KmerHosting",
       description:
         "A transparent comparison of LXC Linux containers and KVM virtual machines, so you can pick the right one.",
       path: "/lxc-vs-kvm",

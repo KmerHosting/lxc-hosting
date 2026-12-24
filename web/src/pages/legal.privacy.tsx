@@ -5,8 +5,8 @@ import { publicSeo } from "@/lib/seo";
 import { setHead } from "@/lib/head";
 export default function Privacy() {
   setHead(publicSeo({
-      title: "Privacy Policy — YourTinyServer",
-      description: "YourTinyServer Privacy Policy, aligned with KmerHosting LLC.",
+      title: "Privacy Policy — KmerHosting",
+      description: "KmerHosting Privacy Policy for VPS Hosting (LXC).",
       path: "/legal/privacy",
     }));
   return (

@@ -41,7 +41,7 @@ const SEND_TIMEOUT: Duration = Duration::from_secs(10);
 /// Marks the `lxc exec` client of a session on its host, so it can be found and killed.
 const SESSION_MARK: &str = "KMH_TERMINAL_SESSION";
 const INPUT_BYTES_PER_SECOND: usize = 64 * 1024;
-const DEFAULT_ORIGIN: &str = "https://yourtinyserver.kmerhosting.com";
+const DEFAULT_ORIGIN: &str = "https://lxc.kmerhosting.com";
 const DEFAULT_ADMIN_ORIGIN: &str = "https://admin.dash.kmerhosting.com";
 
 /// The portal origin takes customer tickets; the admin console origin takes only admin tickets.

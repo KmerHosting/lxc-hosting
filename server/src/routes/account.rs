@@ -22,7 +22,7 @@ use crate::util::{js_string, num_of, str_of, truthy};
 use crate::zod::{self, Check};
 use crate::{auth, params, same_origin};
 
-pub const SITE_URL: &str = "https://yourtinyserver.kmerhosting.com";
+pub const SITE_URL: &str = "https://lxc.kmerhosting.com";
 
 pub async fn billing(State(state): State<AppState>, req: Req) -> ApiResult {
     let user = auth!(state, req);
@@ -385,6 +385,10 @@ pub async fn custom_offer(State(state): State<AppState>, Path(id): Path<String>,
     })
 }
 
+/// Last day the public pages changed. Search engines ignore dates that move without a change,
+/// so update it only with the pages.
+const PAGES_UPDATED: &str = "2026-12-24";
+
 const SITEMAP: [(&str, &str, &str); 10] = [
     ("/", "weekly", "1.0"),
     ("/pricing", "weekly", "0.9"),
@@ -410,8 +414,7 @@ pub fn sitemap_xml(lastmod: &str) -> String {
 }
 
 pub async fn sitemap() -> Response {
-    let lastmod = chrono::Utc::now().format("%Y-%m-%d").to_string();
-    let mut response = Response::new(Body::from(sitemap_xml(&lastmod)));
+    let mut response = Response::new(Body::from(sitemap_xml(PAGES_UPDATED)));
     *response.status_mut() = StatusCode::OK;
     response.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("application/xml"));
     response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=3600"));
@@ -442,7 +445,7 @@ mod tests {
             "Too small: expected string to have >=1 characters"
         );
         let xml = sitemap_xml("2026-12-15");
-        assert!(xml.contains("<loc>https://yourtinyserver.kmerhosting.com</loc>"));
-        assert!(xml.contains("<loc>https://yourtinyserver.kmerhosting.com/legal/abuse</loc>"));
+        assert!(xml.contains("<loc>https://lxc.kmerhosting.com</loc>"));
+        assert!(xml.contains("<loc>https://lxc.kmerhosting.com/legal/abuse</loc>"));
     }
 }

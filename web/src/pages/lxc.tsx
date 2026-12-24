@@ -8,7 +8,7 @@ import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import { setHead } from "@/lib/head";
 export default function LxcExplained() {
   setHead(publicSeo({
-      title: "LXC Explained — YourTinyServer",
+      title: "LXC Explained — KmerHosting",
       description:
         "What LXC is, how it differs from Docker and KVM, and when it's the right choice for your Linux server workload.",
       path: "/lxc",
