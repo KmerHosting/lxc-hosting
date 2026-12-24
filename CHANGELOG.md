@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.100.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.100.1...v1.100.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* correct portal address and name for search engines ([#153](https://github.com/KmerHosting/lxc-hosting/issues/153)) ([05b64f0](https://github.com/KmerHosting/lxc-hosting/commit/05b64f08bbf35b91634cec551e1b2c1500da8f5d))
+
 ## [1.100.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.100.0...v1.100.1) (2026-12-23)
 
 
