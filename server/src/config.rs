@@ -73,6 +73,11 @@ pub struct Config {
     pub pg_database: String,
     pub pg_user: String,
     pub pg_password: Option<String>,
+    /// A second address of the same database, used when the first one can't be reached. The direct
+    /// address only has IPv6; Supabase's session pooler also answers over IPv4 (its user name is
+    /// `<user>.<project ref>`). The password and the database are the same.
+    pub pg_fallback_host: Option<String>,
+    pub pg_fallback_user: Option<String>,
     /// PGSSLMODE=disable (local development only; production always uses TLS as before).
     pub pg_ssl_disabled: bool,
     pub session_secret: Option<String>,
@@ -106,6 +111,8 @@ impl Config {
             pg_database: env_or("PGDATABASE", "postgres"),
             pg_user: env_or("PGUSER", "postgres"),
             pg_password: std::env::var("PGPASSWORD").ok(),
+            pg_fallback_host: env("PGFALLBACKHOST"),
+            pg_fallback_user: env("PGFALLBACKUSER"),
             pg_ssl_disabled: env("PGSSLMODE").as_deref() == Some("disable"),
             session_secret: env("YTS_SESSION_SECRET"),
             terminal_secret: env("YTS_TERMINAL_SECRET"),
@@ -131,6 +138,8 @@ impl Config {
             pg_database: "postgres".into(),
             pg_user: "postgres".into(),
             pg_password: None,
+            pg_fallback_host: None,
+            pg_fallback_user: None,
             pg_ssl_disabled: true,
             session_secret: Some("test-session-secret".into()),
             terminal_secret: Some("test-terminal-secret".into()),

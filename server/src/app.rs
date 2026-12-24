@@ -81,7 +81,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/admin", post(admin::post))
         .route("/api/internal", get(internal::pool_only).delete(internal::pool_only).post(internal::post))
         .route("/sitemap.xml", get(account::sitemap))
-        .route("/healthz", get(healthz));
+        .route("/healthz", get(healthz))
+        .route("/healthz/db", get(healthz_db));
     // Instant Deploy (the dash calls it cross-origin with a Supabase access token).
     let api = api.merge(instant_router());
     api.fallback(fallback)
@@ -118,6 +119,24 @@ pub async fn serve_instant_only(state: AppState) -> std::io::Result<()> {
 /// For deploy checks: answers without the database, and says whether test mode is on.
 async fn healthz(State(state): State<AppState>) -> Response {
     axum::Json(serde_json::json!({ "ok": true, "testMode": state.config.test_mode })).into_response()
+}
+
+/// For the uptime monitor: 200 only when the database answers. The home page still opens without
+/// it, while nobody can sign in. The answer is kept for 5 seconds, so visitors can't load the database.
+async fn healthz_db(State(state): State<AppState>) -> Response {
+    static LAST: tokio::sync::Mutex<Option<(std::time::Instant, bool)>> = tokio::sync::Mutex::const_new(None);
+    let mut last = LAST.lock().await;
+    let ok = match *last {
+        Some((at, ok)) if at.elapsed() < std::time::Duration::from_secs(5) => ok,
+        _ => {
+            let check = state.db.query("select 1 as ok", Vec::new());
+            let ok = matches!(tokio::time::timeout(std::time::Duration::from_secs(8), check).await, Ok(Ok(_)));
+            *last = Some((std::time::Instant::now(), ok));
+            ok
+        }
+    };
+    let status = if ok { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
+    (status, axum::Json(serde_json::json!({ "database": if ok { "ok" } else { "unreachable" } }))).into_response()
 }
 
 /// Requests a test copy still accepts besides reads: signing in and out, and checks that change
@@ -372,6 +391,16 @@ mod tests {
         for path in ["/nope", "/dashboard/instances//x", "/dashboard/instances/a/b", "/legal", "/dashboard/custom"] {
             assert!(!is_client_route(path), "{path}");
         }
+    }
+
+    #[tokio::test]
+    async fn the_database_check_fails_without_a_database() {
+        let mut config = Config::for_tests();
+        config.pg_port = 1;
+        let request = HttpRequest::builder().uri("/healthz/db").body(Body::empty()).unwrap();
+        let (status, body) = read_json(router(AppState::new(config)).oneshot(request).await.unwrap()).await;
+        assert_eq!(status, 503);
+        assert_eq!(body["database"], "unreachable");
     }
 
     #[tokio::test]

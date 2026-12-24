@@ -13,12 +13,14 @@
 //! `begin`/`commit`/`rollback` statements the TypeScript code ran on its `PoolClient`.
 
 use std::fmt;
+use std::future::Future;
+use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use bytes::BytesMut;
-use deadpool_postgres::{Manager, ManagerConfig, Object, Pool, QueueMode, RecyclingMethod};
+use deadpool_postgres::{ConfigConnectImpl, Connect, Manager, ManagerConfig, Object, Pool, QueueMode, RecyclingMethod};
 use postgres_types::{Format, IsNull, Kind, ToSql, Type};
 use serde_json::{Map, Value};
 use tokio_postgres::Row;
@@ -211,6 +213,51 @@ impl QueryResult {
 const IDLE_CONNECTION: Duration = Duration::from_secs(120);
 const IDLE_SWEEP: Duration = Duration::from_secs(30);
 
+type Connecting<'a> = Pin<Box<dyn Future<Output = Result<(tokio_postgres::Client, tokio::task::JoinHandle<()>), tokio_postgres::Error>> + Send + 'a>>;
+
+/// Opens a connection at the usual address and, when that address can't be reached, at the second
+/// one. An answer from the database itself (wrong password, too many connections) is final.
+struct SecondPath<C> {
+    direct: C,
+    fallback: Option<tokio_postgres::Config>,
+}
+
+impl<C: Connect> Connect for SecondPath<C> {
+    fn connect(&self, config: &tokio_postgres::Config) -> Connecting<'_> {
+        let config = config.clone();
+        Box::pin(async move {
+            let error = match self.direct.connect(&config).await {
+                Ok(connection) => return Ok(connection),
+                Err(error) => error,
+            };
+            let Some(fallback) = self.fallback.as_ref().filter(|_| error.as_db_error().is_none()) else {
+                return Err(error);
+            };
+            tracing::warn!("Database unreachable at its usual address ({error}); using the second one");
+            self.direct.connect(fallback).await
+        })
+    }
+}
+
+/// The second address, with the same password, database and options as the first.
+fn fallback_config(config: &Config, main: &tokio_postgres::Config) -> Option<tokio_postgres::Config> {
+    let host = config.pg_fallback_host.as_deref().filter(|h| !h.is_empty())?;
+    let user = config.pg_fallback_user.as_deref().filter(|u| !u.is_empty())?;
+    let mut pg = tokio_postgres::Config::new();
+    pg.host(host).port(5432).user(user);
+    if let Some(password) = main.get_password() {
+        pg.password(password);
+    }
+    if let Some(database) = main.get_dbname() {
+        pg.dbname(database);
+    }
+    pg.ssl_mode(main.get_ssl_mode());
+    pg.keepalives(true);
+    pg.keepalives_idle(Duration::from_secs(10));
+    pg.connect_timeout(Duration::from_secs(10));
+    Some(pg)
+}
+
 #[derive(Clone)]
 pub struct Database {
     pool: Pool,
@@ -253,17 +300,21 @@ impl Database {
         // TCP keepalive stops the network from silently dropping a connection that is quiet for a while.
         pg.keepalives(true);
         pg.keepalives_idle(Duration::from_secs(10));
-        pg.connect_timeout(Duration::from_secs(30));
+        // With a second address there is no reason to wait long for the first.
+        let has_fallback = config.pg_fallback_host.is_some() && config.pg_fallback_user.is_some();
+        pg.connect_timeout(Duration::from_secs(if has_fallback { 5 } else { 30 }));
         let manager_config = ManagerConfig { recycling_method: RecyclingMethod::Fast };
         let pool = if config.pg_ssl_disabled {
             pg.ssl_mode(tokio_postgres::config::SslMode::Disable);
-            let manager = Manager::from_config(pg, tokio_postgres::NoTls, manager_config);
+            let connect = SecondPath { direct: ConfigConnectImpl { tls: tokio_postgres::NoTls }, fallback: fallback_config(config, &pg) };
+            let manager = Manager::from_connect(pg, connect, manager_config);
             Pool::builder(manager).max_size(10).queue_mode(QueueMode::Lifo).build().expect("database pool")
         } else {
             // Same as node-postgres `ssl: { rejectUnauthorized: false }`: encrypted, certificate not verified.
             pg.ssl_mode(tokio_postgres::config::SslMode::Require);
             let tls = tokio_postgres_rustls::MakeRustlsConnect::new(insecure_tls_config());
-            let manager = Manager::from_config(pg, tls, manager_config);
+            let connect = SecondPath { direct: ConfigConnectImpl { tls }, fallback: fallback_config(config, &pg) };
+            let manager = Manager::from_connect(pg, connect, manager_config);
             Pool::builder(manager).max_size(10).queue_mode(QueueMode::Lifo).build().expect("database pool")
         };
         Database { pool }
@@ -615,6 +666,55 @@ mod tests {
         assert_eq!(P::from(2.0f64), P::Text("2".into()));
         assert_eq!(P::array(&["a", "b\"c"]), P::Text("{\"a\",\"b\\\"c\"}".into()));
         assert_eq!(P::from(None::<String>), P::Null);
+    }
+
+    #[test]
+    fn the_second_address_needs_a_host_and_a_user_and_keeps_the_rest() {
+        let mut main = tokio_postgres::Config::new();
+        main.host("db.example.com").user("app").password("secret").dbname("postgres");
+        main.ssl_mode(tokio_postgres::config::SslMode::Require);
+        let mut config = Config::for_tests();
+        assert!(fallback_config(&config, &main).is_none());
+        config.pg_fallback_host = Some("pooler.example.com".into());
+        assert!(fallback_config(&config, &main).is_none());
+        config.pg_fallback_user = Some("app.ref".into());
+        let second = fallback_config(&config, &main).unwrap();
+        assert_eq!(second.get_hosts(), [tokio_postgres::config::Host::Tcp("pooler.example.com".into())]);
+        assert_eq!(second.get_user(), Some("app.ref"));
+        assert_eq!(second.get_password(), Some("secret".as_bytes()));
+        assert_eq!(second.get_dbname(), Some("postgres"));
+        assert_eq!(second.get_ssl_mode(), tokio_postgres::config::SslMode::Require);
+    }
+
+    #[tokio::test]
+    async fn an_unreachable_first_address_falls_back_to_the_second() {
+        use std::sync::atomic::AtomicUsize;
+        // The second server only counts who knocks: reaching it is what matters here.
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let knocks = Arc::new(AtomicUsize::new(0));
+        let seen = knocks.clone();
+        tokio::spawn(async move {
+            while let Ok((socket, _)) = listener.accept().await {
+                seen.fetch_add(1, Ordering::SeqCst);
+                drop(socket);
+            }
+        });
+        let closed = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let closed_port = closed.local_addr().unwrap().port();
+        drop(closed);
+        let config = |port: u16| {
+            let mut pg = tokio_postgres::Config::new();
+            pg.host("127.0.0.1").port(port).user("app").connect_timeout(Duration::from_secs(2));
+            pg.ssl_mode(tokio_postgres::config::SslMode::Disable);
+            pg
+        };
+        let path = SecondPath { direct: ConfigConnectImpl { tls: tokio_postgres::NoTls }, fallback: Some(config(port)) };
+        assert!(path.connect(&config(closed_port)).await.is_err());
+        assert_eq!(knocks.load(Ordering::SeqCst), 1);
+        let alone = SecondPath { direct: ConfigConnectImpl { tls: tokio_postgres::NoTls }, fallback: None };
+        assert!(alone.connect(&config(closed_port)).await.is_err());
+        assert_eq!(knocks.load(Ordering::SeqCst), 1);
     }
 
     #[test]
