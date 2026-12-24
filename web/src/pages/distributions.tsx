@@ -10,9 +10,9 @@ import Add16 from "@carbon/icons/es/add/16";
 import { setHead } from "@/lib/head";
 export default function DistributionsPage() {
   setHead(publicSeo({
-      title: "Available Linux distributions — YourTinyServer",
+      title: "Available Linux distributions — KmerHosting",
       description:
-        "Linux container images available on YourTinyServer with release details, LXD aliases and common use cases.",
+        "Linux container images available on KmerHosting with release details, LXD aliases and common use cases.",
       path: "/distributions",
     }));
   const copy = () => currentPublicCopy().copy;

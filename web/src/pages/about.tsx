@@ -4,9 +4,9 @@ import { publicSeo } from "@/lib/seo";
 import { setHead } from "@/lib/head";
 export default function About() {
   setHead(publicSeo({
-      title: "About — YourTinyServer",
+      title: "About — KmerHosting",
       description:
-        "YourTinyServer is a KmerHosting LLC brand offering tiny, fast, root-access LXC Linux servers.",
+        "KmerHosting LLC offers tiny, fast, root-access LXC Linux servers.",
       path: "/about",
     }));
   return (

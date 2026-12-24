@@ -5,9 +5,9 @@ import { publicSeo } from "@/lib/seo";
 import { setHead } from "@/lib/head";
 export default function Abuse() {
   setHead(publicSeo({
-      title: "Abuse & Acceptable Use — YourTinyServer",
+      title: "Abuse & Acceptable Use — KmerHosting",
       description:
-        "Report abuse and read the YourTinyServer Acceptable Use Policy, aligned with KmerHosting LLC.",
+        "Report abuse and read the KmerHosting Acceptable Use Policy for VPS Hosting (LXC).",
       path: "/legal/abuse",
     }));
   return (

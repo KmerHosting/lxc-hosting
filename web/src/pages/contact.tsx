@@ -5,8 +5,8 @@ import { publicSeo } from "@/lib/seo";
 import { setHead } from "@/lib/head";
 export default function Contact() {
   setHead(publicSeo({
-      title: "Contact - YourTinyServer",
-      description: "Contact YourTinyServer support, billing and abuse teams by email.",
+      title: "Contact - KmerHosting",
+      description: "Contact KmerHosting support, billing and abuse teams by email.",
       path: "/contact",
     }));
   const contacts = [

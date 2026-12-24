@@ -243,7 +243,7 @@ async fn terminal_ticket(state: &AppState, instance: &Owned, admin_id: &str) -> 
         )
         .await?;
     audit(state, instance, admin_id, "warning", "Web terminal ticket issued to a KmerHosting administrator", json!({})).await;
-    let origin = state.config.public_origin.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| "https://yourtinyserver.kmerhosting.com".into());
+    let origin = state.config.public_origin.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| "https://lxc.kmerhosting.com".into());
     let ws = format!("{}/terminal-ws", origin.replacen("https://", "wss://", 1).replacen("http://", "ws://", 1));
     Ok(respond(200, json!({ "ticket": token, "wsUrl": ws, "expiresAt": payload.exp })))
 }

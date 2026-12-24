@@ -1,8 +1,8 @@
 // Central SEO helper. Public routes call publicSeo(); private routes call privateSeo().
 // Keeps titles/descriptions/canonical/OG/Twitter tags consistent across the app.
 
-export const SITE_URL = "https://yourtinyserver.kmerhosting.com";
-export const SITE_NAME = "YourTinyServer";
+export const SITE_URL = "https://lxc.kmerhosting.com";
+export const SITE_NAME = "KmerHosting";
 export const DEFAULT_SOCIAL_IMAGE = "https://lxc.kmerhosting.com/og-kmerhosting-2026.png";
 
 export interface PublicSeoOptions {

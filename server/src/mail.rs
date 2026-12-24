@@ -259,7 +259,7 @@ fn build_details(payload: &Map<String, Value>) -> String {
 
 pub fn render_email(template: &str, payload: &Map<String, Value>) -> String {
     let (title, message, _tone) = template_content(template, payload);
-    let app_url = env("APP_URL").unwrap_or_else(|| "https://yourtinyserver.kmerhosting.com".into());
+    let app_url = env("APP_URL").unwrap_or_else(|| "https://lxc.kmerhosting.com".into());
     let raw_name = payload.get("customerName").filter(|v| crate::util::truthy(v)).map(js_string).unwrap_or_else(|| "customer".into());
     let name = if raw_name.trim().is_empty() { "customer".to_string() } else { raw_name.trim().to_string() };
     let details = build_details(payload);

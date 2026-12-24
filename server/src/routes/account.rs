@@ -22,7 +22,7 @@ use crate::util::{js_string, num_of, str_of, truthy};
 use crate::zod::{self, Check};
 use crate::{auth, params, same_origin};
 
-pub const SITE_URL: &str = "https://yourtinyserver.kmerhosting.com";
+pub const SITE_URL: &str = "https://lxc.kmerhosting.com";
 
 pub async fn billing(State(state): State<AppState>, req: Req) -> ApiResult {
     let user = auth!(state, req);
@@ -442,7 +442,7 @@ mod tests {
             "Too small: expected string to have >=1 characters"
         );
         let xml = sitemap_xml("2026-12-15");
-        assert!(xml.contains("<loc>https://yourtinyserver.kmerhosting.com</loc>"));
-        assert!(xml.contains("<loc>https://yourtinyserver.kmerhosting.com/legal/abuse</loc>"));
+        assert!(xml.contains("<loc>https://lxc.kmerhosting.com</loc>"));
+        assert!(xml.contains("<loc>https://lxc.kmerhosting.com/legal/abuse</loc>"));
     }
 }
