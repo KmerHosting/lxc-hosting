@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.101.4](https://github.com/KmerHosting/lxc-hosting/compare/v1.101.3...v1.101.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* make the email send address configurable ([#170](https://github.com/KmerHosting/lxc-hosting/issues/170)) ([9d68b89](https://github.com/KmerHosting/lxc-hosting/commit/9d68b895e44836dddd2bf1a03156261b0c193ed0))
+
 ## [1.101.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.101.2...v1.101.3) (2026-12-24)
 
 
