@@ -12,12 +12,13 @@ use crate::error::{Error, Result};
 use crate::instance_access::{Owned, record_instance_event};
 use crate::params;
 use crate::state::AppState;
-use crate::subdomains::reserve_subdomain;
 use crate::util::{js_slice, num_of, str_of};
 use crate::zod;
 
 /// Free KmerHosting subdomains per server (Domains tab; catalog apps have their own limit).
-pub const MAX_FREE_SUBDOMAINS: f64 = 3.0;
+/// New generated subdomains are closed: customers use their own domain. Existing ones keep working.
+pub const MAX_FREE_SUBDOMAINS: f64 = 0.0;
+pub const OWN_DOMAIN_REQUIRED: &str = "Free KmerHosting subdomains are no longer available. Use your own domain.";
 const APP_ROUTE_ERROR: &str = "This address belongs to an app from the catalog. Manage it from the Apps tab.";
 const ROUTE_COLUMNS: &str = r#"id,instance_id as "instanceId",user_id as "userId",domain,target_port as "targetPort",
   status,certificate_name as "certificateName",error_message as "errorMessage",
@@ -146,76 +147,6 @@ async fn activate_generated_route(state: &AppState, instance: &Owned, route: &Va
     }
 }
 
-/// "Use a free KmerHosting subdomain": a generated name with HTTPS to any port.
-pub async fn create_free_subdomain(state: &AppState, user_id: &str, instance: &Owned, raw: &Value) -> Result<DomainResult> {
-    // freeSubdomainSchema: { free: true, targetPort: coerce int 1..65535 default 80 }
-    let parsed = raw.as_object().and_then(|o| {
-        if o.get("free") != Some(&Value::Bool(true)) {
-            return None;
-        }
-        zod::coerce_int_range(o.get("targetPort"), Some(80), 1, 65535)
-    });
-    let Some(target_port) = parsed else { return Ok(err(400, "Enter a valid HTTP port")) };
-    if networking(instance).is_none() {
-        return Ok(err(409, "Instance networking is not ready"));
-    }
-    if suspended(instance) {
-        return Ok(err(409, "Domain routing is unavailable while this server is suspended"));
-    }
-    let client = state.db.connect_client().await?;
-    client.begin().await?;
-    let inner: Result<std::result::Result<Value, DomainResult>> = async {
-        client.query("select pg_advisory_xact_lock(hashtext('yts_free_subdomains:' || $1))", params![instance.id()]).await?;
-        let counts = client
-            .query(
-                "select count(*)::text as total,
-              count(*) filter (
-                where d.generated and not exists (select 1 from public.yts_instance_apps a where a.domain_id=d.id)
-              )::text as free
-       from public.yts_instance_domains d where d.instance_id=$1",
-                params![instance.id()],
-            )
-            .await?;
-        let row = counts.first().cloned().unwrap_or(Value::Null);
-        if num_of(&row, "free") >= MAX_FREE_SUBDOMAINS {
-            return Ok(Err(err(409, format!("A server can have at most {MAX_FREE_SUBDOMAINS} free KmerHosting subdomains"))));
-        }
-        if num_of(&row, "total") >= 10.0 {
-            return Ok(Err(err(409, "An instance can have at most 10 domains")));
-        }
-        let domain = reserve_subdomain(state, "domain", Some(instance.id()), Some(&client)).await?;
-        let route = client
-            .query(
-                &format!(
-                    "insert into public.yts_instance_domains (instance_id,user_id,domain,target_port,status,generated)
-         values ($1,$2,$3,$4,'provisioning',true) returning {ROUTE_COLUMNS}"
-                ),
-                params![instance.id(), user_id, domain, target_port],
-            )
-            .await?
-            .into_first()
-            .unwrap_or(Value::Null);
-        Ok(Ok(route))
-    }
-    .await;
-    let route = match inner {
-        Ok(Ok(route)) => {
-            client.commit().await?;
-            route
-        }
-        Ok(Err(response)) => {
-            client.rollback().await;
-            return Ok(response);
-        }
-        Err(e) => {
-            client.rollback().await;
-            return Err(e);
-        }
-    };
-    drop(client);
-    activate_generated_route(state, instance, &route, target_port).await
-}
-
 /// domainCheckSchema / domainCreateSchema: `domain` trimmed, 1..253.
 fn domain_field(raw: &Value) -> Option<String> {
     let d = raw.as_object()?.get("domain")?.as_str()?.trim();
@@ -235,7 +166,7 @@ pub async fn check_instance_domain(instance: &Owned, raw: &Value) -> DomainResul
 
 pub async fn create_domain(state: &AppState, user_id: &str, instance: &Owned, raw: &Value) -> Result<DomainResult> {
     if raw.get("free") == Some(&Value::Bool(true)) {
-        return create_free_subdomain(state, user_id, instance, raw).await;
+        return Ok(err(409, OWN_DOMAIN_REQUIRED));
     }
     let parsed = domain_field(raw).and_then(|d| Some((d, zod::coerce_int_range(raw.get("targetPort"), Some(80), 1, 65535)?)));
     let Some((raw_domain, target_port)) = parsed else { return Ok(err(400, "Enter a valid domain and HTTP port")) };
@@ -259,7 +190,7 @@ pub async fn create_domain(state: &AppState, user_id: &str, instance: &Owned, ra
                 .await?;
             let failed = match own.into_first() {
                 Some(f) if !belongs_to_app(state, str_of(&f, "id")).await? => f,
-                _ => return Err(Error::msg(format!("{domain} is a generated KmerHosting subdomain. Use the free subdomain option instead."))),
+                _ => return Err(Error::msg(format!("{domain} is a KmerHosting subdomain. Use your own domain."))),
             };
             state
                 .db

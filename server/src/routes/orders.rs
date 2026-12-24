@@ -204,6 +204,9 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     let Some(host) = order_host(&state, input.host_id.as_deref()).await? else {
         return Ok(host_unavailable());
     };
+    if input.app.is_some() && input.app_domain.is_none() {
+        return Ok(respond(400, json!({ "error": crate::instance_domains::OWN_DOMAIN_REQUIRED, "code": "app_domain_required" })));
+    }
     let mut app_domain = None;
     if let Some(raw) = &input.app_domain {
         if input.app.is_none() {

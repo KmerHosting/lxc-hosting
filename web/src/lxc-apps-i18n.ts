@@ -57,19 +57,11 @@ export const APPS_EN = {
   queuedMessage: "{{app}} will be installed in a few minutes.",
   uninstallMessage: "{{app}} is being uninstalled.",
   retryMessage: "{{app}} installation was queued again.",
-  freeSubdomain: "Use a free KmerHosting subdomain",
-  freeSubdomainHelp:
-    "Get a generated KmerHosting address with HTTPS for any port. No DNS to set up.",
-  createSubdomain: "Create subdomain",
   freeSubdomainTag: "Free subdomain",
   appRouteTag: "App",
   appRouteHelp: "Managed from the Apps tab",
   freeSubdomainReady: "{{domain}} is online with HTTPS.",
-  domainModeLabel: "Address type",
-  modeFree: "Free KmerHosting subdomain",
   modeOwn: "My own domain",
-  freeModeHelp:
-    "You get a free address such as 3f9a.host173.kmerhosting.com, with HTTPS. Nothing to set up: choose the port of your app and create it.",
   ownStepsTitle: "Connect your domain in 3 steps",
   ownStep1: "Where your domain's DNS is managed (your registrar or DNS provider), add this record:",
   recordType: "Type",
@@ -96,8 +88,6 @@ export const APPS_EN = {
   catSecurity: "Security",
   catMedia: "Media",
   appAddressTitle: "App address",
-  appFreeHelp:
-    "The app gets a free address such as 3f9a.host173.kmerhosting.com, with HTTPS. Nothing to set up.",
   ownStep3App:
     "Check the DNS below. The app can only use your domain once the check passes. HTTPS is set up automatically.",
   ownDomainLabel: "Your domain",
@@ -114,8 +104,6 @@ export const APPS_EN = {
   changeAddress: "Change address",
   moveTitle: "Change the address of {{app}}",
   moveCurrent: "Current address: {{domain}}",
-  moveFreeHelp:
-    "The app moves to a new free address such as 3f9a.host173.kmerhosting.com, with HTTPS.",
   moveWhatHappens: "What happens",
   addressAuto: "{{app}} is updated to use the new address automatically.",
   addressNone: "{{app}} does not store its address, so nothing else changes.",
@@ -130,12 +118,12 @@ export const APPS_EN = {
   addAddressTitle: "Add a web address",
   ownStep3Domains:
     "Enter your domain below and select “Check DNS”. Once the check passes, enter the port of your app and add the domain. HTTPS is set up automatically.",
+  freeClosedTitle: "Free KmerHosting subdomains are no longer available",
+  freeClosedText: "Use your own domain. Addresses you already have keep working.",
   panelDescriptionOwn:
-    "Apps installed from the catalog. Each one gets its own address with HTTPS: a free KmerHosting subdomain or your own domain.",
+    "Apps installed from the catalog. Each one gets its own address with HTTPS.",
   categoriesLabel: "App categories",
   installNoteAddress: "Installs after the server is ready, on the address you choose, with HTTPS.",
-  checkoutDnsRequired:
-    "To continue with your own domain, check its DNS first, or use the free subdomain.",
   stepChooseApp: "Choose the app",
   stepChooseAddress: "Choose its address",
   nextChooseAddress: "Next: choose the address",
