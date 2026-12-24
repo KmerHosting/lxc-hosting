@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.101.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.101.0...v1.101.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* replace the former product name on pages and in emails ([#159](https://github.com/KmerHosting/lxc-hosting/issues/159)) ([d8428e0](https://github.com/KmerHosting/lxc-hosting/commit/d8428e0da63ea661cc4181f46b99a5ee433cb3ce))
+
 ## [1.101.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.100.2...v1.101.0) (2026-12-24)
 
 
