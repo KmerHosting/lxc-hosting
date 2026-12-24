@@ -184,6 +184,16 @@ pub async fn free_vps_refusal(client: &Db, user_id: &str) -> Result<Option<Refus
     Ok(None)
 }
 
+/// New requests are refused while YTS_FREE_VPS_CLOSED is set (any value but 0 or false) or the
+/// catalog says out of stock. Requests already approved still get their server.
+pub fn closed() -> bool {
+    crate::catalog::catalog().free_vps.out_of_stock || closed_value(crate::config::env("YTS_FREE_VPS_CLOSED").as_deref())
+}
+
+fn closed_value(value: Option<&str>) -> bool {
+    !matches!(value.unwrap_or("").trim().to_ascii_lowercase().as_str(), "" | "0" | "false")
+}
+
 /// Everything checked before a request is accepted, in order. `requests_today` counts the user's
 /// requests of the last 24 hours, `pending` whether one is still waiting.
 pub fn request_refusal(closed: bool, pending: bool, requests_today: f64) -> Option<Refusal> {
@@ -259,9 +269,7 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
         )
         .await?;
     let row = counts.first().cloned().unwrap_or(Value::Null);
-    if let Some(refusal) =
-        request_refusal(crate::catalog::catalog().free_vps.out_of_stock, crate::util::num_of(&row, "pending") > 0.0, crate::util::num_of(&row, "today"))
-    {
+    if let Some(refusal) = request_refusal(closed(), crate::util::num_of(&row, "pending") > 0.0, crate::util::num_of(&row, "today")) {
         return Ok(Err(refusal));
     }
     if let Some(refusal) = free_vps_refusal(&client, who.user_id).await? {
@@ -315,6 +323,33 @@ pub async fn create_request(state: &AppState, who: &Requester<'_>, input: Reques
         return Err(e);
     }
     Ok(Ok(latest_request(state, who.user_id).await?.unwrap_or(Value::Null)))
+}
+
+// ---- Waitlist ----
+
+const WAITLIST_PRODUCT: &str = "free-vps";
+
+/// Adds the account's email to the Free VPS waitlist. Joining twice keeps one row.
+pub async fn join_waitlist(state: &AppState, email: &str, locale: &str) -> Result<()> {
+    state
+        .db
+        .query(
+            "insert into public.product_waitlist (email,product,locale) values (lower($1),$2,$3) on conflict do nothing",
+            params![email, WAITLIST_PRODUCT, locale],
+        )
+        .await?;
+    Ok(())
+}
+
+pub async fn on_waitlist(state: &AppState, email: &str) -> Result<bool> {
+    let rows =
+        state.db.query("select 1 from public.product_waitlist where lower(email)=lower($1) and product=$2 limit 1", params![email, WAITLIST_PRODUCT]).await?;
+    Ok(rows.first().is_some())
+}
+
+/// A short language tag such as "fr" or "zh-Hans"; "en" for anything else.
+pub fn clean_locale(raw: Option<&str>) -> &str {
+    raw.map(str::trim).filter(|v| (2..=10).contains(&v.len()) && v.chars().all(|c| c.is_ascii_alphabetic() || c == '-')).unwrap_or("en")
 }
 
 /// Cancels the user's own pending request. false when there is none with this id.
@@ -606,6 +641,25 @@ mod tests {
         assert_eq!(request_refusal(false, true, 0.0).unwrap().1, "free_vps_request_pending");
         assert_eq!(request_refusal(false, false, 3.0).unwrap(), (429, "free_vps_rate_limited", "Too many Free VPS requests today. Try again tomorrow.".into()));
         assert!(request_refusal(false, false, 2.0).is_none());
+    }
+
+    #[test]
+    fn the_closed_switch_reads_its_setting() {
+        for open in [None, Some(""), Some("0"), Some("false"), Some(" False ")] {
+            assert!(!closed_value(open), "{open:?}");
+        }
+        for shut in [Some("1"), Some("true"), Some("yes")] {
+            assert!(closed_value(shut), "{shut:?}");
+        }
+    }
+
+    #[test]
+    fn waitlist_locale_is_a_short_tag() {
+        assert_eq!(clean_locale(Some("zh-Hans")), "zh-Hans");
+        assert_eq!(clean_locale(Some("fr")), "fr");
+        for bad in [None, Some(""), Some("x"), Some("way-too-long-tag"), Some("fr'--")] {
+            assert_eq!(clean_locale(bad), "en", "{bad:?}");
+        }
     }
 
     #[test]

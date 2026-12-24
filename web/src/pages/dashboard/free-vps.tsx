@@ -4,6 +4,7 @@ import { Button, Checkbox, InlineNotification, Select, TextArea } from "@/compon
 import { PageHeader, Panel } from "@/components/dashboard/ui";
 import { distributions, FREE_VPS, FREE_VPS_RAM_MB, withCodename } from "@/data/plans";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
+import { FreeVpsWaitlist } from "@/components/FreeVpsWaitlist";
 import { FreeVpsSkeleton } from "@/components/FreeVpsSkeleton";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { ServerLocation } from "@/components/ServerLocation";
@@ -53,8 +54,17 @@ export default function FreeVps() {
     .catch(() => undefined)
     .finally(() => setLoading(false));
 
-  // Until both answers are in, the page shows a skeleton of the form. Signed-out visitors get the form too.
-  const waiting = () => loading() || !loaded();
+  const [statusLoaded, setStatusLoaded] = createSignal(false);
+  fetch("/api/free-vps/status")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((payload: { closed?: boolean } | null) => {
+      if (payload?.closed) setClosed(true);
+    })
+    .catch(() => undefined)
+    .finally(() => setStatusLoaded(true));
+
+  // Until every answer is in, the page shows a skeleton of the form. Signed-out visitors get the form too.
+  const waiting = () => loading() || !loaded() || !statusLoaded();
   const outOfStock = () => FREE_VPS.outOfStock || closed();
   // A pending or approved request blocks a new one; a rejected one allows it.
   const requestBlocks = () => {
@@ -81,7 +91,7 @@ export default function FreeVps() {
     setSubmitting(false);
     if (!response?.ok) {
       const code = String(payload.code ?? "");
-      if (code === "free_vps_closed") setClosed(true);
+      if (code === "free_vps_closed" || code === "free_vps_sold_out") setClosed(true);
       const key = ERROR_KEYS[code];
       setError(key ? copy()[key] : copy().errGeneric);
       if (code === "free_vps_request_pending" || code === "free_vps_already_used") await reload();
@@ -122,19 +132,13 @@ export default function FreeVps() {
                 />
               )}
             </Show>
-            <Show when={!existing() && outOfStock()}>
-              <InlineNotification
-                kind="warning"
-                lowContrast
-                hideCloseButton
-                title={misc().freeVpsOutOfStock}
-                subtitle={copy().errClosed}
-              />
+            <Show when={!existing() && !requestBlocks() && outOfStock()}>
+              <FreeVpsWaitlist />
             </Show>
             <Show
               when={existing()}
               fallback={
-                <Show when={showForm()}>
+                <Show when={showForm() && !outOfStock()}>
                   <Panel title={copy().stepServer}>
                     <div class="kd-stack">
                       <ServerLocation plan="free" hostId={hostId()} onChange={setHostId} name="free-host" />
@@ -151,8 +155,8 @@ export default function FreeVps() {
                       <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
                       <p class="kd-muted">{copy().reviewTime}</p>
                       <div>
-                        <Button icon={Gift16} disabled={outOfStock() || submitting() || !acceptUse()} onClick={() => void submit()}>
-                          {outOfStock() ? misc().freeVpsOutOfStock : submitting() ? copy().sendingRequest : copy().sendRequest}
+                        <Button icon={Gift16} disabled={submitting() || !acceptUse()} onClick={() => void submit()}>
+                          {submitting() ? copy().sendingRequest : copy().sendRequest}
                         </Button>
                       </div>
                     </div>

@@ -7,7 +7,7 @@ use serde_json::{Map, Value, json};
 use crate::billing::{DocumentsInput, LedgerInput, add_ledger_entry, create_billing_documents};
 use crate::billing_profile::{parse_billing_profile, save_billing_profile};
 use crate::capacity::{host_public_ipv4, reserve_allocation};
-use crate::catalog::{billing_total, catalog, is_custom_plan, js_round, plan_resources};
+use crate::catalog::{billing_total, is_custom_plan, js_round, plan_resources};
 use crate::db::{Db, P};
 use crate::error::{Error, Result};
 use crate::http::{ApiResult, Req, error, json as respond};
@@ -303,7 +303,7 @@ pub async fn place_order(
             return Err(Error::msg("FREE_VPS_ALREADY_USED"));
         }
         // An approved request is honoured even if the Free VPS was closed after it was sent.
-        if catalog().free_vps.out_of_stock && !input.approved_request {
+        if crate::free_vps::closed() && !input.approved_request {
             return Err(Error::msg("FREE_VPS_SOLD_OUT"));
         }
         let max = crate::config::env("YTS_FREE_VPS_MAX").map(|v| zod::js_number(&Value::String(v))).unwrap_or(100.0);

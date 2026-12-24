@@ -47,6 +47,8 @@ pub fn router(state: AppState) -> Router {
         // Free VPS requests: the upload route takes a screenshot of up to 5 MB.
         .route("/api/free-vps/requests", post(free_vps::create).layer(DefaultBodyLimit::max(crate::free_vps::BODY_LIMIT)))
         .route("/api/free-vps/requests/me", get(free_vps::me))
+        .route("/api/free-vps/status", get(free_vps::status))
+        .route("/api/free-vps/waitlist", get(free_vps::waitlist).post(free_vps::join_waitlist))
         .route("/api/free-vps/requests/{id}", axum::routing::delete(free_vps::cancel))
         .route("/api/domains/check", get(manage::public_domain_ipv4).post(manage::public_domain_check))
         .route("/api/instances", get(instances::list))
