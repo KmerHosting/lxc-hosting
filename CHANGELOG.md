@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.105.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.104.0...v1.105.0) (2026-12-25)
+
+
+### Features
+
+* lighter pop-ups, clearer icons and Free VPS texts ([#188](https://github.com/KmerHosting/lxc-hosting/issues/188)) ([c4f146d](https://github.com/KmerHosting/lxc-hosting/commit/c4f146d9d350e8d9cfa8403f5828669d7453f76a)), closes [#187](https://github.com/KmerHosting/lxc-hosting/issues/187)
+
 ## [1.104.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.103.2...v1.104.0) (2026-12-25)
 
 
