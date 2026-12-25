@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.103.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.103.0...v1.103.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* account menu and Free VPS waitlist follow the sign-in state ([#179](https://github.com/KmerHosting/lxc-hosting/issues/179)) ([d497b3b](https://github.com/KmerHosting/lxc-hosting/commit/d497b3be8d1adde6133460d396e5ba6ecceb4e64)), closes [#178](https://github.com/KmerHosting/lxc-hosting/issues/178)
+
 ## [1.103.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.102.0...v1.103.0) (2026-12-24)
 
 
