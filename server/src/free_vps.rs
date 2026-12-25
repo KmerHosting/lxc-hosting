@@ -656,6 +656,7 @@ mod tests {
     #[test]
     fn waitlist_locale_is_a_short_tag() {
         assert_eq!(clean_locale(Some("zh-Hans")), "zh-Hans");
+        assert_eq!(clean_locale(Some("zh-Hant")), "zh-Hant");
         assert_eq!(clean_locale(Some("fr")), "fr");
         for bad in [None, Some(""), Some("x"), Some("way-too-long-tag"), Some("fr'--")] {
             assert_eq!(clean_locale(bad), "en", "{bad:?}");
@@ -696,5 +697,19 @@ mod tests {
         assert!(approval_refusal_reason(&full).contains("full"));
         assert!(approval_refusal_reason(&Error::msg("FREE_VPS_ALREADY_USED")).contains("already have"));
         assert!(!approval_refusal_reason(&Error::msg("database: connection reset")).contains("database"));
+    }
+
+    #[test]
+    fn our_own_refusal_reasons_are_translated_in_emails() {
+        use crate::mail_texts::Lang;
+        let full = crate::capacity::capacity_error("x", "HOST_FULL");
+        let codes = ["FREE_VPS_ALREADY_USED", "FREE_VPS_SOLD_OUT", "HOST_UNAVAILABLE", "PLAN_NOT_FOUND", "anything else"];
+        for error in std::iter::once(full).chain(codes.map(Error::msg)) {
+            let reason = approval_refusal_reason(&error);
+            assert_eq!(Lang::En.reason(&reason), reason);
+            for lang in [Lang::ZhHans, Lang::ZhHant] {
+                assert_ne!(lang.reason(&reason), reason, "{lang:?}: {reason}");
+            }
+        }
     }
 }

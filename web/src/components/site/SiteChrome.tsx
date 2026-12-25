@@ -2,7 +2,7 @@ import { DASH_ORIGIN } from "@/lib/app-urls";
 import { A, useNavigate } from "@solidjs/router";
 import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
 import { DropdownMenu } from "@kobalte/core/dropdown-menu";
-import { LOCALES, isRtl, localeCookie, normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
+import { LOCALES, isRtl, localeCookie, normalizeLocale, type KmerLocale } from "@/lib/locales";
 import { Accordion, Button, CarbonLink, Column, Grid, IconTooltip, Select, TextInput, Theme, buttonClass } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { currentHomeCopy } from "@/lxc-home-i18n";

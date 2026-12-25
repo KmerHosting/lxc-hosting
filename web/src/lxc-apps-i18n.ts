@@ -1,5 +1,5 @@
 import { locale } from "./locale";
-import { normalizeLocale } from "@kmerhosting/i18n";
+import { normalizeLocale } from "./lib/locales";
 import { lxcOverlay } from "./lxc-overlay";
 
 // Copy for the open-source app catalog (deploy page and instance Apps tab).

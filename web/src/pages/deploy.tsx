@@ -12,7 +12,7 @@ import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
 import { parseDeploySearch, searchObject, stringifySearch } from "@/lib/deploy-search";
 import { freeGrants } from "@/lib/free-grants";
 import { currentOfferCopy } from "@/lib/offer-copy";
-import { currentCheckoutCopy, currentProvisionCopy } from "@/lxc-provision-i18n";
+import { currentCheckoutCopy, currentProvisionCopy, monthsLabel } from "@/lxc-provision-i18n";
 import { currentLxcCopy } from "@/i18n";
 import { scrollToStep } from "@/lib/step-scroll";
 import { regionLabel } from "@/lib/region";
@@ -168,7 +168,7 @@ export default function Deploy() {
     const app = chosenApp();
     const rows: Array<[string, JSX.Element]> = [
       [c.planLabel, `${plan().name} · ${plan().vcpu} vCPU, ${plan().ram} RAM, ${plan().ssd} SSD`],
-      [stripStep(c.billingPeriod), `${months()} ${months() > 1 ? c.months : c.month}`],
+      [stripStep(c.billingPeriod), monthsLabel(c, months())],
       [stripStep(c.management), isManaged() ? `${c.managed} (+20%)` : c.selfManaged],
       [stripStep(c.region), regionLabel(region, chosenHost()?.countryCode, chosenHost()?.continentCode)],
       ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
@@ -297,7 +297,7 @@ export default function Deploy() {
                   helper={freeMode() ? undefined : order().renewHelp}
                   options={billingPeriods.map((period) => ({
                     value: String(period.months),
-                    text: `${period.months} ${period.months > 1 ? copy().months : copy().month} · $${billingTotal(plan().price, period.months, isManaged()).toFixed(2)}`,
+                    text: `${monthsLabel(copy(), period.months)} · $${billingTotal(plan().price, period.months, isManaged()).toFixed(2)}`,
                   }))}
                 />
               </Panel>
@@ -446,7 +446,7 @@ export default function Deploy() {
             <div class="kd-order-total">
               <span class="kd-order-total__value">{money(total())}</span>
               <span class="kd-muted">
-                {money(monthlyPrice())}/{copy().month} · {months()} {months() > 1 ? copy().months : copy().month}
+                {money(monthlyPrice())}/{copy().month} · {monthsLabel(copy(), months())}
               </span>
             </div>
             {/* Wide screens: the summary stays on screen, so it carries the step buttons. The main

@@ -1,5 +1,5 @@
 import { locale } from "./locale";
-import { normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
+import { normalizeLocale, type KmerLocale } from "./lib/locales";
 import { COMPLETE_LXC_DASHBOARD } from "./complete-i18n";
 
 export type LxcDashboardCopy = {
@@ -211,6 +211,33 @@ const copies: Record<KmerLocale, LxcDashboardCopy> = {
     downloadPdf: "下载 PDF",
     loading: "正在加载控制面板…",
     noFilter: "没有实例符合此筛选条件。",
+  },
+  "zh-Hant": {
+    overview: "概覽",
+    welcome: "歡迎回來，{name}。",
+    addCredit: "儲值",
+    creditBalance: "餘額",
+    requestTopup: "申請儲值",
+    instances: "執行個體",
+    manage: "管理",
+    runningNow: "正在執行",
+    monthlySpend: "每月支出",
+    liveInstances: "使用中的執行個體",
+    viewAll: "查看全部",
+    hostname: "主機名稱",
+    plan: "方案",
+    status: "狀態",
+    ssh: "SSH",
+    renews: "續費日期",
+    noServers: "尚無伺服器。部署您的第一個執行個體。",
+    deployFirst: "部署第一個執行個體",
+    creditActivity: "餘額活動",
+    noCredit: "尚無餘額變動。",
+    latestInvoices: "最新發票和收據",
+    openBilling: "開啟帳單",
+    downloadPdf: "下載 PDF",
+    loading: "正在載入控制面板…",
+    noFilter: "沒有執行個體符合此篩選條件。",
   },
   ar: {
     overview: "نظرة عامة",

@@ -189,8 +189,10 @@ pub async fn profile_billing(State(state): State<AppState>, req: Req) -> ApiResu
     Ok(ok(json!({ "changed": changed })))
 }
 
-const SUPPORTED_LOCALES: [&str; 25] =
-    ["en", "fr", "es", "pt", "de", "zh-Hans", "ar", "hi", "bn", "id", "ja", "ru", "it", "ko", "tr", "vi", "ur", "nl", "pl", "fa", "ta", "te", "mr", "gu", "pa"];
+const SUPPORTED_LOCALES: [&str; 26] = [
+    "en", "fr", "es", "pt", "de", "zh-Hans", "zh-Hant", "ar", "hi", "bn", "id", "ja", "ru", "it", "ko", "tr", "vi", "ur", "nl", "pl", "fa", "ta", "te", "mr",
+    "gu", "pa",
+];
 
 /// `String(body?.locale || "")`
 fn locale_of(body: &Value) -> String {

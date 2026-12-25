@@ -64,6 +64,14 @@ const copy: Record<string, StatusSupportCopy> = {
     darkTheme: "使用深色主题",
     status: "服务状态",
   },
+  "zh-Hant": {
+    liveChat: "線上聊天",
+    liveChatFailed: "無法載入聊天，請重試。",
+    close: "關閉",
+    lightTheme: "使用淺色主題",
+    darkTheme: "使用深色主題",
+    status: "服務狀態",
+  },
   "ar": {
     liveChat: "الدردشة المباشرة",
     liveChatFailed: "تعذر تحميل الدردشة. حاول مرة أخرى.",

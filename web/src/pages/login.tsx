@@ -1,7 +1,7 @@
 import { dash } from "@/lib/app-urls";
 import { Show, createSignal, onCleanup, onMount } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
-import { isRtl, localeCookie, normalizeLocale } from "@kmerhosting/i18n";
+import { isRtl, localeCookie, normalizeLocale } from "@/lib/locales";
 import { AuthHandoff } from "@/components/site/AuthHandoff";
 import { HandoffScreen } from "@/components/site/HandoffScreen";
 import { currentLxcCopy } from "@/i18n";

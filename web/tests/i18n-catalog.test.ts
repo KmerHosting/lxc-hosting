@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { LXC_MESSAGES, lxcCopy } from "../src/i18n";
 import { lxcInstanceCopy } from "../src/lxc-instance-i18n";
 
-const locales = ["en", "fr", "es", "pt", "de", "zh-Hans", "ar", "hi", "bn", "id", "ja", "ru", "it", "ko", "tr", "vi", "ur", "nl", "pl", "fa"] as const;
+const locales = ["en", "fr", "es", "pt", "de", "zh-Hans", "zh-Hant", "ar", "hi", "bn", "id", "ja", "ru", "it", "ko", "tr", "vi", "ur", "nl", "pl", "fa"] as const;
 
 describe("LXC product catalogue", () => {
   test("covers all supported locales", () => {

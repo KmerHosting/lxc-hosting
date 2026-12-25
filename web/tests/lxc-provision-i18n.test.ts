@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { isRtl, LOCALES } from "@kmerhosting/i18n";
+import { isRtl, LOCALES } from "../src/lib/locales";
 import { provisionCopy } from "../src/lxc-provision-i18n";
 
 describe("LXC provisioning locale coverage", () => {

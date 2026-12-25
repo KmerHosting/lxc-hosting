@@ -6,7 +6,7 @@ import { plans } from "@/data/plans";
 import { currentHomeCopy } from "@/lxc-home-i18n";
 import { currentLxcCopy } from "@/i18n";
 import { StackRails } from "@/components/site/StackRails";
-import { normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
+import { normalizeLocale, type KmerLocale } from "@/lib/locales";
 import { publicSeo } from "@/lib/seo";
 import { currentExtraPortsLabel } from "@/extra-ports-i18n";
 import Add16 from "@carbon/icons/es/add/16";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { isRtl, LOCALES } from "@kmerhosting/i18n";
+import { isRtl, LOCALES } from "../src/lib/locales";
 import { lxcDashboardCopy } from "../src/lxc-dashboard-i18n";
 import { DEPLOY_INSTANCE_LABELS, deployInstanceLabel } from "../src/lxc-deploy-i18n";
 
