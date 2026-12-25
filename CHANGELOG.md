@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.103.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.103.1...v1.103.2) (2026-12-25)
+
+
+### Performance Improvements
+
+* refresh the server page with far less data ([#182](https://github.com/KmerHosting/lxc-hosting/issues/182)) ([ab70fa8](https://github.com/KmerHosting/lxc-hosting/commit/ab70fa87885188a2b17fee8f1cd3d150eba6297e)), closes [#181](https://github.com/KmerHosting/lxc-hosting/issues/181)
+
 ## [1.103.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.103.0...v1.103.1) (2026-12-25)
 
 
