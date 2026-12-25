@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { currentHomeCopy } from "@/lxc-home-i18n";
 import { siteShellCopy, type SiteShellCopy } from "@/site-shell-copy";
 import { ScrollEffects } from "./ScrollEffects";
+import { readSessionUser } from "@/lib/session-user";
 import { signOut } from "@/lib/sign-out";
 import { FREE_VPS } from "@/data/plans";
 import { locale as pageLocale } from "@/locale";
@@ -40,10 +41,7 @@ let userRequested = false;
 function siteUser() {
   if (!userRequested && typeof window !== "undefined") {
     userRequested = true;
-    fetch("/api/auth/me")
-      .then((response) => response.json())
-      .then((payload) => setCurrentUser(payload.user || null))
-      .catch(() => setCurrentUser(null));
+    void readSessionUser<CurrentUser>().then((user) => setCurrentUser(user ?? null));
     window.addEventListener("yts:user-updated", (event) =>
       setCurrentUser((current) => ({ ...current, ...(event as CustomEvent<CurrentUser>).detail }) as CurrentUser),
     );
