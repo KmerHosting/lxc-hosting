@@ -7,6 +7,7 @@ use serde_json::{Map, Value, json};
 
 use crate::config::env;
 use crate::error::{Error, Result};
+use crate::mail_texts::Lang;
 
 struct TransactionalEmail<'a> {
     to: &'a str,
@@ -174,8 +175,9 @@ fn js_string(v: &Value) -> String {
     }
 }
 
-/// `Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })` + " UTC".
-pub fn format_date(value: Option<&Value>) -> Option<String> {
+/// `Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })` + " UTC",
+/// or the date pattern of the email's language.
+pub fn format_date(value: Option<&Value>, lang: Lang) -> Option<String> {
     let v = value?;
     if !crate::util::truthy(v) {
         return None;
@@ -186,13 +188,13 @@ pub fn format_date(value: Option<&Value>) -> Option<String> {
         .ok()
         .or_else(|| v.as_f64().and_then(|ms| chrono::DateTime::from_timestamp_millis(ms as i64)));
     Some(match parsed {
-        Some(d) => format!("{} UTC", d.format("%b %-d, %Y, %-I:%M %p")),
+        Some(d) => format!("{} UTC", d.format(lang.words().date)),
         None => text,
     })
 }
 
 fn template_content(template: &str, payload: &Map<String, Value>) -> (&'static str, String, &'static str) {
-    let hostname = payload.get("hostname").filter(|v| crate::util::truthy(v)).map(js_string).unwrap_or_else(|| "your server".into());
+    let hostname = hostname(payload, Lang::En);
     match template {
         "renewal-reminder" => (
             "Upcoming server renewal",
@@ -270,41 +272,66 @@ fn money(v: Option<&Value>) -> Option<String> {
     Some(if n.is_nan() { "$NaN USD".into() } else { format!("${n:.2} USD") })
 }
 
-fn build_details(payload: &Map<String, Value>) -> String {
+fn hostname(payload: &Map<String, Value>, lang: Lang) -> String {
+    payload.get("hostname").filter(|v| crate::util::truthy(v)).map(js_string).unwrap_or_else(|| lang.words().your_server.into())
+}
+
+/// The language an email can really be written in: English when it has no text for this template.
+fn email_lang(template: &str, lang: Lang) -> Lang {
+    if lang.template(template).is_some() { lang } else { Lang::En }
+}
+
+/// The stored subject is the English one; a translated email has its own.
+pub fn email_subject(template: &str, subject: &str, payload: &Map<String, Value>, lang: Lang) -> String {
+    match lang.template(template) {
+        Some(text) => text.subject.replace("{hostname}", &hostname(payload, lang)),
+        None => subject.to_string(),
+    }
+}
+
+fn build_details(payload: &Map<String, Value>, lang: Lang) -> String {
     let plain = |k: &str| payload.get(k).filter(|v| !v.is_null()).map(js_string);
     let rows: Vec<(&str, Option<String>)> = vec![
         ("Server", plain("hostname")),
         ("Plan", plain("planName")),
         ("Amount", money(payload.get("amount"))),
         ("Account credit", money(payload.get("balance"))),
-        ("Renewal date", format_date(payload.get("renewsAt"))),
-        ("Inactive on", format_date(payload.get("inactiveAt"))),
-        ("Next attempt", format_date(payload.get("nextAttempt"))),
-        ("Grace period ends", format_date(payload.get("graceEndsAt"))),
-        ("Cancellation date", format_date(payload.get("cancelAt"))),
-        ("Deletion date", format_date(payload.get("deleteAt"))),
+        ("Renewal date", format_date(payload.get("renewsAt"), lang)),
+        ("Inactive on", format_date(payload.get("inactiveAt"), lang)),
+        ("Next attempt", format_date(payload.get("nextAttempt"), lang)),
+        ("Grace period ends", format_date(payload.get("graceEndsAt"), lang)),
+        ("Cancellation date", format_date(payload.get("cancelAt"), lang)),
+        ("Deletion date", format_date(payload.get("deleteAt"), lang)),
         ("Previous plan", plain("fromPlan")),
         ("New plan", plain("toPlan")),
-        ("Reason", plain("reason")),
+        ("Reason", plain("reason").map(|reason| lang.reason(&reason))),
     ];
     rows.into_iter()
         .filter_map(|(label, value)| value.filter(|v| !v.is_empty()).map(|v| (label, v)))
         .map(|(label, value)| {
             format!(
                 "<tr><td style=\"padding:9px 12px;color:#666;border-bottom:1px solid #e5e5e5\">{}</td><td style=\"padding:9px 12px;text-align:right;font-weight:600;border-bottom:1px solid #e5e5e5\">{}</td></tr>",
-                escape_html(label),
+                escape_html(lang.label(label)),
                 escape_html(&value)
             )
         })
         .collect()
 }
 
-pub fn render_email(template: &str, payload: &Map<String, Value>) -> String {
-    let (title, message, _tone) = template_content(template, payload);
+pub fn render_email(template: &str, payload: &Map<String, Value>, lang: Lang) -> String {
+    let lang = email_lang(template, lang);
+    let words = lang.words();
+    let (title, message) = match lang.template(template) {
+        Some(text) => (text.title, text.message.replace("{hostname}", &hostname(payload, lang))),
+        None => {
+            let (title, message, _tone) = template_content(template, payload);
+            (title, message)
+        }
+    };
     let app_url = env("APP_URL").unwrap_or_else(|| "https://lxc.kmerhosting.com".into());
-    let raw_name = payload.get("customerName").filter(|v| crate::util::truthy(v)).map(js_string).unwrap_or_else(|| "customer".into());
-    let name = if raw_name.trim().is_empty() { "customer".to_string() } else { raw_name.trim().to_string() };
-    let details = build_details(payload);
+    let raw_name = payload.get("customerName").filter(|v| crate::util::truthy(v)).map(js_string).unwrap_or_else(|| words.customer.into());
+    let name = if raw_name.trim().is_empty() { words.customer.to_string() } else { raw_name.trim().to_string() };
+    let details = build_details(payload, lang);
     let table = if details.is_empty() {
         String::new()
     } else {
@@ -312,7 +339,7 @@ pub fn render_email(template: &str, payload: &Map<String, Value>) -> String {
     };
     format!(
         r#"<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title></head>
+<html lang="{html_lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title></head>
 <body style="margin:0;padding:24px;background:#f7f7f7;color:#111;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:620px;margin:0 auto;background:#fff;border-top:6px solid #1a73e8">
     <div style="padding:28px 32px 20px;border-bottom:1px solid #d9d9d9">
@@ -321,30 +348,35 @@ pub fn render_email(template: &str, payload: &Map<String, Value>) -> String {
     </div>
     <div style="padding:30px 32px">
       <h1 style="margin:0 0 18px;font-size:26px;line-height:1.2">{t}</h1>
-      <p style="margin:0 0 14px;line-height:1.6">Hello {name},</p>
+      <p style="margin:0 0 14px;line-height:1.6">{hello}</p>
       <p style="margin:0 0 22px;line-height:1.6">{message}</p>
       {table}
-      <a href="{url}/dashboard/instances" style="display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;padding:11px 18px;font-weight:600">Open customer portal</a>
-      <p style="margin:24px 0 0;color:#666;font-size:13px;line-height:1.5">Need help? Contact <a href="mailto:support@kmerhosting.com" style="color:#111">support@kmerhosting.com</a>.</p>
+      <a href="{url}/dashboard/instances" style="display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;padding:11px 18px;font-weight:600">{open_portal}</a>
+      <p style="margin:24px 0 0;color:#666;font-size:13px;line-height:1.5">{help_before}<a href="mailto:support@kmerhosting.com" style="color:#111">support@kmerhosting.com</a>{help_after}</p>
     </div>
-    <div style="padding:18px 32px;background:#f2f2f2;color:#666;font-size:12px">KmerHosting LLC, transactional service notification</div>
+    <div style="padding:18px 32px;background:#f2f2f2;color:#666;font-size:12px">{footer}</div>
   </div>
 </body></html>"#,
         t = escape_html(title),
-        name = escape_html(&name),
+        html_lang = words.html_lang,
+        hello = words.hello.replace("{name}", &escape_html(&name)),
+        open_portal = words.open_portal,
+        help_before = words.help_before,
+        help_after = words.help_after,
+        footer = words.footer,
         message = escape_html(&message),
         url = escape_html(&app_url),
     )
 }
 
-pub async fn send_lifecycle_email(http: &reqwest::Client, to: &str, subject: &str, template: &str, payload: &Map<String, Value>) -> Result<Value> {
+pub async fn send_lifecycle_email(http: &reqwest::Client, to: &str, subject: &str, template: &str, payload: &Map<String, Value>, lang: Lang) -> Result<Value> {
     let prefix = env("EMAIL_SUBJECT_PREFIX").unwrap_or_else(|| "[KmerHosting]".into());
     send_transactional(
         http,
         TransactionalEmail {
             to,
-            subject: format!("{prefix} {subject}"),
-            html: render_email(template, payload),
+            subject: format!("{prefix} {}", email_subject(template, subject, payload, lang)),
+            html: render_email(template, payload, lang),
             category: format!("yourtinyserver-{template}"),
         },
     )
@@ -368,28 +400,28 @@ mod tests {
     #[test]
     fn free_vps_emails_render_with_the_reason() {
         let payload = json!({ "hostname": "my-free", "reason": "Not available for <this use>" });
-        let html = render_email("free-vps-rejected", payload.as_object().unwrap());
+        let html = render_email("free-vps-rejected", payload.as_object().unwrap(), Lang::En);
         assert!(html.contains("Free VPS request not approved"));
         assert!(html.contains("Reason"));
         assert!(html.contains("&lt;this use&gt;"));
-        let approved = render_email("free-vps-approved", payload.as_object().unwrap());
+        let approved = render_email("free-vps-approved", payload.as_object().unwrap(), Lang::En);
         assert!(approved.contains("my-free is being created"));
-        assert!(render_email("free-vps-received", &Map::new()).contains("Free VPS request received"));
+        assert!(render_email("free-vps-received", &Map::new(), Lang::En).contains("Free VPS request received"));
         let dates = json!({ "hostname": "my-free", "inactiveAt": "2027-01-22T00:00:00.000Z", "deleteAt": "2027-02-21T00:00:00.000Z" });
-        let unused = render_email("free-unused", dates.as_object().unwrap());
+        let unused = render_email("free-unused", dates.as_object().unwrap(), Lang::En);
         assert!(unused.contains("free indefinitely") && unused.contains("Inactive on") && unused.contains("Jan 22, 2027"));
-        let inactive = render_email("free-inactive", dates.as_object().unwrap());
+        let inactive = render_email("free-inactive", dates.as_object().unwrap(), Lang::En);
         assert!(inactive.contains("one click") && inactive.contains("Feb 21, 2027"));
     }
 
     #[test]
     fn dates_and_details() {
-        assert_eq!(format_date(Some(&json!("2026-12-05T00:04:00.000Z"))).unwrap(), "Dec 5, 2026, 12:04 AM UTC");
-        assert_eq!(format_date(Some(&json!("2026-01-15T13:30:00Z"))).unwrap(), "Jan 15, 2026, 1:30 PM UTC");
-        assert_eq!(format_date(Some(&json!("soon"))).unwrap(), "soon");
-        assert_eq!(format_date(Some(&json!(""))), None);
+        assert_eq!(format_date(Some(&json!("2026-12-05T00:04:00.000Z")), Lang::En).unwrap(), "Dec 5, 2026, 12:04 AM UTC");
+        assert_eq!(format_date(Some(&json!("2026-01-15T13:30:00Z")), Lang::En).unwrap(), "Jan 15, 2026, 1:30 PM UTC");
+        assert_eq!(format_date(Some(&json!("soon")), Lang::En).unwrap(), "soon");
+        assert_eq!(format_date(Some(&json!("")), Lang::En), None);
         let payload = json!({ "hostname": "web<1>", "amount": 4.5, "customerName": "  " });
-        let html = render_email("renewal-success", payload.as_object().unwrap());
+        let html = render_email("renewal-success", payload.as_object().unwrap(), Lang::En);
         assert!(html.contains("Hello customer,"));
         assert!(html.contains("web&lt;1&gt; was renewed successfully"));
         assert!(html.contains(">$4.50 USD</td>"));

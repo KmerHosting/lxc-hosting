@@ -1,5 +1,5 @@
 import { locale } from "./locale";
-import { normalizeLocale } from "@kmerhosting/i18n";
+import { normalizeLocale } from "./lib/locales";
 import { lxcCopy } from "./i18n";
 import { lxcOverlay } from "./lxc-overlay";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { LOCALES } from "@kmerhosting/i18n";
+import { LOCALES } from "../src/lib/locales";
 import { lxcPublicCopy } from "../src/lxc-public-i18n";
 
 describe("LXC public locale coverage", () => {

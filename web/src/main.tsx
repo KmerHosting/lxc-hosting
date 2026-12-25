@@ -2,7 +2,7 @@ import { render } from "solid-js/web";
 import { ErrorBoundary, lazy, onCleanup, onMount, type JSX } from "solid-js";
 import { Router, type RouteDefinition } from "@solidjs/router";
 import { i18n, initI18n, savedLocale } from "./i18n";
-import { isRtl } from "@kmerhosting/i18n";
+import { isRtl } from "./lib/locales";
 import { locale } from "./locale";
 import { PromoBanner } from "./components/site/PromoBanner";
 import { SwitcherThumbs } from "./components/site/SwitcherThumbs";

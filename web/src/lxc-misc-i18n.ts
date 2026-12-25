@@ -1,5 +1,5 @@
 import { locale } from "./locale";
-import { normalizeLocale } from "@kmerhosting/i18n";
+import { normalizeLocale } from "./lib/locales";
 import { lxcOverlay } from "./lxc-overlay";
 
 // Text that used to be hardcoded in routes and components. Other locales load from ./lxc-overlay (section "misc").

@@ -1,5 +1,5 @@
 import { locale } from "./locale";
-import { LOCALES, normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
+import { LOCALES, normalizeLocale, type KmerLocale } from "./lib/locales";
 import { COMPLETE_LXC_CHECKOUT, COMPLETE_LXC_PROVISION } from "./complete-i18n";
 
 export type ProvisionCopy = { deploy:string; choosePlan:string; planLabel:string; billingPeriod:string; periodLabel:string; management:string; selfManaged:string; managed:string; region:string; operatingSystem:string; instanceName:string; sshKey:string; orderSummary:string; continueCheckout:string; review:string; confirm:string; back:string; provided:string; temporaryPassword:string; month:string; months:string };
@@ -28,6 +28,10 @@ const values: Record<keyof ProvisionCopy, string[]> = {
   months:["months","mois","meses","meses","Monate","个月","أشهر","महीने","মাস","bulan","か月","месяца","mesi","개월","ay","tháng","ماہ","maanden","miesięcy","ماه"],
 };
 export function provisionCopy(locale: string): ProvisionCopy { const key = normalizeLocale(locale) || "en"; return COMPLETE_LXC_PROVISION[key as KmerLocale] || COMPLETE_LXC_PROVISION.en; }
+/** "1 month", "3 months". In Chinese "1 月" means January, so one month also takes the counting form. */
+export function monthsLabel(copy: Pick<ProvisionCopy, "month" | "months">, count: number) {
+  return `${count} ${count > 1 || /[个個]月/.test(copy.months) ? copy.months : copy.month}`;
+}
 export function currentProvisionCopy() { return provisionCopy(locale()); }
 
 export type CheckoutCopy = { checkout:string; billingAddress:string; fullName:string; address:string; city:string; country:string; payment:string; accountCredit:string; useCreditDeploy:string; yourOrder:string; monthlyPrice:string; subtotal:string; tax:string; total:string; close:string; contactSupport:string; paymentCannotContinue:string; processing:string; payDirectly:string; paymentChoiceHelp:string; billingRequiredDirect:string; insufficientCreditDirect:string };

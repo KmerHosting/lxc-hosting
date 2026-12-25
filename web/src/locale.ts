@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { normalizeLocale } from "@kmerhosting/i18n";
+import { normalizeLocale } from "./lib/locales";
 
 // The page language. The source read <html lang> in every component and listened to the
 // "kmerhosting:language-change" window event; here one signal does it for the whole app, so the

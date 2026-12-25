@@ -5,7 +5,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { plans } from "@/data/plans";
 import { CarbonPage, PageHero, PageSection } from "@/components/site/Page";
 import { publicSeo, SITE_URL, SITE_NAME } from "@/lib/seo";
-import { normalizeLocale } from "@kmerhosting/i18n";
+import { normalizeLocale } from "@/lib/locales";
 import { lxcCopy } from "@/i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { extraPortsLabel } from "@/extra-ports-i18n";

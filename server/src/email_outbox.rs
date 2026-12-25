@@ -1,6 +1,7 @@
 //! Lifecycle email outbox (src/lib/server/email-outbox.ts): rows written in the same
 //! transaction as the event, sent by a dispatcher every minute with retries.
 
+use std::collections::HashMap;
 use std::time::Duration;
 
 use serde_json::{Map, Value};
@@ -8,6 +9,7 @@ use serde_json::{Map, Value};
 use crate::db::{Db, P};
 use crate::error::Result;
 use crate::mail::send_lifecycle_email;
+use crate::mail_texts::Lang;
 use crate::params;
 use crate::state::AppState;
 use crate::util::{js_slice, str_of};
@@ -88,6 +90,42 @@ async fn claim_emails(state: &AppState, limit: i64) -> Result<Vec<Value>> {
     }
 }
 
+/// The language each claimed email is written in, by outbox id: the one saved on the customer's
+/// account. The emails go out in English when it is missing or cannot be read in time.
+async fn email_languages(state: &AppState, rows: &[Value]) -> HashMap<String, Lang> {
+    if rows.is_empty() {
+        return HashMap::new();
+    }
+    let ids: Vec<&str> = rows.iter().map(|row| str_of(row, "id")).collect();
+    let lookup = async {
+        // In a transaction, so that the time limit ends with it and a lookup dropped halfway
+        // closes its connection.
+        let client = state.db.connect_client().await?;
+        client.begin().await?;
+        client.execute("set local statement_timeout = '2s'").await?;
+        let found = client
+            .query(
+                "select o.id, public.dashboard_account_language(o.user_id) as language
+         from public.yts_email_outbox o where o.id = any($1::uuid[])",
+                params![P::array(&ids)],
+            )
+            .await?;
+        client.commit().await?;
+        Ok::<_, crate::db::DbError>(found.rows)
+    };
+    match tokio::time::timeout(Duration::from_secs(3), lookup).await {
+        Ok(Ok(found)) => found.iter().map(|row| (str_of(row, "id").to_string(), Lang::from_code(row.get("language").and_then(Value::as_str)))).collect(),
+        Ok(Err(e)) => {
+            tracing::warn!("Customer languages not read, emails sent in English: {e}");
+            HashMap::new()
+        }
+        Err(_) => {
+            tracing::warn!("Customer languages not read in time, emails sent in English");
+            HashMap::new()
+        }
+    }
+}
+
 pub fn retry_delay(attempts: i64) -> i64 {
     const MINUTES: [i64; 6] = [1, 5, 30, 120, 720, 1440];
     MINUTES[((attempts - 1).max(0) as usize).min(MINUTES.len() - 1)]
@@ -95,6 +133,7 @@ pub fn retry_delay(attempts: i64) -> i64 {
 
 pub async fn process_email_outbox(state: &AppState, limit: i64) -> Result<usize> {
     let rows = claim_emails(state, limit).await?;
+    let languages = email_languages(state, &rows).await;
     for row in &rows {
         let id = str_of(row, "id");
         let sent: Result<Value> = async {
@@ -105,7 +144,8 @@ pub async fn process_email_outbox(state: &AppState, limit: i64) -> Result<usize>
                 Some(name) => payload.insert("customerName".into(), Value::String(name.into())),
                 None => payload.remove("customerName"),
             };
-            send_lifecycle_email(&state.http, email, str_of(row, "subject"), str_of(row, "template"), &payload).await
+            send_lifecycle_email(&state.http, email, str_of(row, "subject"), str_of(row, "template"), &payload, languages.get(id).copied().unwrap_or_default())
+                .await
         }
         .await;
         match sent {

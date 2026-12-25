@@ -1,5 +1,5 @@
 import { locale } from "./locale";
-import { normalizeLocale, type KmerLocale } from "@kmerhosting/i18n";
+import { normalizeLocale, type KmerLocale } from "./lib/locales";
 import { COMPLETE_LXC_PUBLIC } from "./complete-i18n";
 
 type PublicCopy = {
@@ -327,6 +327,61 @@ const overrides: Partial<Record<KmerLocale, PublicCopyOverride>> = {
       alias: "别名",
       source: "来源",
       useCases: "适用场景",
+    },
+  },
+  "zh-Hant": {
+    lxc: {
+      title: "LXC 說明",
+      lead: "簡明、誠實地介紹 Linux 容器伺服器：它們是什麼、不是什麼，以及何時適合使用。",
+      what: "什麼是 LXC",
+      docker: "LXC 與 Docker 的區別",
+      kvm: "LXC 與 KVM 的區別",
+      choose: "適合選擇 LXC 的情況",
+      instead: "應選擇 KVM 的情況",
+      comparison: "查看完整的 LXC 與 KVM 對比",
+      chooseItems: [
+        "網站、部落格以及靜態和動態應用程式",
+        "API 和微服務",
+        "Discord/Telegram 機器人和 cron 任務",
+        "開發和預備環境",
+        "學習 Linux 或執行小型遊戲伺服器",
+      ],
+      insteadItems: [
+        "需要自訂 Linux 核心或核心模組",
+        "需要執行 Windows 或非 Linux 系統",
+        "需要巢狀虛擬化",
+      ],
+    },
+    comparison: {
+      title: "LXC 與 KVM",
+      lead: "VPS Hosting (LXC) 僅提供 LXC。以下是透明說明。",
+      feature: "功能",
+      offer: "LXC（我們提供）",
+      chooseLxc: "在以下情況選擇 LXC…",
+      chooseKvm: "在以下情況選擇 KVM…",
+      lxcItems: [
+        "執行標準 Linux 工作負載",
+        "希望降低每月成本",
+        "需要快速部署和重新啟動",
+        "可以使用主機核心",
+      ],
+      kvmItems: [
+        "需要自訂或舊版 Linux 核心",
+        "需要 Windows Server 或 *BSD",
+        "需要巢狀虛擬化",
+        "需要硬體級隔離",
+      ],
+      plans: "查看 LXC 方案",
+    },
+    distributions: {
+      title: "可用發行版",
+      lead: "選擇適合應用程式、套件生態和維運習慣的 Linux 基礎映像檔。",
+      deploy: "部署伺服器",
+      release: "版本",
+      variant: "變體",
+      alias: "別名",
+      source: "來源",
+      useCases: "適用場景",
     },
   },
   ar: {

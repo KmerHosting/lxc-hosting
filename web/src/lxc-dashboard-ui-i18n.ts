@@ -1,5 +1,5 @@
 import { locale } from "./locale";
-import { normalizeLocale } from "@kmerhosting/i18n";
+import { normalizeLocale } from "./lib/locales";
 import { lxcOverlay } from "./lxc-overlay";
 
 // Labels added with the Carbon dashboard. Other locales fall back to English.

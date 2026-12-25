@@ -6,6 +6,7 @@ const copy: Record<string, string> = {
   pt: "Ligação perdida. Tentaremos novamente automaticamente.",
   de: "Verbindung unterbrochen. Wir versuchen es automatisch erneut.",
   "zh-Hans": "连接已断开。我们会自动重试。",
+  "zh-Hant": "連線已中斷。我們會自動重試。",
   ar: "انقطع الاتصال. سنحاول مرة أخرى تلقائيًا.",
   hi: "कनेक्शन टूट गया। हम अपने आप फिर से कोशिश करेंगे।",
   bn: "সংযোগ বিচ্ছিন্ন হয়েছে। আমরা স্বয়ংক্রিয়ভাবে আবার চেষ্টা করব।",

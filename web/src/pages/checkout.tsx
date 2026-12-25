@@ -5,7 +5,7 @@ import { ActionableNotification, Button, InlineNotification, Modal, TextInput } 
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { PageHeader, Panel, money } from "@/components/dashboard/ui";
 import { billingTotal, distributions, managedMonthlyPrice, plans, type BillingMonths } from "@/data/plans";
-import { currentCheckoutCopy, currentProvisionCopy } from "@/lxc-provision-i18n";
+import { currentCheckoutCopy, currentProvisionCopy, monthsLabel } from "@/lxc-provision-i18n";
 import { currentOrderCopy, stripStep } from "@/lxc-order-i18n";
 import { findApp } from "@/data/apps";
 import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
@@ -251,7 +251,7 @@ export default function Checkout() {
       [c.planLabel, `${p.name} · ${p.vcpu} vCPU, ${p.ram} RAM, ${p.ssd} SSD`],
       [stripStep(c.region), regionLabel(s().region, chosenHost()?.countryCode, chosenHost()?.continentCode)],
       ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
-      [stripStep(c.billingPeriod), `${months()} ${months() > 1 ? c.months : c.month}`],
+      [stripStep(c.billingPeriod), monthsLabel(c, months())],
       [stripStep(c.management), managed() ? `${c.managed} (+20%)` : c.selfManaged],
       [stripStep(c.operatingSystem), `${d.name} (${d.release})`],
       [stripStep(c.instanceName), <code>{hostname()}</code>],

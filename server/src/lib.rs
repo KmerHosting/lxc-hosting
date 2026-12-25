@@ -33,6 +33,7 @@ pub mod linux_users;
 pub mod login_log;
 pub mod lxd;
 pub mod mail;
+pub mod mail_texts;
 pub mod metrics;
 pub mod network;
 pub mod page_cache;
