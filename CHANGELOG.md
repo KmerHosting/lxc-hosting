@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.106.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.105.1...v1.106.0) (2026-12-25)
+
+
+### Features
+
+* Traditional Chinese and customer emails in Chinese ([#194](https://github.com/KmerHosting/lxc-hosting/issues/194)) ([42e84c0](https://github.com/KmerHosting/lxc-hosting/commit/42e84c0ac53ea1c1308cd5c347037a81ebbbbfbd))
+
 ## [1.105.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.105.0...v1.105.1) (2026-12-25)
 
 
