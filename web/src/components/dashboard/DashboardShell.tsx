@@ -10,6 +10,7 @@ import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { currentDeployInstanceLabel } from "@/lxc-deploy-i18n";
 import { currentLxcCopy } from "@/i18n";
+import { readSessionUser } from "@/lib/session-user";
 import { signOut } from "@/lib/sign-out";
 import { setHead } from "@/lib/head";
 import { dashTheme } from "./theme";
@@ -24,6 +25,7 @@ import Headset20 from "@carbon/icons/es/headset/20";
 import Launch16 from "@carbon/icons/es/launch/16";
 import Launch20 from "@carbon/icons/es/launch/20";
 import Light20 from "@carbon/icons/es/light/20";
+import Login16 from "@carbon/icons/es/login/16";
 import Logout16 from "@carbon/icons/es/logout/16";
 import OpenPanelLeft20 from "@carbon/icons/es/open-panel--left/20";
 import RecentlyViewed16 from "@carbon/icons/es/recently-viewed/16";
@@ -73,13 +75,11 @@ function readSideNavMode(): "auto" | "pinned" {
   }
 }
 
-/** /api/auth/me, updated in place by the profile page's "yts:user-updated" event. */
+/** /api/auth/me, updated in place by the profile page's "yts:user-updated" event. Null when signed
+ *  out, undefined until the answer is in (or when the server gave none). */
 function currentUser() {
-  const [user, setUser] = createSignal<CurrentUser | null>(null);
-  fetch("/api/auth/me")
-    .then((response) => response.json())
-    .then((payload) => setUser(payload.user || null))
-    .catch(() => setUser(null));
+  const [user, setUser] = createSignal<CurrentUser | null | undefined>(undefined);
+  void readSessionUser<CurrentUser>().then(setUser);
   const update = (event: Event) => setUser((current) => ({ ...current, ...(event as CustomEvent<CurrentUser>).detail }) as CurrentUser);
   window.addEventListener("yts:user-updated", update);
   onCleanup(() => window.removeEventListener("yts:user-updated", update));
@@ -331,16 +331,19 @@ export function DashboardShell(props: { children?: JSX.Element }) {
             )}
           </Show>
           <ul class="cds--switcher" aria-label={ui().accountMenu}>
-            <li class="cds--switcher__item">
-              <a class="cds--switcher__item-link" href="/dashboard/profile" aria-label={ui().profile} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/profile")}>
-                <Icon icon={UserAvatar16} /> {ui().profile}
-              </a>
-            </li>
-            <li class="cds--switcher__item">
-              <a class="cds--switcher__item-link" href="/dashboard/billing" aria-label={billingCopy().title} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/billing")}>
-                <Icon icon={Wallet16} /> {billingCopy().title}
-              </a>
-            </li>
+            {/* Profile and billing need an account. */}
+            <Show when={user() !== null}>
+              <li class="cds--switcher__item">
+                <a class="cds--switcher__item-link" href="/dashboard/profile" aria-label={ui().profile} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/profile")}>
+                  <Icon icon={UserAvatar16} /> {ui().profile}
+                </a>
+              </li>
+              <li class="cds--switcher__item">
+                <a class="cds--switcher__item-link" href="/dashboard/billing" aria-label={billingCopy().title} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/billing")}>
+                  <Icon icon={Wallet16} /> {billingCopy().title}
+                </a>
+              </li>
+            </Show>
             <li class="cds--switcher__item">
               <a class="cds--switcher__item-link" href={dash("/")} aria-label={copy().customerDashboard ?? ""} tabIndex={accountOpen() ? 0 : -1}>
                 <Icon icon={Launch16} /> {copy().customerDashboard}
@@ -350,9 +353,18 @@ export function DashboardShell(props: { children?: JSX.Element }) {
               <hr class="cds--switcher__item--divider" />
             </li>
             <li class="cds--switcher__item">
-              <button type="button" class="cds--switcher__item-link" aria-label={ui().signOut} tabIndex={accountOpen() ? 0 : -1} onClick={() => void signOut()}>
-                <Icon icon={Logout16} /> {ui().signOut}
-              </button>
+              <Show
+                when={user() !== null}
+                fallback={
+                  <a class="cds--switcher__item-link" href="/login" aria-label={currentHomeCopy().signIn} tabIndex={accountOpen() ? 0 : -1}>
+                    <Icon icon={Login16} /> {currentHomeCopy().signIn}
+                  </a>
+                }
+              >
+                <button type="button" class="cds--switcher__item-link" aria-label={ui().signOut} tabIndex={accountOpen() ? 0 : -1} onClick={() => void signOut()}>
+                  <Icon icon={Logout16} /> {ui().signOut}
+                </button>
+              </Show>
             </li>
           </ul>
         </div>

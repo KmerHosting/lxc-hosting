@@ -5,6 +5,7 @@ import { PageHeader, Panel } from "@/components/dashboard/ui";
 import { distributions, FREE_VPS, FREE_VPS_RAM_MB, withCodename } from "@/data/plans";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
 import { FreeVpsWaitlist } from "@/components/FreeVpsWaitlist";
+import { FREE_VPS_SIGN_IN_URL } from "@/lib/waitlist-intent";
 import { FreeVpsSkeleton } from "@/components/FreeVpsSkeleton";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { ServerLocation } from "@/components/ServerLocation";
@@ -85,7 +86,7 @@ export default function FreeVps() {
     const response = await fetch("/api/free-vps/requests", { method: "POST", body: form }).catch(() => null);
     const payload = response ? await response.json().catch(() => ({})) : {};
     if (response?.status === 401) {
-      window.location.href = "/login";
+      window.location.href = FREE_VPS_SIGN_IN_URL;
       return;
     }
     setSubmitting(false);

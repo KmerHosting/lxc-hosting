@@ -2,6 +2,8 @@ import { Show, createSignal } from "solid-js";
 import { Button, InlineNotification } from "@/components/ui/carbon";
 import { Panel } from "@/components/dashboard/ui";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
+import { currentMiscCopy } from "@/lxc-misc-i18n";
+import { FREE_VPS_SIGN_IN_URL, rememberWaitlistClick, takeWaitlistClick } from "@/lib/waitlist-intent";
 import { locale } from "@/locale";
 
 // Shown instead of the request form while new Free VPS requests are closed (YTS_FREE_VPS_CLOSED).
@@ -10,13 +12,29 @@ export function FreeVpsWaitlist() {
   const [joined, setJoined] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
+  const [checking, setChecking] = createSignal(true);
+  // Signed out, the page cannot know whether the visitor is on the list: it says so and offers to sign in.
+  const [signedOut, setSignedOut] = createSignal(false);
 
   void fetch("/api/free-vps/waitlist")
-    .then((response) => (response.ok ? response.json() : null))
-    .then((payload: { joined?: boolean } | null) => {
-      if (payload?.joined) setJoined(true);
+    .then(async (response) => {
+      if (response.status === 401) {
+        setSignedOut(true);
+        return;
+      }
+      if (!response.ok) return;
+      const payload = (await response.json()) as { joined?: boolean };
+      const clicked = takeWaitlistClick();
+      if (payload.joined) setJoined(true);
+      else if (clicked) await join();
     })
-    .catch(() => undefined);
+    .catch(() => undefined)
+    .finally(() => setChecking(false));
+
+  function signIn() {
+    rememberWaitlistClick();
+    window.location.href = FREE_VPS_SIGN_IN_URL;
+  }
 
   async function join() {
     setBusy(true);
@@ -27,7 +45,7 @@ export function FreeVpsWaitlist() {
       body: JSON.stringify({ locale: locale() }),
     }).catch(() => null);
     if (response?.status === 401) {
-      window.location.href = "/login";
+      signIn();
       return;
     }
     setBusy(false);
@@ -42,9 +60,15 @@ export function FreeVpsWaitlist() {
         <Show when={failed()}>
           <InlineNotification kind="error" lowContrast hideCloseButton title={copy().waitFailed} />
         </Show>
-        <Show when={!joined()}>
+        <Show when={!joined() && signedOut()}>
+          <p>{currentMiscCopy().signInLead}</p>
           <div>
-            <Button disabled={busy()} onClick={() => void join()}>
+            <Button onClick={signIn}>{currentMiscCopy().continueWithKmer}</Button>
+          </div>
+        </Show>
+        <Show when={!joined() && !signedOut()}>
+          <div>
+            <Button disabled={busy() || checking()} onClick={() => void join()}>
               {copy().waitJoin}
             </Button>
           </div>
