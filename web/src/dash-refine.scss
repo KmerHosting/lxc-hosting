@@ -92,6 +92,8 @@ body :is(code, pre, kbd, samp, .cds--snippet, .cds--snippet *, .xterm, .xterm *)
 .kd-root .cds--header :is(.cds--header__action, .cds--header__menu-trigger)::before,
 .kd-root .cds--header :is(.cds--header__action, .cds--header__menu-trigger)::after { border-radius: 999px; }
 :is(.cds--overflow-menu, .cds--overflow-menu__trigger, .cds--btn--icon-only, .cds--btn--ghost) { border-radius: var(--kh-hover-radius); }
+// Vanilla paints every open button light grey, also in the dark theme, where its text is white.
+button.cds--overflow-menu:is(:active, [aria-expanded='true']) { background-color: var(--cds-background-hover); }
 .cds--overflow-menu-options,
 .cds--list-box__menu { padding: 0.25rem; }
 :is(.cds--overflow-menu-options__option, .cds--overflow-menu-options__btn, .cds--menu-item, .cds--list-box__menu-item, .cds--list-box__menu-item__option, .cds--contained-list-item--clickable) { border-radius: var(--kh-hover-radius); }

@@ -1961,6 +1961,9 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
   .kd-terminal-tool--off.cds--btn svg { fill: $icon-disabled; }
   // Switch user: the "More" menu component, wide enough to show the current user name.
   .kd-terminal-user.cds--overflow-menu { inline-size: auto; min-inline-size: 2rem; padding-inline: $spacing-03; }
+  // Kobalte places these menus and keeps them on screen: without Carbon's own 140px offset, which
+  // pushed the user menu out of a phone screen.
+  .cds--overflow-menu-options--open { inset: 0.25rem auto auto 0; max-inline-size: calc(100vw - 2rem); }
 }
 .kd-terminal-user__label {
   display: inline-flex;
