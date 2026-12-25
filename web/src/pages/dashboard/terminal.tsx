@@ -20,6 +20,7 @@ import Paste16 from "@carbon/icons/es/paste/16";
 import Renew16 from "@carbon/icons/es/renew/16";
 import TextSelection16 from "@carbon/icons/es/text--selection/16";
 import UserAvatar16 from "@carbon/icons/es/user--avatar/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 type Connection = "connecting" | "connected" | "disconnected" | "unavailable";
 
@@ -99,7 +100,7 @@ export default function WebTerminal() {
   createEffect(() => {
     const current = id();
     let active = true;
-    void fetch(`/api/instances/${current}`)
+    void portalFetch(`/api/instances/${current}`)
       .then((response) => (response.ok ? response.json() : null))
       .then((payload) => {
         if (active && payload?.instance?.hostname) setHostname(String(payload.instance.hostname));
@@ -221,7 +222,7 @@ export default function WebTerminal() {
   };
 
   const loadUsers = async () => {
-    const response = await fetch(`/api/instances/${id()}/linux-users`);
+    const response = await portalFetch(`/api/instances/${id()}/linux-users`);
     if (!response.ok) throw new Error("Unable to load the users");
     const payload = (await response.json()) as { users: { name: string }[] };
     setUsers(payload.users.map((entry) => entry.name));
@@ -256,7 +257,7 @@ export default function WebTerminal() {
     setCreating(true);
     setNewUserError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/linux-users`, {
+      const response = await portalFetch(`/api/instances/${id()}/linux-users`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name }),
@@ -287,7 +288,7 @@ export default function WebTerminal() {
       hostRef?.replaceChildren(host);
       void (async () => {
         try {
-          const response = await fetch(`/api/instances/${serverId}/terminal-ticket`, {
+          const response = await portalFetch(`/api/instances/${serverId}/terminal-ticket`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify(shellUser === "root" ? {} : { user: shellUser }),

@@ -1,5 +1,6 @@
 //! Transactional emails (src/lib/server/mail.ts): lifecycle notifications sent through Mailtrap,
-//! with the local Mailu container as fallback.
+//! with the local Mailu container as fallback. MAILTRAP_API_URL is our relay, which has its own
+//! routes: it is asked twice, then Mailtrap directly when the relay does not answer.
 
 use base64::Engine;
 use serde_json::{Map, Value, json};
@@ -77,13 +78,48 @@ async fn send_via_local_mailu(input: &TransactionalEmail<'_>) -> Result<Value> {
     Ok(json!({ "message_ids": [message_id], "transport": "mailu" }))
 }
 
+const MAILTRAP_URL: &str = "https://send.api.mailtrap.io/api/send";
+
+/// The addresses to try, in order: the relay twice, then Mailtrap itself.
+fn mail_routes(configured: Option<String>) -> Vec<String> {
+    match configured.filter(|url| url != MAILTRAP_URL) {
+        Some(relay) => vec![relay.clone(), relay, MAILTRAP_URL.into()],
+        None => vec![MAILTRAP_URL.into(), MAILTRAP_URL.into()],
+    }
+}
+
+/// Nobody answered: no connection, or the error page of the web server in front of the relay.
+/// A JSON refusal is an answer: the relay already tried every route, or the email is not valid.
+fn unanswered(status: Option<u16>, body: &Value) -> bool {
+    status.is_none_or(|s| s >= 500 && body.is_null())
+}
+
 async fn send_via_mailtrap(http: &reqwest::Client, input: &TransactionalEmail<'_>) -> Result<Value> {
+    // One key for every attempt: the relay sends the email once even when its first answer is lost.
+    let key = uuid::Uuid::new_v4().to_string();
+    let mut last = Err(Error::msg("No mail route"));
+    for (index, url) in mail_routes(env("MAILTRAP_API_URL")).iter().enumerate() {
+        if index == 1 {
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        }
+        let (retry, result) = post_mail(http, url, &key, input).await?;
+        last = result;
+        if !retry {
+            break;
+        }
+    }
+    last
+}
+
+/// One attempt: whether another route is worth trying, and the result.
+async fn post_mail(http: &reqwest::Client, url: &str, key: &str, input: &TransactionalEmail<'_>) -> Result<(bool, Result<Value>)> {
     let token = env("MAILTRAP_TOKEN").ok_or_else(|| Error::msg("MAILTRAP_TOKEN is not configured"))?;
     let (email, name) = sender();
-    let response = http
-        .post(env("MAILTRAP_API_URL").unwrap_or_else(|| "https://send.api.mailtrap.io/api/send".into()))
+    let sent = http
+        .post(url)
         .timeout(std::time::Duration::from_secs(60))
         .bearer_auth(token)
+        .header("X-Message-Key", key)
         .json(&json!({
             "from": { "email": email, "name": name },
             "to": [{ "email": input.to }],
@@ -92,15 +128,20 @@ async fn send_via_mailtrap(http: &reqwest::Client, input: &TransactionalEmail<'_
             "category": input.category,
         }))
         .send()
-        .await
-        .map_err(|e| Error::msg(e.to_string()))?;
+        .await;
+    let response = match sent {
+        Ok(response) => response,
+        Err(e) => return Ok((true, Err(Error::msg(e.to_string())))),
+    };
     let status = response.status();
     let body: Value = response.json().await.unwrap_or(Value::Null);
     if !status.is_success() {
+        let retry = unanswered(Some(status.as_u16()), &body);
         let errors = body.get("errors").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", "));
-        return Err(Error::msg(errors.filter(|e| !e.is_empty()).unwrap_or_else(|| format!("Request failed with status code {}", status.as_u16()))));
+        let message = errors.filter(|e| !e.is_empty()).unwrap_or_else(|| format!("Request failed with status code {}", status.as_u16()));
+        return Ok((retry, Err(Error::msg(message))));
     }
-    Ok(body)
+    Ok((false, Ok(body)))
 }
 
 async fn send_transactional(http: &reqwest::Client, input: TransactionalEmail<'_>) -> Result<Value> {
@@ -313,6 +354,16 @@ pub async fn send_lifecycle_email(http: &reqwest::Client, to: &str, subject: &st
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_relay_is_asked_twice_then_mailtrap() {
+        assert_eq!(mail_routes(Some("https://relay.test/send".into())), ["https://relay.test/send", "https://relay.test/send", MAILTRAP_URL]);
+        assert_eq!(mail_routes(None), [MAILTRAP_URL, MAILTRAP_URL]);
+        assert!(unanswered(None, &Value::Null));
+        assert!(unanswered(Some(502), &Value::Null));
+        assert!(!unanswered(Some(502), &json!({ "success": false })));
+        assert!(!unanswered(Some(401), &Value::Null));
+    }
 
     #[test]
     fn free_vps_emails_render_with_the_reason() {

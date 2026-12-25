@@ -11,6 +11,7 @@ import Home16 from "@carbon/icons/es/home/16";
 import Login16 from "@carbon/icons/es/login/16";
 import Renew16 from "@carbon/icons/es/renew/16";
 import { createRetry } from "../../lib/error-retry";
+import { retryCopy } from "../../lib/retry-copy";
 
 // The status screens' language: the language event, else the saved kh_locale cookie, else <html lang>.
 function statusLocale() {
@@ -145,7 +146,7 @@ export function PlatformGate(props: { children: JSX.Element }) {
         </StatusFrame>
       </Show>
       <StatusFrame>
-        <ConnectionStatus offlineLabel={copy().offlineTitle} onlineLabel={copy().backOnline} />
+        <ConnectionStatus offlineLabel={copy().offlineTitle} onlineLabel={copy().backOnline} retryLabel={retryCopy(locale())} />
       </StatusFrame>
     </>
   );

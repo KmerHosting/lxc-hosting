@@ -14,6 +14,7 @@ import Save16 from "@carbon/icons/es/save/16";
 import Stop16 from "@carbon/icons/es/stop/16";
 import View16 from "@carbon/icons/es/view/16";
 import ViewOff16 from "@carbon/icons/es/view--off/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 type Database = {
   id: string;
@@ -94,7 +95,7 @@ export default function DatabaseDetail() {
   const [confirm, setConfirm] = createSignal<Confirm>(null);
 
   const load = async () => {
-    const response = await fetch(`/api/databases/${params.id}`).catch(() => null);
+    const response = await portalFetch(`/api/databases/${params.id}`).catch(() => null);
     if (response?.status === 401) {
       window.location.href = "/login";
       return;
@@ -134,7 +135,7 @@ export default function DatabaseDetail() {
     setBusy(action);
     setError(null);
     setSuccess(null);
-    const response = await fetch(`/api/databases/${params.id}`, {
+    const response = await portalFetch(`/api/databases/${params.id}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, ...body }),

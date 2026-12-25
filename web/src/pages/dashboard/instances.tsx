@@ -8,6 +8,7 @@ import { currentDeployInstanceLabel } from "@/lxc-deploy-i18n";
 import { regionLabel } from "@/lib/region";
 import AddLarge16 from "@carbon/icons/es/add--large/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 const filters = [
   { value: "all", label: "All" },
@@ -45,7 +46,7 @@ export default function InstancesList() {
   const [error, setError] = createSignal<string | null>(null);
   const shown = () => (filter() === "all" ? instances() : instances().filter((i) => normalizedStatus(i.status) === filter()));
 
-  fetch("/api/instances")
+  portalFetch("/api/instances")
     .then(async (response) => {
       if (response.status === 401) {
         window.location.href = "/login";

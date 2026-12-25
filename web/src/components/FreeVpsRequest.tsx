@@ -7,6 +7,7 @@ import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { freeVpsRequestState } from "@/lib/free-vps-request";
 import { loadHosts } from "@/lib/hosts";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 // GET /api/free-vps/requests/me
 export type FreeVpsRequest = {
@@ -29,7 +30,7 @@ export function useFreeVpsRequest() {
   const [request, setRequest] = createSignal<FreeVpsRequest | null>(null);
   const [loaded, setLoaded] = createSignal(false);
   const reload = async () => {
-    const payload = await fetch("/api/free-vps/requests/me")
+    const payload = await portalFetch("/api/free-vps/requests/me")
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
     const next = (payload?.request ?? null) as FreeVpsRequest | null;
@@ -89,7 +90,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
   async function cancel() {
     setBusy(true);
     setError(null);
-    const response = await fetch(`/api/free-vps/requests/${encodeURIComponent(req().id)}`, {
+    const response = await portalFetch(`/api/free-vps/requests/${encodeURIComponent(req().id)}`, {
       method: "DELETE",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ reason: reason() }),

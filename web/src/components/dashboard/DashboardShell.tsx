@@ -41,6 +41,7 @@ import Gift16 from "@carbon/icons/es/gift/16";
 import ChevronDown20 from "@carbon/icons/es/chevron--down/20";
 import Close20 from "@carbon/icons/es/close/20";
 import Menu20 from "@carbon/icons/es/menu/20";
+import { portalFetch } from "@/lib/portal-fetch";
 
 type CurrentUser = { email: string; fullName?: string | null };
 type NavItem = { to: string; label: string; icon: IconDescriptor; exact?: boolean };
@@ -134,7 +135,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
     setPaletteOpen(true);
   };
   const loadPaletteInstances = () => {
-    void fetch("/api/instances")
+    void portalFetch("/api/instances")
       .then((response) => (response.ok ? response.json() : { instances: [] }))
       .then((payload) => setPaletteInstances(payload.instances || []))
       .catch(() => undefined);

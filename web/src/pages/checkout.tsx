@@ -16,6 +16,7 @@ import { setHead } from "@/lib/head";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { useHosts } from "@/lib/hosts";
 import Wallet16 from "@carbon/icons/es/wallet/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 type FreeGrant = {
   planCode: string;
@@ -58,7 +59,7 @@ export default function Checkout() {
 
   createEffect(
     on([() => plan().code, () => s().free], ([code, free]) => {
-      fetch("/api/promo")
+      portalFetch("/api/promo")
         .then((response) => (response.ok ? response.json() : null))
         .then((payload) => {
           const match = (payload?.freeGrants as FreeGrant[] | undefined)?.find((item) => item.planCode === code) || null;
@@ -82,7 +83,7 @@ export default function Checkout() {
     if (!code) return;
     setPromoBusy(true);
     setPromoError("");
-    const response = await fetch("/api/promo", {
+    const response = await portalFetch("/api/promo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ plan: plan().code, billingMonths: s().months, managed: s().managed, promoCode: code }),
@@ -115,7 +116,7 @@ export default function Checkout() {
   const [billingCountry, setBillingCountry] = createSignal("");
   const idempotencyKey = crypto.randomUUID();
 
-  fetch("/api/profile")
+  portalFetch("/api/profile")
     .then((response) => (response.ok ? response.json() : null))
     .then((payload) => {
       if (!payload) return;
@@ -134,7 +135,7 @@ export default function Checkout() {
     const app = chosenApp();
     const freeNow = freeMode();
     const quote = promo();
-    const response = await fetch("/api/orders", {
+    const response = await portalFetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -159,7 +160,13 @@ export default function Checkout() {
           country: billingCountry(),
         },
       }),
-    });
+    }).catch(() => null);
+    // No answer, even after the automatic retry: say so instead of waiting forever.
+    if (!response) {
+      setCheckoutError({ message: order().orderError });
+      setLoading(false);
+      return;
+    }
     const payload = await response.json().catch(() => ({}));
     if (response.status === 401) {
       navigate("/login");

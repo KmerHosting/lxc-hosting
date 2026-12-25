@@ -11,6 +11,7 @@ import Launch16 from "@carbon/icons/es/launch/16";
 import Location20 from "@carbon/icons/es/location/20";
 import Password20 from "@carbon/icons/es/password/20";
 import UserAvatar20 from "@carbon/icons/es/user--avatar/20";
+import { portalFetch } from "@/lib/portal-fetch";
 
 type BillingForm = {
   fullName: string;
@@ -53,7 +54,7 @@ export default function ProfileSettings() {
   const [saving, setSaving] = createSignal(false);
   const [form, setForm] = createSignal<BillingForm>(EMPTY_FORM);
 
-  fetch("/api/profile")
+  portalFetch("/api/profile")
     .then(async (response) => {
       if (response.status === 401) {
         window.location.href = "/login";
@@ -94,7 +95,7 @@ export default function ProfileSettings() {
     setError(null);
     try {
       const sent = form();
-      const response = await fetch("/api/profile/billing", {
+      const response = await portalFetch("/api/profile/billing", {
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(sent),

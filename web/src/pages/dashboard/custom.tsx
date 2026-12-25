@@ -8,6 +8,7 @@ import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { ServerLocation } from "@/components/ServerLocation";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 // Order page of a custom plan, opened from "Custom plan" in the KmerHosting dashboard.
 // The order goes through POST /api/orders with the offer's plan code and is paid from account credit.
@@ -49,14 +50,14 @@ export default function CustomPlanOrder() {
   const [submitting, setSubmitting] = createSignal(false);
   const [error, setError] = createSignal<{ text: string; needsTopup?: boolean } | null>(null);
 
-  fetch(`/api/custom-offers/${encodeURIComponent(params.id ?? "")}`)
+  portalFetch(`/api/custom-offers/${encodeURIComponent(params.id ?? "")}`)
     .then(async (response) => {
       if (response.status === 401) window.location.href = "/login";
       if (!response.ok) return setMissing(true);
       setOffer(((await response.json()) as { offer: Offer }).offer);
     })
     .catch(() => setMissing(true));
-  fetch("/api/profile")
+  portalFetch("/api/profile")
     .then((response) => (response.ok ? response.json() : {}))
     .then((payload: { billingProfile?: Partial<Billing> | null }) => {
       const saved = payload.billingProfile;
@@ -72,7 +73,7 @@ export default function CustomPlanOrder() {
     if (!current) return;
     setSubmitting(true);
     setError(null);
-    const response = await fetch("/api/orders", {
+    const response = await portalFetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

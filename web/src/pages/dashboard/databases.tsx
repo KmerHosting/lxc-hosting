@@ -4,6 +4,7 @@ import { FeedbackToasts, PageHeader, Panel, SimpleTable, StatusTag, TableSkeleto
 import { EngineName, statusLabel, statusTone, type DatabaseSummary } from "@/components/dashboard/database-ui";
 import { DATABASE_PLANS } from "@/data/databases";
 import AddLarge16 from "@carbon/icons/es/add--large/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 export default function DatabasesList() {
   const [databases, setDatabases] = createSignal<DatabaseSummary[]>([]);
@@ -12,7 +13,7 @@ export default function DatabasesList() {
   let active = true;
 
   const load = () =>
-    fetch("/api/databases")
+    portalFetch("/api/databases")
       .then(async (response) => {
         if (response.status === 401) {
           window.location.href = "/login";

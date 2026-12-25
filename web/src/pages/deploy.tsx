@@ -26,6 +26,7 @@ import { currentOrderCopy, stripStep } from "@/lxc-order-i18n";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import WarningFilled16 from "@carbon/icons/es/warning--filled/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 type PlanCode = (typeof plans)[number]["code"];
 
@@ -114,7 +115,7 @@ export default function Deploy() {
   createEffect(() => {
     if (!chosenApp() || hostIp()) return;
     let cancelled = false;
-    fetch("/api/domains/check")
+    portalFetch("/api/domains/check")
       .then((response) => (response.ok ? response.json() : null))
       .then((result) => {
         if (!cancelled && typeof result?.expected === "string") setHostIp(result.expected);
