@@ -18,9 +18,9 @@ import { PanelSkeleton } from "./ui";
 import { AdminViewBanner } from "./AdminViewBanner";
 import { RenewalCreditBanner } from "./RenewalCreditBanner";
 import { CommandPalette, paletteShortcut, type PaletteItem } from "./CommandPalette";
-import AddLarge16 from "@carbon/icons/es/add--large/16";
 import Asleep20 from "@carbon/icons/es/asleep/20";
 import Dashboard16 from "@carbon/icons/es/dashboard/16";
+import Deploy16 from "@carbon/icons/es/deploy/16";
 import Headset20 from "@carbon/icons/es/headset/20";
 import Launch16 from "@carbon/icons/es/launch/16";
 import Launch20 from "@carbon/icons/es/launch/20";
@@ -29,11 +29,11 @@ import Login16 from "@carbon/icons/es/login/16";
 import Logout16 from "@carbon/icons/es/logout/16";
 import OpenPanelLeft20 from "@carbon/icons/es/open-panel--left/20";
 import RecentlyViewed16 from "@carbon/icons/es/recently-viewed/16";
+import Screen16 from "@carbon/icons/es/screen/16";
 import Search20 from "@carbon/icons/es/search/20";
 import Settings16 from "@carbon/icons/es/settings/16";
 import UserAvatar16 from "@carbon/icons/es/user--avatar/16";
 import UserAvatar20 from "@carbon/icons/es/user--avatar/20";
-import VirtualMachine16 from "@carbon/icons/es/virtual-machine/16";
 import Wallet16 from "@carbon/icons/es/wallet/16";
 import Cloud16 from "@carbon/icons/es/cloud/16";
 import DataBase16 from "@carbon/icons/es/data--base/16";
@@ -172,8 +172,8 @@ export function DashboardShell(props: { children?: JSX.Element }) {
       icon: Cloud16,
       items: [
         { to: "/dashboard", label: copy().overview, icon: Dashboard16, exact: true },
-        { to: "/dashboard/instances", label: copy().instances, icon: VirtualMachine16 },
-        { to: "/deploy", label: deployLabel(), icon: AddLarge16 },
+        { to: "/dashboard/instances", label: copy().instances, icon: Screen16 },
+        { to: "/deploy", label: deployLabel(), icon: Deploy16 },
         { to: "/dashboard/free-vps", label: "Free VPS", icon: Rocket16 },
       ],
     },
