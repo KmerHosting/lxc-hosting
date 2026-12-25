@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.105.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.105.0...v1.105.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* web terminal user menu on phones and sidebar icons ([#191](https://github.com/KmerHosting/lxc-hosting/issues/191)) ([222bd35](https://github.com/KmerHosting/lxc-hosting/commit/222bd350f1f0af672bc6f8f304f6ace22f82dc85)), closes [#190](https://github.com/KmerHosting/lxc-hosting/issues/190)
+
 ## [1.105.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.104.0...v1.105.0) (2026-12-25)
 
 
