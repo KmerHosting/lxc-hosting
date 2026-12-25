@@ -2,10 +2,12 @@
 //! deployments (at most GLOBAL_CONCURRENT_BUILDS at once, one per project), creates and deletes
 //! databases, deletes projects, applies admin suspend / unsuspend, and refreshes disk usage.
 
+use std::sync::LazyLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
+use tokio::sync::Notify;
 
 use crate::error::Result;
 use crate::params;
@@ -15,12 +17,38 @@ use crate::util::str_of;
 use super::{databases, engine, limits};
 
 static RUNNING: AtomicUsize = AtomicUsize::new(0);
+/// Set by the routes that leave work for the worker, so that it starts at once.
+static WAKE: LazyLock<Notify> = LazyLock::new(Notify::new);
+/// Between two rounds while there is work, and between two checks while there is none.
 const INTERVAL: Duration = Duration::from_secs(5);
+const IDLE_INTERVAL: Duration = Duration::from_secs(15);
 const SIZE_REFRESH: Duration = Duration::from_secs(30 * 60);
 
 /// A missing table (migration not applied yet) is not an error worth logging every 5 seconds.
 fn missing_table(e: &crate::error::Error) -> bool {
     e.code() == "42P01"
+}
+
+/// Starts the next round now: a deployment, a database or a deletion was just requested.
+pub fn wake() {
+    WAKE.notify_one();
+}
+
+/// One small question instead of the six queries of a round, which is almost always empty.
+async fn has_work(state: &AppState) -> Result<bool> {
+    let row = state
+        .db
+        .query(
+            "select (exists(select 1 from public.instant_deployments where status='queued')
+                  or exists(select 1 from public.instant_projects where deleted_at is null and (status='deleting'
+                       or (status='suspended' and runtime_state='running')
+                       or (status='live' and runtime_state='stopped' and container is not null)))
+                  or exists(select 1 from public.instant_databases where status in ('creating','deleting'))) as work",
+            params![],
+        )
+        .await?
+        .into_first();
+    Ok(row.as_ref().and_then(|r| r.get("work")).is_some_and(crate::util::truthy))
 }
 
 async fn claim(state: &AppState) -> Result<Option<String>> {
@@ -178,24 +206,37 @@ pub fn start(state: &AppState) {
             tracing::error!("instant: recover: {e}");
         }
         let mut last_sizes = Instant::now();
-        let mut interval = tokio::time::interval(INTERVAL);
         loop {
-            interval.tick().await;
-            if let Err(e) = start_builds(&state).await
-                && !missing_table(&e)
-            {
-                tracing::error!("instant: builds: {e}");
-            }
-            if let Err(e) = housekeeping(&state).await
-                && !missing_table(&e)
-            {
-                tracing::error!("instant: housekeeping: {e}");
+            let work = match has_work(&state).await {
+                Ok(work) => work,
+                Err(e) => {
+                    if !missing_table(&e) {
+                        tracing::error!("instant: check: {e}");
+                    }
+                    false
+                }
+            };
+            if work {
+                if let Err(e) = start_builds(&state).await
+                    && !missing_table(&e)
+                {
+                    tracing::error!("instant: builds: {e}");
+                }
+                if let Err(e) = housekeeping(&state).await
+                    && !missing_table(&e)
+                {
+                    tracing::error!("instant: housekeeping: {e}");
+                }
             }
             if last_sizes.elapsed() > SIZE_REFRESH {
                 last_sizes = Instant::now();
                 if let Err(e) = refresh_sizes(&state).await {
                     tracing::error!("instant: sizes: {e}");
                 }
+            }
+            tokio::select! {
+                _ = tokio::time::sleep(if work { INTERVAL } else { IDLE_INTERVAL }) => {}
+                _ = WAKE.notified() => {}
             }
         }
     });

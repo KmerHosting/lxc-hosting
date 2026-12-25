@@ -166,17 +166,23 @@ pub fn parse_event_paging(query: &[(String, String)]) -> Option<(i64, Option<Str
 
 /// Newest-first page of events, keyed by id so equal timestamps never skip rows.
 pub async fn list_instance_events(db: &Database, instance_id: &str, limit: i64, before: Option<&str>) -> Result<Value> {
-    let result = db
-        .query(
-            r#"select id, level, message, metadata, created_at as "createdAt"
+    // The first page is what an open server page asks for at every refresh.
+    let rows = match before {
+        None => crate::page_cache::latest_events(db, instance_id, limit + 1).await?,
+        Some(before) => {
+            db.query(
+                r#"select id, level, message, metadata, created_at as "createdAt"
      from public.yts_events
-     where instance_id=$1 and ($2::bigint is null or id < $2::bigint)
+     where instance_id=$1 and id < $2::bigint
      order by id desc limit $3"#,
-            params![instance_id, before, limit + 1],
-        )
-        .await?;
-    let has_more = result.rows.len() as i64 > limit;
-    let events: Vec<Value> = result.rows.into_iter().take(limit as usize).collect();
+                params![instance_id, before, limit + 1],
+            )
+            .await?
+            .rows
+        }
+    };
+    let has_more = rows.len() as i64 > limit;
+    let events: Vec<Value> = rows.into_iter().take(limit as usize).collect();
     let next_before = if has_more { events.last().map(|e| crate::util::js_string(e.get("id"))) } else { None };
     Ok(json!({ "events": events, "hasMore": has_more, "nextBefore": next_before }))
 }

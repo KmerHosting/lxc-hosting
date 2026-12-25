@@ -55,6 +55,7 @@ import { interpolateInstance, currentInstanceCopy } from "@/lxc-instance-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { regionLabel } from "@/lib/region";
+import { nextSampleDelay, repeatWhileVisible } from "@/lib/visible-refresh";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { AppCatalogPicker, AppChoiceDetails, AppLogo, isAppSelectable } from "@/components/apps/AppCatalogPicker";
 import { DomainDnsField, DomainChoice, OwnDomainOnly, OwnDomainSteps, dnsCheck } from "@/components/apps/DomainChoice";
@@ -168,7 +169,7 @@ export default function InstanceDetails() {
   async function load(quiet = false) {
     const instanceId = id();
     try {
-      const [detailResponse, metricsResponse] = await Promise.all([fetch(`/api/instances/${instanceId}`), fetch(`/api/instances/${instanceId}/metrics?range=${range()}`)]);
+      const detailResponse = await fetch(`/api/instances/${instanceId}`);
       if (detailResponse.status === 401) {
         window.location.href = "/login";
         return;
@@ -177,7 +178,6 @@ export default function InstanceDetails() {
       if (!detailResponse.ok) throw new Error((await detailResponse.json()).error || detailCopy().serverNotCreated);
       setLoadStatus(null);
       setPayload(await detailResponse.json());
-      if (metricsResponse.ok) setMetrics((await metricsResponse.json()).metrics || []);
       setError(null);
     } catch (err) {
       if (!quiet) setError(err instanceof Error ? err.message : "Unable to load instance");
@@ -186,12 +186,31 @@ export default function InstanceDetails() {
     }
   }
 
-  // Reload now and every 10 seconds (4 while the server is being created), again whenever the instance or the chart range changes.
+  // The chart is loaded on its own: the server records one sample every five minutes. A failed
+  // refresh keeps the chart that is shown.
+  async function loadMetrics() {
+    const instanceId = id();
+    const shown = range();
+    try {
+      const response = await fetch(`/api/instances/${instanceId}/metrics?range=${shown}`);
+      if (response.ok && instanceId === id() && shown === range()) setMetrics((await response.json()).metrics || []);
+    } catch {
+      // Tried again at the next refresh.
+    }
+  }
+
+  // The page now and every 10 seconds (4 while the server is being created), the chart now and
+  // when its next sample is due, only while the tab is visible: both catch up when it is shown again.
   createEffect(
-    on([id, range, () => settingUp()], () => {
+    on([id, () => settingUp()], () => {
       void load();
-      const timer = setInterval(() => void load(true), settingUp() ? 4_000 : 10_000);
-      onCleanup(() => clearInterval(timer));
+      onCleanup(repeatWhileVisible(() => load(true), () => (settingUp() ? 4_000 : 10_000)));
+    }),
+  );
+  createEffect(
+    on([id, range], () => {
+      void loadMetrics();
+      onCleanup(repeatWhileVisible(loadMetrics, () => nextSampleDelay(metrics().at(-1)?.sampledAt)));
     }),
   );
 
@@ -1819,7 +1838,7 @@ export default function InstanceDetails() {
                     {detailCopy().stop}
                   </Button>
                 </Show>
-                <Button size="md" kind="ghost" iconOnly align="bottom" icon={Renew16} label={detailCopy().refresh} disabled={busy()} onClick={() => void load()} />
+                <Button size="md" kind="ghost" iconOnly align="bottom" icon={Renew16} label={detailCopy().refresh} disabled={busy()} onClick={() => void Promise.all([load(), loadMetrics()])} />
               </div>
             }
           />

@@ -35,6 +35,7 @@ pub mod lxd;
 pub mod mail;
 pub mod metrics;
 pub mod network;
+pub mod page_cache;
 pub mod pages;
 pub mod reconcile;
 pub mod replay_guard;
