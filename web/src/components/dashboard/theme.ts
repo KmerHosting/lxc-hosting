@@ -32,6 +32,9 @@ if (typeof window !== "undefined") {
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync);
 }
 
+/** The current theme, read only: for pop-ups, which are drawn on <body> outside the themed page. */
+export const currentDashTheme = theme;
+
 /** The theme as signals; also keeps <html style="color-scheme"> in step while a reader is mounted. */
 export function dashTheme() {
   createEffect(() => {

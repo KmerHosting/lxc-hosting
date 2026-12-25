@@ -114,6 +114,18 @@
   margin-block-start: 0.25rem;
 }
 
+// A link inside a sentence: brand blue, never underlined, with a visible keyboard focus.
+a.kd-plain-link:is(:link, :visited, :hover, :focus, :active) {
+  color: var(--cds-link-primary);
+  text-decoration: none;
+}
+
+a.kd-plain-link:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 2px;
+}
+
 .cds--checkbox-label::before { border-radius: 0.25rem; }
 
 // Cards and surfaces: rounded corners and a smooth hover.
@@ -223,6 +235,136 @@ a:hover > .cds--tile { transform: none; } /* cards never move on hover */
 .cds--modal-container {
   overflow: hidden;
   border-radius: var(--kh-radius-lg);
+}
+
+// Pop-ups: one small centred card, also on phones. A short title, the text, then compact buttons
+// at the end. Same block on dash.kmerhosting.com. The support pop-up and the search window keep
+// their own look.
+$kh-modal: '.cds--modal:not(.kh-support-dialog):not(.command-palette)';
+
+#{$kh-modal} {
+  align-items: center;
+  justify-content: center;
+  background-color: rgb(0 0 0 / 50%);
+
+  .cds--modal-container {
+    --kh-modal-width: 34rem;
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    box-sizing: border-box;
+    inline-size: min(100vw - 2rem, var(--kh-modal-width));
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: calc(100dvh - 2rem);
+    border: 1px solid var(--cds-border-subtle);
+    border-radius: var(--kh-radius-lg);
+  }
+
+  .cds--modal-container--xs { --kh-modal-width: 24rem; }
+  .cds--modal-container--sm { --kh-modal-width: 28rem; }
+  .cds--modal-container--lg { --kh-modal-width: max(72vw, 68rem); }
+  // Changing an app's address: the DNS steps need a little more room.
+  &.kd-app-move-modal .cds--modal-container { --kh-modal-width: 44rem; }
+
+  .cds--modal-header {
+    max-block-size: none;
+    margin: 0;
+    padding-block: 1.25rem 0.5rem;
+    padding-inline: 1.25rem 3.25rem;
+    overflow: visible;
+  }
+
+  .cds--modal-header__label { display: none; }
+
+  .cds--modal-header__heading {
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cds--modal-close-button {
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+  }
+
+  .cds--modal-close {
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    min-block-size: 0;
+    padding: 0;
+    border-radius: 0.5rem;
+  }
+
+  .cds--modal-content {
+    margin: 0;
+    padding: 0 1.25rem 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    letter-spacing: 0;
+
+    > p {
+      padding-inline-end: 0;
+      font-size: inherit;
+      line-height: inherit;
+      letter-spacing: 0;
+    }
+
+    > :last-child { margin-block-end: 0; }
+    .kd-stack { gap: 0.75rem; }
+    .kd-dl.kd-modal-fields { gap: 0; }
+    .cds--inline-notification { max-inline-size: none; }
+    .kd-button-row .cds--tag { margin: 0; }
+  }
+
+  .cds--modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    block-size: auto;
+    margin: 0;
+    padding: 0.75rem 1.25rem 1.25rem;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .cds--modal-footer .cds--btn.cds--btn {
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    block-size: auto;
+    min-block-size: 2.25rem;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+
+    &:not(:focus-visible) { box-shadow: none; }
+  }
+
+  .cds--modal-footer .cds--btn--secondary.cds--btn--secondary {
+    background-color: transparent;
+    color: var(--cds-text-primary);
+
+    &:not(:focus-visible) { border-color: var(--cds-border-subtle); }
+    &:hover { background-color: var(--cds-background-hover); }
+    &:active { background-color: var(--cds-background-active); }
+  }
+
+  @media (max-width: 41.98rem) {
+    .cds--modal-footer .cds--btn.cds--btn:not(:only-child) { flex: 1 1 auto; }
+  }
 }
 
 .cds--overflow-menu-options,
@@ -407,7 +549,7 @@ $kh-switch: '.cds--content-switcher:not(.cds--content-switcher--icon-only)';
 }
 .kh-field--icon .kh-field-icon svg { fill: currentColor; }
 .kh-field--icon:focus-within .kh-field-icon { color: var(--cds-icon-primary); }
-.kh-field--icon .cds--text-input { padding-inline-start: 2.75rem; }
+.kh-field--icon.kh-field--icon .cds--text-input { padding-inline-start: 2.75rem; }
 .kh-field--icon .cds--text-input::placeholder { color: var(--cds-text-placeholder); opacity: 1; }
 
 // ---- Password fields: the show/hide eye is always there, at the end of the field ----
@@ -430,4 +572,10 @@ $kh-switch: '.cds--content-switcher:not(.cds--content-switcher--icon-only)';
   visibility: visible;
   opacity: 1;
 }
-.cds--password-input-wrapper .cds--password-input { padding-inline-end: 2.5rem; }
+.cds--password-input-wrapper .cds--text-input__field-wrapper > .cds--text-input--password__visibility__toggle.cds--tooltip__trigger {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+.cds--password-input-wrapper .cds--password-input.cds--text-input { padding-inline-end: 2.5rem; }

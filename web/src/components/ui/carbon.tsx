@@ -4,6 +4,7 @@
 import { For, Index, Show, createSignal, createUniqueId, onCleanup, splitProps, type JSX, type ParentProps } from "solid-js";
 import { Dialog } from "@kobalte/core/dialog";
 import { DropdownMenu } from "@kobalte/core/dropdown-menu";
+import { currentDashTheme } from "@/components/dashboard/theme";
 import { Icon, type IconDescriptor } from "./icon";
 import Close16 from "@carbon/icons/es/close/16";
 import Checkmark16 from "@carbon/icons/es/checkmark--filled/16";
@@ -618,10 +619,12 @@ export function Modal(props: {
   children?: JSX.Element;
   closeLabel?: string;
 }) {
+  // Drawn on <body>, outside the page's theme: carry the theme here, unless the caller already does.
+  const themeClass = () => (props.class?.includes("kh-carbon") ? "" : ` kh-carbon cds--${currentDashTheme()}`);
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()} modal>
       <Dialog.Portal>
-        <div class={`cds--modal is-visible${props.danger ? " cds--modal--danger" : ""}${props.class ? ` ${props.class}` : ""}`}>
+        <div class={`cds--modal is-visible${props.danger ? " cds--modal--danger" : ""}${themeClass()}${props.class ? ` ${props.class}` : ""}`}>
           <Dialog.Content class={`cds--modal-container${props.size && props.size !== "md" ? ` cds--modal-container--${props.size}` : ""}`}>
             <div class="cds--modal-header">
               <Show when={props.label}>
