@@ -18,6 +18,7 @@ import {
 import { scrollToStep } from "@/lib/step-scroll";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 const steps = ["Engine", "Plan", "Access", "Billing"] as const;
 
@@ -63,7 +64,7 @@ export default function NewDatabase() {
   const [error, setError] = createSignal<{ message: string; needsTopup?: boolean } | null>(null);
   const idempotencyKey = crypto.randomUUID();
 
-  fetch("/api/profile")
+  portalFetch("/api/profile")
     .then((response) => (response.ok ? response.json() : null))
     .then((payload) => {
       if (!payload) return;
@@ -141,7 +142,7 @@ export default function NewDatabase() {
   async function submit() {
     setSubmitting(true);
     setError(null);
-    const response = await fetch("/api/databases", {
+    const response = await portalFetch("/api/databases", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

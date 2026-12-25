@@ -12,6 +12,7 @@ import { campaignText } from "@/lib/campaign-text";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { RENEWAL_DAY_MS, renewalWarningDays } from "@/lib/renewal-window";
 import { money } from "./ui";
+import { portalFetch } from "@/lib/portal-fetch";
 
 const HIDE_FOR_MS = 3 * RENEWAL_DAY_MS;
 const HIDDEN_KEY = "kh-lxc-renewal-credit-hidden";
@@ -108,8 +109,8 @@ export function RenewalCreditBanner() {
 
   onMount(() => {
     Promise.all([
-      fetch("/api/instances").then((response) => (response.ok ? response.json() : { instances: [] })),
-      fetch("/api/billing").then((response) => (response.ok ? response.json() : { balance: null })),
+      portalFetch("/api/instances").then((response) => (response.ok ? response.json() : { instances: [] })),
+      portalFetch("/api/billing").then((response) => (response.ok ? response.json() : { balance: null })),
     ])
       .then(([instances, billing]) => {
         if (billing.balance !== null && billing.balance !== undefined) {

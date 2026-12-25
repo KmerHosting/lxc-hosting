@@ -13,6 +13,7 @@ import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import Gift16 from "@carbon/icons/es/gift/16";
+import { portalFetch } from "@/lib/portal-fetch";
 
 // Free VPS: one small server per account, free indefinitely. The customer picks the server and the OS and
 // sends a request (POST /api/free-vps/requests); an administrator approves it, then the portal creates the server.
@@ -47,7 +48,7 @@ export default function FreeVps() {
   const [newRequest, setNewRequest] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
 
-  fetch("/api/instances")
+  portalFetch("/api/instances")
     .then((response) => (response.ok ? response.json() : { instances: [] }))
     .then((payload: { instances?: InstanceRow[] }) => {
       setExisting((payload.instances || []).find((item) => item.planCode === "free") || null);
@@ -56,7 +57,7 @@ export default function FreeVps() {
     .finally(() => setLoading(false));
 
   const [statusLoaded, setStatusLoaded] = createSignal(false);
-  fetch("/api/free-vps/status")
+  portalFetch("/api/free-vps/status")
     .then((response) => (response.ok ? response.json() : null))
     .then((payload: { closed?: boolean } | null) => {
       if (payload?.closed) setClosed(true);
@@ -83,7 +84,7 @@ export default function FreeVps() {
     if (sshKey().trim()) form.set("sshPublicKey", sshKey().trim());
     if (hostId()) form.set("hostId", hostId()!);
     form.set("acceptUse", acceptUse() ? "yes" : "no");
-    const response = await fetch("/api/free-vps/requests", { method: "POST", body: form }).catch(() => null);
+    const response = await portalFetch("/api/free-vps/requests", { method: "POST", body: form }).catch(() => null);
     const payload = response ? await response.json().catch(() => ({})) : {};
     if (response?.status === 401) {
       window.location.href = FREE_VPS_SIGN_IN_URL;

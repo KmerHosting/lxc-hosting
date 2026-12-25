@@ -10,6 +10,7 @@ import { setHead } from "@/lib/head";
 import Download16 from "@carbon/icons/es/download/16";
 import Launch16 from "@carbon/icons/es/launch/16";
 import Wallet20 from "@carbon/icons/es/wallet/20";
+import { portalFetch } from "@/lib/portal-fetch";
 
 const CENTRAL_CREDIT_URL = dash("/?view=credit");
 const ZIP_MAX = 100;
@@ -77,7 +78,7 @@ export default function Billing() {
       const { buildZip } = await import("@/lib/zip");
       const entries = [];
       for (const [index, doc] of batch.entries()) {
-        const response = await fetch(`/api/billing/documents/${doc.id}/download`);
+        const response = await portalFetch(`/api/billing/documents/${doc.id}/download`);
         if (!response.ok) throw new Error(`${doc.number}: HTTP ${response.status}`);
         entries.push({ name: `${doc.number}.pdf`, data: new Uint8Array(await response.arrayBuffer()), date: new Date(doc.issuedAt) });
         setZipProgress({ done: index + 1, total: batch.length });
@@ -93,7 +94,7 @@ export default function Billing() {
   const kindItems = () => [{ value: "", text: ui().billingAllTypes }, ...kinds().map((id) => ({ value: id, text: id.replace("_", " ") }))];
   const yearItems = () => [{ value: "", text: ui().billingAllYears }, ...years().map((id) => ({ value: id, text: id }))];
 
-  fetch("/api/billing")
+  portalFetch("/api/billing")
     .then(async (response) => {
       if (response.status === 401) {
         window.location.href = "/login";

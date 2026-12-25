@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { FeedbackToasts, PageHeader, Panel, SimpleTable, StatusDot, TableSkeleton } from "@/components/dashboard/ui";
 import { currentLxcCopy } from "@/i18n";
 import RecentlyViewed24 from "@carbon/icons/es/recently-viewed/24";
+import { portalFetch } from "@/lib/portal-fetch";
 
 type Address = {
   fullName?: string;
@@ -55,7 +56,7 @@ export default function HistoryPage() {
   const [error, setError] = createSignal<string | null>(null);
 
   const load = async (offset: number) => {
-    const response = await fetch(`/api/history?filter=${filter()}&limit=${PAGE}&offset=${offset}`);
+    const response = await portalFetch(`/api/history?filter=${filter()}&limit=${PAGE}&offset=${offset}`);
     if (response.status === 401) {
       window.location.href = "/login";
       return null;

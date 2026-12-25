@@ -63,6 +63,7 @@ import { appAddressUpdate, appFit, findApp, formatDisk } from "@/data/apps";
 import { appLogoUrl } from "@/data/app-logos";
 import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
 import { LxcStatusScreen } from "@/components/site/PlatformGate";
+import { portalFetch } from "@/lib/portal-fetch";
 
 type Metric = {
   sampledAt: string;
@@ -169,7 +170,7 @@ export default function InstanceDetails() {
   async function load(quiet = false) {
     const instanceId = id();
     try {
-      const detailResponse = await fetch(`/api/instances/${instanceId}`);
+      const detailResponse = await portalFetch(`/api/instances/${instanceId}`);
       if (detailResponse.status === 401) {
         window.location.href = "/login";
         return;
@@ -192,7 +193,7 @@ export default function InstanceDetails() {
     const instanceId = id();
     const shown = range();
     try {
-      const response = await fetch(`/api/instances/${instanceId}/metrics?range=${shown}`);
+      const response = await portalFetch(`/api/instances/${instanceId}/metrics?range=${shown}`);
       if (response.ok && instanceId === id() && shown === range()) setMetrics((await response.json()).metrics || []);
     } catch {
       // Tried again at the next refresh.
@@ -229,7 +230,7 @@ export default function InstanceDetails() {
     setMessage(null);
     setError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/actions`, {
+      const response = await portalFetch(`/api/instances/${id()}/actions`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action }),
@@ -255,7 +256,7 @@ export default function InstanceDetails() {
     setPending("snapshot-create");
     setError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/snapshots`, {
+      const response = await portalFetch(`/api/instances/${id()}/snapshots`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name }),
@@ -276,7 +277,7 @@ export default function InstanceDetails() {
     setPending(`delete-${name}`);
     setError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/snapshots`, {
+      const response = await portalFetch(`/api/instances/${id()}/snapshots`, {
         method: "DELETE",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name }),
@@ -298,7 +299,7 @@ export default function InstanceDetails() {
     setMessage(null);
     setError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/snapshots`, {
+      const response = await portalFetch(`/api/instances/${id()}/snapshots`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name }),
@@ -322,7 +323,7 @@ export default function InstanceDetails() {
     setMessage(null);
     setError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/reinstall`, {
+      const response = await portalFetch(`/api/instances/${id()}/reinstall`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ distribution }),
@@ -344,7 +345,7 @@ export default function InstanceDetails() {
     setMessage(null);
     setError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/subscription`, {
+      const response = await portalFetch(`/api/instances/${id()}/subscription`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action }),
@@ -369,7 +370,7 @@ export default function InstanceDetails() {
     setMessage(null);
     setError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/subscription`, {
+      const response = await portalFetch(`/api/instances/${id()}/subscription`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "set_billing_period", billingMonths: months }),
@@ -390,7 +391,7 @@ export default function InstanceDetails() {
     setError(null);
     setUpgradeQuote(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/upgrade?plan=${encodeURIComponent(targetPlan)}`);
+      const response = await portalFetch(`/api/instances/${id()}/upgrade?plan=${encodeURIComponent(targetPlan)}`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to calculate upgrade price");
       setUpgradeTarget(targetPlan);
@@ -409,7 +410,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/subscription`, {
+      const response = await portalFetch(`/api/instances/${id()}/subscription`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "reactivate_free" }),
@@ -432,7 +433,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/upgrade`, {
+      const response = await portalFetch(`/api/instances/${id()}/upgrade`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ targetPlan }),
@@ -454,7 +455,7 @@ export default function InstanceDetails() {
     setError(null);
     setStorageQuote(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/storage-addon?blocks=1`);
+      const response = await portalFetch(`/api/instances/${id()}/storage-addon?blocks=1`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to calculate storage add-on price");
       setStorageQuote(result.quote);
@@ -470,7 +471,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/storage-addon`, {
+      const response = await portalFetch(`/api/instances/${id()}/storage-addon`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ blocks: 1, idempotencyKey: crypto.randomUUID() }),
@@ -496,7 +497,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/retry-provisioning`, { method: "POST" });
+      const response = await portalFetch(`/api/instances/${id()}/retry-provisioning`, { method: "POST" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to retry provisioning");
       setMessage("Provisioning was queued again. This page will update automatically.");
@@ -521,7 +522,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/root-password`, {
+      const response = await portalFetch(`/api/instances/${id()}/root-password`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ password: newRootPassword() }),
@@ -545,7 +546,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/domains`, {
+      const response = await portalFetch(`/api/instances/${id()}/domains`, {
         method: editing ? "PATCH" : "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(
@@ -580,7 +581,7 @@ export default function InstanceDetails() {
 
   const loadSshKeys = async () => {
     try {
-      const response = await fetch(`/api/instances/${id()}/ssh-keys`);
+      const response = await portalFetch(`/api/instances/${id()}/ssh-keys`);
       const result = await response.json();
       setSshKeys(response.ok ? result.keys : null);
     } catch {
@@ -600,7 +601,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/ssh-keys`, {
+      const response = await portalFetch(`/api/instances/${id()}/ssh-keys`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ publicKey: sshKeyInput() }),
@@ -622,7 +623,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/ssh-keys`, {
+      const response = await portalFetch(`/api/instances/${id()}/ssh-keys`, {
         method: "DELETE",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ fingerprint }),
@@ -647,7 +648,7 @@ export default function InstanceDetails() {
     setPending("events-more");
     setError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/events?limit=20&before=${cursor}`);
+      const response = await portalFetch(`/api/instances/${id()}/events?limit=20&before=${cursor}`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to load more activity");
       setExtraEvents((current) => [...current, ...result.events]);
@@ -664,7 +665,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/domains`, {
+      const response = await portalFetch(`/api/instances/${id()}/domains`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ id: domainId, targetPort: inlinePort() }),
@@ -686,7 +687,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/domains`, {
+      const response = await portalFetch(`/api/instances/${id()}/domains`, {
         method: "DELETE",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ id: domainId }),
@@ -708,7 +709,7 @@ export default function InstanceDetails() {
     setError(null);
     setMessage(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/apps`, {
+      const response = await portalFetch(`/api/instances/${id()}/apps`, {
         method,
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
@@ -772,7 +773,7 @@ export default function InstanceDetails() {
     setPending(`app-credentials-${appId}`);
     setError(null);
     try {
-      const response = await fetch(`/api/instances/${id()}/apps?credentials=${encodeURIComponent(appId)}`);
+      const response = await portalFetch(`/api/instances/${id()}/apps?credentials=${encodeURIComponent(appId)}`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to read the sign-in details");
       setCredentials({ app: name, text: String(result.credentials || "").trim() || "-" });

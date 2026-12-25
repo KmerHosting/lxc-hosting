@@ -5,6 +5,7 @@ import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { FREE_VPS_SIGN_IN_URL, rememberWaitlistClick, takeWaitlistClick } from "@/lib/waitlist-intent";
 import { locale } from "@/locale";
+import { portalFetch } from "@/lib/portal-fetch";
 
 // Shown instead of the request form while new Free VPS requests are closed (YTS_FREE_VPS_CLOSED).
 export function FreeVpsWaitlist() {
@@ -16,7 +17,7 @@ export function FreeVpsWaitlist() {
   // Signed out, the page cannot know whether the visitor is on the list: it says so and offers to sign in.
   const [signedOut, setSignedOut] = createSignal(false);
 
-  void fetch("/api/free-vps/waitlist")
+  void portalFetch("/api/free-vps/waitlist")
     .then(async (response) => {
       if (response.status === 401) {
         setSignedOut(true);
@@ -39,7 +40,7 @@ export function FreeVpsWaitlist() {
   async function join() {
     setBusy(true);
     setFailed(false);
-    const response = await fetch("/api/free-vps/waitlist", {
+    const response = await portalFetch("/api/free-vps/waitlist", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ locale: locale() }),

@@ -31,6 +31,7 @@ import Receipt20 from "@carbon/icons/es/receipt/20";
 import VirtualMachine20 from "@carbon/icons/es/virtual-machine/20";
 import Wallet16 from "@carbon/icons/es/wallet/16";
 import Wallet20 from "@carbon/icons/es/wallet/20";
+import { portalFetch } from "@/lib/portal-fetch";
 
 const CENTRAL_CREDIT_URL = dash("/?view=credit");
 
@@ -81,13 +82,13 @@ export default function Overview() {
   const [error, setError] = createSignal<string | null>(null);
 
   Promise.all([
-    fetch("/api/auth/me").then((response) => response.json()),
-    fetch("/api/instances").then(async (response) => {
+    portalFetch("/api/auth/me").then((response) => response.json()),
+    portalFetch("/api/instances").then(async (response) => {
       if (response.status === 401) window.location.href = "/login";
       if (!response.ok) throw new Error("Unable to load instances");
       return response.json();
     }),
-    fetch("/api/billing").then(async (response) => {
+    portalFetch("/api/billing").then(async (response) => {
       if (response.status === 401) window.location.href = "/login";
       if (!response.ok) throw new Error("Unable to load billing");
       return response.json();

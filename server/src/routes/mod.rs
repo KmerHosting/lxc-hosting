@@ -9,6 +9,7 @@ pub mod hosts;
 pub mod instances;
 pub mod internal;
 pub mod manage;
+pub mod ops_report;
 pub mod orders;
 
 /// `const auth = await requireSession(request); if (auth.response) return auth.response;`
