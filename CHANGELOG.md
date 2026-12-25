@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.104.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.103.2...v1.104.0) (2026-12-25)
+
+
+### Features
+
+* retry interrupted actions once ([#185](https://github.com/KmerHosting/lxc-hosting/issues/185)) ([2ccaa35](https://github.com/KmerHosting/lxc-hosting/commit/2ccaa3551f2e9b6c0663c2cbdacd392d79c14271))
+
 ## [1.103.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.103.1...v1.103.2) (2026-12-25)
 
 
