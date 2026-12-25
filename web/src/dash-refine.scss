@@ -556,14 +556,14 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 // ---- Step bar: equal steps, a gap between the lines, the circle and the label on one row --------
 // Carbon's fixed 8rem steps let a long label run into the next circle.
 .kd-root .cds--progress { gap: 0.5rem; }
-.kd-root .cds--progress-step { min-inline-size: 0; }
-.kd-root .cds--progress-step-button { align-items: center; gap: 0.5rem; padding-block-start: 0.875rem; min-inline-size: 0; }
-.kd-root .cds--progress-step svg { margin: 0; }
-.kd-root .cds--progress-text { min-inline-size: 0; }
-.kd-root .cds--progress-label { margin: 0; max-inline-size: 100%; }
-.kd-root .cds--progress-step--current .cds--progress-label { font-weight: 600; }
-.kd-root .cds--progress-step--incomplete .cds--progress-label { color: var(--cds-text-secondary); }
-.kd-root .cds--progress-line { inset-block-start: 0; min-inline-size: 0; inline-size: 100%; block-size: 3px; border: 0; border-radius: 999px; }
+:is(.kd-root, .cds--modal) .cds--progress-step { min-inline-size: 0; }
+:is(.kd-root, .cds--modal) .cds--progress-step-button { align-items: center; gap: 0.5rem; padding-block-start: 0.875rem; min-inline-size: 0; }
+:is(.kd-root, .cds--modal) .cds--progress-step svg { margin: 0; }
+:is(.kd-root, .cds--modal) .cds--progress-text { min-inline-size: 0; }
+:is(.kd-root, .cds--modal) .cds--progress-label { margin: 0; max-inline-size: 100%; }
+:is(.kd-root, .cds--modal) .cds--progress-step--current .cds--progress-label { font-weight: 600; }
+:is(.kd-root, .cds--modal) .cds--progress-step--incomplete .cds--progress-label { color: var(--cds-text-secondary); }
+:is(.kd-root, .cds--modal) .cds--progress-line { inset-block-start: 0; min-inline-size: 0; inline-size: 100%; block-size: 3px; border: 0; border-radius: 999px; }
 
 // Header buttons (search, theme) line up with the header links: no default button margin or padding.
 .kd-root .cds--header__global button.cds--header__action {

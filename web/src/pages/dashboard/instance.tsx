@@ -2157,7 +2157,7 @@ export default function InstanceDetails() {
               <p>{upgradeQuote()?.newCycle ? interpolateInstance(detailCopy().freeUpgradeNote, { amount: Number(upgradeQuote().amount).toFixed(2) }) : detailCopy().upgradeReviewHelp}</p>
               <Show when={upgradeQuote()}>
                 {(quote) => (
-                  <dl class="kd-dl kd-modal-fields">
+                  <dl class="kd-dl kd-dl--compact kd-modal-fields">
                     {row(detailCopy().currentPlan, `${quote().fromPlan.name} ($${Number(quote().fromPlan.price).toFixed(2)}/mo)`)}
                     {row(detailCopy().newPlan, `${quote().toPlan.name} ($${Number(quote().toPlan.price).toFixed(2)}/mo)`)}
                     {row(quote().newCycle ? detailCopy().freeUpgradeCharge : detailCopy().proratedCharge, <strong>${Number(quote().amount).toFixed(2)}</strong>)}

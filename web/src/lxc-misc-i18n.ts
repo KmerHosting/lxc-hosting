@@ -80,7 +80,7 @@ export const MISC_EN = {
   freeVpsSshKey: "SSH public key (optional)",
   freeVpsSshKeyHelp: "Without a key, a root password is shown on the server page once it is ready.",
   freeVpsRules: "I will not use this server for mining, spam, attacks, phishing or anything illegal. Abuse ends the server without notice.",
-  freeVpsWhatYouGet: "What you get",
+  freeVpsWhatYouGet: "What you get with the Free plan",
   freeVpsDisk: "3 GB disk",
   freeVpsTraffic: "3 GB traffic per month",
   freeVpsPort: "200 Mbit/s port",

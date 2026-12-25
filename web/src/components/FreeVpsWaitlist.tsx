@@ -1,4 +1,5 @@
 import { Show, createSignal } from "solid-js";
+import { A } from "@solidjs/router";
 import { Button, InlineNotification } from "@/components/ui/carbon";
 import { Panel } from "@/components/dashboard/ui";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
@@ -10,6 +11,8 @@ import { portalFetch } from "@/lib/portal-fetch";
 // Shown instead of the request form while new Free VPS requests are closed (YTS_FREE_VPS_CLOSED).
 export function FreeVpsWaitlist() {
   const copy = () => currentHostsCopy();
+  // The sentence around the link, so each language keeps its own word order.
+  const paidParts = () => copy().waitPaid.split("{{link}}");
   const [joined, setJoined] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
@@ -74,7 +77,13 @@ export function FreeVpsWaitlist() {
             </Button>
           </div>
         </Show>
-        <p class="kd-muted">{copy().waitPaid}</p>
+        <p class="kd-muted">
+          {paidParts()[0]}
+          <A href="/deploy" class="kd-plain-link">
+            {copy().waitPaidLink}
+          </A>
+          {paidParts()[1]}
+        </p>
       </div>
     </Panel>
   );

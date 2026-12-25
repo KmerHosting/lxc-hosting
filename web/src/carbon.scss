@@ -1796,8 +1796,7 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
 .kd-content .cds--css-grid { row-gap: $spacing-04; }
 
 @include breakpoint(md) {
-  .kd-content .cds--btn:not(.cds--btn--icon-only),
-  .kd-root .cds--modal .cds--btn:not(.cds--btn--icon-only):not(.cds--modal-close) {
+  .kd-content .cds--btn:not(.cds--btn--icon-only) {
     min-block-size: 2rem;
     block-size: auto;
     padding-block: 0.375rem;
@@ -1805,8 +1804,7 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
   }
   // Carbon places a button icon at an offset meant for 48px buttons; keep it centred.
   // Ghost buttons already centre their icon in the flow, so they are left alone.
-  .kd-content .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost) .cds--btn__icon,
-  .kd-root .cds--modal .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost):not(.cds--modal-close) .cds--btn__icon {
+  .kd-content .cds--btn:not(.cds--btn--icon-only):not(.cds--btn--ghost):not(.cds--btn--danger--ghost) .cds--btn__icon {
     inset-block-start: 50%;
     margin-block-start: 0;
     transform: translateY(-50%);
@@ -1823,7 +1821,6 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
 .kd-content .cds--tabs { min-block-size: 2.5rem; }
 .kd-content .cds--tabs .cds--tabs__nav-link { block-size: 2.5rem; padding-block: 0; font-size: 0.875rem; }
 .kd-sidenav .cds--side-nav__link { min-block-size: 2rem; block-size: 2rem; font-size: 0.8125rem; }
-.kd-root .cds--modal-header__heading { font-size: 1.125rem; font-weight: 600; }
 
 // No underline on clickable cards and list rows, in any state.
 .kd-root :is(.cds--tile--clickable, .cds--contained-list-item--clickable),
@@ -2330,10 +2327,6 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
   color: var(--cds-text-secondary);
   font-size: 0.875rem;
   margin-bottom: 1rem;
-}
-
-.kd-app-picker-modal .cds--modal-content {
-  padding-bottom: 1.5rem;
 }
 
 .kd-app-picker-choice {

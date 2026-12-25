@@ -510,7 +510,7 @@ export default function WebTerminal() {
             </Modal>
           </Show>
           <Show when={pasteText() !== null}>
-            <Modal size="sm" heading={ui().pasteTitle} primaryText={ui().paste} secondaryText={ui().cancel} onClose={() => setPasteText(null)} onPrimary={confirmPaste}>
+            <Modal heading={ui().pasteTitle} primaryText={ui().paste} secondaryText={ui().cancel} onClose={() => setPasteText(null)} onPrimary={confirmPaste}>
               <p>{ui().pasteWarning}</p>
               <Show when={pasteLines() > 1}>
                 <p class="kd-terminal-paste-lines">{ui().pasteLines.replace("{count}", String(pasteLines()))}</p>

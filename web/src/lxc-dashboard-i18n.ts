@@ -66,7 +66,7 @@ const en: LxcDashboardCopy = {
   customerDashboard: "Go to central account",
   support: "Support",
   account: "Account",
-  lxcHosting: "VPS Server (LXC Virt)",
+  lxcHosting: "VPS Server",
   dashboardNavigation: "LXC Hosting dashboard",
   copyEmail: "Copy email",
   copied: "Copied",

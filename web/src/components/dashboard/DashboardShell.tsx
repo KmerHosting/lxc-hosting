@@ -37,7 +37,8 @@ import VirtualMachine16 from "@carbon/icons/es/virtual-machine/16";
 import Wallet16 from "@carbon/icons/es/wallet/16";
 import Cloud16 from "@carbon/icons/es/cloud/16";
 import DataBase16 from "@carbon/icons/es/data--base/16";
-import Gift16 from "@carbon/icons/es/gift/16";
+import Layers16 from "@carbon/icons/es/layers/16";
+import Rocket16 from "@carbon/icons/es/rocket/16";
 import ChevronDown20 from "@carbon/icons/es/chevron--down/20";
 import Close20 from "@carbon/icons/es/close/20";
 import Menu20 from "@carbon/icons/es/menu/20";
@@ -167,13 +168,13 @@ export function DashboardShell(props: { children?: JSX.Element }) {
 
   const groups = createMemo<NavGroup[]>(() => [
     {
-      title: copy().lxcHosting ?? "VPS Server (LXC Virt)",
+      title: copy().lxcHosting ?? "VPS Server",
       icon: Cloud16,
       items: [
         { to: "/dashboard", label: copy().overview, icon: Dashboard16, exact: true },
         { to: "/dashboard/instances", label: copy().instances, icon: VirtualMachine16 },
         { to: "/deploy", label: deployLabel(), icon: AddLarge16 },
-        { to: "/dashboard/free-vps", label: "Free VPS", icon: Gift16 },
+        { to: "/dashboard/free-vps", label: "Free VPS", icon: Rocket16 },
       ],
     },
     {
@@ -181,7 +182,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
       icon: DataBase16,
       items: [
         { to: "/dashboard/databases", label: currentOrderCopy().databases, icon: DataBase16, exact: true },
-        { to: "/dashboard/databases/new", label: currentOrderCopy().createDatabase, icon: AddLarge16, exact: true },
+        { to: "/dashboard/databases/new", label: currentOrderCopy().createDatabase, icon: Layers16, exact: true },
       ],
     },
     {
