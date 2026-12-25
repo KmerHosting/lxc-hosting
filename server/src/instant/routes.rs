@@ -467,6 +467,7 @@ async fn create_rows(
     let (project_id, deployment_id) = match work {
         Ok(v) => {
             client.commit().await.map_err(internal)?;
+            super::worker::wake();
             v
         }
         Err(e) => {
@@ -617,7 +618,10 @@ pub async fn redeploy(State(state): State<AppState>, Path(id): Path<String>, req
                 )
                 .await;
             match d {
-                Ok(d) => ok(202, json!({ "deployment": d.into_first() })),
+                Ok(d) => {
+                    super::worker::wake();
+                    ok(202, json!({ "deployment": d.into_first() }))
+                }
                 Err(e) => {
                     if let Some(s) = source {
                         let _ = tokio::fs::remove_file(s).await;
@@ -644,6 +648,7 @@ pub async fn delete(State(state): State<AppState>, Path(id): Path<String>, reque
                 .query("update public.instant_deployments set status='canceled', finished_at=now() where project_id=$1 and status='queued'", params![&id])
                 .await
                 .map_err(internal)?;
+            super::worker::wake();
             ok(202, json!({ "ok": true }))
         }
         .await,
@@ -711,6 +716,7 @@ pub async fn database_create(State(state): State<AppState>, Path(id): Path<Strin
                 .map_err(internal)?
                 .into_first()
                 .ok_or_else(|| InstantError::new(409, "ALREADY_EXISTS", "This project already has this database.", ""))?;
+            super::worker::wake();
             let mut v = db_json(&row);
             v["redeployRequired"] = json!(true);
             v["database"] = db_json(&row);
@@ -742,6 +748,7 @@ pub async fn database_delete(State(state): State<AppState>, Path((id, db_id)): P
             if updated.rows.is_empty() {
                 return Err(InstantError::new(404, "NOT_FOUND", "This database does not exist.", ""));
             }
+            super::worker::wake();
             ok(202, json!({ "ok": true, "redeployRequired": true }))
         }
         .await,

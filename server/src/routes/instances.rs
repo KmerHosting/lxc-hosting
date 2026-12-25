@@ -334,22 +334,8 @@ pub async fn metrics(State(state): State<AppState>, Path(id): Path<String>, req:
         "24h" => 1440,
         _ => return Ok(error(400, "Range must be 1h, 6h or 24h")),
     };
-    let result = state
-        .db
-        .query(
-            r#"select sampled_at as "sampledAt", status, cpu_percent as "cpuPercent",
-                  memory_used_bytes as "memoryUsedBytes", memory_total_bytes as "memoryTotalBytes",
-                  disk_used_bytes as "diskUsedBytes", disk_total_bytes as "diskTotalBytes",
-                  network_rx_bytes as "networkRxBytes", network_tx_bytes as "networkTxBytes",
-                  network_rx_bps as "networkRxBps", network_tx_bps as "networkTxBps",
-                  processes, uptime_seconds as "uptimeSeconds"
-           from public.yts_instance_metrics
-           where instance_id=$1 and sampled_at >= now() - make_interval(mins => $2)
-           order by sampled_at asc"#,
-            params![instance.id(), minutes],
-        )
-        .await?;
-    Ok(ok(json!({ "range": requested, "metrics": result.rows })))
+    let metrics = crate::page_cache::metrics(&state.db, instance.id(), minutes).await?;
+    Ok(ok(json!({ "range": requested, "metrics": metrics })))
 }
 
 pub async fn reinstall(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
