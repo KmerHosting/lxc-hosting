@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.6](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.5...v1.108.6) (2026-12-26)
+
+
+### Bug Fixes
+
+* Free VPS message in the customer's language ([#222](https://github.com/KmerHosting/lxc-hosting/issues/222)) ([54ec4be](https://github.com/KmerHosting/lxc-hosting/commit/54ec4be5012b896423aaf03d94154b4b1cd43406))
+
 ## [1.108.5](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.4...v1.108.5) (2026-12-26)
 
 
