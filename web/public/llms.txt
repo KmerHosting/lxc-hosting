@@ -7,7 +7,7 @@ KmerHosting is an independent hosting provider (spelled "KmerHosting", official 
 ## What you can do here
 
 - Order a paid VPS: pick a plan, an operating system, an optional open-source app, a region and a server (host), then check out with account credit.
-- Request a Free VPS (see below).
+- Join the Free VPS waitlist, or send a Free VPS request after an invitation (see below).
 - Manage a server: start, stop, restart, freeze, reinstall, root password rotation, snapshots, resource and traffic metrics, a browser terminal, extra ports, and HTTPS domains.
 - Install optional open-source apps (for example WordPress, Nextcloud, n8n, Supabase, Uptime Kuma, Classeur) when you set up your server; apps can be preinstalled at that step.
 - Upgrade a plan with a displayed, prorated quote.
@@ -28,13 +28,14 @@ The order page shows which one is recommended now and which one is in high deman
 
 A host with no room left for the chosen plan is marked "Full for this plan" and cannot be selected. A server stays on the host it was created on.
 
-## Free VPS (on request)
+## Free VPS (by invitation)
 
 - One Free VPS per account, no payment or card: 1 vCPU, 256 MB RAM, 3 GB disk, 3 GB traffic per month, root access, no snapshots.
-- It is not created instantly. The customer chooses a host and an OS, accepts the acceptable-use rule, and sends the request. The server is created after approval. It is usually ready in 1 to 24 hours, depending on how many requests are ahead, and an email is sent when its creation starts. The request status goes Sent, In preparation, then VPS ready.
+- Since December 26, 2026, it is available by invitation. The customer joins the waitlist, receives an invitation by email when a place opens, and has 7 days to send the request. An invitation does not guarantee a server.
+- It is not created instantly. The invited customer chooses a host and an OS, accepts the acceptable-use rule, and sends the request. The server is created after approval. It is usually ready in 1 to 24 hours, depending on how many requests are ahead, and an email is sent when its creation starts. The request status goes Sent, In preparation, then VPS ready.
 - It is free indefinitely. After 30 days without use it becomes inactive: it is stopped and its data is kept. The customer can reactivate it with one click on the server page. After 30 more days, it is deleted with its data. Opening the server page, using the terminal or signing in over SSH counts as use.
 - A Free VPS can be upgraded to a paid plan and keeps the same server, data and SSH port.
-- Free VPS places are limited; requests close when none are left.
+- Free VPS places are limited; invitations are sent when places open.
 
 ## Networking
 
