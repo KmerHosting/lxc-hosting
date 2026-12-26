@@ -620,7 +620,7 @@ const WAITLIST_PRODUCT: &str = "free-vps";
 /// Adds the account's email to the Free VPS waitlist. Joining twice keeps one row. false when the
 /// account already has a Free VPS: it cannot wait for another one.
 pub async fn join_waitlist(state: &AppState, user_id: &str, email: &str, locale: &str) -> Result<bool> {
-    if has_free_vps(&state.db, user_id).await? {
+    if has_free_vps(&state.db.connect_client().await?, user_id).await? {
         return Ok(false);
     }
     state
