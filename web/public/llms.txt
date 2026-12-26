@@ -2,12 +2,12 @@
 
 > The KmerHosting LXC portal at https://lxc.kmerhosting.com deploys and manages Linux VPS servers (LXC containers with root access) for KmerHosting customers. It uses the same KmerHosting account as the main dashboard. Prices are in USD.
 
-KmerHosting is an independent hosting provider (spelled "KmerHosting", official website https://kmerhosting.com). This portal is the control panel for VPS Hosting (LXC) and Database Hosting. Sign-in, account credit and billing live in the KmerHosting Dashboard (https://dash.kmerhosting.com). Plans, prices and availability change: the live portal and the pricing pages are authoritative.
+KmerHosting is a cloud computing and web hosting company (spelled "KmerHosting", official website https://kmerhosting.com). This portal is the control panel for VPS Hosting (LXC) and Database Hosting. Sign-in, account credit and billing live in the KmerHosting Dashboard (https://dash.kmerhosting.com). Plans, prices and availability change: the live portal and the pricing pages are authoritative.
 
 ## What you can do here
 
 - Order a paid VPS: pick a plan, an operating system, an optional open-source app, a region and a server (host), then check out with account credit.
-- Join the Free VPS waitlist, or send a Free VPS request after an invitation (see below).
+- Request a Free VPS (see below).
 - Manage a server: start, stop, restart, freeze, reinstall, root password rotation, snapshots, resource and traffic metrics, a browser terminal, extra ports, and HTTPS domains.
 - Install optional open-source apps (for example WordPress, Nextcloud, n8n, Supabase, Uptime Kuma, Classeur) when you set up your server; apps can be preinstalled at that step.
 - Upgrade a plan with a displayed, prorated quote.
@@ -28,20 +28,20 @@ The order page shows which one is recommended now and which one is in high deman
 
 A host with no room left for the chosen plan is marked "Full for this plan" and cannot be selected. A server stays on the host it was created on.
 
-## Free VPS (by invitation)
+## Free VPS
 
-- One Free VPS per account, no payment or card: 1 vCPU, 256 MB RAM, 3 GB disk, 3 GB traffic per month, root access, no snapshots.
-- Since December 26, 2026, it is available by invitation. The customer joins the waitlist, receives an invitation by email when a place opens, and has 7 days to send the request. An invitation does not guarantee a server.
-- It is not created instantly. The invited customer chooses a host and an OS, accepts the acceptable-use rule, and sends the request. The server is created after approval. It is usually ready in 1 to 24 hours, depending on how many requests are ahead, and an email is sent when its creation starts. The request status goes Sent, In preparation, then VPS ready.
-- It is free indefinitely. After 30 days without use it becomes inactive: it is stopped and its data is kept. The customer can reactivate it with one click on the server page. After 30 more days, it is deleted with its data. Opening the server page, using the terminal or signing in over SSH counts as use.
-- A Free VPS can be upgraded to a paid plan and keeps the same server, data and SSH port.
-- Free VPS places are limited; invitations are sent when places open.
+KmerHosting Free VPS: $0, free indefinitely, no credit card. 1 vCPU, 256 MB RAM, 3 GB disk, 3 GB traffic per month, root access, France. One per account, on request, after approval, usually ready in 1 to 24 hours. Places are limited.
+
+- Request: choose a host and an operating system, accept the acceptable-use rule, and send. When all places are taken, the portal offers a waitlist.
+- Unused server: reminder after 27 days, stopped at 30 days with its data kept, deleted at 60 days. One click reactivates a stopped server. Opening the server page, using the terminal or signing in over SSH counts as use.
+- Upgrade: from $1/month, with the same server, data and SSH port.
+- For personal use only. Commercial use needs a paid plan. No snapshots.
 
 ## Networking
 
 - Servers share the public IPv4 of their host; there is no dedicated IPv4 per server. Each server gets one TCP port for SSH and the same port number on UDP, plus extra ports on paid plans, shown in the server's Access tab.
 - IPv6 is shared per host (see the server's page for the address).
-- Web apps are published from the Domains tab on a free KmerHosting subdomain (such as 3f9a.host77.kmerhosting.com) or on your own domain, with an automatic Let's Encrypt certificate.
+- Web apps are published from the Domains tab on your own domain, with an automatic Let's Encrypt certificate.
 - TUN devices, WireGuard and other UDP VPNs work on your UDP port. Xray/VLESS and V2Ray work through WebSocket or XHTTP behind HTTPS on a domain.
 
 ## Operating systems

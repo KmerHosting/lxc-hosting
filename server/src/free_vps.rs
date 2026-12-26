@@ -1,10 +1,10 @@
 //! Free VPS on manual approval (#6): requests, the customer's view of them, and the approval worker that turns an approved request into a free order.
 //!
-//! - `POST /api/free-vps/requests` (multipart): eligibility checks, five share screenshots to the
-//!   private Supabase Storage bucket `free-vps-proofs`, a `pending` row. Nothing is provisioned.
+//! - `POST /api/free-vps/requests` (multipart): eligibility checks, then a `pending` row. Nothing is
+//!   provisioned. Files are ignored: until December 27, 2026 a request carried five screenshots.
 //! - While requests are closed, only an account with an open invitation (`product_waitlist`, set by
 //!   the admin console for 7 days) can send one. It also passes the total limit.
-//! - The admin console only changes the row (approved / rejected) and deletes the screenshots.
+//! - The admin console only changes the row (approved / rejected), and deletes the screenshots of older requests.
 //! - The worker (jobs loop) picks approved rows without an order, re-checks one per account and
 //!   YTS_FREE_VPS_MAX, places the free order on the chosen host through `routes::orders`, and
 //!   queues its provisioning. When the server cannot be created (location full, app domain not
@@ -28,13 +28,11 @@ use crate::params;
 use crate::state::AppState;
 use crate::util::{js_slice, str_of};
 
-/// The link the customer shares (the column is required).
+/// The `share_url` column is required, although nothing is shared any more.
 const SHARE_URL: &str = "https://kmerhosting.com/vps-hosting";
 pub const BUCKET: &str = "free-vps-proofs";
-pub const MAX_SCREENSHOT_BYTES: usize = 5 * 1024 * 1024;
-/// Multipart names of the share screenshots, all required.
-pub const SCREENSHOT_FIELDS: [&str; 5] = ["screenshot", "screenshot2", "screenshot3", "screenshot4", "screenshot5"];
-/// Request bodies of the upload route (nginx allows the same: client_max_body_size 18m).
+/// Request bodies of the request route (nginx allows the same: client_max_body_size 18m). Still large,
+/// so that a page opened before the screenshots ended can send its request.
 pub const BODY_LIMIT: usize = 18 * 1024 * 1024;
 /// The size of a Free VPS, for the apps that fit on it (the "free" plan is not in the catalog).
 pub const FREE_RAM_MB: f64 = 256.0;
@@ -122,19 +120,6 @@ pub fn parse_multipart(body: &[u8], boundary: &str) -> Option<Vec<Part>> {
     }
 }
 
-/// The image type by its first bytes (never by the file name or the declared type).
-pub fn image_kind(data: &[u8]) -> Option<(&'static str, &'static str)> {
-    if data.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]) {
-        Some(("png", "image/png"))
-    } else if data.starts_with(&[0xFF, 0xD8, 0xFF]) {
-        Some(("jpg", "image/jpeg"))
-    } else if data.len() >= 12 && &data[0..4] == b"RIFF" && &data[8..12] == b"WEBP" {
-        Some(("webp", "image/webp"))
-    } else {
-        None
-    }
-}
-
 // ---- Request input ----
 
 #[derive(Debug, Clone, PartialEq)]
@@ -145,13 +130,6 @@ pub struct RequestInput {
     pub ssh_public_key: Option<String>,
     /// Optional answer to "How did you hear about KmerHosting?" (300 characters at most).
     pub heard_from: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct Proof {
-    pub data: Vec<u8>,
-    pub extension: &'static str,
-    pub mime: &'static str,
 }
 
 /// A refusal: status, code, message.
@@ -165,8 +143,8 @@ fn text_field(parts: &[Part], name: &str) -> Option<String> {
     parts.iter().find(|p| p.name == name && p.filename.is_none()).and_then(|p| String::from_utf8(p.data.clone()).ok()).map(|s| s.trim().to_string())
 }
 
-/// Checks the fields of the server. Unknown fields are ignored; the app and the screenshots have
-/// their own checks (parse_app, parse_screenshots), made once the account may send a request.
+/// Checks the fields of the server. Unknown fields and files are ignored; the app has its own check
+/// (parse_app), made once the account may send a request.
 pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusal> {
     let text = |name: &str| text_field(parts, name);
     let invalid = |message: &str| refuse(400, "invalid_request", message);
@@ -215,28 +193,6 @@ pub fn parse_app(parts: &[Part], distribution: &str) -> std::result::Result<Opti
     Ok(Some((slug, domain)))
 }
 
-/// The five share screenshots: all there, real images of 5 MB at most, all different.
-pub fn parse_screenshots(parts: Vec<Part>) -> std::result::Result<Vec<Proof>, Refusal> {
-    let files: Vec<Part> = parts.into_iter().filter(|p| p.filename.is_some() && !p.data.is_empty()).collect();
-    if files.len() != SCREENSHOT_FIELDS.len() || SCREENSHOT_FIELDS.iter().any(|name| !files.iter().any(|f| f.name == *name)) {
-        return Err(refuse(400, "screenshots_required", "Add the 5 screenshots of your shares."));
-    }
-    let mut screenshots: Vec<Proof> = Vec::with_capacity(files.len());
-    for file in files {
-        if file.data.len() > MAX_SCREENSHOT_BYTES {
-            return Err(refuse(400, "screenshot_invalid", "A screenshot is larger than 5 MB."));
-        }
-        let Some((extension, mime)) = image_kind(&file.data) else {
-            return Err(refuse(400, "screenshot_invalid", "The screenshots must be PNG, JPEG or WebP images."));
-        };
-        if screenshots.iter().any(|other| other.data == file.data) {
-            return Err(refuse(400, "screenshots_identical", "Each screenshot must show a different share."));
-        }
-        screenshots.push(Proof { data: file.data, extension, mime });
-    }
-    Ok(screenshots)
-}
-
 // ---- Storage ----
 
 /// Supabase Storage endpoint and service key (YTS_SUPABASE_URL, YTS_SUPABASE_SERVICE_KEY).
@@ -244,29 +200,6 @@ fn storage_credentials() -> Option<(String, String)> {
     let url = crate::config::env("YTS_SUPABASE_URL").unwrap_or_else(|| crate::config::DEFAULT_CENTRAL_BASE.trim_end_matches("/functions/v1").to_string());
     let key = crate::config::env("YTS_SUPABASE_SERVICE_KEY")?;
     Some((url.trim_end_matches('/').to_string(), key))
-}
-
-/// Uploads a screenshot to the private bucket (never public: admins read it through signed URLs).
-async fn upload_screenshot(state: &AppState, path: &str, proof: Proof) -> Result<()> {
-    let (url, key) = storage_credentials().ok_or_else(|| Error::msg("YTS_SUPABASE_SERVICE_KEY is not set"))?;
-    let response = state
-        .http
-        .post(format!("{url}/storage/v1/object/{BUCKET}/{path}"))
-        .timeout(Duration::from_secs(60))
-        .bearer_auth(&key)
-        .header("apikey", &key)
-        .header("content-type", proof.mime)
-        .header("x-upsert", "false")
-        .body(proof.data)
-        .send()
-        .await
-        .map_err(|e| Error::msg(format!("Screenshot upload failed: {e}")))?;
-    if !response.status().is_success() {
-        let status = response.status().as_u16();
-        let body = response.text().await.unwrap_or_default();
-        return Err(Error::msg(format!("Screenshot upload failed ({status}): {}", js_slice(&body, 300))));
-    }
-    Ok(())
 }
 
 /// true when the file is gone.
@@ -466,8 +399,7 @@ pub struct Requester {
     pub country: Option<String>,
 }
 
-/// Creates a pending request: 201 `{ request }`, or a refusal. Everything is checked before the
-/// first upload; when an upload or the insert fails, no screenshot is left behind.
+/// Creates a pending request: 201 `{ request }`, or a refusal.
 pub async fn create_request(state: &AppState, who: &Requester, parts: Vec<Part>) -> Result<std::result::Result<Value, Refusal>> {
     let input = match parse_request(&parts) {
         Ok(input) => input,
@@ -493,10 +425,6 @@ pub async fn create_request(state: &AppState, who: &Requester, parts: Vec<Part>)
         Ok(app) => app,
         Err(refusal) => return Ok(Err(refusal)),
     };
-    let screenshots = match parse_screenshots(parts) {
-        Ok(screenshots) => screenshots,
-        Err(refusal) => return Ok(Err(refusal)),
-    };
     // Last, because it asks the DNS servers.
     let (app_slug, app_domain) = match app {
         None => (None, None),
@@ -513,25 +441,9 @@ pub async fn create_request(state: &AppState, who: &Requester, parts: Vec<Part>)
     };
 
     let id = uuid::Uuid::new_v4().to_string();
-    let paths: Vec<String> = screenshots.iter().enumerate().map(|(i, p)| format!("{}/{id}/{}.{}", who.user_id, i + 1, p.extension)).collect();
-    let uploads = paths.iter().zip(screenshots).map(|(path, proof)| upload_screenshot(state, path, proof));
-    let failed = futures_util::future::join_all(uploads).await.into_iter().find_map(Result::err);
-    if let Some(e) = failed {
-        tracing::error!("Free VPS request refused: {e}");
-        // All five: an upload that timed out may still have been saved.
-        delete_screenshots(state, &paths).await;
-        return Ok(Err(refuse(503, "screenshot_upload_failed", "The screenshots could not be saved. Try again in a few minutes.")));
-    }
-    match insert_request(state, who, &id, &host_id, &input, (app_slug, app_domain), &paths).await {
-        Ok(None) => Ok(Ok(latest_request(state, &who.user_id).await?.unwrap_or(Value::Null))),
-        Ok(Some(refusal)) => {
-            delete_screenshots(state, &paths).await;
-            Ok(Err(refusal))
-        }
-        Err(e) => {
-            delete_screenshots(state, &paths).await;
-            Err(e)
-        }
+    match insert_request(state, who, &id, &host_id, &input, (app_slug, app_domain)).await? {
+        None => Ok(Ok(latest_request(state, &who.user_id).await?.unwrap_or(Value::Null))),
+        Some(refusal) => Ok(Err(refusal)),
     }
 }
 
@@ -544,7 +456,6 @@ async fn insert_request(
     host_id: &str,
     input: &RequestInput,
     (app_slug, app_domain): (Option<String>, Option<String>),
-    paths: &[String],
 ) -> Result<Option<Refusal>> {
     let client = state.db.connect_client().await?;
     client.begin().await?;
@@ -557,8 +468,8 @@ async fn insert_request(
             .query(
                 "insert into public.lxc_free_vps_requests
                    (id,user_id,host_id,distribution,hostname,ssh_public_key,share_url,request_ip,request_country,heard_from,
-                    app_slug,app_domain,share_count,screenshot_path,screenshot_path_2,screenshot_path_3,screenshot_path_4,screenshot_path_5)
-                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)",
+                    app_slug,app_domain,share_count)
+                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,0)",
                 params![
                     id,
                     &who.user_id,
@@ -571,13 +482,7 @@ async fn insert_request(
                     who.country.clone(),
                     input.heard_from.clone(),
                     app_slug,
-                    app_domain,
-                    paths.len(),
-                    paths.first().cloned(),
-                    paths.get(1).cloned(),
-                    paths.get(2).cloned(),
-                    paths.get(3).cloned(),
-                    paths.get(4).cloned()
+                    app_domain
                 ],
             )
             .await?;
@@ -654,7 +559,7 @@ pub fn clean_cancel_reason(raw: Option<&str>) -> Option<String> {
 }
 
 /// Cancels the user's own pending request. false when there is none with this id. An open invitation
-/// stays open. The screenshots are deleted; their paths stay on the row when that fails, for the
+/// stays open. The screenshots of an older request are deleted; their paths stay on the row when that fails, for the
 /// daily cleanup.
 pub async fn cancel_request(state: &AppState, user_id: &str, id: &str, reason: Option<String>) -> Result<bool> {
     if !crate::zod::is_uuid(id) {
@@ -920,34 +825,18 @@ mod tests {
 
     const PNG: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13];
 
-    /// PNG images that all differ.
-    fn images(count: usize) -> Vec<Vec<u8>> {
-        (0..count).map(|i| [PNG, &[i as u8]].concat()).collect()
-    }
-
-    /// A body with the given fields, and the images as screenshot, screenshot2, ...
-    fn body_with(boundary: &str, fields: &[(&str, &str)], images: &[Vec<u8>]) -> Vec<u8> {
+    /// A body with the given fields and one image, as an older page sends it.
+    fn body(boundary: &str, fields: &[(&str, &str)]) -> Vec<u8> {
         let mut out = Vec::new();
         for (k, v) in fields {
             out.extend(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n").as_bytes());
         }
-        for (name, data) in SCREENSHOT_FIELDS.iter().zip(images) {
-            out.extend(
-                format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"; filename=\"a.png\"\r\nContent-Type: image/png\r\n\r\n").as_bytes(),
-            );
-            out.extend(data);
-            out.extend(b"\r\n");
-        }
-        out.extend(format!("--{boundary}--\r\n").as_bytes());
+        out.extend(
+            format!("--{boundary}\r\nContent-Disposition: form-data; name=\"screenshot\"; filename=\"a.png\"\r\nContent-Type: image/png\r\n\r\n").as_bytes(),
+        );
+        out.extend(PNG);
+        out.extend(format!("\r\n--{boundary}--\r\n").as_bytes());
         out
-    }
-
-    fn body(boundary: &str, fields: &[(&str, &str)]) -> Vec<u8> {
-        body_with(boundary, fields, &images(1))
-    }
-
-    fn screenshots(images: &[Vec<u8>]) -> std::result::Result<Vec<Proof>, Refusal> {
-        parse_screenshots(parse_multipart(&body_with("b", &fields(), images), "b").unwrap())
     }
 
     fn app(distribution: &str, slug: &str, domain: &str) -> std::result::Result<Option<(String, String)>, Refusal> {
@@ -1048,45 +937,6 @@ mod tests {
         assert_eq!(code(Standing { invitation: Invitation::Used, ..invited.clone() }), Some("invitation_required"));
         // While requests are open to everybody, an old invitation changes nothing.
         assert_eq!(code(Standing { closed: false, sold_out: false, invitation: Invitation::Expired, ..invited }), None);
-    }
-
-    #[test]
-    fn exactly_five_different_images_are_required() {
-        let five = screenshots(&images(5)).unwrap();
-        assert_eq!(five.iter().map(|p| (p.extension, p.mime)).collect::<Vec<_>>(), vec![("png", "image/png"); 5]);
-        for count in [0, 1, 4] {
-            assert_eq!(screenshots(&images(count)).unwrap_err().1, "screenshots_required", "{count}");
-        }
-        let mut empty = images(5);
-        empty[2].clear();
-        assert_eq!(screenshots(&empty).unwrap_err().1, "screenshots_required");
-        for (a, b) in [(0, 1), (0, 4), (2, 3)] {
-            let mut same = images(5);
-            same[b] = same[a].clone();
-            assert_eq!(screenshots(&same).unwrap_err().1, "screenshots_identical");
-        }
-        // A sixth file, or the same field twice.
-        for name in ["screenshot6", "screenshot5"] {
-            let mut parts = parse_multipart(&body_with("b", &fields(), &images(5)), "b").unwrap();
-            parts.push(Part { name: name.into(), filename: Some("a.png".into()), content_type: None, data: images(7)[6].clone() });
-            assert_eq!(parse_screenshots(parts).unwrap_err().1, "screenshots_required");
-        }
-    }
-
-    #[test]
-    fn screenshots_are_checked_by_their_bytes() {
-        assert_eq!(image_kind(PNG).unwrap().0, "png");
-        assert_eq!(image_kind(&[0xFF, 0xD8, 0xFF, 0xE0]).unwrap().1, "image/jpeg");
-        assert_eq!(image_kind(b"RIFF\0\0\0\0WEBPVP8 ").unwrap().0, "webp");
-        assert!(image_kind(b"GIF89a").is_none());
-        assert!(image_kind(b"<svg onload=alert(1)>").is_none());
-        // A script sent as a.png, and an image over 5 MB.
-        let mut fake = images(5);
-        fake[4] = b"#!/bin/sh\nrm -rf /".to_vec();
-        assert_eq!(screenshots(&fake).unwrap_err().1, "screenshot_invalid");
-        let mut big = images(5);
-        big[0].resize(MAX_SCREENSHOT_BYTES + 1, 0);
-        assert_eq!(screenshots(&big).unwrap_err().1, "screenshot_invalid");
     }
 
     #[test]

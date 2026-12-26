@@ -5,7 +5,6 @@ import { Icon } from "@/components/ui/icon";
 import { AppCatalogPicker, AppChoiceDetails, isAppSelectable } from "@/components/apps/AppCatalogPicker";
 import { DomainChoice, dnsCheck, domainInputKey } from "@/components/apps/DomainChoice";
 import { OsPicker } from "@/components/OsPicker";
-import { ScreenshotField } from "@/components/ScreenshotField";
 import { ServerLocation } from "@/components/ServerLocation";
 import { appFit, findApp, FREE_VPS_RESOURCES } from "@/data/apps";
 import { distributions, FREE_VPS } from "@/data/plans";
@@ -13,12 +12,8 @@ import { FREE_VPS_PROBLEMS, FREE_VPS_STEPS, freeVpsProblem, validSshKey } from "
 import { useHosts } from "@/lib/hosts";
 import { portalFetch } from "@/lib/portal-fetch";
 import { placeLabel } from "@/lib/region";
-import { SCREENSHOT_COUNT, type Screenshot } from "@/lib/screenshots";
-import { shareNetworks, shareUrl } from "@/lib/share-networks";
 import { scrollToStep } from "@/lib/step-scroll";
-import { copyText } from "@/lib/terminal-tools";
 import { FREE_VPS_SIGN_IN_URL } from "@/lib/waitlist-intent";
-import { locale } from "@/locale";
 import { currentAppsCopy } from "@/lxc-apps-i18n";
 import { currentFreeVpsCopy } from "@/lxc-free-vps-i18n";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
@@ -27,7 +22,6 @@ import { currentOrderCopy, stripStep } from "@/lxc-order-i18n";
 import { currentProvisionCopy } from "@/lxc-provision-i18n";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
-import Copy16 from "@carbon/icons/es/copy/16";
 import WarningFilled16 from "@carbon/icons/es/warning--filled/16";
 
 type Problem = ReturnType<typeof freeVpsProblem>;
@@ -36,7 +30,7 @@ const shortName = () => `free-${crypto.randomUUID().replace(/-/g, "").slice(0, 6
 
 /**
  * The request of an invited customer, in the steps of the paid order: server, system, app, SSH key,
- * then share and send. Every choice is kept here, so going back loses nothing.
+ * then review and send. Every choice is kept here, so going back loses nothing.
  */
 export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitationEnded: (problem: Problem) => void }) {
   const free = () => currentFreeVpsCopy();
@@ -46,7 +40,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
   const misc = () => currentMiscCopy();
   // The step bar has no room for "(optional)".
   const keyLabel = () => stripStep(copy().sshKey).replace(/\s*[(（].*$/, "");
-  const steps = () => [free().stepServer, order().stepSystem, appsCopy().summaryApp, keyLabel(), free().stepShare];
+  const steps = () => [free().stepServer, order().stepSystem, appsCopy().summaryApp, keyLabel(), free().stepSend];
 
   const hosts = useHosts();
   const [hostId, setHostId] = createSignal<string | undefined>(undefined);
@@ -55,10 +49,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
   const [appDomain, setAppDomain] = createSignal("");
   const [hostIp, setHostIp] = createSignal("");
   const [sshKey, setSshKey] = createSignal("");
-  const [shots, setShots] = createSignal<Screenshot[]>([]);
-  const [preparing, setPreparing] = createSignal(false);
   const [accepted, setAccepted] = createSignal(false);
-  const [copied, setCopied] = createSignal<string | null>(null);
   const [submitting, setSubmitting] = createSignal(false);
   const [problem, setProblem] = createSignal<Problem | null>(null);
   const [lockedWarning, setLockedWarning] = createSignal(false);
@@ -67,10 +58,10 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
   const [reached, setReached] = createSignal(0);
   let stepsRef: HTMLDivElement | undefined;
   scrollToStep(step, () => stepsRef);
-  const lastStep = () => step() === FREE_VPS_STEPS.share;
+  const lastStep = () => step() === FREE_VPS_STEPS.send;
   const goToStep = (index: number) => {
     if (submitting()) return;
-    // A key the server would refuse is said here, before the customer shares anything.
+    // A key the server would refuse is said here, before the last step.
     if (index > FREE_VPS_STEPS.key && !validSshKey(sshKey())) {
       goToStep(FREE_VPS_STEPS.key);
       setProblem(FREE_VPS_PROBLEMS.invalid_request);
@@ -83,7 +74,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
   };
 
   const chosenHost = () => hosts()?.find((host) => host.id === hostId());
-  // No server chosen (still loading, or none has room): nobody goes on to share for nothing.
+  // No server chosen (still loading, or none has room): nobody goes on for nothing.
   // The list could not be read: no server is sent, and the portal uses its default one, as the page says.
   const nextLocked = () => !hostId() && hosts()?.length !== 0;
 
@@ -113,25 +104,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
     if (slug && !isAppSelectable(slug, FREE_VPS_RESOURCES, distro())) setAppSlug(null);
   });
 
-  onCleanup(() => {
-    for (const shot of shots()) URL.revokeObjectURL(shot.url);
-  });
-
-  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => clearTimeout(copiedTimer));
-  async function copyMessage(button: string) {
-    try {
-      await copyText(`${free().shareText}\n${shareUrl(locale())}`);
-      setCopied(button);
-      clearTimeout(copiedTimer);
-      copiedTimer = setTimeout(() => setCopied(null), 2000);
-    } catch {
-      // Clipboard refused: the message stays selectable in the field.
-    }
-  }
-
-  const shareReady = () => shots().length === SCREENSHOT_COUNT && !preparing() && accepted();
-  const canSend = () => shareReady() && !domainBlocked() && !submitting();
+  const canSend = () => accepted() && !domainBlocked() && !submitting();
 
   async function send() {
     if (submitting()) return;
@@ -156,8 +129,6 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
       form.set("appSlug", chosenApp()!.slug);
       form.set("appDomain", domainInputKey(appDomain()));
     }
-    shots().forEach((shot, index) => form.set(index === 0 ? "screenshot" : `screenshot${index + 1}`, shot.file));
-    // portalFetch never sends a file twice.
     const response = await portalFetch("/api/free-vps/requests", { method: "POST", body: form }).catch(() => null);
     if (response?.status === 401) {
       window.location.href = FREE_VPS_SIGN_IN_URL;
@@ -170,7 +141,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
     }
     const payload = await response?.json().catch(() => null);
     const code = String(payload?.code ?? "");
-    const found = freeVpsProblem(code, response?.status ?? 0);
+    const found = freeVpsProblem(code);
     // Without an answer the request may still have arrived: the page then shows it instead of the steps.
     if (!response || code === "free_vps_request_pending" || code === "free_vps_already_used") await props.onSent();
     setSubmitting(false);
@@ -215,21 +186,6 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
     >
       <Button class={`${className ?? ""}${canSend() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} aria-disabled={!canSend() || undefined} onClick={() => void send()}>
         {submitting() ? currentHostsCopy().sendingRequest : free().send}
-      </Button>
-    </Show>
-  );
-
-  const shareButton = (name: string, href?: string) => (
-    <Show
-      when={href}
-      fallback={
-        <Button kind="tertiary" size="md" onClick={() => void copyMessage(name)}>
-          {copied() === name ? appsCopy().copied : name}
-        </Button>
-      }
-    >
-      <Button kind="tertiary" size="md" href={href} target="_blank" rel="noopener noreferrer">
-        {name}
       </Button>
     </Show>
   );
@@ -292,27 +248,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
           </Match>
 
           <Match when={lastStep()}>
-            <Panel title={free().shareMessage}>
-              <p>{free().shareIntro}</p>
-              <TextArea id="free-share-text" class="kd-share-message" label={free().shareMessage} hideLabel rows={4} dir="auto" readOnly value={`${free().shareText}\n${shareUrl(locale())}`} />
-              <div class="kd-button-row">
-                <Button size="md" icon={Copy16} onClick={() => void copyMessage("copy")}>
-                  {copied() === "copy" ? appsCopy().copied : free().copy}
-                </Button>
-              </div>
-              <div class="kd-share" role="group" aria-label={free().shareOn}>
-                <span class="kd-muted">{free().shareOn}</span>
-                <div class="kd-button-row">
-                  <For each={shareNetworks(locale())}>{(network) => shareButton(network.name, network.href?.(shareUrl(locale()), free().shareText))}</For>
-                </div>
-              </div>
-              <span class="cds--visually-hidden" role="status">
-                {copied() ? appsCopy().copied : ""}
-              </span>
-            </Panel>
-            <Panel title={free().shotsTitle} description={free().shotsHelp}>
-              <InlineNotification kind="info" lowContrast hideCloseButton title={free().privacy} subtitle={free().shotsDeleted} />
-              <ScreenshotField shots={shots()} onChange={setShots} preparing={preparing()} onPreparing={setPreparing} disabled={submitting()} />
+            <Panel title={free().stepSend}>
               <Checkbox
                 id="free-accept-use"
                 checked={accepted()}
@@ -338,7 +274,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
         </Switch>
 
         <Show when={problem()}>{(found) => <InlineNotification class="kd-order-warning" kind="error" lowContrast hideCloseButton role="alert" title={found().text(free(), currentHostsCopy())} />}</Show>
-        <Show when={lockedWarning() && !shareReady()}>
+        <Show when={lockedWarning() && !accepted()}>
           <InlineNotification class="kd-order-warning" kind="warning" lowContrast hideCloseButton role="alert" title={free().sendLocked} />
         </Show>
 
