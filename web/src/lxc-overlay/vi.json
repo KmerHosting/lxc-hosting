@@ -453,7 +453,7 @@
 "hostSwitched": "{{from}} đã đầy cho gói này nên đã chọn {{to}}.",
 "noHostFits": "Hiện không máy chủ nào còn chỗ cho gói này. Hãy thử lại sau hoặc chọn gói khác.",
 "hostsLoadError": "Không tải được danh sách máy chủ. Đơn hàng của bạn dùng máy chủ khuyên dùng.",
-"reviewTime": "VPS của bạn thường sẵn sàng trong 5 phút đến 1 giờ.",
+"reviewTime": "VPS của bạn thường sẵn sàng trong 1 đến 24 giờ.",
 "sendingRequest": "Đang gửi yêu cầu của bạn…",
 "back": "Quay lại",
 "next": "Tiếp theo",

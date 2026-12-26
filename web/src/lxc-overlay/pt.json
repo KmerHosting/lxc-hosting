@@ -450,7 +450,7 @@
 "hostSwitched": "{{from}} está lotado para este plano, então {{to}} foi selecionado.",
 "noHostFits": "Nenhum servidor tem vaga para este plano agora. Tente mais tarde ou escolha outro plano.",
 "hostsLoadError": "Não foi possível carregar a lista de servidores. O seu pedido usa o servidor recomendado.",
-"reviewTime": "O seu VPS costuma ficar pronto em 5 minutos a 1 hora.",
+"reviewTime": "O seu VPS costuma ficar pronto em 1 a 24 horas.",
 "sendingRequest": "Enviando a sua solicitação…",
 "back": "Voltar",
 "next": "Avançar",

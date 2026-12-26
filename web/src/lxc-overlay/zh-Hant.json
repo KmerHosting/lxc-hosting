@@ -528,7 +528,7 @@
 "hostSwitched":"{{from}} 上此方案已滿，已為您改選 {{to}}。",
 "noHostFits":"目前沒有可部署此方案的節點。請稍後再試，或選擇其他方案。",
 "hostsLoadError":"節點列表載入失敗，您的訂單將使用推薦節點。",
-"reviewTime":"您的 VPS 通常會在 5 分鐘到 1 小時內就緒。",
+"reviewTime": "您的 VPS 通常會在 1 到 24 小時內就緒。",
 "sendingRequest":"正在提交申請…",
 "back":"返回",
 "next":"下一步",

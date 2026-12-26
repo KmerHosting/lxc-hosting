@@ -325,7 +325,7 @@
 "hostSwitched": "{{from}} est complet pour cette offre, {{to}} est donc sélectionné.",
 "noHostFits": "Aucun serveur n’a de place pour cette offre pour le moment. Réessayez plus tard ou choisissez une autre offre.",
 "hostsLoadError": "La liste des serveurs n’a pas pu être chargée. Votre commande utilise le serveur recommandé.",
-"reviewTime": "Votre VPS est généralement prêt en 5 minutes à 1 heure.",
+"reviewTime": "Votre VPS est généralement prêt en 1 à 24 heures.",
 "sendingRequest": "Envoi de votre demande…",
 "back": "Retour",
 "next": "Suivant",

@@ -451,7 +451,7 @@
 "hostSwitched": "{{from}} nie ma miejsc dla tego planu, dlatego wybrano {{to}}.",
 "noHostFits": "Żaden serwer nie ma teraz miejsca dla tego planu. Spróbuj później lub wybierz inny plan.",
 "hostsLoadError": "Nie udało się wczytać listy serwerów. Zamówienie użyje polecanego serwera.",
-"reviewTime": "VPS jest zwykle gotowy w czasie od 5 minut do 1 godziny.",
+"reviewTime": "VPS jest zwykle gotowy w ciągu 1–24 godzin.",
 "sendingRequest": "Wysyłanie zgłoszenia…",
 "back": "Wstecz",
 "next": "Dalej",

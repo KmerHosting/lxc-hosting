@@ -445,7 +445,7 @@
 "hostSwitched": "{{from}} ist für diesen Tarif voll, daher wurde {{to}} ausgewählt.",
 "noHostFits": "Derzeit hat kein Server Platz für diesen Tarif. Versuchen Sie es später erneut oder wählen Sie einen anderen Tarif.",
 "hostsLoadError": "Die Serverliste konnte nicht geladen werden. Ihre Bestellung nutzt den empfohlenen Server.",
-"reviewTime": "Ihr VPS ist in der Regel in 5 Minuten bis 1 Stunde bereit.",
+"reviewTime": "Ihr VPS ist in der Regel in 1 bis 24 Stunden bereit.",
 "sendingRequest": "Anfrage wird gesendet …",
 "back": "Zurück",
 "next": "Weiter",

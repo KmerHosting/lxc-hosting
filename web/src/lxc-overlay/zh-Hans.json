@@ -528,7 +528,7 @@
 "hostSwitched": "{{from}} 上此套餐已满，已为您改选 {{to}}。",
 "noHostFits": "目前没有可部署此套餐的节点。请稍后再试，或选择其他套餐。",
 "hostsLoadError": "节点列表加载失败，您的订单将使用推荐节点。",
-"reviewTime": "您的 VPS 通常会在 5 分钟到 1 小时内就绪。",
+"reviewTime": "您的 VPS 通常会在 1 到 24 小时内就绪。",
 "sendingRequest": "正在提交申请…",
 "back": "返回",
 "next": "下一步",

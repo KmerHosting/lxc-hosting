@@ -442,7 +442,7 @@
 "hostSwitched": "{{from}} is vol voor dit abonnement, dus {{to}} is geselecteerd.",
 "noHostFits": "Geen enkele server heeft nu ruimte voor dit abonnement. Probeer het later opnieuw of kies een ander abonnement.",
 "hostsLoadError": "De serverlijst kon niet worden geladen. Uw bestelling gebruikt de aanbevolen server.",
-"reviewTime": "Uw VPS is meestal binnen 5 minuten tot 1 uur klaar.",
+"reviewTime": "Uw VPS is meestal binnen 1 tot 24 uur klaar.",
 "sendingRequest": "Aanvraag wordt verstuurd…",
 "back": "Terug",
 "next": "Volgende",
