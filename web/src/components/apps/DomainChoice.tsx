@@ -19,9 +19,10 @@ export function domainInputKey(value: string) {
 
 /**
  * DNS check against `endpoint` (POST { domain } -> { check }). `verified(domain)` is true only for
- * the exact text that passed, so editing the domain asks for a new check.
+ * the exact text that passed, so editing the domain asks for a new check. Pass a function when the
+ * address depends on a choice, such as the server location.
  */
-export function dnsCheck(endpoint: string) {
+export function dnsCheck(endpoint: string | (() => string)) {
   const [check, setCheck] = createSignal<DnsCheck | null>(null);
   const [checkedKey, setCheckedKey] = createSignal("");
   const [error, setError] = createSignal<string | null>(null);
@@ -33,7 +34,7 @@ export function dnsCheck(endpoint: string) {
     setChecking(true);
     setError(null);
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(typeof endpoint === "string" ? endpoint : endpoint(), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ domain: key }),

@@ -537,10 +537,47 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 // Server location cards: same grid as plan tiles; hover tint comes from the selectable tile rule.
 .kd-host-grid > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.75rem; }
 .kd-host-tile.cds--tile { min-block-size: 0; margin: 0; border-radius: var(--kh-field-radius); }
-.kd-host-tile .cds--tile-content { display: grid; gap: 0.375rem; min-inline-size: 0; }
+.kd-host-tile .cds--tile-content { display: grid; align-content: start; gap: 0.375rem; min-inline-size: 0; }
 .kd-host-tile .kd-status, .kd-host-tile .kd-status__label { white-space: normal; overflow-wrap: anywhere; min-inline-size: 0; }
 .kd-host-tile.cds--tile { block-size: auto; inline-size: 100%; }
 .kd-host-tile.cds--tile--disabled { opacity: 0.55; }
+.kd-host-tile__place { display: inline-flex; align-items: center; gap: 0.5rem; }
+.kd-flag { inline-size: 1.125rem; block-size: 0.75rem; flex: none; border-radius: 1px; box-shadow: 0 0 0 1px var(--cds-border-subtle-01); }
+.kd-flag-none { flex: none; }
+
+// Free VPS, last step: share buttons and the field for the five screenshots.
+.kd-free-vps__notice { max-inline-size: none; }
+.kd-share { display: grid; gap: 0.5rem; }
+.kd-share-message textarea.cds--text-area { field-sizing: content; min-block-size: 0; resize: none; }
+.kd-shots { display: grid; gap: 0.75rem; min-inline-size: 0; }
+.kd-shots__drop,
+.kd-shots__drop:hover,
+.kd-shots__drop:active {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  inline-size: 100%; min-block-size: 6rem; margin: 0; padding: 1rem;
+  border: 1px dashed var(--cds-border-strong-01); border-radius: var(--kh-field-radius);
+  background: var(--cds-background); color: var(--cds-text-primary); font-size: 0.875rem; text-align: center; cursor: pointer;
+  svg { flex: none; }
+}
+.kd-shots__drop:hover,
+.kd-shots__drop.is-over { background: var(--cds-layer-hover-01); }
+.kd-shots__drop.is-over { border-color: var(--kh-brand); }
+.kd-shots__drop:focus-visible { outline: 2px solid var(--kh-brand); outline-offset: 2px; }
+.kd-shots__drop[aria-disabled='true'] { color: var(--cds-text-secondary); cursor: not-allowed; }
+.kd-shots__state { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; font-size: 0.875rem; }
+.kd-shots__state .cds--inline-loading { inline-size: auto; min-block-size: 0; }
+.kd-shots__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.kd-shots__list li { position: relative; margin: 0; padding: 0; }
+.kd-shots__list img { display: block; inline-size: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border: 1px solid var(--cds-border-subtle-01); border-radius: var(--kh-field-radius); }
+.kd-shots__remove,
+.kd-shots__remove:hover,
+.kd-shots__remove:active {
+  position: absolute; inset-block-start: 0.25rem; inset-inline-end: 0.25rem;
+  display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; min-block-size: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 999px; background: var(--cds-background-inverse); color: var(--cds-text-inverse); cursor: pointer;
+}
+.kd-shots__remove:focus-visible { outline: 2px solid var(--kh-brand); outline-offset: 2px; }
+@media (max-width: 41.98rem) { .kd-shots__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 // Free VPS request timeline.
 .kd-request-steps { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
@@ -563,6 +600,8 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 :is(.kd-root, .cds--modal) .cds--progress-step svg { margin: 0; }
 :is(.kd-root, .cds--modal) .cds--progress-text { min-inline-size: 0; }
 :is(.kd-root, .cds--modal) .cds--progress-label { margin: 0; max-inline-size: 100%; }
+// A long step name goes on two lines instead of being cut off.
+.kd-steps .cds--progress-label { white-space: normal; }
 :is(.kd-root, .cds--modal) .cds--progress-step--current .cds--progress-label { font-weight: 600; }
 :is(.kd-root, .cds--modal) .cds--progress-step--incomplete .cds--progress-label { color: var(--cds-text-secondary); }
 :is(.kd-root, .cds--modal) .cds--progress-line { inset-block-start: 0; min-inline-size: 0; inline-size: 100%; block-size: 3px; border: 0; border-radius: 999px; }
@@ -587,4 +626,4 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
   [dir='rtl'] .kd-root .kd-sidenav.cds--side-nav:not(.cds--side-nav--expanded, .cds--side-nav--rail) { transform: translateX(16rem); }
 }
 [dir='rtl'] :is(.kd-steps-nav, .kd-order-actions) .cds--btn svg,
-[dir='rtl'] .kd-order-aside .kd-order-cta svg { transform: scaleX(-1); }
+[dir='rtl'] .kd-order-aside .kd-order-cta svg { scale: -1 1; } // not transform: Carbon places the icon with it

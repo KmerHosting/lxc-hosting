@@ -3,6 +3,7 @@
 use axum::extract::{Path, State};
 use serde_json::json;
 
+use crate::error::Error;
 use crate::free_vps::{self, Requester};
 use crate::http::{ApiResult, Req, json as respond};
 use crate::state::AppState;
@@ -12,7 +13,7 @@ fn refusal((status, code, message): free_vps::Refusal) -> axum::response::Respon
     respond(status, json!({ "error": message, "code": code }))
 }
 
-/// POST, multipart/form-data (see free_vps::parse_request for the fields).
+/// POST, multipart/form-data (see free_vps::parse_request, parse_app and parse_screenshots for the fields).
 pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     let user = auth!(state, req);
     same_origin!(state, req);
@@ -22,14 +23,12 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     let Some(parts) = free_vps::parse_multipart(&req.body, &boundary) else {
         return Ok(refusal((400, "invalid_request", "The form could not be read.".into())));
     };
-    let input = match free_vps::parse_request(&parts) {
-        Ok(input) => input,
-        Err(r) => return Ok(refusal(r)),
-    };
-    let ip = req.header("x-real-ip").map(str::trim).filter(|v| !v.is_empty());
-    let country = req.header("cf-ipcountry").map(str::trim).filter(|v| v.len() == 2);
-    let who = Requester { user_id: &user.id, ip, country };
-    Ok(match free_vps::create_request(&state, &who, input).await? {
+    let header = |name: &str| req.header(name).map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
+    let who =
+        Requester { user_id: user.id.clone(), email: user.email.clone(), ip: header("x-real-ip"), country: header("cf-ipcountry").filter(|v| v.len() == 2) };
+    // Its own task: it finishes, and cleans up, even when the browser closes the connection.
+    let created = tokio::spawn(async move { free_vps::create_request(&state, &who, parts).await }).await;
+    Ok(match created.map_err(|e| Error::msg(format!("Free VPS request failed: {e}")))?? {
         Ok(request) => respond(201, json!({ "request": request })),
         Err(r) => refusal(r),
     })
@@ -50,10 +49,12 @@ pub async fn join_waitlist(State(state): State<AppState>, req: Req) -> ApiResult
     Ok(respond(200, json!({ "ok": true })))
 }
 
-/// GET: whether the signed-in account is on the waitlist.
+/// GET: whether the signed-in account is on the waitlist, and its open invitation or null.
 pub async fn waitlist(State(state): State<AppState>, req: Req) -> ApiResult {
     let user = auth!(state, req);
-    Ok(respond(200, json!({ "joined": free_vps::on_waitlist(&state, &user.email).await? })))
+    let joined = free_vps::on_waitlist(&state, &user.email).await?;
+    let invitation = free_vps::open_invitation(&state, &user.email).await?.map(|until| json!({ "expiresAt": until }));
+    Ok(respond(200, json!({ "joined": joined, "invitation": invitation })))
 }
 
 /// GET: the user's latest request, or null.

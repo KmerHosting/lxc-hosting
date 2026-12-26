@@ -1,4 +1,4 @@
-import { distributions, type Plan } from "./plans";
+import { distributions, FREE_VPS_RAM_MB, type Plan } from "./plans";
 
 // Open-source apps a customer can install on an LXC server, at deploy time or later from the
 // dashboard. This file is shared by the browser and the server: metadata only. The install and
@@ -822,6 +822,9 @@ export const PLAN_RESOURCES: Record<Plan["code"], PlanResources> = {
   t12g: { ramMb: 12288, diskGb: 120 },
   t16g: { ramMb: 16384, diskGb: 150 },
 };
+
+/** The Free VPS: same rules, smaller server. */
+export const FREE_VPS_RESOURCES: PlanResources = { ramMb: FREE_VPS_RAM_MB, diskGb: 3 };
 
 /** Disk the operating system and package caches keep for themselves (GB). */
 export const OS_RESERVED_GB = 2;

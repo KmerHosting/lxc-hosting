@@ -3,6 +3,8 @@ import { useNavigate } from "@solidjs/router";
 import { Button, InlineNotification, Modal, TextArea } from "@/components/ui/carbon";
 import { Panel, StatusDot, type StatusTone } from "@/components/dashboard/ui";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
+import { currentAppsCopy } from "@/lxc-apps-i18n";
+import { findApp } from "@/data/apps";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { freeVpsRequestState } from "@/lib/free-vps-request";
 import { loadHosts } from "@/lib/hosts";
@@ -16,6 +18,8 @@ export type FreeVpsRequest = {
   hostId: string;
   distribution: string;
   hostname: string;
+  appSlug?: string | null;
+  appDomain?: string | null;
   rejectReason?: string | null;
   createdAt: string;
   reviewedAt?: string | null;
@@ -131,6 +135,14 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
             {req().hostname} · {req().distribution}
             <Show when={hostName()}>{` · ${fillHosts(copy().requestServer, { name: hostName() })}`}</Show>
           </span>
+          <Show when={req().appSlug}>
+            {(slug) => (
+              <span class="kd-muted">
+                {currentAppsCopy().summaryApp}: {findApp(slug())?.name ?? slug()}
+                <Show when={req().appDomain}>{(domain) => <> · <bdi>{domain()}</bdi></>}</Show>
+              </span>
+            )}
+          </Show>
         </Show>
         <Show when={error()}>{(text) => <InlineNotification kind="error" lowContrast hideCloseButton title={text()} />}</Show>
         <div class="kd-button-row">
