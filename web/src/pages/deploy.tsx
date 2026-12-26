@@ -94,7 +94,7 @@ export default function Deploy() {
   });
 
   const plan = () => plans.find((p) => p.code === selected())!;
-  const region = "DE-FRA";
+  const region = "FR";
   const hostname = makeHostname(selected(), hostnameTimestamp);
   const monthlyPrice = () => (freeMode() ? 0 : managedMonthlyPrice(plan().price, isManaged()));
   const total = () => (freeMode() ? 0 : billingTotal(plan().price, months(), isManaged()));

@@ -73,8 +73,8 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
         Some(Value::String(_)) => return Err("Invalid string: must match pattern /^custom-[0-9a-f]{8}$/".into()),
         _ => return Err("Invalid input".into()),
     };
-    if obj.get("region").and_then(Value::as_str) != Some("DE-FRA") {
-        return Err("Invalid input: expected \"DE-FRA\"".into());
+    if !matches!(obj.get("region").and_then(Value::as_str), Some(crate::hosts::DEFAULT_REGION | crate::hosts::FORMER_REGION)) {
+        return Err("Invalid input: expected \"FR\"".into());
     }
     let distro = zod::string(obj.get("distro"))?;
     zod::min_len(distro, 2)?;
@@ -119,7 +119,7 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
     let host_id = trimmed_opt("hostId", 64)?.filter(|h| !h.is_empty());
     Ok(OrderInput {
         plan,
-        region: "DE-FRA".into(),
+        region: crate::hosts::DEFAULT_REGION.into(),
         distro: distro.to_string(),
         hostname: hostname.to_string(),
         ssh_key: ssh_key.map(str::to_string),
@@ -498,7 +498,7 @@ mod tests {
     use super::*;
 
     fn base() -> Value {
-        json!({ "plan": "t1g", "region": "DE-FRA", "distro": "Debian 12", "hostname": "web1", "idempotencyKey": "123e4567-e89b-12d3-a456-426614174000" })
+        json!({ "plan": "t1g", "region": "FR", "distro": "Debian 12", "hostname": "web1", "idempotencyKey": "123e4567-e89b-12d3-a456-426614174000" })
     }
 
     #[test]
@@ -514,7 +514,8 @@ mod tests {
         assert_eq!(with("plan", json!("x")).unwrap(), "Invalid string: must match pattern /^custom-[0-9a-f]{8}$/");
         assert_eq!(with("plan", json!(5)).unwrap(), "Invalid input");
         assert!(with("plan", json!("custom-0a1b2c3d")).is_none());
-        assert_eq!(with("region", json!("US")).unwrap(), "Invalid input: expected \"DE-FRA\"");
+        assert_eq!(with("region", json!("US")).unwrap(), "Invalid input: expected \"FR\"");
+        assert_eq!(with("region", json!("DE-FRA")), None);
         assert_eq!(with("distro", json!("U")).unwrap(), "Too small: expected string to have >=2 characters");
         assert_eq!(with("distro", json!("Windows")).unwrap(), "Unsupported Linux distribution");
         assert_eq!(with("hostname", json!("A")).unwrap(), "Invalid string: must match pattern /^[a-z0-9][a-z0-9-]{1,47}$/");

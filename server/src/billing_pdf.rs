@@ -131,7 +131,7 @@ pub fn format_billing_money(amount: f64, currency: &str) -> String {
 }
 
 /// Where the document's server is: the place of its host saved when the document was issued
-/// (`metadata.serverLocation`). Documents issued before places were saved keep their original text.
+/// (`metadata.serverLocation`). Documents issued before places were saved are all for servers in France.
 pub fn region_label(code: Option<&str>, server_location: Option<&str>) -> String {
     if let Some(place) = server_location.map(str::trim).filter(|v| !v.is_empty()) {
         return place.to_string();
@@ -140,7 +140,7 @@ pub fn region_label(code: Option<&str>, server_location: Option<&str>) -> String
     if value.is_empty() {
         return String::new();
     }
-    if value.to_uppercase() == "DE-FRA" { "EU (Frankfurt)".into() } else { value.to_string() }
+    if matches!(value.to_uppercase().as_str(), "FR" | "DE-FRA") { "France, Europe".into() } else { value.to_string() }
 }
 
 fn compact_reference(value: &str) -> String {
@@ -649,8 +649,9 @@ mod tests {
         assert_eq!(format_billing_date(None), "Pending");
         assert_eq!(format_billing_money(1234.5, "usd"), "$1,234.50");
         assert_eq!(format_billing_money(-3.0, "XAF"), "-3.00 XAF");
-        // Issued documents never change; new ones name the place of their own server.
-        assert_eq!(region_label(Some("de-fra"), None), "EU (Frankfurt)");
+        // Older documents have no saved place; new ones name the place of their own server.
+        assert_eq!(region_label(Some("de-fra"), None), "France, Europe");
+        assert_eq!(region_label(Some("FR"), None), "France, Europe");
         assert_eq!(region_label(Some("DE-FRA"), Some("France, Europe")), "France, Europe");
         assert_eq!(region_label(Some("DE-FRA"), Some("Canada, North America")), "Canada, North America");
         assert_eq!(region_label(Some("US-NYC"), None), "US-NYC");
@@ -671,7 +672,7 @@ mod tests {
             "amount": 12.5, "currency": "USD", "description": "Linux 2 GB - abc123 - 1 month", "issuedAt": "2026-12-05T10:00:00.000Z",
             "fullName": "Ada Lovelace", "email": "ada@example.org", "country": "CM", "city": "Douala", "postalCode": "1",
             "addressLine1": "1 Road", "orderId": "6f1c2b9a-8e4d-4f30-92ab-45cd11111111", "hostname": "abc123", "planName": "Linux 2 GB",
-            "distribution": "Debian 12", "region": "DE-FRA", "purchasedAt": "2026-12-05T10:00:00.000Z", "renewsAt": "2027-01-05T10:00:00.000Z"
+            "distribution": "Debian 12", "region": "FR", "purchasedAt": "2026-12-05T10:00:00.000Z", "renewsAt": "2027-01-05T10:00:00.000Z"
         }));
         assert!(pdf.starts_with(b"%PDF-1.7"));
         assert!(pdf.ends_with(b"%%EOF\n"));
@@ -687,7 +688,7 @@ mod tests {
         {
             let text = String::from_utf8_lossy(&out.stdout);
             for expected in
-                ["Invoice", "INV-2026-000123", "$12.50 USD paid on December 5, 2026", "EU (Frankfurt)", "Ada Lovelace", "Yaoundé, Cameroon", "Page 1 of 1"]
+                ["Invoice", "INV-2026-000123", "$12.50 USD paid on December 5, 2026", "France, Europe", "Ada Lovelace", "Yaoundé, Cameroon", "Page 1 of 1"]
             {
                 assert!(text.contains(expected), "missing {expected} in {text}");
             }

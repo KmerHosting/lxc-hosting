@@ -231,7 +231,7 @@ async fn place_database_order(state: &AppState, client: &Db, order: &Order<'_>) 
         .query(
             "insert into public.yts_orders
                (user_id,plan_code,region,distribution,hostname,ssh_public_key,amount,idempotency_key,payment_mode,billing_snapshot,host_id,billing_months,managed)
-             values ($1,$2,'DE-FRA','Debian 12',$3,null,$4,$5,'credit',$6,$7,$8,false) returning id",
+             values ($1,$2,'FR','Debian 12',$3,null,$4,$5,'credit',$6,$7,$8,false) returning id",
             params![user_id, plan_code.as_str(), hostname.as_str(), amount, input.idempotency_key.as_str(), P::json(&snapshot), DEFAULT_HOST_ID, months],
         )
         .await?;

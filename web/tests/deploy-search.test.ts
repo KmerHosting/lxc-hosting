@@ -35,10 +35,10 @@ describe("promo banner link", () => {
 
 describe("checkout page link", () => {
   test("reads back what the deploy page writes", () => {
-    const query = stringifySearch({ plan: "t4g", region: "DE-FRA", distro: "Debian 12", hostname: "123456", sshKey: "", months: 3, managed: true, free: false, app: "wordpress" });
+    const query = stringifySearch({ plan: "t4g", region: "FR", distro: "Debian 12", hostname: "123456", sshKey: "", months: 3, managed: true, free: false, app: "wordpress" });
     expect(parseCheckoutSearch(searchObject(query))).toEqual({
       plan: "t4g",
-      region: "DE-FRA",
+      region: "FR",
       distro: "Debian 12",
       hostname: "123456",
       sshKey: "",
@@ -51,7 +51,7 @@ describe("checkout page link", () => {
   });
 
   test("applies the schema defaults", () => {
-    expect(parseCheckoutSearch({})).toMatchObject({ plan: "t2g", region: "DE-FRA", distro: "Ubuntu 24.04 LTS", months: 1, managed: false, free: false });
+    expect(parseCheckoutSearch({})).toMatchObject({ plan: "t2g", region: "FR", distro: "Ubuntu 24.04 LTS", months: 1, managed: false, free: false });
     expect(parseCheckoutSearch(searchObject("?free=1")).free).toBe(true);
   });
 

@@ -31,9 +31,12 @@ use crate::util::shell_quote;
 /// `yts_instances.host_id` existed.
 pub const LEGACY_HOST_ID: &str = "kmerhosting-server-1";
 
-/// Region code stored on every order and server. An identifier only: customers see the place of the
-/// host (`country_code`, `continent_code`, `location` in `yts_hosts`).
-pub const DEFAULT_REGION: &str = "DE-FRA";
+/// Region code stored on every order and server: the country of the hosts. Customers see the place of
+/// their own host (`country_code`, `continent_code`, `location` in `yts_hosts`).
+pub const DEFAULT_REGION: &str = "FR";
+
+/// The code used until December 26, 2026. Still accepted from pages opened before the change.
+pub const FORMER_REGION: &str = "DE-FRA";
 
 const CACHE_TTL: Duration = Duration::from_secs(30);
 

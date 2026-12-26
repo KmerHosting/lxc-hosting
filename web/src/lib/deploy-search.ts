@@ -111,7 +111,7 @@ export function parseCheckoutSearch(search: Record<string, unknown>): CheckoutSe
   }
   return {
     plan: text("plan", "t2g"),
-    region: text("region", "DE-FRA"),
+    region: text("region", "FR"),
     distro: text("distro", "Ubuntu 24.04 LTS"),
     hostname: text("hostname", ""),
     sshKey: text("sshKey", ""),
