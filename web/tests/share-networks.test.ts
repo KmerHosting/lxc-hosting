@@ -3,7 +3,7 @@ import { SHARE_NETWORKS, SHARE_TEXT, SHARE_URL, shareNetworks, shareRegion } fro
 
 describe("share networks", () => {
   it("shares one text with everyone", () => {
-    expect(SHARE_TEXT).toBe("$1 VPS for small personal projects such as testing sandboxes, learning Linux, and more.");
+    expect(SHARE_TEXT).toBe("1$ VPS for small personal projects such as testing sandboxes, learning Linux, and more.");
     expect(SHARE_URL).toBe("https://kmerhosting.com/vps-hosting");
   });
   it("follows the time zone first, then the language", () => {

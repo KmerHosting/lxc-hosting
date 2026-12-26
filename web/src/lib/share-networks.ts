@@ -3,7 +3,7 @@
 // without a web share link (WeChat, KakaoTalk, Zalo) copies the text and the link instead.
 
 /** What every customer shares. Never translated. */
-export const SHARE_TEXT = "$1 VPS for small personal projects such as testing sandboxes, learning Linux, and more.";
+export const SHARE_TEXT = "1$ VPS for small personal projects such as testing sandboxes, learning Linux, and more.";
 export const SHARE_URL = "https://kmerhosting.com/vps-hosting";
 
 export type ShareNetwork = { name: string; href?: (url: string, text: string) => string };
