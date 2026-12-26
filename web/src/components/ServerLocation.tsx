@@ -1,18 +1,17 @@
-import { Show, createEffect, createMemo, createSignal } from "solid-js";
+import { Show, createEffect, createSignal } from "solid-js";
 import { InlineNotification, TileGroup } from "@/components/ui/carbon";
 import { StatusDot } from "@/components/dashboard/ui";
 import { HostTilesSkeleton } from "@/components/FreeVpsSkeleton";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { placeLabel } from "@/lib/region";
 import { CountryFlag } from "@/components/CountryFlag";
-import { hostFits, hostsFor, pickHost, useHosts, type HostInfo } from "@/lib/hosts";
+import { hostFits, pickHost, useHosts } from "@/lib/hosts";
 
 /** "Server location" step: one card per host from GET /api/hosts. The default host is pre-selected;
  * it only changes on its own when the chosen host does not fit the plan, and the reason is shown.
- * `preferred` puts one host first, pre-selected and marked as the recommended one. */
-export function ServerLocation(props: { plan: string; hostId: string | undefined; onChange: (hostId: string | undefined) => void; name?: string; preferred?: string }) {
-  const loadedHosts = useHosts();
-  const hosts = createMemo(() => hostsFor(loadedHosts(), props.preferred));
+ * The order, the default and the badges come from the hosts' settings in the admin console. */
+export function ServerLocation(props: { plan: string; hostId: string | undefined; onChange: (hostId: string | undefined) => void; name?: string }) {
+  const hosts = useHosts();
   const copy = () => currentHostsCopy();
   const [notice, setNotice] = createSignal<string | null>(null);
 
@@ -27,24 +26,20 @@ export function ServerLocation(props: { plan: string; hostId: string | undefined
       setNotice(null);
       return;
     }
-    const next = pickHost(list, props.plan, props.hostId ?? props.preferred);
+    const next = pickHost(list, props.plan, props.hostId);
     if (next && current && next.id !== current.id) setNotice(fillHosts(copy().hostSwitched, { from: current.name, to: next.name }));
     else if (!current) setNotice(null);
     props.onChange(next?.id);
   });
 
-  const recommended = () => <StatusDot tone="positive">{copy().badgeRecommended}</StatusDot>;
   const badge = (status: string) =>
     status === "recommended" ? (
-      recommended()
+      <StatusDot tone="positive">{copy().badgeRecommended}</StatusDot>
     ) : status === "high_demand" ? (
       <StatusDot tone="caution">{copy().badgeHighDemand}</StatusDot>
     ) : (
       <StatusDot tone="neutral">{copy().badgeMaintenance}</StatusDot>
     );
-  // With a preferred host, only that one is marked as recommended; its own state is still shown.
-  const isPreferred = (host: HostInfo) => host.id === props.preferred && host.status !== "maintenance";
-  const hasPreferred = () => Boolean(hosts()?.some(isPreferred));
 
   return (
     <div class="kd-stack">
@@ -81,8 +76,7 @@ export function ServerLocation(props: { plan: string; hostId: string | undefined
                       {place()}
                     </span>
                   )}</Show>
-                  <Show when={isPreferred(host)}>{recommended()}</Show>
-                  <Show when={host.status !== "recommended" || !hasPreferred()}>{badge(host.status)}</Show>
+                  {badge(host.status)}
                   <Show when={host.status !== "maintenance" && !fits}>
                     <span class="kd-muted">{copy().fullForPlan}</span>
                   </Show>
