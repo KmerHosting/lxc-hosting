@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.1...v1.108.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* lighter Free VPS uploads, and 1 to 24 hours as the usual delay ([#209](https://github.com/KmerHosting/lxc-hosting/issues/209)) ([49f5bad](https://github.com/KmerHosting/lxc-hosting/commit/49f5bad92733ff8f11e5aa745dc8d95ac25eacbb))
+
 ## [1.108.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.0...v1.108.1) (2026-12-26)
 
 
