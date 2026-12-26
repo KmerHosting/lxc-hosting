@@ -23,12 +23,6 @@ export function pickHost(hosts: HostInfo[], plan: string, preferred?: string): H
   return hosts.find((h) => hostFits(h, plan)) ?? null;
 }
 
-/** The list with the `preferred` host first; unchanged without one. */
-export function hostsFor(hosts: HostInfo[] | null, preferred?: string): HostInfo[] | null {
-  if (!hosts || !preferred || !hosts.some((h) => h.id === preferred)) return hosts;
-  return [...hosts.filter((h) => h.id === preferred), ...hosts.filter((h) => h.id !== preferred)];
-}
-
 let cached: Promise<HostInfo[] | null> | null = null;
 
 export function loadHosts(): Promise<HostInfo[] | null> {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { APP_CATALOG, FREE_VPS_RESOURCES, appFit } from "../src/data/apps";
 import { FREE_VPS_PROBLEMS, freeVpsProblem, validSshKey } from "../src/lib/free-vps-form";
-import { hostsFor, pickHost, type HostInfo } from "../src/lib/hosts";
+import { pickHost, type HostInfo } from "../src/lib/hosts";
 import { flagUrl } from "../src/lib/region";
 import { MAX_SCREENSHOT_BYTES, drawingScale, fitImage, imageType, isSameScreenshot } from "../src/lib/screenshots";
 import { FREE_VPS_SIGN_IN_URL } from "../src/lib/waitlist-intent";
@@ -63,17 +63,12 @@ describe("SSH key", () => {
 });
 
 describe("server and apps", () => {
-  const host = (id: string, isDefault: boolean, fits = true) => ({ id, name: id, status: "recommended", isDefault, sortOrder: 1, plans: { free: { fits } } }) as unknown as HostInfo;
-  it("puts the preferred server first and selects it while it has room", () => {
-    const list = hostsFor([host("host77", true), host("kmerhosting-server-1", false)], "kmerhosting-server-1")!;
-    expect(list.map((h) => h.id)).toEqual(["kmerhosting-server-1", "host77"]);
-    expect(pickHost(list, "free", "kmerhosting-server-1")?.id).toBe("kmerhosting-server-1");
-    expect(pickHost([host("kmerhosting-server-1", false, false), host("host77", true)], "free", "kmerhosting-server-1")?.id).toBe("host77");
-  });
-  it("leaves the paid order's list alone", () => {
-    const list = [host("host77", true), host("kmerhosting-server-1", false)];
-    expect(hostsFor(list)).toEqual(list);
-    expect(hostsFor(list, "gone")).toEqual(list);
+  it("has no server of its own: the default comes from the admin console", () => {
+    const steps = readFileSync(new URL("../src/components/FreeVpsSteps.tsx", import.meta.url), "utf8");
+    expect(steps).not.toMatch(/host77|kmerhosting-server-1/);
+    const host = (id: string, isDefault: boolean, fits = true): HostInfo => ({ id, name: id, status: "recommended", isDefault, sortOrder: 1, plans: { free: { fits } } });
+    expect(pickHost([host("a", false), host("b", true)], "free")?.id).toBe("b");
+    expect(pickHost([host("a", false), host("b", true, false)], "free")?.id).toBe("a");
   });
   it("offers only the apps that fit", () => {
     const fitting = APP_CATALOG.filter((app) => appFit(app, FREE_VPS_RESOURCES) !== "blocked").map((app) => app.slug);

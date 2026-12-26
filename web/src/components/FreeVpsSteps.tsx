@@ -9,7 +9,7 @@ import { ScreenshotField } from "@/components/ScreenshotField";
 import { ServerLocation } from "@/components/ServerLocation";
 import { appFit, findApp, FREE_VPS_RESOURCES } from "@/data/apps";
 import { distributions, FREE_VPS } from "@/data/plans";
-import { FREE_VPS_HOST_ID, FREE_VPS_PROBLEMS, FREE_VPS_STEPS, freeVpsProblem, validSshKey } from "@/lib/free-vps-form";
+import { FREE_VPS_PROBLEMS, FREE_VPS_STEPS, freeVpsProblem, validSshKey } from "@/lib/free-vps-form";
 import { useHosts } from "@/lib/hosts";
 import { portalFetch } from "@/lib/portal-fetch";
 import { placeLabel } from "@/lib/region";
@@ -82,15 +82,14 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
     setLockedWarning(false);
   };
 
-  // The list could not be read: the request goes to the recommended server, as the page says.
-  const chosenHostId = () => hostId() ?? (hosts()?.length === 0 ? FREE_VPS_HOST_ID : undefined);
   const chosenHost = () => hosts()?.find((host) => host.id === hostId());
   // No server chosen (still loading, or none has room): nobody goes on to share for nothing.
-  const nextLocked = () => !chosenHostId();
+  // The list could not be read: no server is sent, and the portal uses its default one, as the page says.
+  const nextLocked = () => !hostId() && hosts()?.length !== 0;
 
   const chosenApp = () => findApp(appSlug());
   // The app's domain must point to the chosen server, so another server asks for a new check.
-  const domainEndpoint = () => `/api/domains/check${chosenHostId() ? `?hostId=${encodeURIComponent(chosenHostId()!)}` : ""}`;
+  const domainEndpoint = () => `/api/domains/check${hostId() ? `?hostId=${encodeURIComponent(hostId()!)}` : ""}`;
   const appDns = dnsCheck(domainEndpoint);
   const domainBlocked = () => Boolean(chosenApp() && !appDns.verified(appDomain()));
   createEffect(on(domainEndpoint, () => appDns.reset(), { defer: true }));
@@ -151,7 +150,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
     form.set("distribution", distro());
     form.set("hostname", shortName());
     if (sshKey().trim()) form.set("sshPublicKey", sshKey().trim());
-    if (chosenHostId()) form.set("hostId", chosenHostId()!);
+    if (hostId()) form.set("hostId", hostId()!);
     form.set("acceptUse", "yes");
     if (chosenApp()) {
       form.set("appSlug", chosenApp()!.slug);
@@ -246,7 +245,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
         <Switch>
           <Match when={step() === FREE_VPS_STEPS.server}>
             <Panel title={currentHostsCopy().serverLocation}>
-              <ServerLocation plan="free" hostId={hostId()} onChange={setHostId} name="free-host" preferred={FREE_VPS_HOST_ID} />
+              <ServerLocation plan="free" hostId={hostId()} onChange={setHostId} name="free-host" />
             </Panel>
             <Panel title={misc().freeVpsHowFree}>
               <FreeVpsRules />

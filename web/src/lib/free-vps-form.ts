@@ -1,9 +1,6 @@
 import type { FreeVpsCopy } from "@/lxc-free-vps-i18n";
 import type { HostsCopy } from "@/lxc-hosts-i18n";
 
-/** The server Free VPS requests go to first (Host173). */
-export const FREE_VPS_HOST_ID = "kmerhosting-server-1";
-
 export const FREE_VPS_STEPS = { server: 0, system: 1, app: 2, key: 3, share: 4 } as const;
 
 type Problem = { text: (free: FreeVpsCopy, hosts: HostsCopy) => string; step?: number; invitationEnded?: boolean };
