@@ -2,9 +2,8 @@
 // says it best (it stays right behind a VPN); the page language is the fallback. A network
 // without a web share link (WeChat, KakaoTalk, Zalo) copies the text and the link instead.
 
-/** What every customer shares. Never translated. */
-export const SHARE_TEXT = "1$ VPS for small personal projects such as testing sandboxes, learning Linux, and more.";
-export const SHARE_URL = "https://kmerhosting.com/vps-hosting";
+/** The shared page, in the customer's language. The message is `shareText` in lxc-free-vps-i18n.ts. */
+export const shareUrl = (locale: string) => `https://kmerhosting.com/${locale === "en" ? "" : `${locale}/`}vps-hosting`;
 
 export type ShareNetwork = { name: string; href?: (url: string, text: string) => string };
 

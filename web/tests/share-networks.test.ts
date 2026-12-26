@@ -1,10 +1,17 @@
 import { describe, expect, it } from "bun:test";
-import { SHARE_NETWORKS, SHARE_TEXT, SHARE_URL, shareNetworks, shareRegion } from "../src/lib/share-networks";
+import { readdirSync, readFileSync } from "node:fs";
+import { FREE_VPS_EN } from "../src/lxc-free-vps-i18n";
+import { SHARE_NETWORKS, shareNetworks, shareRegion, shareUrl } from "../src/lib/share-networks";
 
 describe("share networks", () => {
-  it("shares one text with everyone", () => {
-    expect(SHARE_TEXT).toBe("1$ VPS for small personal projects such as testing sandboxes, learning Linux, and more.");
-    expect(SHARE_URL).toBe("https://kmerhosting.com/vps-hosting");
+  it("shares the message and the page in the customer's language", () => {
+    const folder = new URL("../src/lxc-overlay/", import.meta.url);
+    const files = readdirSync(folder).filter((name) => name.endsWith(".json"));
+    const texts = files.map((name) => JSON.parse(readFileSync(new URL(name, folder), "utf8")).freeVps.shareText as string);
+    expect(new Set([FREE_VPS_EN.shareText, ...texts]).size).toBe(files.length + 1);
+    for (const text of texts) expect(text).toContain("1$");
+    expect(shareUrl("en")).toBe("https://kmerhosting.com/vps-hosting");
+    expect(shareUrl("zh-Hans")).toBe("https://kmerhosting.com/zh-Hans/vps-hosting");
   });
   it("follows the time zone first, then the language", () => {
     expect(shareRegion("Asia/Shanghai", "en")).toBe("cn");
@@ -23,7 +30,7 @@ describe("share networks", () => {
   it("puts the encoded address in every share link", () => {
     for (const list of Object.values(SHARE_NETWORKS)) {
       expect(list.length).toBeGreaterThan(1);
-      for (const network of list) if (network.href) expect(network.href(SHARE_URL, SHARE_TEXT)).toContain(encodeURIComponent(SHARE_URL));
+      for (const network of list) if (network.href) expect(network.href(shareUrl("fr"), "1$ VPS")).toContain(encodeURIComponent(shareUrl("fr")));
     }
   });
 });

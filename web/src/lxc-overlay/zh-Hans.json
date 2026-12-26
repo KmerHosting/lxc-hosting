@@ -636,6 +636,7 @@
 "appHelp": "在您自己的域名上安装开箱即用的应用，自带 HTTPS。所需资源超出 Free VPS 的应用无法选择。",
 "shareIntro": "请将下方消息分享到 5 个不同的群组，主题为计算机科学、编程、主机托管或云计算。",
 "shareMessage": "要分享的消息",
+"shareText": "1$ 的 VPS，适合个人小项目，例如搭建测试环境、学习 Linux 等。",
 "copy": "复制",
 "shareOn": "分享到",
 "shotsTitle": "您的 5 张截图",

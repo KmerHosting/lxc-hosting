@@ -14,7 +14,7 @@ import { useHosts } from "@/lib/hosts";
 import { portalFetch } from "@/lib/portal-fetch";
 import { placeLabel } from "@/lib/region";
 import { SCREENSHOT_COUNT, type Screenshot } from "@/lib/screenshots";
-import { SHARE_TEXT, SHARE_URL, shareNetworks } from "@/lib/share-networks";
+import { shareNetworks, shareUrl } from "@/lib/share-networks";
 import { scrollToStep } from "@/lib/step-scroll";
 import { copyText } from "@/lib/terminal-tools";
 import { FREE_VPS_SIGN_IN_URL } from "@/lib/waitlist-intent";
@@ -122,7 +122,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
   onCleanup(() => clearTimeout(copiedTimer));
   async function copyMessage(button: string) {
     try {
-      await copyText(`${SHARE_TEXT}\n${SHARE_URL}`);
+      await copyText(`${free().shareText}\n${shareUrl(locale())}`);
       setCopied(button);
       clearTimeout(copiedTimer);
       copiedTimer = setTimeout(() => setCopied(null), 2000);
@@ -295,7 +295,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
           <Match when={lastStep()}>
             <Panel title={free().shareMessage}>
               <p>{free().shareIntro}</p>
-              <TextArea id="free-share-text" class="kd-share-message" label={free().shareMessage} hideLabel rows={4} dir="ltr" lang="en" readOnly value={`${SHARE_TEXT}\n${SHARE_URL}`} />
+              <TextArea id="free-share-text" class="kd-share-message" label={free().shareMessage} hideLabel rows={4} dir="auto" readOnly value={`${free().shareText}\n${shareUrl(locale())}`} />
               <div class="kd-button-row">
                 <Button size="md" icon={Copy16} onClick={() => void copyMessage("copy")}>
                   {copied() === "copy" ? appsCopy().copied : free().copy}
@@ -304,7 +304,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
               <div class="kd-share" role="group" aria-label={free().shareOn}>
                 <span class="kd-muted">{free().shareOn}</span>
                 <div class="kd-button-row">
-                  <For each={shareNetworks(locale())}>{(network) => shareButton(network.name, network.href?.(SHARE_URL, SHARE_TEXT))}</For>
+                  <For each={shareNetworks(locale())}>{(network) => shareButton(network.name, network.href?.(shareUrl(locale()), free().shareText))}</For>
                 </div>
               </div>
               <span class="cds--visually-hidden" role="status">

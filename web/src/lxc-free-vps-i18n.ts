@@ -2,7 +2,6 @@ import { locale } from "./locale";
 import { lxcOverlay } from "./lxc-overlay";
 
 // Steps of an invited Free VPS request. Other locales load from ./lxc-overlay (section "freeVps").
-// The message to share is not here: everyone shares the same English text (lib/share-networks.ts).
 export const FREE_VPS_EN = {
   invitedTitle: "A Free VPS place is reserved for you until {{date}}",
   invitedText: "Complete the steps below and send your request before this date.",
@@ -13,6 +12,7 @@ export const FREE_VPS_EN = {
   appHelp: "Install a ready-to-use app on your own domain, with HTTPS. Apps that need more resources than the Free VPS has cannot be selected.",
   shareIntro: "Share the message below in 5 different groups about computer science, programming, hosting or cloud.",
   shareMessage: "Message to share",
+  shareText: "1$ VPS for small personal projects such as testing sandboxes, learning Linux, and more.",
   copy: "Copy",
   shareOn: "Share on",
   shotsTitle: "Your 5 screenshots",
