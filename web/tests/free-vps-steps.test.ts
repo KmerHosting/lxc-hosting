@@ -113,7 +113,7 @@ describe("screenshots", () => {
     const small = encoder(() => 1000);
     expect((await fitImage(small.encode, 1))?.type).toBe("image/png");
     expect(small.calls).toHaveLength(1);
-    const photo = encoder((type, scale) => (type === "image/png" ? 9e6 : 3e6 * scale));
+    const photo = encoder((type, scale) => (type === "image/png" ? 9e6 : 6e5 * scale));
     const result = await fitImage(photo.encode, 1);
     expect(result!.type).toBe("image/jpeg");
     expect(result!.size).toBeLessThanOrEqual(MAX_SCREENSHOT_BYTES);

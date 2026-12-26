@@ -446,7 +446,7 @@
 "hostSwitched": "{{from}} è esaurito per questo piano, quindi è stato selezionato {{to}}.",
 "noHostFits": "Nessun server ha posto per questo piano al momento. Riprova più tardi o scegli un altro piano.",
 "hostsLoadError": "Impossibile caricare l’elenco dei server. Il tuo ordine usa il server consigliato.",
-"reviewTime": "Il tuo VPS è di solito pronto in un tempo da 5 minuti a 1 ora.",
+"reviewTime": "Il tuo VPS è di solito pronto in 1-24 ore.",
 "sendingRequest": "Invio della richiesta…",
 "back": "Indietro",
 "next": "Avanti",

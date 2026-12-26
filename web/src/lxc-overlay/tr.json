@@ -454,7 +454,7 @@
 "hostSwitched": "{{from}} bu plan için dolu, bu yüzden {{to}} seçildi.",
 "noHostFits": "Şu anda hiçbir sunucuda bu plan için yer yok. Daha sonra tekrar deneyin veya başka bir plan seçin.",
 "hostsLoadError": "Sunucu listesi yüklenemedi. Siparişiniz önerilen sunucuyu kullanır.",
-"reviewTime": "VPS’iniz genellikle 5 dakika ile 1 saat içinde hazır olur.",
+"reviewTime": "VPS’iniz genellikle 1 ile 24 saat içinde hazır olur.",
 "sendingRequest": "Talebiniz gönderiliyor…",
 "back": "Geri",
 "next": "İleri",

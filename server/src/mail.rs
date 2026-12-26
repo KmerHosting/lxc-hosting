@@ -248,8 +248,7 @@ fn template_content(template: &str, payload: &Map<String, Value>) -> (&'static s
         ),
         "free-vps-received" => (
             "Free VPS request received",
-            "We received your Free VPS request. We are preparing your server, usually in 5 minutes to 1 hour, and you get an email when its creation starts."
-                .into(),
+            "We received your Free VPS request. We are preparing your server, usually in 1 to 24 hours, and you get an email when its creation starts.".into(),
             "#1a73e8",
         ),
         "free-vps-approved" => (

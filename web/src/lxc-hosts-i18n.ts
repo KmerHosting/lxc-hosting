@@ -13,7 +13,7 @@ export const HOSTS_EN = {
   hostSwitched: "{{from}} is full for this plan, so {{to}} is selected.",
   noHostFits: "No server has room for this plan right now. Try again later or pick another plan.",
   hostsLoadError: "The server list could not be loaded. Your order uses the recommended server.",
-  reviewTime: "Your VPS is usually ready in 5 minutes to 1 hour.",
+  reviewTime: "Your VPS is usually ready in 1 to 24 hours.",
   errAcceptUse: "Accept the acceptable use rules to request a Free VPS.",
   sendingRequest: "Sending your request…",
   back: "Back",

@@ -453,7 +453,7 @@
 "hostSwitched": "{{from}} está completo para este plan, así que se ha seleccionado {{to}}.",
 "noHostFits": "Ningún servidor tiene espacio para este plan ahora mismo. Inténtalo más tarde o elige otro plan.",
 "hostsLoadError": "No se pudo cargar la lista de servidores. Tu pedido usa el servidor recomendado.",
-"reviewTime": "Tu VPS suele estar listo en 5 minutos a 1 hora.",
+"reviewTime": "Tu VPS suele estar listo en un plazo de 1 a 24 horas.",
 "sendingRequest": "Enviando tu solicitud…",
 "back": "Atrás",
 "next": "Siguiente",

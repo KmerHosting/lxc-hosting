@@ -2,9 +2,10 @@
 // it gets small enough for the upload, stays readable, and loses its hidden data (place, device, date).
 
 export const SCREENSHOT_COUNT = 5;
-export const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;
-/** Largest drawing every browser accepts (iOS stops at 16.7 million pixels). */
-const MAX_PIXELS = 16_000_000;
+/** Small on purpose: five images go up in one request, and slow connections lost a 10 MB one. */
+export const MAX_SCREENSHOT_BYTES = 400 * 1024;
+/** Enough for a full phone or desktop screen; a larger drawing would not fit the size above anyway. */
+const MAX_PIXELS = 4_000_000;
 const MAX_SIDE = 16_000;
 
 export type Screenshot = { file: File; url: string; sourceHash: string; hash: string };

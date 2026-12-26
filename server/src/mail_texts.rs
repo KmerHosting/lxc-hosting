@@ -236,12 +236,12 @@ const TEMPLATES: [(&str, Text, Text); 15] = [
         Text {
             subject: "已收到您的 Free VPS 申请",
             title: "已收到您的 Free VPS 申请",
-            message: "我们已收到您的 Free VPS 申请，正在准备您的服务器，通常需要 5 分钟到 1 小时。开始创建时，您会收到邮件通知。",
+            message: "我们已收到您的 Free VPS 申请，正在准备您的服务器，通常需要 1 到 24 小时。开始创建时，您会收到邮件通知。",
         },
         Text {
             subject: "已收到您的 Free VPS 申請",
             title: "已收到您的 Free VPS 申請",
-            message: "我們已收到您的 Free VPS 申請，正在準備您的伺服器，通常需要 5 分鐘到 1 小時。開始建立時，您會收到電子郵件通知。",
+            message: "我們已收到您的 Free VPS 申請，正在準備您的伺服器，通常需要 1 到 24 小時。開始建立時，您會收到電子郵件通知。",
         },
     ),
     (
