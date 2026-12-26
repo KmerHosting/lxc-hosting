@@ -45,7 +45,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/orders", post(orders::create))
         .route("/api/hosts", get(hosts::list))
         .route("/api/ops-report", post(ops_report::create))
-        // Free VPS requests: the upload route takes a screenshot of up to 5 MB.
+        // Free VPS requests: the upload route takes five screenshots.
         .route("/api/free-vps/requests", post(free_vps::create).layer(DefaultBodyLimit::max(crate::free_vps::BODY_LIMIT)))
         .route("/api/free-vps/requests/me", get(free_vps::me))
         .route("/api/free-vps/status", get(free_vps::status))

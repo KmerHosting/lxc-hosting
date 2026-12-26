@@ -87,7 +87,7 @@ const LABELS: [[&str; 3]; 13] = [
     ["Reason", "原因", "原因"],
 ];
 
-/// The reasons `approval_refusal_reason` writes itself. A reason typed by a person stays as it is.
+/// The reasons the Free VPS worker writes or wrote itself. A reason typed by a person stays as it is.
 const REASONS: [[&str; 3]; 6] = [
     [
         "The chosen server location is full for the Free VPS. Send a new request and choose another location.",
