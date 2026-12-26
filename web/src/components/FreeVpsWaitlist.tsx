@@ -16,6 +16,7 @@ export function FreeVpsWaitlist() {
   const [joined, setJoined] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
+  const [owner, setOwner] = createSignal(false);
   const [checking, setChecking] = createSignal(true);
   // Signed out, the page cannot know whether the visitor is on the list: it says so and offers to sign in.
   const [signedOut, setSignedOut] = createSignal(false);
@@ -54,6 +55,7 @@ export function FreeVpsWaitlist() {
     }
     setBusy(false);
     if (response?.ok) setJoined(true);
+    else if (response?.status === 409) setOwner(true);
     else setFailed(true);
   }
 
@@ -70,7 +72,10 @@ export function FreeVpsWaitlist() {
             <Button onClick={signIn}>{currentMiscCopy().continueWithKmer}</Button>
           </div>
         </Show>
-        <Show when={!joined() && !signedOut()}>
+        <Show when={owner()}>
+          <InlineNotification kind="info" lowContrast hideCloseButton title={currentMiscCopy().freeVpsAlready} />
+        </Show>
+        <Show when={!joined() && !signedOut() && !owner()}>
           <div>
             <Button disabled={busy() || checking()} onClick={() => void join()}>
               {copy().waitJoin}
