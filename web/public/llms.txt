@@ -7,7 +7,7 @@ KmerHosting is an independent hosting provider (spelled "KmerHosting", official 
 ## What you can do here
 
 - Order a paid VPS: pick a plan, an operating system, an optional open-source app, a region and a server (host), then check out with account credit.
-- Request a Free VPS, by invitation from the waitlist (see below).
+- Request a Free VPS (see below).
 - Manage a server: start, stop, restart, freeze, reinstall, root password rotation, snapshots, resource and traffic metrics, a browser terminal, extra ports, and HTTPS domains.
 - Install optional open-source apps (for example WordPress, Nextcloud, n8n, Supabase, Uptime Kuma, Classeur) when you set up your server; apps can be preinstalled at that step.
 - Upgrade a plan with a displayed, prorated quote.
@@ -28,17 +28,13 @@ The order page shows which one is recommended now and which one is in high deman
 
 A host with no room left for the chosen plan is marked "Full for this plan" and cannot be selected. A server stays on the host it was created on.
 
-## Free VPS (by invitation)
+## Free VPS (on request)
 
 - One Free VPS per account, no payment or card: 1 vCPU, 256 MB RAM, 3 GB disk, 3 GB traffic per month, root access, no snapshots.
-- New requests are open by invitation. Customers join the waitlist on the Free VPS page; when a place is reserved, an email and a dashboard notification say so. The place is reserved for 7 days, then the customer is back on the waitlist and can be invited again.
-- An invited customer sends the request in 5 steps: Server (Host173 is recommended), System, App (optional), SSH key (optional), then Share and send.
-- Apps: the whole catalog is shown, but only apps that fit 256 MB RAM and 3 GB disk can be selected. An app needs the customer's own domain, with a passed DNS check.
-- Share and send: share the given message and https://kmerhosting.com/vps-hosting in 5 different groups about computer science, programming, hosting or cloud, add 5 different screenshots (PNG, JPEG or WebP), accept the acceptable-use rule, then press "Send for activation". Hide private information first. Screenshots are deleted after the review.
-- The server is created after approval, not instantly. It is usually ready in 5 minutes to 1 hour, depending on how many requests are ahead, and an email is sent when its creation starts. The request status goes Sent, In preparation, then VPS ready. If a request is rejected, the reason is shown and the customer can send a new one while the place is reserved.
+- It is not created instantly. The customer chooses a host and an OS, accepts the acceptable-use rule, and sends the request. The server is created after approval. It is usually ready in 5 minutes to 1 hour, depending on how many requests are ahead, and an email is sent when its creation starts. The request status goes Sent, In preparation, then VPS ready.
 - It is free indefinitely. After 30 days without use it becomes inactive: it is stopped and its data is kept. The customer can reactivate it with one click on the server page. After 30 more days, it is deleted with its data. Opening the server page, using the terminal or signing in over SSH counts as use.
 - A Free VPS can be upgraded to a paid plan and keeps the same server, data and SSH port.
-- Free VPS places are limited.
+- Free VPS places are limited; requests close when none are left.
 
 ## Networking
 
