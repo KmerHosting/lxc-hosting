@@ -7,9 +7,10 @@ export function OrderConsent(props: { id: string; checked: boolean; onChange: (c
   const copy = () => currentOrderCopy();
   // The policy names are links placed where each language needs them.
   const parts = () => copy().agreeTerms.split(/(\{\{terms\}\}|\{\{refund\}\})/);
-  const link = (href: string, label: string) => (
+  // The name is read inside the link, so it follows the translation file when it arrives.
+  const link = (href: string, name: "termsOfService" | "refundPolicy") => (
     <a class="cds--link cds--link--inline" href={href} target="_blank" rel="noopener noreferrer">
-      {label}
+      {copy()[name]}
     </a>
   );
   return (
@@ -21,9 +22,9 @@ export function OrderConsent(props: { id: string; checked: boolean; onChange: (c
         <For each={parts()}>
           {(part) =>
             part === "{{terms}}"
-              ? link("https://kmerhosting.com/terms", copy().termsOfService)
+              ? link("https://kmerhosting.com/terms", "termsOfService")
               : part === "{{refund}}"
-                ? link("https://kmerhosting.com/refund", copy().refundPolicy)
+                ? link("https://kmerhosting.com/refund", "refundPolicy")
                 : part
           }
         </For>
