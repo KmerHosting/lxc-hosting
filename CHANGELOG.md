@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.8](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.7...v1.108.8) (2026-12-26)
+
+
+### Bug Fixes
+
+* Free VPS page follows the recommended server settings ([#228](https://github.com/KmerHosting/lxc-hosting/issues/228)) ([096a658](https://github.com/KmerHosting/lxc-hosting/commit/096a65893c8f8598a3b68dd3ee08f3750bc25c60))
+
 ## [1.108.7](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.6...v1.108.7) (2026-12-26)
 
 
