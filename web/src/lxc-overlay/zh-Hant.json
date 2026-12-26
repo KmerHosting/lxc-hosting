@@ -636,6 +636,7 @@
 "appHelp":"在您自己的網域上安裝開箱即用的應用程式，內建 HTTPS。所需資源超出 Free VPS 的應用程式無法選擇。",
 "shareIntro":"請將下方訊息分享到 5 個不同的群組，主題為電腦科學、程式設計、主機代管或雲端運算。",
 "shareMessage":"要分享的訊息",
+"shareText": "1$ 的 VPS，適合個人小專案，例如架設測試環境、學習 Linux 等。",
 "copy":"複製",
 "shareOn":"分享到",
 "shotsTitle":"您的 5 張螢幕截圖",

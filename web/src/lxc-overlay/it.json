@@ -554,6 +554,7 @@
 "appHelp": "Installa un’app pronta all’uso sul tuo dominio, con HTTPS. Le app che richiedono più risorse del Free VPS non possono essere selezionate.",
 "shareIntro": "Condividi il messaggio qui sotto in 5 gruppi diversi su informatica, programmazione, hosting o cloud.",
 "shareMessage": "Messaggio da condividere",
+"shareText": "VPS a 1$ per piccoli progetti personali, come ambienti di test, imparare Linux e altro ancora.",
 "copy": "Copia",
 "shareOn": "Condividi su",
 "shotsTitle": "I tuoi 5 screenshot",

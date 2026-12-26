@@ -558,6 +558,7 @@
 "appHelp": "Instal aplikasi siap pakai di domain Anda sendiri, dengan HTTPS. Aplikasi yang membutuhkan sumber daya lebih besar dari Free VPS tidak dapat dipilih.",
 "shareIntro": "Bagikan pesan di bawah di 5 grup berbeda tentang ilmu komputer, pemrograman, hosting, atau cloud.",
 "shareMessage": "Pesan untuk dibagikan",
+"shareText": "VPS 1$ untuk proyek pribadi kecil, seperti lingkungan uji coba, belajar Linux, dan lainnya.",
 "copy": "Salin",
 "shareOn": "Bagikan di",
 "shotsTitle": "5 tangkapan layar Anda",
