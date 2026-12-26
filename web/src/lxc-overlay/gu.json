@@ -512,6 +512,9 @@
     "errAcceptUse": "Free VPS માગવા માટે ઉપયોગના નિયમો સ્વીકારો."
   },
   "order": {
+    "agreeTerms": "હું {{terms}} અને {{refund}} સાથે સંમત છું.",
+    "termsOfService": "સેવાની શરતો",
+    "refundPolicy": "રિફંડ નીતિ",
     "stepPlan": "પ્લાન",
     "stepSystem": "સિસ્ટમ",
     "stepApps": "ઍપ્સ",

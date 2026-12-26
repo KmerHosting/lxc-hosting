@@ -2,6 +2,7 @@ import { dash } from "@/lib/app-urls";
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal } from "solid-js";
 import { Button, InlineNotification, Modal, ProgressIndicator, RadioButtonGroup, Select, TextArea, TextInput, TileGroup } from "@/components/ui/carbon";
 import { PageHeader, Panel, money } from "@/components/dashboard/ui";
+import { OrderConsent } from "@/components/OrderConsent";
 import { billingPeriods, billingTotal, type BillingMonths } from "@/data/plans";
 import {
   DATABASE_ENGINES,
@@ -61,6 +62,7 @@ export default function NewDatabase() {
   const [review, setReview] = createSignal(false);
   const [warning, setWarning] = createSignal<string | null>(null);
   const [submitting, setSubmitting] = createSignal(false);
+  const [agreed, setAgreed] = createSignal(false);
   const [error, setError] = createSignal<{ message: string; needsTopup?: boolean } | null>(null);
   const idempotencyKey = crypto.randomUUID();
 
@@ -414,12 +416,13 @@ export default function NewDatabase() {
           heading="Confirm your database"
           primaryText={submitting() ? "Creating..." : `Pay ${money(total())} from credit`}
           secondaryText="Back"
-          primaryDisabled={submitting()}
+          primaryDisabled={submitting() || !agreed()}
           onClose={() => setReview(false)}
           onPrimary={() => void submit()}
         >
           <SummaryList rows={summary()} />
           <p class="kd-muted">The database is ready a few minutes after payment. Its connection details appear on its page.</p>
+          <OrderConsent id="db-consent" checked={agreed()} onChange={setAgreed} />
           <Show when={error()}>
             {(failure) => (
               <InlineNotification

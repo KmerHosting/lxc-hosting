@@ -513,6 +513,9 @@
 "errAcceptUse": "اقبل قواعد الاستخدام لطلب Free VPS."
 },
 "order": {
+"agreeTerms": "أوافق على {{terms}} و{{refund}}.",
+"termsOfService": "شروط الخدمة",
+"refundPolicy": "سياسة الاسترداد",
 "stepPlan": "الخطة",
 "stepSystem": "النظام",
 "stepApps": "التطبيقات",

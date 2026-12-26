@@ -590,6 +590,9 @@
 "errAcceptUse":"請接受使用規則後再申請 Free VPS。"
 },
 "order":{
+"agreeTerms": "我同意{{terms}}和{{refund}}。",
+"termsOfService": "服務條款",
+"refundPolicy": "退款政策",
 "stepPlan":"方案",
 "stepSystem":"系統",
 "stepApps":"應用程式",

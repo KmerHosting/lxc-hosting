@@ -512,6 +512,9 @@
 "errAcceptUse": "Free VPS를 신청하려면 이용 규칙에 동의하세요."
 },
 "order": {
+"agreeTerms": "{{terms}} 및 {{refund}}에 동의합니다.",
+"termsOfService": "서비스 약관",
+"refundPolicy": "환불 정책",
 "stepPlan": "요금제",
 "stepSystem": "시스템",
 "stepApps": "앱",

@@ -511,6 +511,9 @@
 "errAcceptUse": "Free VPS istemek için kullanım kurallarını kabul edin."
 },
 "order": {
+"agreeTerms": "{{terms}} ve {{refund}} metinlerini kabul ediyorum.",
+"termsOfService": "Hizmet Şartları",
+"refundPolicy": "İade Politikası",
 "stepPlan": "Plan",
 "stepSystem": "Sistem",
 "stepApps": "Uygulamalar",

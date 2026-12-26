@@ -512,6 +512,9 @@
     "errAcceptUse": "Free VPS கோர பயன்பாட்டு விதிகளை ஏற்கவும்."
   },
   "order": {
+    "agreeTerms": "{{terms}} மற்றும் {{refund}} ஆகியவற்றை ஏற்கிறேன்.",
+    "termsOfService": "சேவை விதிமுறைகள்",
+    "refundPolicy": "பணம் திரும்பப்பெறும் கொள்கை",
     "stepPlan": "திட்டம்",
     "stepSystem": "கணினி",
     "stepApps": "செயலிகள்",

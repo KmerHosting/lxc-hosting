@@ -508,6 +508,9 @@
 "errAcceptUse": "Zaakceptuj zasady korzystania, aby poprosić o Free VPS."
 },
 "order": {
+"agreeTerms": "Akceptuję {{terms}} i {{refund}}.",
+"termsOfService": "Warunki korzystania z usługi",
+"refundPolicy": "Politykę zwrotów",
 "stepPlan": "Plan",
 "stepSystem": "System",
 "stepApps": "Aplikacje",
