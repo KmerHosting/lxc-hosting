@@ -45,7 +45,9 @@ pub async fn join_waitlist(State(state): State<AppState>, req: Req) -> ApiResult
     same_origin!(state, req);
     let body = serde_json::from_slice::<serde_json::Value>(&req.body).unwrap_or_default();
     let locale = free_vps::clean_locale(body.get("locale").and_then(|v| v.as_str()));
-    free_vps::join_waitlist(&state, &user.email, locale).await?;
+    if !free_vps::join_waitlist(&state, &user.id, &user.email, locale).await? {
+        return Ok(respond(409, json!({ "error": "You already have a Free VPS.", "code": "free_vps_already_used" })));
+    }
     Ok(respond(200, json!({ "ok": true })))
 }
 

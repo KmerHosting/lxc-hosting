@@ -345,6 +345,19 @@ pub struct Standing {
     pub sold_out: bool,
 }
 
+/// Whether the account has a Free VPS: a stopped one counts until it is deleted.
+async fn has_free_vps(client: &Db, user_id: &str) -> Result<bool> {
+    let existing = client
+        .query(
+            "select 1 from public.yts_orders o left join public.yts_instances i on i.order_id=o.id
+         where o.user_id=$1 and coalesce(i.plan_code,o.plan_code)='free' and o.status not in ('refunded','cancelled','failed')
+           and coalesce(i.status,'') <> 'deleted' limit 1",
+            params![user_id],
+        )
+        .await?;
+    Ok(existing.first().is_some())
+}
+
 /// Reads the standing of an account: its requests, its invitation, and the free checks of the order
 /// path (one Free VPS per account, a stopped one counts until deleted, and YTS_FREE_VPS_MAX in total).
 async fn standing(client: &Db, who: &Requester) -> Result<Standing> {
@@ -358,14 +371,7 @@ async fn standing(client: &Db, who: &Requester) -> Result<Standing> {
         )
         .await?;
     let counts = counts.first().cloned().unwrap_or(Value::Null);
-    let existing = client
-        .query(
-            "select 1 from public.yts_orders o left join public.yts_instances i on i.order_id=o.id
-         where o.user_id=$1 and coalesce(i.plan_code,o.plan_code)='free' and o.status not in ('refunded','cancelled','failed')
-           and coalesce(i.status,'') <> 'deleted' limit 1",
-            params![&who.user_id],
-        )
-        .await?;
+    let has_vps = has_free_vps(client, &who.user_id).await?;
     let max = crate::config::env("YTS_FREE_VPS_MAX").map(|v| crate::zod::js_number(&Value::String(v))).unwrap_or(100.0);
     let count = client.query("select count(*)::text as count from public.yts_instances where plan_code='free' and status <> 'deleted'", params![]).await?;
     let used = count.first().map(|r| crate::zod::js_number(r.get("count").unwrap_or(&Value::Null))).unwrap_or(0.0);
@@ -374,7 +380,7 @@ async fn standing(client: &Db, who: &Requester) -> Result<Standing> {
         invitation: invitation_of(invitation.first()),
         pending: crate::util::num_of(&counts, "pending") > 0.0,
         requests_today: crate::util::num_of(&counts, "today"),
-        has_vps: existing.first().is_some(),
+        has_vps,
         sold_out: used >= max,
     })
 }
@@ -611,8 +617,12 @@ async fn insert_request(
 
 const WAITLIST_PRODUCT: &str = "free-vps";
 
-/// Adds the account's email to the Free VPS waitlist. Joining twice keeps one row.
-pub async fn join_waitlist(state: &AppState, email: &str, locale: &str) -> Result<()> {
+/// Adds the account's email to the Free VPS waitlist. Joining twice keeps one row. false when the
+/// account already has a Free VPS: it cannot wait for another one.
+pub async fn join_waitlist(state: &AppState, user_id: &str, email: &str, locale: &str) -> Result<bool> {
+    if has_free_vps(&state.db, user_id).await? {
+        return Ok(false);
+    }
     state
         .db
         .query(
@@ -620,7 +630,7 @@ pub async fn join_waitlist(state: &AppState, email: &str, locale: &str) -> Resul
             params![email, WAITLIST_PRODUCT, locale],
         )
         .await?;
-    Ok(())
+    Ok(true)
 }
 
 pub async fn on_waitlist(state: &AppState, email: &str) -> Result<bool> {
@@ -756,6 +766,10 @@ async fn approve_next(state: &AppState) -> Result<bool> {
             let finished: Result<()> = async {
                 client
                     .query("update public.lxc_free_vps_requests set order_id=$1,provision_error=null,updated_at=now() where id=$2", params![&order_id, &id])
+                    .await?;
+                // The account has its Free VPS: it leaves the waitlist.
+                client
+                    .query("delete from public.product_waitlist where product=$1 and lower(email)=lower($2)", params![WAITLIST_PRODUCT, str_of(&row, "email")])
                     .await?;
                 queue_lifecycle_email(
                     &client,
@@ -1142,6 +1156,10 @@ mod tests {
         assert!(worker.contains("place_order(state, client, str_of(row, \"userId\"), str_of(row, \"email\"), &input, app_domain.as_deref(), host_id)"));
         assert!(worker.contains("where id=$3 and status='approved' and order_id is null"));
         assert!(me.contains("event_key: &format!(\"free-vps-approved:{id}\")"));
+        // The new owner leaves the waitlist, in the transaction that records the order.
+        let order = worker.find("set order_id=$1").unwrap();
+        let leave = worker.find("delete from public.product_waitlist where product=$1 and lower(email)=lower($2)").unwrap();
+        assert!(order < leave && leave < worker.find("client.commit()").unwrap());
         // An app that is not ready puts the request back to pending.
         assert!(worker.contains("set status='pending',reviewed_by=null,reviewed_at=null,provision_error=$1"));
     }
