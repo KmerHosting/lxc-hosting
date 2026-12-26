@@ -507,6 +507,9 @@
 "errAcceptUse": "Setujui aturan penggunaan untuk meminta Free VPS."
 },
 "order": {
+"agreeTerms": "Saya menyetujui {{terms}} dan {{refund}}.",
+"termsOfService": "Ketentuan Layanan",
+"refundPolicy": "Kebijakan Pengembalian Dana",
 "stepPlan": "Paket",
 "stepSystem": "Sistem",
 "stepApps": "Aplikasi",

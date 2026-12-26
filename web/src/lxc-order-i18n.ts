@@ -26,6 +26,10 @@ export const ORDER_EN = {
   databaseHosting: "Database Hosting",
   databases: "Databases",
   createDatabase: "Create a database",
+  // The two policy names are links (components/OrderConsent.tsx).
+  agreeTerms: "I agree to the {{terms}} and the {{refund}}.",
+  termsOfService: "Terms of Service",
+  refundPolicy: "Refund Policy",
 };
 
 export type OrderCopy = typeof ORDER_EN;

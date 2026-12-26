@@ -514,6 +514,9 @@
 "errAcceptUse": "Примите правила использования, чтобы запросить Free VPS."
 },
 "order": {
+"agreeTerms": "Я принимаю {{terms}} и {{refund}}.",
+"termsOfService": "Условия обслуживания",
+"refundPolicy": "Политику возврата средств",
 "stepPlan": "Тариф",
 "stepSystem": "Система",
 "stepApps": "Приложения",

@@ -5,6 +5,7 @@ import { PageHeader, Panel } from "@/components/dashboard/ui";
 import { CUSTOM_PLAN_PORTS } from "@/data/custom-plans";
 import { billingPeriods, billingTotal, distributions, withCodename, type BillingMonths } from "@/data/plans";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
+import { OrderConsent } from "@/components/OrderConsent";
 import { ServerLocation } from "@/components/ServerLocation";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
@@ -68,6 +69,7 @@ export default function CustomPlanOrder() {
 
   const billingComplete = () => BILLING_FIELDS.every(([key]) => billing()[key].trim().length >= (key === "postalCode" ? 1 : 2));
 
+  const [agreed, setAgreed] = createSignal(false);
   async function order() {
     const current = offer();
     if (!current) return;
@@ -177,6 +179,7 @@ export default function CustomPlanOrder() {
                           checked={accepted()}
                           onChange={setAccepted}
                         />
+                        <OrderConsent id="custom-consent" checked={agreed()} onChange={setAgreed} />
                         <Show when={error()}>
                           {(failure) => (
                             <InlineNotification
@@ -189,7 +192,7 @@ export default function CustomPlanOrder() {
                           )}
                         </Show>
                         <div>
-                          <Button icon={ChevronRight16} disabled={submitting() || !accepted() || !billingComplete()} onClick={() => void order()}>
+                          <Button icon={ChevronRight16} disabled={submitting() || !accepted() || !agreed() || !billingComplete()} onClick={() => void order()}>
                             {submitting() ? "Ordering..." : `Pay $${total().toFixed(2)} from credit`}
                           </Button>
                         </div>

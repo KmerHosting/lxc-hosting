@@ -2,6 +2,7 @@ import { dash } from "@/lib/app-urls";
 import { Show, For, createEffect, createMemo, createSignal, on, onMount, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { ActionableNotification, Button, InlineNotification, Modal, TextInput } from "@/components/ui/carbon";
+import { OrderConsent } from "@/components/OrderConsent";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { PageHeader, Panel, money } from "@/components/dashboard/ui";
 import { billingTotal, distributions, managedMonthlyPrice, plans, type BillingMonths } from "@/data/plans";
@@ -108,6 +109,7 @@ export default function Checkout() {
     void applyPromo(true);
   });
   const [loading, setLoading] = createSignal(false);
+  const [accepted, setAccepted] = createSignal(false);
   const [checkoutError, setCheckoutError] = createSignal<{ message: string; needsTopup?: boolean } | null>(null);
   const [billingName, setBillingName] = createSignal("");
   const [billingAddress, setBillingAddress] = createSignal("");
@@ -195,10 +197,11 @@ export default function Checkout() {
 
   const onSubmit: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (event) => {
     event.preventDefault();
-    void submitOrder();
+    if (accepted()) void submitOrder();
   };
 
   const payDirectly = () => {
+    if (!accepted()) return;
     if (![billingName(), billingAddress(), billingCity(), billingZip(), billingCountry()].every((value) => value.trim())) {
       setCheckoutError({ message: copy().billingRequiredDirect });
       return;
@@ -227,6 +230,8 @@ export default function Checkout() {
     try {
       const resume = JSON.parse(raw);
       if (!resume.billing) return;
+      // Saved by payDirectly only after the box was ticked for this order.
+      setAccepted(true);
       setBillingName(resume.billing.fullName || "");
       setBillingAddress(resume.billing.addressLine1 || "");
       setBillingCity(resume.billing.city || "");
@@ -400,21 +405,22 @@ export default function Checkout() {
                 <dd>{money(total())}</dd>
               </div>
             </dl>
+            <OrderConsent id="checkout-consent" checked={accepted()} onChange={setAccepted} />
             <div class="kd-order-actions">
               <Show
                 when={freeMode()}
                 fallback={
                   <>
-                    <Button disabled={loading()} onClick={payDirectly}>
+                    <Button disabled={loading() || !accepted()} onClick={payDirectly}>
                       {loading() ? copy().processing : copy().payDirectly.replace("{{amount}}", total().toFixed(2))}
                     </Button>
-                    <Button type="submit" kind="tertiary" icon={Wallet16} disabled={loading()}>
+                    <Button type="submit" kind="tertiary" icon={Wallet16} disabled={loading() || !accepted()}>
                       {loading() ? copy().processing : `${copy().useCreditDeploy} (${total().toFixed(2)} USD)`}
                     </Button>
                   </>
                 }
               >
-                <Button type="submit" disabled={loading()}>
+                <Button type="submit" disabled={loading() || !accepted()}>
                   {loading() ? copy().processing : offer().claimFree}
                 </Button>
               </Show>

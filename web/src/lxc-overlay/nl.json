@@ -499,6 +499,9 @@
 "errAcceptUse": "Accepteer de gebruiksregels om een Free VPS aan te vragen."
 },
 "order": {
+"agreeTerms": "Ik ga akkoord met de {{terms}} en het {{refund}}.",
+"termsOfService": "Servicevoorwaarden",
+"refundPolicy": "Terugbetalingsbeleid",
 "stepPlan": "Pakket",
 "stepSystem": "Systeem",
 "stepApps": "Apps",

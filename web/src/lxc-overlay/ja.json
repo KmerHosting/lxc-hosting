@@ -512,6 +512,9 @@
 "errAcceptUse": "Free VPS を申し込むには利用規則に同意してください。"
 },
 "order": {
+"agreeTerms": "{{terms}}と{{refund}}に同意します。",
+"termsOfService": "利用規約",
+"refundPolicy": "返金ポリシー",
 "stepPlan": "プラン",
 "stepSystem": "システム",
 "stepApps": "アプリ",

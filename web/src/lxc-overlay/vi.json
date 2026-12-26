@@ -510,6 +510,9 @@
 "errAcceptUse": "Hãy chấp nhận quy tắc sử dụng để yêu cầu Free VPS."
 },
 "order": {
+"agreeTerms": "Tôi đồng ý với {{terms}} và {{refund}}.",
+"termsOfService": "Điều khoản dịch vụ",
+"refundPolicy": "Chính sách hoàn tiền",
 "stepPlan": "Gói",
 "stepSystem": "Hệ thống",
 "stepApps": "Ứng dụng",
