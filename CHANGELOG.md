@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.107.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.107.0...v1.107.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* translate the policy names in the order agreement ([#200](https://github.com/KmerHosting/lxc-hosting/issues/200)) ([1a77255](https://github.com/KmerHosting/lxc-hosting/commit/1a77255186b54d7921ce983542679b44f9773803)), closes [#199](https://github.com/KmerHosting/lxc-hosting/issues/199)
+
 ## [1.107.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.106.0...v1.107.0) (2026-12-26)
 
 
