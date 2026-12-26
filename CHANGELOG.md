@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.107.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.106.0...v1.107.0) (2026-12-26)
+
+
+### Features
+
+* ask customers to accept the Terms and Refund Policy before paying ([#197](https://github.com/KmerHosting/lxc-hosting/issues/197)) ([6f1af99](https://github.com/KmerHosting/lxc-hosting/commit/6f1af9939d0b1badc779c252fd4f98c1080ee2e7)), closes [#196](https://github.com/KmerHosting/lxc-hosting/issues/196)
+
 ## [1.106.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.105.1...v1.106.0) (2026-12-25)
 
 
