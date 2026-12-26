@@ -8,6 +8,15 @@ const REGION_PLACES: Record<string, { country: string; continent: string }> = { 
 // Continent codes as the numbers Intl.DisplayNames translates.
 const CONTINENTS: Record<string, string> = { AF: "002", AS: "142", EU: "150", NA: "003", OC: "009", SA: "005" };
 
+// Countries with a flag file in public/flags.
+const FLAGS = new Set(["FR"]);
+
+/** Path of the country's flag; null when there is no file for it. */
+export function flagUrl(country?: string | null): string | null {
+  const code = String(country ?? "").trim().toUpperCase();
+  return FLAGS.has(code) ? `/flags/${code.toLowerCase()}.svg` : null;
+}
+
 function displayName(code: string) {
   try {
     return new Intl.DisplayNames([locale()], { type: "region" }).of(code) ?? code;

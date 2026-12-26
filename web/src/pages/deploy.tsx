@@ -1,8 +1,8 @@
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, onCleanup, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { PageHeader, Panel, StatusDot, money } from "@/components/dashboard/ui";
-import { billingPeriods, billingTotal, managedMonthlyPrice, plans, distributions, codename, withCodename, type BillingMonths } from "@/data/plans";
+import { PageHeader, Panel, money } from "@/components/dashboard/ui";
+import { billingPeriods, billingTotal, managedMonthlyPrice, plans, distributions, type BillingMonths } from "@/data/plans";
 import { ActionableNotification, Button, InlineNotification, Modal, ProgressIndicator, RadioButtonGroup, Select, TextArea, TileGroup } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { AppCatalogPicker, AppChoiceDetails, isAppSelectable } from "@/components/apps/AppCatalogPicker";
@@ -20,7 +20,7 @@ import { currentExtraPortsLabel } from "@/extra-ports-i18n";
 import { setHead } from "@/lib/head";
 import { ServerLocation } from "@/components/ServerLocation";
 import { useHosts } from "@/lib/hosts";
-import { OsHeavyNotice } from "@/components/OsHeavyNotice";
+import { OsPicker } from "@/components/OsPicker";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { currentOrderCopy, stripStep } from "@/lxc-order-i18n";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
@@ -45,7 +45,6 @@ export default function Deploy() {
   const copy = () => currentProvisionCopy();
   const order = () => currentOrderCopy();
   const orderSteps = () => [order().stepPlan, order().stepSystem, order().stepApps, order().stepSettings];
-  const support = (level: string) => (level === "Recommended" ? order().popular : level === "Stable" ? order().stable : level === "Advanced" ? order().advanced : level);
   const portSpeed = () => (currentLxcCopy() as Record<string, string>).portSpeed;
   const portsLabel = () => currentExtraPortsLabel();
   const appsCopy = () => currentAppsCopy();
@@ -95,7 +94,6 @@ export default function Deploy() {
   });
 
   const plan = () => plans.find((p) => p.code === selected())!;
-  const selectedDistribution = () => distributions.find((distribution) => distribution.name === distro())!;
   const region = "DE-FRA";
   const hostname = makeHostname(selected(), hostnameTimestamp);
   const monthlyPrice = () => (freeMode() ? 0 : managedMonthlyPrice(plan().price, isManaged()));
@@ -323,52 +321,7 @@ export default function Deploy() {
 
             <Match when={step() === 1}>
               <Panel title={stripStep(copy().operatingSystem)}>
-                <TileGroup
-                  name="os-family"
-                  legend={stripStep(copy().operatingSystem)}
-                  class="kd-os-grid"
-                  value={osFamily(distro())}
-                  onChange={(family) => {
-                    const versions = distributions.filter((item) => osFamily(item.name) === family);
-                    const pick = versions.find((item) => item.support === "Recommended") ?? versions[0];
-                    if (pick) setDistro(pick.name);
-                  }}
-                  options={osFamilies.map((family) => ({
-                    value: family,
-                    class: "kd-os-tile",
-                    content: (
-                      <>
-                        <img class={`kd-os-tile__logo${osLogo(family).mono ? " kd-os-tile__logo--mono" : ""}`} src={osLogo(family).src} alt="" width="32" height="32" />
-                        <span>{family}</span>
-                      </>
-                    ),
-                  }))}
-                />
-                <Select
-                  id="linux-distribution"
-                  label={order().version}
-                  value={distro()}
-                  onChange={setDistro}
-                  options={distributions
-                    .filter((distribution) => osFamily(distribution.name) === osFamily(distro()))
-                    .map((distribution) => ({ value: distribution.name, text: `${withCodename(distribution.name)}${codename(distribution.name) ? "" : ` · ${distribution.release}`} · ${support(distribution.support)}` }))}
-                />
-                <div class="kd-order-choice">
-                  <div class="kd-order-choice__head">
-                    <strong>{selectedDistribution().name}</strong>
-                    <Show when={codename(selectedDistribution().name)}>
-                      <span class="kd-muted">{"\u201c"}{codename(selectedDistribution().name)}{"\u201d"}</span>
-                    </Show>
-                    <StatusDot tone={selectedDistribution().support === "Recommended" ? "positive" : "neutral"}>
-                      {support(selectedDistribution().support)}
-                    </StatusDot>
-                  </div>
-                  <p>{selectedDistribution().description}</p>
-                  <span class="kd-muted">
-                    Release {selectedDistribution().release}, {selectedDistribution().variant}, {selectedDistribution().source}. Best for: {selectedDistribution().useCases.join(", ")}
-                  </span>
-                </div>
-                <OsHeavyNotice distro={distro()} ramMb={resources().ramMb} />
+                <OsPicker distro={distro()} onChange={setDistro} ramMb={resources().ramMb} />
               </Panel>
             </Match>
 
@@ -528,57 +481,6 @@ export default function Deploy() {
 }
 
 const ORDER_STEP_COUNT = 4;
-
-// Families of the distribution list, in catalog order, each with its real logo when one exists.
-const familyPrefixes = [
-  "Ubuntu",
-  "Debian",
-  "Alpine",
-  "Rocky Linux",
-  "AlmaLinux",
-  "CentOS Stream",
-  "Fedora",
-  "Amazon Linux",
-  "Arch Linux",
-  "Gentoo Linux",
-  "Oracle Linux",
-  "openEuler",
-  "openSUSE",
-  "Devuan",
-  "Linux Mint",
-  "ALT Linux",
-  "Slackware",
-  "Void Linux",
-  "OpenWrt",
-  "Kali Linux",
-];
-function osFamily(name: string) {
-  return familyPrefixes.find((prefix) => name.startsWith(prefix)) ?? name;
-}
-const osFamilies = Array.from(new Set(distributions.map((item) => osFamily(item.name))));
-const osLogoFiles: Record<string, { file: string; mono?: boolean }> = {
-  Ubuntu: { file: "ubuntu" },
-  Debian: { file: "debian" },
-  Alpine: { file: "alpinelinux" },
-  "Rocky Linux": { file: "rockylinux" },
-  AlmaLinux: { file: "almalinux", mono: true },
-  "CentOS Stream": { file: "centos" },
-  Fedora: { file: "fedora" },
-  "Amazon Linux": { file: "amazonwebservices", mono: true },
-  "Arch Linux": { file: "archlinux" },
-  "Gentoo Linux": { file: "gentoo" },
-  "Oracle Linux": { file: "oracle" },
-  openSUSE: { file: "opensuse" },
-  "Linux Mint": { file: "linuxmint" },
-  Slackware: { file: "slackware", mono: true },
-  "Void Linux": { file: "voidlinux" },
-  OpenWrt: { file: "openwrt" },
-  "Kali Linux": { file: "kalilinux" },
-};
-function osLogo(family: string) {
-  const logo = osLogoFiles[family] ?? { file: "linux", mono: true };
-  return { src: `/os-logos/${logo.file}.svg`, mono: Boolean(logo.mono) };
-}
 
 function makeHostname(_planCode: string, token: string) {
   return token;
