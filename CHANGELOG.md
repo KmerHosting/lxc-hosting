@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.5](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.4...v1.108.5) (2026-12-26)
+
+
+### Bug Fixes
+
+* Free VPS is by invitation since December 26 ([#219](https://github.com/KmerHosting/lxc-hosting/issues/219)) ([6f5c8db](https://github.com/KmerHosting/lxc-hosting/commit/6f5c8dbbfea65990796d8a03c5eb239450c60e11))
+
 ## [1.108.4](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.3...v1.108.4) (2026-12-26)
 
 
