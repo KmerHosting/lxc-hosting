@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.2...v1.108.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* accounts with a Free VPS are no longer on the waitlist ([#213](https://github.com/KmerHosting/lxc-hosting/issues/213)) ([aa0b92c](https://github.com/KmerHosting/lxc-hosting/commit/aa0b92cecc5a9ff95d695981e2d6c1e6ab1e69c2))
+
 ## [1.108.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.1...v1.108.2) (2026-12-26)
 
 
