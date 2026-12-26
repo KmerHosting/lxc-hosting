@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.7](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.6...v1.108.7) (2026-12-26)
+
+
+### Bug Fixes
+
+* servers are recorded in France, not Frankfurt ([#225](https://github.com/KmerHosting/lxc-hosting/issues/225)) ([11a6398](https://github.com/KmerHosting/lxc-hosting/commit/11a63985894182dddd8e6ed149b93698c175d0c7))
+
 ## [1.108.6](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.5...v1.108.6) (2026-12-26)
 
 
