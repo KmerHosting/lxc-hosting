@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.107.1...v1.108.0) (2026-12-26)
+
+
+### Features
+
+* step-by-step Free VPS request for invited customers ([#203](https://github.com/KmerHosting/lxc-hosting/issues/203)) ([54d1db2](https://github.com/KmerHosting/lxc-hosting/commit/54d1db20604b91d0829e30f8e8d0aab91fff757b))
+
 ## [1.107.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.107.0...v1.107.1) (2026-12-26)
 
 
