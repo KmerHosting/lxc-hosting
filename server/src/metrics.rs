@@ -6,7 +6,8 @@
 //! whose CPU and network rates are the average since the previous stored sample, and adds the
 //! traffic of those five minutes to the monthly total: one insert and one upsert for all servers.
 //! The previous counters live in memory; the database is read only when the process starts.
-//! Samples older than 24 hours are purged once an hour.
+//! Samples older than 24 hours are purged once an hour. The same loop measures the load of the hosts
+//! themselves every five minutes (crate::host_load).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex};
@@ -24,6 +25,8 @@ use crate::state::AppState;
 use crate::util::{now_ms, str_of};
 
 const SAMPLE_INTERVAL_SECS: u64 = 60;
+/// The load of the hosts is measured on one tick in this many (every 5 minutes).
+const HOST_LOAD_TICKS: u64 = 5;
 /// One stored sample per server every 5 minutes (a little early is fine: ticks drift).
 const WRITE_INTERVAL_MS: i64 = 5 * 60_000 - 5_000;
 const PURGE_INTERVAL_MS: i64 = 60 * 60_000;
@@ -460,8 +463,15 @@ pub fn start_metrics_collector(state: &AppState) {
     let state = state.clone();
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_secs(SAMPLE_INTERVAL_SECS));
+        let mut tick: u64 = 0;
         loop {
             interval.tick().await;
+            if tick.is_multiple_of(HOST_LOAD_TICKS) {
+                // On its own: a host that answers late does not delay the servers' metrics.
+                let state = state.clone();
+                tokio::spawn(async move { crate::host_load::collect_host_load(&state.db).await });
+            }
+            tick += 1;
             if let Err(e) = collect_instance_metrics(&state).await {
                 tracing::error!("Metrics collection failed: {e}");
             }

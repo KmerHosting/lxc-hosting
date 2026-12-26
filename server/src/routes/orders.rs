@@ -53,6 +53,8 @@ pub struct OrderInput {
     pub host_id: Option<String>,
     /// Set only by the Free VPS approval worker (never parsed from a request body).
     pub approved_request: bool,
+    /// Set only by the same worker: the account was invited, so the total limit does not apply.
+    pub invited: bool,
 }
 
 fn opt_bool(obj: &Map<String, Value>, key: &str) -> Check<bool> {
@@ -131,6 +133,7 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
         app_domain,
         host_id,
         approved_request: false,
+        invited: false,
     })
 }
 
@@ -186,7 +189,7 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
         return Ok(error(400, "A custom plan is ordered as offered: no managed option, promo code or app."));
     }
     if free_vps {
-        // Free VPS: the plan as is, one month, nothing to pay, no app (256 MB is too small for the catalog).
+        // Free VPS: the plan as is, one month, nothing to pay. Its app is chosen in the request.
         if extras {
             return Ok(error(400, "The Free VPS is the plan as is: no managed option, promo code or app."));
         }
@@ -312,7 +315,7 @@ pub async fn place_order(
         let max = crate::config::env("YTS_FREE_VPS_MAX").map(|v| zod::js_number(&Value::String(v))).unwrap_or(100.0);
         let count = client.query("select count(*)::text as count from public.yts_instances where plan_code='free' and status <> 'deleted'", params![]).await?;
         let used = count.first().map(|r| zod::js_number(r.get("count").unwrap_or(&Value::Null))).unwrap_or(0.0);
-        if used >= max {
+        if used >= max && !input.invited {
             return Err(Error::msg("FREE_VPS_SOLD_OUT"));
         }
     }

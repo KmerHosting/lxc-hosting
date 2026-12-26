@@ -52,7 +52,8 @@ absent or `false`.
 
 Two names are new (Free VPS requests, #6): `YTS_SUPABASE_URL` (default: the production project,
 `https://igihzeyfgwhnuiflamvn.supabase.co`) and `YTS_SUPABASE_SERVICE_KEY` (the service role
-key). Free VPS requests no longer use them: a request has no screenshot.
+key). Free VPS requests need the key: each one saves 5 screenshots in the private bucket
+`free-vps-proofs`. Without it they are refused with `screenshot_upload_failed`.
 
 `DASHBOARD_SSO_EXCHANGE_URL` may be absent, as on production today. Both versions then use the
 same built-in value, the `dashboard-sso-exchange` function of the production Supabase project
@@ -286,7 +287,16 @@ reject it in the admin console; the portal's worker (every 15 s, with the provis
 turns an approved request into a free order on the chosen host. Needs: the migration (table
 `lxc_free_vps_requests`).
 The Free VPS stays closed while `freeVps.outOfStock` is true in the catalog: requests are then
-refused with `free_vps_closed` (an already approved request is still honoured).
+refused with `free_vps_closed` (an already approved request is still honoured). `YTS_FREE_VPS_CLOSED=1`
+closes them the same way. An account the admin console invited from the waitlist
+(`product_waitlist.invited_at`, 7 days) can still send one, and `YTS_FREE_VPS_MAX` does not apply to it.
+**Apply the kmerhosting-supabase migrations `20261226210000` and `20261226210100` before installing the
+release that uses them.**
+nginx must accept 18 MB bodies (`client_max_body_size 18m`, as in `deploy/nginx/yourtinyserver.conf`).
+
+A request can name an app and its domain. When an approved request cannot become a server (location
+full, no network port, app domain no longer pointing there, ...) nothing is created and no email is
+sent: it goes back to pending, `provision_error` tells the admin why, and an admin approves it again.
 
 A Free VPS is free indefinitely (`server/src/free_usage.rs`): its traffic month rolls over by itself.
 `yts_instances.last_used_at` is the last time its owner opened the server page, acted on it or signed

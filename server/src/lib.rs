@@ -21,6 +21,7 @@ pub mod error;
 pub mod free_usage;
 pub mod free_vps;
 pub mod guest;
+pub mod host_load;
 pub mod hosts;
 pub mod http;
 pub mod instance_access;
