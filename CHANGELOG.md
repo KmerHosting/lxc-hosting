@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.108.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.0...v1.108.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* restore the Free VPS description for assistants ([#206](https://github.com/KmerHosting/lxc-hosting/issues/206)) ([e36ce5d](https://github.com/KmerHosting/lxc-hosting/commit/e36ce5d9632b89e564afd7e07163b72446d92fbc))
+
 ## [1.108.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.107.1...v1.108.0) (2026-12-26)
 
 
