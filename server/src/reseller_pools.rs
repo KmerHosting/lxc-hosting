@@ -275,7 +275,7 @@ pub async fn create_pool_instance(state: &AppState, user_id: &str, pool_id: &str
             .query(
                 "insert into public.yts_orders
         (user_id,plan_code,region,distribution,hostname,ssh_public_key,amount,idempotency_key,payment_mode,billing_snapshot,host_id,billing_months,managed,pool_id,vcpu,ram_mb,disk_gb,status,paid_at)
-       values ($1,$2,'DE-FRA',$3,$4,$5,0,$6,'credit','{}'::jsonb,$7,1,false,$8,$9,$10,$11,'paid',now()) returning id",
+       values ($1,$2,'FR',$3,$4,$5,0,$6,'credit','{}'::jsonb,$7,1,false,$8,$9,$10,$11,'paid',now()) returning id",
                 params![
                     user_id,
                     POOL_VPS_PLAN,

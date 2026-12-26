@@ -80,7 +80,7 @@ export default function CustomPlanOrder() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         plan: current.code,
-        region: "DE-FRA",
+        region: "FR",
         distro: distro(),
         hostname,
         sshKey: sshKey().trim() || undefined,

@@ -2,9 +2,9 @@ import { currentHostsCopy } from "../lxc-hosts-i18n";
 import { locale } from "../locale";
 
 // The place shown to customers is the one of their server's host (country and continent codes from
-// the API), in the page language: "France, Europe". The stored region code (e.g. "DE-FRA") is only an
-// identifier; it is used when the API gives no place.
-const REGION_PLACES: Record<string, { country: string; continent: string }> = { "DE-FRA": { country: "FR", continent: "EU" } };
+// the API), in the page language: "France, Europe". The stored region code (e.g. "FR") is only
+// used when the API gives no place.
+const REGION_PLACES: Record<string, { country: string; continent: string }> = { FR: { country: "FR", continent: "EU" } };
 // Continent codes as the numbers Intl.DisplayNames translates.
 const CONTINENTS: Record<string, string> = { AF: "002", AS: "142", EU: "150", NA: "003", OC: "009", SA: "005" };
 

@@ -57,7 +57,7 @@ pub fn internal_scope(path: &str) -> Option<&'static str> {
 }
 
 pub const GATEWAY_CLOCK_SKEW_MS: i64 = 300_000;
-const INSTANCE_COLUMNS: &str = r#"id,plan_code as "planCode",hostname,status,ipv4,ipv6,region,distribution,created_at as "createdAt",renews_at as "renewsAt",billing_status as "billingStatus",auto_renew as "autoRenew",pool_id as "poolId""#;
+const INSTANCE_COLUMNS: &str = r#"id,plan_code as "planCode",hostname,status,ipv4,ipv6,coalesce((select h.country_code from public.yts_hosts h where h.id=host_id),region) as region,distribution,created_at as "createdAt",renews_at as "renewsAt",billing_status as "billingStatus",auto_renew as "autoRenew",pool_id as "poolId""#;
 
 /// `String(value ?? "").trim()`
 fn clean(value: Option<&Value>) -> String {
