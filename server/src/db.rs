@@ -20,7 +20,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use bytes::BytesMut;
-use deadpool_postgres::{ConfigConnectImpl, Connect, Manager, ManagerConfig, Object, Pool, QueueMode, RecyclingMethod};
+use deadpool_postgres::{ConfigConnectImpl, Connect, Hook, HookError, Manager, ManagerConfig, Object, Pool, QueueMode, RecyclingMethod};
 use postgres_types::{Format, IsNull, Kind, ToSql, Type};
 use serde_json::{Map, Value};
 use tokio_postgres::Row;
@@ -213,10 +213,66 @@ impl QueryResult {
 const IDLE_CONNECTION: Duration = Duration::from_secs(120);
 const IDLE_SWEEP: Duration = Duration::from_secs(30);
 
+/// A connection unused for this long is asked for a sign of life before it is used again.
+const QUIET_CONNECTION: Duration = Duration::from_secs(5);
+const SIGN_OF_LIFE: Duration = Duration::from_millis(1500);
+/// How long the usual address may take before the second one is tried at the same time.
+const HEAD_START: Duration = Duration::from_secs(1);
+
+/// When the network goes away without a word, an open connection must not wait for minutes: it is
+/// closed after about 20 seconds of silence, or 10 seconds without an answer to what was sent.
+fn notice_a_dead_network(pg: &mut tokio_postgres::Config) {
+    pg.keepalives(true);
+    pg.keepalives_idle(Duration::from_secs(10));
+    pg.keepalives_interval(Duration::from_secs(3));
+    pg.keepalives_retries(3);
+    pg.tcp_user_timeout(Duration::from_secs(10));
+}
+
+/// The pool never hands out a connection that died while it was waiting there.
+fn sign_of_life() -> Hook {
+    Hook::async_fn(|client, metrics| {
+        Box::pin(async move {
+            if metrics.last_used() < QUIET_CONNECTION {
+                return Ok(());
+            }
+            match tokio::time::timeout(SIGN_OF_LIFE, client.simple_query("")).await {
+                Ok(Ok(_)) => Ok(()),
+                Ok(Err(error)) => Err(HookError::Backend(error)),
+                Err(_) => Err(HookError::message("no answer from a connection that was waiting")),
+            }
+        })
+    })
+}
+
+/// A connection in use for one query. When the query is abandoned (the caller gave up waiting) or
+/// the connection failed, it is closed instead of going back to the pool.
+struct InUse(Option<Object>);
+
+impl InUse {
+    async fn run(mut self, sql: &str, params: &[P]) -> Result<QueryResult, DbError> {
+        let result = run(self.0.as_ref().expect("connection"), sql, params).await;
+        // An answer from the database, even an error, shows that the connection works.
+        if result.as_ref().map_or_else(|e| e.code.is_some(), |_| true) {
+            drop(self.0.take());
+        }
+        result
+    }
+}
+
+impl Drop for InUse {
+    fn drop(&mut self) {
+        if let Some(object) = self.0.take() {
+            drop(Object::take(object));
+        }
+    }
+}
+
 type Connecting<'a> = Pin<Box<dyn Future<Output = Result<(tokio_postgres::Client, tokio::task::JoinHandle<()>), tokio_postgres::Error>> + Send + 'a>>;
 
-/// Opens a connection at the usual address and, when that address can't be reached, at the second
-/// one. An answer from the database itself (wrong password, too many connections) is final.
+/// Opens a connection at the usual address. The second address is tried when the usual one can't be
+/// reached, or at the same time when it is slow: the first that answers wins. An answer from the
+/// database itself (wrong password, too many connections) is final.
 struct SecondPath<C> {
     direct: C,
     fallback: Option<tokio_postgres::Config>,
@@ -226,12 +282,30 @@ impl<C: Connect> Connect for SecondPath<C> {
     fn connect(&self, config: &tokio_postgres::Config) -> Connecting<'_> {
         let config = config.clone();
         Box::pin(async move {
-            let error = match self.direct.connect(&config).await {
-                Ok(connection) => return Ok(connection),
-                Err(error) => error,
+            let Some(fallback) = self.fallback.as_ref() else {
+                return self.direct.connect(&config).await;
             };
-            let Some(fallback) = self.fallback.as_ref().filter(|_| error.as_db_error().is_none()) else {
-                return Err(error);
+            let mut usual = self.direct.connect(&config);
+            let error = match tokio::time::timeout(HEAD_START, &mut usual).await {
+                Ok(Ok(connection)) => return Ok(connection),
+                Ok(Err(error)) if error.as_db_error().is_some() => return Err(error),
+                Ok(Err(error)) => error,
+                Err(_) => {
+                    let mut second = self.direct.connect(fallback);
+                    return tokio::select! {
+                        first = &mut usual => match first {
+                            Err(error) if error.as_db_error().is_none() => second.await,
+                            answer => answer,
+                        },
+                        first = &mut second => match first {
+                            Ok(connection) => {
+                                tracing::warn!("Database slow to answer at its usual address; using the second one");
+                                Ok(connection)
+                            }
+                            Err(_) => usual.await,
+                        },
+                    };
+                }
             };
             tracing::warn!("Database unreachable at its usual address ({error}); using the second one");
             self.direct.connect(fallback).await
@@ -252,8 +326,7 @@ fn fallback_config(config: &Config, main: &tokio_postgres::Config) -> Option<tok
         pg.dbname(database);
     }
     pg.ssl_mode(main.get_ssl_mode());
-    pg.keepalives(true);
-    pg.keepalives_idle(Duration::from_secs(10));
+    notice_a_dead_network(&mut pg);
     pg.connect_timeout(Duration::from_secs(10));
     Some(pg)
 }
@@ -298,8 +371,7 @@ impl Database {
             }
         }
         // TCP keepalive stops the network from silently dropping a connection that is quiet for a while.
-        pg.keepalives(true);
-        pg.keepalives_idle(Duration::from_secs(10));
+        notice_a_dead_network(&mut pg);
         // With a second address there is no reason to wait long for the first.
         let has_fallback = config.pg_fallback_host.is_some() && config.pg_fallback_user.is_some();
         pg.connect_timeout(Duration::from_secs(if has_fallback { 5 } else { 30 }));
@@ -308,14 +380,14 @@ impl Database {
             pg.ssl_mode(tokio_postgres::config::SslMode::Disable);
             let connect = SecondPath { direct: ConfigConnectImpl { tls: tokio_postgres::NoTls }, fallback: fallback_config(config, &pg) };
             let manager = Manager::from_connect(pg, connect, manager_config);
-            Pool::builder(manager).max_size(10).queue_mode(QueueMode::Lifo).build().expect("database pool")
+            Pool::builder(manager).max_size(10).queue_mode(QueueMode::Lifo).pre_recycle(sign_of_life()).build().expect("database pool")
         } else {
             // Same as node-postgres `ssl: { rejectUnauthorized: false }`: encrypted, certificate not verified.
             pg.ssl_mode(tokio_postgres::config::SslMode::Require);
             let tls = tokio_postgres_rustls::MakeRustlsConnect::new(insecure_tls_config());
             let connect = SecondPath { direct: ConfigConnectImpl { tls }, fallback: fallback_config(config, &pg) };
             let manager = Manager::from_connect(pg, connect, manager_config);
-            Pool::builder(manager).max_size(10).queue_mode(QueueMode::Lifo).build().expect("database pool")
+            Pool::builder(manager).max_size(10).queue_mode(QueueMode::Lifo).pre_recycle(sign_of_life()).build().expect("database pool")
         };
         Database { pool }
     }
@@ -340,8 +412,7 @@ impl Database {
 
     /// A one-off query on any pooled connection (`query()` in db.ts).
     pub async fn query(&self, sql: &str, params: Vec<P>) -> Result<QueryResult, DbError> {
-        let client = self.pool.get().await?;
-        run(&client, sql, &params).await
+        InUse(Some(self.pool.get().await?)).run(sql, &params).await
     }
 
     /// A dedicated connection (`getPool().connect()`), for transactions.
@@ -715,6 +786,94 @@ mod tests {
         let alone = SecondPath { direct: ConfigConnectImpl { tls: tokio_postgres::NoTls }, fallback: None };
         assert!(alone.connect(&config(closed_port)).await.is_err());
         assert_eq!(knocks.load(Ordering::SeqCst), 1);
+    }
+
+    /// A server that accepts the connection and then says nothing, as when the network drops packets.
+    async fn silent_server() -> (u16, tokio::task::JoinHandle<()>) {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = tokio::spawn(async move {
+            let mut open = Vec::new();
+            while let Ok((socket, _)) = listener.accept().await {
+                open.push(socket);
+            }
+        });
+        (port, server)
+    }
+
+    /// The smallest server the driver accepts. The first connection answers one message, then no
+    /// more; the later ones answer everything.
+    async fn server_that_goes_quiet() -> (u16, Arc<std::sync::atomic::AtomicUsize>) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let count = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = count.clone();
+        tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let number = seen.fetch_add(1, Ordering::SeqCst);
+                tokio::spawn(async move {
+                    let mut buffer = [0u8; 4096];
+                    let _ = socket.read(&mut buffer).await;
+                    // AuthenticationOk, ReadyForQuery
+                    let _ = socket.write_all(b"R\0\0\0\x08\0\0\0\0Z\0\0\0\x05I").await;
+                    let mut answers = if number == 0 { 1 } else { usize::MAX };
+                    while socket.read(&mut buffer).await.is_ok_and(|n| n > 0) {
+                        if answers == 0 {
+                            continue;
+                        }
+                        answers -= 1;
+                        // EmptyQueryResponse, ReadyForQuery
+                        let _ = socket.write_all(b"I\0\0\0\x04Z\0\0\0\x05I").await;
+                    }
+                });
+            }
+        });
+        (port, count)
+    }
+
+    fn plain(port: u16) -> tokio_postgres::Config {
+        let mut pg = tokio_postgres::Config::new();
+        pg.host("127.0.0.1").port(port).user("app").connect_timeout(Duration::from_secs(5));
+        pg.ssl_mode(tokio_postgres::config::SslMode::Disable);
+        pg
+    }
+
+    #[tokio::test]
+    async fn a_silent_first_address_does_not_hold_up_the_second() {
+        let (silent, _server) = silent_server().await;
+        let (good, _) = server_that_goes_quiet().await;
+        let path = SecondPath { direct: ConfigConnectImpl { tls: tokio_postgres::NoTls }, fallback: Some(plain(good)) };
+        let start = std::time::Instant::now();
+        assert!(path.connect(&plain(silent)).await.is_ok());
+        assert!(start.elapsed() < Duration::from_secs(3));
+    }
+
+    #[tokio::test]
+    async fn a_connection_that_died_is_replaced() {
+        let (port, count) = server_that_goes_quiet().await;
+        let connect = SecondPath { direct: ConfigConnectImpl { tls: tokio_postgres::NoTls }, fallback: None };
+        let manager = Manager::from_connect(plain(port), connect, ManagerConfig { recycling_method: RecyclingMethod::Fast });
+        let pool = Pool::builder(manager).max_size(1).queue_mode(QueueMode::Lifo).pre_recycle(sign_of_life()).build().unwrap();
+        pool.get().await.unwrap().simple_query("").await.unwrap();
+        tokio::time::sleep(QUIET_CONNECTION + Duration::from_millis(200)).await;
+        // The first connection no longer answers: the pool closes it and opens another.
+        let client = pool.get().await.unwrap();
+        client.simple_query("").await.unwrap();
+        assert_eq!(count.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test]
+    async fn an_abandoned_query_closes_its_connection() {
+        let (port, count) = server_that_goes_quiet().await;
+        let connect = SecondPath { direct: ConfigConnectImpl { tls: tokio_postgres::NoTls }, fallback: None };
+        let manager = Manager::from_connect(plain(port), connect, ManagerConfig { recycling_method: RecyclingMethod::Fast });
+        let database = Database { pool: Pool::builder(manager).max_size(1).build().unwrap() };
+        database.pool.get().await.unwrap().simple_query("").await.unwrap();
+        let waiting = database.query("select 1", Vec::new());
+        assert!(tokio::time::timeout(Duration::from_millis(300), waiting).await.is_err());
+        database.pool.get().await.unwrap().simple_query("").await.unwrap();
+        assert_eq!(count.load(Ordering::SeqCst), 2);
     }
 
     #[test]
