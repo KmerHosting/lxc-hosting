@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.109.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.109.0...v1.109.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* complete the translations in every language ([#236](https://github.com/KmerHosting/lxc-hosting/issues/236)) ([5c281ff](https://github.com/KmerHosting/lxc-hosting/commit/5c281ffc6da290aed0f566b303ee00e7899ffabf))
+* draw loading tables like the rest of the loading page ([#238](https://github.com/KmerHosting/lxc-hosting/issues/238)) ([ba3ea64](https://github.com/KmerHosting/lxc-hosting/commit/ba3ea6427c531be382450d8393a899303991ee3b))
+
 ## [1.109.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.8...v1.109.0) (2026-12-27)
 
 
