@@ -208,8 +208,31 @@ PM2):
 
 Each release that Release Please publishes gets a static build attached by GitHub Actions
 (`artifacts.yml`). The server only downloads it: no compiler, no checkout, no token (public
-repository). The timer checks every five minutes; a release whose health check fails is switched
-back at once and not retried.
+repository).
+
+### Update from a GitHub release (how production runs now)
+
+Production has no update timer: no `/etc/kmerhosting/`, no `kh-release-deploy`. Each release is
+installed by hand from `/root/kh-release`, as for the API and the MCP server (replace `vX.Y.Z` with
+the tag):
+
+```sh
+install -d -m 0700 /root/kh-release && cd /root/kh-release
+raw=https://raw.githubusercontent.com/KmerHosting/lxc-hosting/vX.Y.Z/deploy
+curl -fsSLo release-deploy.sh "$raw/release-deploy.sh" && chmod 0700 release-deploy.sh
+curl -fsSLO "$raw/lxc.kmerhosting.com.release.env"
+bash ./release-deploy.sh /root/kh-release/lxc.kmerhosting.com.release.env vX.Y.Z
+```
+
+Read `lxc.kmerhosting.com.release.env` against the server before the first run. The script checks
+the SHA-256 of the download, switches `/opt/lxc-hosting/.live` to the new release, restarts both
+services and checks `/healthz`; a release whose health check fails is switched back at once. To
+retry a release that failed, add `KH_FORCE=1` in front of the last command.
+
+### Automatic updates (optional, not installed in production)
+
+The timer checks every five minutes; a release whose health check fails is switched back at once
+and not retried.
 
 ```sh
 cd "$(readlink -f /opt/lxc-hosting/.live)/.."    # the live release, which holds deploy/
