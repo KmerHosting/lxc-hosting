@@ -248,7 +248,8 @@ async fn invited_accounts_send_one_request() {
     let row = w.row(&ann).await;
     assert!(row["status"] == "approved" && row["order_id"].is_string() && row["provision_error"].is_null(), "{row}");
     assert_eq!(sql("select 1 from public.yts_jobs").await.unwrap().rows.len(), 1);
-    assert_eq!(w.send(&ann, parts(&[], 5)).await.unwrap_err(), "free_vps_already_used");
+    // The approval takes the account off the waitlist, so it has no invitation any more.
+    assert_eq!(w.send(&ann, parts(&[], 5)).await.unwrap_err(), "free_vps_closed");
 
     // A second approved request of an account that has its Free VPS is rejected, with the email.
     w.state.db.query(direct, params![&ann.user_id]).await.unwrap();
