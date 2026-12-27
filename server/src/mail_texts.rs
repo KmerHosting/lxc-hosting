@@ -158,10 +158,10 @@ const TEMPLATES: [(&str, Text, Text); 15] = [
     (
         "deletion-warning",
         Text {
-            subject: "删除警告 - {hostname}", title: "服务器删除警告", message: "{hostname} 已被安排永久删除。删除后，其数据和快照将无法恢复。"
+            subject: "删除警告 - {hostname}", title: "服务器删除警告", message: "{hostname} 已被安排永久删除。删除后，其数据和 snapshot 将无法恢复。"
         },
         Text {
-            subject: "刪除警告 - {hostname}", title: "伺服器刪除警告", message: "{hostname} 已排定永久刪除。刪除後，其資料和快照將無法復原。"
+            subject: "刪除警告 - {hostname}", title: "伺服器刪除警告", message: "{hostname} 已排定永久刪除。刪除後，其資料和 snapshot 將無法復原。"
         },
     ),
     (
