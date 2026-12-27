@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.111.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.111.0...v1.111.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* Free VPS waitlist wording and one-step join ([#256](https://github.com/KmerHosting/lxc-hosting/issues/256)) ([2ca3e23](https://github.com/KmerHosting/lxc-hosting/commit/2ca3e23fab0897fb7000666c4a114fd964963180))
+
 ## [1.111.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.110.2...v1.111.0) (2026-12-27)
 
 
