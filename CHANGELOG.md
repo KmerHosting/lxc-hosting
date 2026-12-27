@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.110.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.110.0...v1.110.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* recover at once from a lost database connection ([#247](https://github.com/KmerHosting/lxc-hosting/issues/247)) ([9d4ee82](https://github.com/KmerHosting/lxc-hosting/commit/9d4ee82d623c950cef8a51ffa16aa29b93551ddc))
+
 ## [1.110.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.109.2...v1.110.0) (2026-12-27)
 
 
