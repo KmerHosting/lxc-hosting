@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.109.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.8...v1.109.0) (2026-12-27)
+
+
+### Features
+
+* simpler Free VPS request ([#231](https://github.com/KmerHosting/lxc-hosting/issues/231)) ([060509a](https://github.com/KmerHosting/lxc-hosting/commit/060509a4eb8989a30fa77d036508c78889e8131a)), closes [#230](https://github.com/KmerHosting/lxc-hosting/issues/230)
+
 ## [1.108.8](https://github.com/KmerHosting/lxc-hosting/compare/v1.108.7...v1.108.8) (2026-12-26)
 
 
