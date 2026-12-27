@@ -15,6 +15,7 @@ import Stop16 from "@carbon/icons/es/stop/16";
 import View16 from "@carbon/icons/es/view/16";
 import ViewOff16 from "@carbon/icons/es/view--off/16";
 import { portalFetch } from "@/lib/portal-fetch";
+import { say } from "@/portal-text";
 
 type Database = {
   id: string;
@@ -102,7 +103,7 @@ export default function DatabaseDetail() {
     }
     if (!response?.ok) {
       setLoadStatus(response?.status ?? 503);
-      setError(response?.status === 404 ? "Database not found" : "Unable to load the database");
+      setError(response?.status === 404 ? say("Database not found") : say("Unable to load the database"));
       setLoading(false);
       return;
     }
@@ -143,7 +144,7 @@ export default function DatabaseDetail() {
     const payload = response ? await response.json().catch(() => ({})) : {};
     setBusy(null);
     if (!response?.ok) {
-      setError(payload.error || "The action failed");
+      setError(payload.error || say("The action failed"));
       return false;
     }
     if (done) setSuccess(done);
@@ -174,7 +175,7 @@ export default function DatabaseDetail() {
         />
       </Match>
       <Match when={!db()}>
-        <PageHeader title="Database" />
+        <PageHeader title={say("Database")} />
         <FeedbackToasts error={error()} onClearError={() => setError(null)} />
       </Match>
       <Match when={db()}>
@@ -187,32 +188,32 @@ export default function DatabaseDetail() {
           const confirmRun = () => {
             const pending = confirm();
             setConfirm(null);
-            if (pending?.kind === "reset") void act("reset-password", {}, current().engine === "sqlite" ? "New token created" : "Password reset");
-            else if (pending?.kind === "stop") void act("stop", {}, "Database stopped");
-            else if (pending?.backup) void act("restore", { backupId: pending.backup.id }, "Backup restored");
+            if (pending?.kind === "reset") void act("reset-password", {}, current().engine === "sqlite" ? say("New token created") : say("Password reset"));
+            else if (pending?.kind === "stop") void act("stop", {}, say("Database stopped"));
+            else if (pending?.backup) void act("restore", { backupId: pending.backup.id }, say("Backup restored"));
           };
           return (
             <>
-              <PageBreadcrumb trail={[{ label: "Databases", to: "/dashboard/databases" }, { label: current().name }]} />
+              <PageBreadcrumb trail={[{ label: say("Databases"), to: "/dashboard/databases" }, { label: current().name }]} />
               <PageHeader
                 title={current().name}
-                lead={`${engine()?.name || current().engine} ${databaseVersion(engine(), current().engineVersion)} · ${plan()?.name || current().planCode} plan`}
+                lead={`${engine()?.name || current().engine} ${databaseVersion(engine(), current().engineVersion)} · ${say("{{plan}} plan", { plan: plan()?.name || current().planCode })}`}
                 actions={
                   ready() ? (
                     <div class="kd-actions">
                       <Show
                         when={running()}
                         fallback={
-                          <Button size="md" icon={Play16} disabled={Boolean(busy())} onClick={() => void act("start", {}, "Database started")}>
-                            Start
+                          <Button size="md" icon={Play16} disabled={Boolean(busy())} onClick={() => void act("start", {}, say("Database started"))}>
+                            {say("Start")}
                           </Button>
                         }
                       >
-                        <Button kind="tertiary" size="md" icon={Restart16} disabled={Boolean(busy())} onClick={() => void act("restart", {}, "Database restarted")}>
-                          Restart
+                        <Button kind="tertiary" size="md" icon={Restart16} disabled={Boolean(busy())} onClick={() => void act("restart", {}, say("Database restarted"))}>
+                          {say("Restart")}
                         </Button>
                         <Button kind="danger--tertiary" size="md" icon={Stop16} disabled={Boolean(busy())} onClick={() => setConfirm({ kind: "stop" })}>
-                          Stop
+                          {say("Stop")}
                         </Button>
                       </Show>
                     </div>
@@ -223,51 +224,51 @@ export default function DatabaseDetail() {
 
               <Show when={settingUp()}>
                 <Panel>
-                  <InlineLoading description={`Setting up ${engine()?.name || "the database"}. This takes a few minutes; this page updates by itself.`} />
+                  <InlineLoading description={say("Setting up {{name}}. This takes a few minutes; this page updates by itself.", { name: engine()?.name || current().name })} />
                 </Panel>
               </Show>
               <Show when={current().status === "failed"}>
-                <InlineNotification kind="error" lowContrast hideCloseButton title="The database could not be set up." subtitle={current().errorMessage || "Contact support."} />
+                <InlineNotification kind="error" lowContrast hideCloseButton title={say("The database could not be set up.")} subtitle={current().errorMessage || say("Contact support.")} />
               </Show>
               <Show when={current().status === "suspended"}>
-                <InlineNotification kind="warning" lowContrast hideCloseButton title="This database is suspended." subtitle="Add credit and renew it from Billing to reconnect it." />
+                <InlineNotification kind="warning" lowContrast hideCloseButton title={say("This database is suspended.")} subtitle={say("Add credit and renew it from Billing to reconnect it.")} />
               </Show>
 
               <div class="kd-grid-2">
                 <Panel
-                  title="Connection"
+                  title={say("Connection")}
                   description={
-                    current().tls === "letsencrypt" ? "TLS with a Let's Encrypt certificate. Clients can verify it normally." : current().tls ? "TLS on every connection." : undefined
+                    current().tls === "letsencrypt" ? say("TLS with a Let's Encrypt certificate. Clients can verify it normally.") : current().tls ? say("TLS on every connection.") : undefined
                   }
                 >
                   <dl class="kd-dl">
                     <div>
-                      <dt>Engine</dt>
+                      <dt>{say("Engine")}</dt>
                       <dd>
                         <EngineName engine={current().engine} version={current().engineVersion} />
                       </dd>
                     </div>
                     <div>
-                      <dt>Status</dt>
+                      <dt>{say("Status")}</dt>
                       <dd>
                         <StatusTag status={statusTone(current().status)} label={statusLabel(current().status)} />
                       </dd>
                     </div>
                     <div>
-                      <dt>Host</dt>
+                      <dt>{say("Host")}</dt>
                       <dd>
                         <code>{current().host}</code>
                       </dd>
                     </div>
                     <div>
-                      <dt>Port</dt>
+                      <dt>{say("Port")}</dt>
                       <dd>
                         <code>{current().port ?? "-"}</code>
                       </dd>
                     </div>
                     <Show when={current().engine !== "sqlite" && current().engine !== "redis"}>
                       <div>
-                        <dt>Database</dt>
+                        <dt>{say("Database")}</dt>
                         <dd>
                           <code>{current().database}</code>
                         </dd>
@@ -275,16 +276,16 @@ export default function DatabaseDetail() {
                     </Show>
                     <Show when={current().user}>
                       <div>
-                        <dt>User</dt>
+                        <dt>{say("User")}</dt>
                         <dd>
                           <code>{current().user}</code>
                         </dd>
                       </div>
                     </Show>
                     <div>
-                      <dt>{current().engine === "sqlite" ? "Token" : "Password"}</dt>
+                      <dt>{current().engine === "sqlite" ? say("Token") : say("Password")}</dt>
                       <dd>
-                        <Show when={current().password} fallback={<span class="kd-muted">Available once the database is ready</span>}>
+                        <Show when={current().password} fallback={<span class="kd-muted">{say("Available once the database is ready")}</span>}>
                           <span class="kd-secret">
                             <code>{showSecret() ? current().password : "•".repeat(16)}</code>
                             <Button
@@ -292,7 +293,7 @@ export default function DatabaseDetail() {
                               size="sm"
                               iconOnly
                               icon={showSecret() ? ViewOff16 : View16}
-                              label={showSecret() ? "Hide" : "Show"}
+                              label={showSecret() ? say("Hide") : say("Show")}
                               onClick={() => setShowSecret(!showSecret())}
                             />
                           </span>
@@ -301,89 +302,89 @@ export default function DatabaseDetail() {
                     </div>
                   </dl>
                   <Show when={current().connectionString}>
-                    <h4 class="kd-subtitle">Connection string</h4>
-                    <CodeSnippet type="single" feedback="Copied" class="kd-snippet" code={current().connectionString!} />
-                    <h4 class="kd-subtitle">From a terminal</h4>
-                    <CodeSnippet type="single" feedback="Copied" class="kd-snippet" code={clientCommand(current())} />
+                    <h4 class="kd-subtitle">{say("Connection string")}</h4>
+                    <CodeSnippet type="single" feedback={say("Copied")} class="kd-snippet" code={current().connectionString!} />
+                    <h4 class="kd-subtitle">{say("From a terminal")}</h4>
+                    <CodeSnippet type="single" feedback={say("Copied")} class="kd-snippet" code={clientCommand(current())} />
                   </Show>
                   <Show when={ready()}>
                     <Button kind="tertiary" size="sm" icon={Password16} disabled={Boolean(busy())} onClick={() => setConfirm({ kind: "reset" })}>
-                      {current().engine === "sqlite" ? "New token" : "Reset password"}
+                      {current().engine === "sqlite" ? say("New token") : say("Reset password")}
                     </Button>
                   </Show>
                 </Panel>
 
-                <Panel title="Who can connect" description="Connections from other addresses are refused before they reach the database.">
+                <Panel title={say("Who can connect")} description={say("Connections from other addresses are refused before they reach the database.")}>
                   <RadioButtonGroup
-                    legend={<span class="cds--visually-hidden">Who can connect</span>}
+                    legend={<span class="cds--visually-hidden">{say("Who can connect")}</span>}
                     name="db-access"
                     orientation="vertical"
                     value={allowAny() ? "any" : "list"}
                     onChange={(value) => setAllowAny(value === "any")}
                     options={[
-                      { id: "db-access-any", value: "any", label: "From anywhere (TLS and password)" },
-                      { id: "db-access-list", value: "list", label: "Only from these IP addresses" },
+                      { id: "db-access-any", value: "any", label: say("From anywhere (TLS and password)") },
+                      { id: "db-access-list", value: "list", label: say("Only from these IP addresses") },
                     ]}
                   />
                   <Show when={!allowAny()}>
                     <TextArea
                       id="db-allowlist"
-                      label="IP addresses or ranges"
+                      label={say("IP addresses or ranges")}
                       rows={5}
                       value={allowText()}
                       onValue={setAllowText}
                       placeholder={"203.0.113.10\n198.51.100.0/24"}
-                      helper="One per line. IPv4 or IPv6, with an optional /range."
+                      helper={say("One per line. IPv4 or IPv6, with an optional /range.")}
                     />
                   </Show>
                   <Button
                     size="sm"
                     icon={Save16}
                     disabled={!accessChanged() || Boolean(busy())}
-                    onClick={() => void act("access", { allowAny: allowAny(), allowlist: allowlist() }, "Access list saved")}
+                    onClick={() => void act("access", { allowAny: allowAny(), allowlist: allowlist() }, say("Access list saved"))}
                   >
-                    {busy() === "access" ? "Saving..." : "Save"}
+                    {busy() === "access" ? say("Saving...") : say("Save")}
                   </Button>
                 </Panel>
               </div>
 
               <Panel
-                title="Backups"
-                description={`A backup is taken every day and the last ${DAILY_BACKUPS_KEPT} are kept. Restoring replaces the current data.`}
+                title={say("Backups")}
+                description={say("A backup is taken every day and the last {{count}} are kept. Restoring replaces the current data.", { count: DAILY_BACKUPS_KEPT })}
                 aside={
                   ready() && running() ? (
-                    <Button kind="tertiary" size="sm" icon={Renew16} disabled={Boolean(busy())} onClick={() => void act("backup", {}, "Backup taken")}>
-                      {busy() === "backup" ? "Backing up..." : "Back up now"}
+                    <Button kind="tertiary" size="sm" icon={Renew16} disabled={Boolean(busy())} onClick={() => void act("backup", {}, say("Backup taken"))}>
+                      {busy() === "backup" ? say("Backing up...") : say("Back up now")}
                     </Button>
                   ) : null
                 }
               >
                 <Show
                   when={backups().length > 0}
-                  fallback={<p class="kd-muted">{ready() ? "The first daily backup runs within the hour." : "Backups start once the database is ready."}</p>}
+                  fallback={<p class="kd-muted">{ready() ? say("The first daily backup runs within the hour.") : say("Backups start once the database is ready.")}</p>}
                 >
                   <SimpleTable
-                    label="Backups"
-                    empty="No backups yet"
+                    label={say("Backups")}
+                    empty={say("No backups yet")}
                     columns={[
-                      { key: "when", header: "Taken" },
-                      { key: "kind", header: "Type" },
-                      { key: "size", header: "Size" },
-                      { key: "actions", header: <span class="cds--visually-hidden">Actions</span>, align: "end" },
+                      { key: "when", header: say("Taken") },
+                      { key: "kind", header: say("Type") },
+                      { key: "size", header: say("Size") },
+                      { key: "actions", header: <span class="cds--visually-hidden">{say("Actions")}</span>, align: "end" },
                     ]}
                     rows={backups().map((backup) => ({
                       id: backup.id,
                       cells: {
                         when: dateTime(backup.createdAt),
-                        kind: backup.kind === "daily" ? "Daily" : "Manual",
+                        kind: backup.kind === "daily" ? say("Daily") : say("Manual"),
                         size: size(backup.sizeBytes),
                         actions: (
                           <div class="kd-actions kd-actions--end">
                             <Button kind="ghost" size="sm" icon={Download16} href={`/api/databases/${current().id}/backups/${backup.id}`}>
-                              Download
+                              {say("Download")}
                             </Button>
                             <Button kind="ghost" size="sm" disabled={Boolean(busy()) || !running()} onClick={() => setConfirm({ kind: "restore", backup })}>
-                              Restore
+                              {say("Restore")}
                             </Button>
                           </div>
                         ),
@@ -393,30 +394,30 @@ export default function DatabaseDetail() {
                 </Show>
               </Panel>
 
-              <Panel title="Billing">
+              <Panel title={say("Billing")}>
                 <dl class="kd-dl">
                   <div>
-                    <dt>Price</dt>
-                    <dd>{current().price ? `${money(current().price)}/month` : "-"}</dd>
+                    <dt>{say("Price")}</dt>
+                    <dd>{current().price ? say("{{price}}/month", { price: money(current().price) }) : "-"}</dd>
                   </div>
                   <div>
-                    <dt>Resources</dt>
-                    <dd>{plan() ? `${plan()!.ramMb >= 1024 ? `${plan()!.ramMb / 1024} GB` : `${plan()!.ramMb} MB`} RAM · ${plan()!.diskGb} GB storage` : "-"}</dd>
+                    <dt>{say("Resources")}</dt>
+                    <dd>{plan() ? `${plan()!.ramMb >= 1024 ? `${plan()!.ramMb / 1024} GB` : `${plan()!.ramMb} MB`} RAM · ${say("{{size}} GB storage", { size: plan()!.diskGb })}` : "-"}</dd>
                   </div>
                   <div>
-                    <dt>{current().cancelAt ? "Ends" : "Renews"}</dt>
-                    <dd>{current().cancelAt ? date(current().cancelAt) : `${date(current().renewsAt)}${current().autoRenew === false ? " (automatic renewal off)" : ""}`}</dd>
+                    <dt>{current().cancelAt ? say("Ends") : say("Renews")}</dt>
+                    <dd>{current().cancelAt ? date(current().cancelAt) : `${date(current().renewsAt)}${current().autoRenew === false ? ` (${say("automatic renewal off")})` : ""}`}</dd>
                   </div>
                   <div>
-                    <dt>Created</dt>
+                    <dt>{say("Created")}</dt>
                     <dd>{date(current().createdAt)}</dd>
                   </div>
                 </dl>
                 <Show when={current().instanceId}>
                   {(instanceId) => (
                     <p class="kd-muted">
-                      Renewal, billing period and cancellation are managed like your servers:{" "}
-                      <A href={`/dashboard/instances/${encodeURIComponent(instanceId())}#billing`}>open billing settings</A>.
+                      {say("Renewal, billing period and cancellation are managed like your servers:")}{" "}
+                      <A href={`/dashboard/instances/${encodeURIComponent(instanceId())}#billing`}>{say("open billing settings")}</A>.
                     </p>
                   )}
                 </Show>
@@ -429,23 +430,23 @@ export default function DatabaseDetail() {
                     heading={
                       pending().kind === "reset"
                         ? current().engine === "sqlite"
-                          ? "Create a new token?"
-                          : "Reset the password?"
+                          ? say("Create a new token?")
+                          : say("Reset the password?")
                         : pending().kind === "stop"
-                          ? "Stop the database?"
-                          : "Restore this backup?"
+                          ? say("Stop the database?")
+                          : say("Restore this backup?")
                     }
-                    primaryText={pending().kind === "reset" ? "Reset" : pending().kind === "stop" ? "Stop" : "Restore"}
-                    secondaryText="Cancel"
+                    primaryText={pending().kind === "reset" ? say("Reset") : pending().kind === "stop" ? say("Stop") : say("Restore")}
+                    secondaryText={say("Cancel")}
                     onClose={() => setConfirm(null)}
                     onPrimary={confirmRun}
                   >
                     <p>
                       {pending().kind === "reset"
-                        ? "Apps using the current credentials will be disconnected until you update them."
+                        ? say("Apps using the current credentials will be disconnected until you update them.")
                         : pending().kind === "stop"
-                          ? "Apps lose access until you start it again. You keep paying for it while it is stopped."
-                          : `The data is replaced by the backup taken ${dateTime(pending().backup?.createdAt || null)}. Changes made since then are lost.`}
+                          ? say("Apps lose access until you start it again. You keep paying for it while it is stopped.")
+                          : say("The data is replaced by the backup taken {{date}}. Changes made since then are lost.", { date: dateTime(pending().backup?.createdAt || null) })}
                     </p>
                   </Modal>
                 )}

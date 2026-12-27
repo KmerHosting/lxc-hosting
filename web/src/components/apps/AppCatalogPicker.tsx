@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { For, Show, createMemo, createSignal } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import Ban from "lucide-solid/icons/ban";
@@ -131,7 +132,7 @@ export function AppCatalogPicker(props: {
     const needle = term().trim().toLowerCase();
     return APP_CATALOG.filter((app) => !exclude().includes(app.slug))
       .filter((app) => category() === "all" || app.category === category())
-      .filter((app) => !needle || `${app.name} ${app.provider} ${app.description}`.toLowerCase().includes(needle))
+      .filter((app) => !needle || `${app.name} ${app.provider} ${app.description} ${say(app.description)}`.toLowerCase().includes(needle))
       .map((app) => appAvailability(app, props.resources, props.distribution))
       .sort((a, b) => Number(a.disabled) - Number(b.disabled) || APP_CATEGORY_ORDER.indexOf(a.app.category) - APP_CATEGORY_ORDER.indexOf(b.app.category));
   });
@@ -199,7 +200,7 @@ export function AppCatalogPicker(props: {
                     <Check class="kh-app-card__check" size={16} aria-label={props.copy.selected} />
                   </Show>
                 </span>
-                <span class="kh-app-card__desc">{entry.app.description}</span>
+                <span class="kh-app-card__desc">{say(entry.app.description)}</span>
                 <span class="kh-app-card__facts">
                   <span>{interpolateApps(props.copy.disk, { size: formatDisk(entry.app.diskGb) })}</span>
                   <span>{interpolateApps(props.copy.ram, { size: formatRam(entry.app.minRamMb) })}</span>
@@ -249,8 +250,8 @@ export function AppChoiceDetails(props: { app: CatalogApp; copy: LxcAppsCopy; fi
       </div>
       <FitLabel fit={props.fit} copy={props.copy} />
       <p class="kh-app-choice__note">{interpolateApps(props.copy.supportedOn, { distros: supportedFamiliesLabel(props.app) })}</p>
-      <Show when={props.app.note}>
-        <p class="kh-app-choice__note">{props.app.note}</p>
+      <Show when={props.app.notes}>
+        <p class="kh-app-choice__note">{props.app.notes!.map((note) => say(note)).join(" ")}</p>
       </Show>
       <p class="kh-app-choice__note">{props.copy.installNoteAddress}</p>
     </div>

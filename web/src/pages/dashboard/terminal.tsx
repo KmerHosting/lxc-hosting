@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 import { useParams } from "@solidjs/router";
 import type { Terminal as XTerm } from "@xterm/xterm";
@@ -203,7 +204,7 @@ export default function WebTerminal() {
       downloadBlob(blob, `terminal-${id().slice(0, 8)}-${stamp()}.png`);
       setMessage(ui().screenshotSaved);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to create the screenshot.");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     }
     current.focus();
   };
@@ -223,7 +224,7 @@ export default function WebTerminal() {
 
   const loadUsers = async () => {
     const response = await portalFetch(`/api/instances/${id()}/linux-users`);
-    if (!response.ok) throw new Error("Unable to load the users");
+    if (!response.ok) throw new Error(say("Unable to load the users"));
     const payload = (await response.json()) as { users: { name: string }[] };
     setUsers(payload.users.map((entry) => entry.name));
   };
@@ -294,7 +295,7 @@ export default function WebTerminal() {
             body: JSON.stringify(shellUser === "root" ? {} : { user: shellUser }),
           });
           const payload = await response.json();
-          if (!response.ok) throw new Error(payload.error || "Unable to open terminal");
+          if (!response.ok) throw new Error(payload.error || say("Action failed"));
           const [{ Terminal }, { FitAddon }] = await Promise.all([import("@xterm/xterm"), import("@xterm/addon-fit")]);
           if (disposed) return;
           const term = new Terminal({
@@ -337,7 +338,7 @@ export default function WebTerminal() {
             term.write(`\r\n\x1b[90m${ui()[sessionEndText(event.reason)]}\x1b[0m\r\n`);
           });
           socket.addEventListener("error", () => {
-            if (!disposed) setError("The terminal connection failed.");
+            if (!disposed) setError(say("The terminal connection failed."));
           });
           // The server limits message size and speed, so a large paste goes out in pieces, in order.
           let queue = Promise.resolve();
@@ -374,7 +375,7 @@ export default function WebTerminal() {
           };
         } catch (err) {
           if (disposed) return;
-          setError(err instanceof Error ? err.message : "Unable to open terminal");
+          setError(err instanceof Error ? err.message : say("Action failed"));
           setConnection("unavailable");
         }
       })();

@@ -1,15 +1,15 @@
+import { say } from "@/portal-text";
 import { dash } from "@/lib/app-urls";
 import { AuthHandoff } from "@/components/site/AuthHandoff";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { setHead } from "@/lib/head";
 export default function ForgotPassword() {
-  setHead({
+  setHead(() => ({
     meta: [
-      { title: "Password Recovery — VPS Hosting (LXC)" },
-      { name: "description", content: "Recover your central KmerHosting account password." },
+      { title: `${currentMiscCopy().recoverTitle} — VPS Hosting (LXC)` },
       { name: "robots", content: "noindex" },
     ],
-  });
+  }));
   const t = () => currentMiscCopy();
   return (
     <AuthHandoff

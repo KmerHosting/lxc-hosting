@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { currentHomeCopy } from "@/lxc-home-i18n";
 import { currentOrderCopy } from "@/lxc-order-i18n";
 import { dash } from "@/lib/app-urls";
@@ -103,12 +104,12 @@ export function DashboardShell(props: { children?: JSX.Element }) {
   const theme = dashTheme();
   const user = currentUser();
 
-  setHead({
+  setHead(() => ({
     meta: [
-      { title: "Dashboard — VPS Hosting (LXC)" },
+      { title: `${say("Dashboard")} — VPS Hosting (LXC)` },
       { name: "robots", content: "noindex" },
     ],
-  });
+  }));
 
   const [mode, setMode] = createSignal<"auto" | "pinned">(readSideNavMode());
   const [compact, setCompact] = createSignal(false);
@@ -263,7 +264,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
     <Theme theme={theme.theme()} class="kh-carbon kd-root">
       <header aria-label="KmerHosting" class="cds--header kd-header">
         <a class="cds--skip-to-content" href={`#${DASH_MAIN_ID}`} tabIndex={0}>
-          Skip to main content
+          {say("Skip to main content")}
         </a>
         <button
           type="button"

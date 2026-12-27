@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { dash } from "@/lib/app-urls";
 import { Show, createSignal, onCleanup, onMount } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
@@ -31,13 +32,12 @@ const LXC_SIGN_IN_URL = dash("/services/lxc/");
 const SIGN_IN_TIMEOUT_MS = 25_000;
 
 export default function Login() {
-  setHead({
+  setHead(() => ({
     meta: [
-      { title: "Sign In — VPS Hosting (LXC)" },
-      { name: "description", content: "Access LXC hosting with your central KmerHosting account." },
+      { title: `${currentLxcCopy().signIn} — VPS Hosting (LXC)` },
       { name: "robots", content: "noindex" },
     ],
-  });
+  }));
   const [search] = useSearchParams();
   // Both values are optional in links: a plain /login is valid.
   const ticket = typeof search.kh_sso === "string" ? search.kh_sso : "";
@@ -69,7 +69,7 @@ export default function Login() {
         });
         const payload = (await response.json().catch(() => null)) as ExchangeResponse | null;
         if (!response.ok || !payload?.ok) {
-          throw new Error(payload?.error || "Unable to create the LXC service session");
+          throw new Error(payload?.error || say("Action failed"));
         }
         if (!cancelled) {
           const locale = normalizeLocale(payload.preferredLanguage);
@@ -82,7 +82,7 @@ export default function Login() {
           window.location.replace(safeInternalPath(payload.returnPath || requestedReturnPath));
         }
       } catch (exchangeError) {
-        if (!cancelled) setError(exchangeError instanceof Error ? exchangeError.message : "Unable to sign in to LXC");
+        if (!cancelled) setError(exchangeError instanceof Error ? exchangeError.message : say("Action failed"));
       }
     })();
     onCleanup(() => {

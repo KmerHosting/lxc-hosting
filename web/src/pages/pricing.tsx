@@ -8,7 +8,7 @@ import { publicSeo, SITE_URL, SITE_NAME } from "@/lib/seo";
 import { normalizeLocale } from "@/lib/locales";
 import { lxcCopy } from "@/i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
-import { extraPortsLabel } from "@/extra-ports-i18n";
+import { currentExtraPortsLabel } from "@/extra-ports-i18n";
 import Add16 from "@carbon/icons/es/add/16";
 import LogoGithub16 from "@carbon/icons/es/logo--github/16";
 import { setHead } from "@/lib/head";
@@ -53,14 +53,14 @@ const OFFERS_JSON_LD = JSON.stringify({
 });
 
 export default function Pricing() {
-  setHead(publicSeo({
-      title: "Pricing — VPS Hosting (LXC)",
-      description:
-        "Run Boukarou, the free self-hosted edition, for $0 forever, or choose one of seven managed LXC hosting plans from $1.00/month.",
+  setHead(() => publicSeo({
+      title: locale() === "en" ? "Pricing — VPS Hosting (LXC)" : `${lxcCopy(locale()).pricing} — VPS Hosting (LXC)`,
+      description: locale() === "en" ? "Run Boukarou, the free self-hosted edition, for $0 forever, or choose one of seven managed LXC hosting plans from $1.00/month." : lxcCopy(locale()).pricingLead,
       path: "/pricing",
     }));
   const copy = () => lxcCopy(locale()) as Record<string, string>;
   const misc = () => currentMiscCopy();
+  const extraPorts = () => currentExtraPortsLabel();
   return (
     <>
       <SiteHeader />
@@ -129,7 +129,7 @@ export default function Pricing() {
                   <li>
                     {p.traffic} {copy().traffic.toLowerCase()}
                   </li>
-                  <li>{extraPortsLabel(locale(), p.ports)}</li>
+                  <li>{extraPorts()(p.ports)}</li>
                   <li>{copy().fullSsh}</li>
                   <li>{copy().rootAccess}</li>
                   <li>{copy().virtualization}: LXC</li>

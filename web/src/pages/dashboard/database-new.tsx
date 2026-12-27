@@ -16,12 +16,16 @@ import {
   type DatabaseEngine,
   type DatabasePlanCode,
 } from "@/data/databases";
+import { currentOrderCopy } from "@/lxc-order-i18n";
+import { fillHosts } from "@/lxc-hosts-i18n";
+import { currentProvisionCopy, monthsLabel } from "@/lxc-provision-i18n";
 import { scrollToStep } from "@/lib/step-scroll";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import { portalFetch } from "@/lib/portal-fetch";
+import { say } from "@/portal-text";
 
-const steps = ["Engine", "Plan", "Access", "Billing"] as const;
+const steps = () => [say("Engine"), say("Plan"), say("Access"), say("Billing")];
 
 type Billing = {
   fullName: string;
@@ -100,13 +104,13 @@ export default function NewDatabase() {
 
   const stepProblem = (index: number): string | null => {
     if (index === 2) {
-      if (!DATABASE_NAME_PATTERN.test(name())) return "The database name needs 3 to 31 lowercase letters, digits or underscores, starting with a letter.";
-      if (!allowAny() && allowlist().length === 0) return "Add at least one IP address, or allow connections from anywhere.";
+      if (!DATABASE_NAME_PATTERN.test(name())) return say("The database name needs 3 to 31 lowercase letters, digits or underscores, starting with a letter.");
+      if (!allowAny() && allowlist().length === 0) return say("Add at least one IP address, or allow connections from anywhere.");
     }
     if (index === 3) {
       const b = billing();
       if (b.fullName.trim().length < 2 || b.addressLine1.trim().length < 3 || b.city.trim().length < 2 || !b.postalCode.trim() || b.country.trim().length < 2)
-        return "Fill in the billing details: full name, address, city, postal code and country.";
+        return say("Fill in the billing details: full name, address, city, postal code and country.");
     }
     return null;
   };
@@ -126,11 +130,11 @@ export default function NewDatabase() {
     goTo(step() + 1);
   };
 
-  const ready = () => reached() >= steps.length - 1 && !stepProblem(2) && !stepProblem(3);
+  const ready = () => reached() >= steps().length - 1 && !stepProblem(2) && !stepProblem(3);
 
   const openReview = () => {
-    if (reached() < steps.length - 1) {
-      setWarning(`Finish every step first: go through ${steps.join(", ")} with Next. You are on ${steps[step()]}.`);
+    if (reached() < steps().length - 1) {
+      setWarning(fillHosts(currentOrderCopy().finishBody, { steps: steps().join(", "), step: steps()[step()] }));
       return;
     }
     const problem = stepProblem(2) || stepProblem(3);
@@ -166,7 +170,7 @@ export default function NewDatabase() {
       return;
     }
     if (!response?.ok) {
-      setError({ message: payload.error || "Unable to create the database", needsTopup: payload.needsTopup });
+      setError({ message: payload.error || say("Unable to create the database"), needsTopup: payload.needsTopup });
       return;
     }
     window.location.href = payload.redirectUrl || "/dashboard/databases";
@@ -174,12 +178,12 @@ export default function NewDatabase() {
 
   const ramLabel = (ramMb: number) => (ramMb >= 1024 ? `${ramMb / 1024} GB` : `${ramMb} MB`);
   const summary = createMemo<Array<[string, string]>>(() => [
-    ["Engine", `${engineInfo().name} ${engineVersion()}`],
-    ["Plan", `${plan().name} · ${ramLabel(plan().ramMb)} RAM · ${plan().diskGb} GB storage`],
-    ["Database", name()],
-    ["Access", allowAny() ? "From anywhere (TLS and password)" : `${allowlist().length} allowed address${allowlist().length > 1 ? "es" : ""}`],
-    ["Period", `${months()} month${months() > 1 ? "s" : ""}`],
-    ["Endpoint", `${DATABASE_HOSTNAME}:<port>`],
+    [say("Engine"), `${engineInfo().name} ${engineVersion()}`],
+    [say("Plan"), `${plan().name} · ${ramLabel(plan().ramMb)} RAM · ${say("{{size}} GB storage", { size: plan().diskGb })}`],
+    [say("Database"), name()],
+    [say("Access"), allowAny() ? say("From anywhere (TLS and password)") : say("{{count}} allowed IP addresses", { count: allowlist().length })],
+    [say("Period"), monthsLabel(currentProvisionCopy(), months())],
+    [say("Endpoint"), `${DATABASE_HOSTNAME}:<port>`],
   ]);
 
   const billingField = (key: keyof Billing, id: string, label: string) => (
@@ -188,17 +192,17 @@ export default function NewDatabase() {
 
   return (
     <>
-      <PageHeader title="Create a database" lead="One container per database, TLS on every connection and daily backups kept 7 days." />
+      <PageHeader title={say("Create a database")} lead={say("One container per database, TLS on every connection and daily backups kept 7 days.")} />
       <div class="kd-split kd-order kd-order--summary-steps">
         <div class="kd-stack" ref={stepsRef}>
-          <ProgressIndicator class="kd-steps" steps={steps} current={step()} spaceEqually canSelect={(index) => index <= reached()} onSelect={goTo} />
+          <ProgressIndicator class="kd-steps" steps={steps()} current={step()} spaceEqually canSelect={(index) => index <= reached()} onSelect={goTo} />
 
           <Switch>
             <Match when={step() === 0}>
-              <Panel title="Engine">
+              <Panel title={say("Engine")}>
                 <TileGroup
                   name="db-engine"
-                  legend="Engine"
+                  legend={say("Engine")}
                   class="kd-os-grid kd-db-engines"
                   value={engine()}
                   onChange={setEngine}
@@ -209,8 +213,8 @@ export default function NewDatabase() {
                       <>
                         <img src={option.logo} alt="" width={32} height={32} />
                         <strong>{option.name}</strong>
-                        <span class="kd-muted">{option.description}</span>
-                        <span class="kd-muted">Version {engineVersions(option).join(" or ")}</span>
+                        <span class="kd-muted">{say(option.description)}</span>
+                        <span class="kd-muted">{say("Version {{version}}", { version: engineVersions(option).join(", ") })}</span>
                       </>
                     ),
                   }))}
@@ -218,14 +222,14 @@ export default function NewDatabase() {
                 <Show when={versions().length > 1}>
                   <Select
                     id="db-version"
-                    label={`${engineInfo().name} version`}
+                    label={say("{{name}} version", { name: engineInfo().name })}
                     value={engineVersion()}
                     onChange={setVersion}
-                    helper={`${engineInfo().name} ${versions()[0]} is the default. The version stays the same for the life of the database.`}
+                    helper={say("{{name}} is the default. The version stays the same for the life of the database.", { name: `${engineInfo().name} ${versions()[0]}` })}
                     class="kd-db-version"
                     options={versions().map((item, index) => ({
                       value: item,
-                      text: `${engineInfo().name} ${item}${index === 0 ? " (default)" : index === versions().length - 1 ? " (latest)" : ""}`,
+                      text: `${engineInfo().name} ${item}${index === 0 ? ` (${say("default")})` : index === versions().length - 1 ? ` (${say("latest")})` : ""}`,
                     }))}
                   />
                 </Show>
@@ -233,10 +237,10 @@ export default function NewDatabase() {
             </Match>
 
             <Match when={step() === 1}>
-              <Panel title="Plan" description="Same plans for every engine. You can move to a bigger plan later.">
+              <Panel title={say("Plan")} description={say("Same plans for every engine. You can move to a bigger plan later.")}>
                 <TileGroup
                   name="db-plan"
-                  legend="Plan"
+                  legend={say("Plan")}
                   class="kd-plan-grid"
                   value={planCode()}
                   onChange={setPlanCode}
@@ -251,40 +255,40 @@ export default function NewDatabase() {
                           <strong class="kd-plan-tile__name">{option.name}</strong>
                           <span class="kd-plan-tile__price">
                             {money(option.price)}
-                            <span class="kd-muted">/month</span>
+                            <span class="kd-muted">/{currentProvisionCopy().month}</span>
                           </span>
                           <span class="kd-muted">
-                            {ramLabel(option.ramMb)} RAM · {option.diskGb} GB storage · {option.vcpu} vCPU
+                            {ramLabel(option.ramMb)} RAM · {say("{{size}} GB storage", { size: option.diskGb })} · {option.vcpu} vCPU
                           </span>
-                          <span class="kd-muted">{fits ? "Daily backups, 7 kept" : `${engineInfo().name} needs more memory`}</span>
+                          <span class="kd-muted">{fits ? say("Daily backups, 7 kept") : say("{{name}} needs more memory", { name: engineInfo().name })}</span>
                         </>
                       ),
                     };
                   })}
                 />
               </Panel>
-              <Panel title="Billing period">
+              <Panel title={say("Billing period")}>
                 <Select
                   id="db-period"
-                  label="Period"
+                  label={say("Period")}
                   value={String(months())}
                   onChange={(value) => setMonths(Number(value) as BillingMonths)}
-                  helper="Renewals are paid from your credit for the same period."
-                  options={billingPeriods.map((period) => ({ value: String(period.months), text: `${period.label} · ${money(billingTotal(plan().price, period.months))}` }))}
+                  helper={say("Renewals are paid from your credit for the same period.")}
+                  options={billingPeriods.map((period) => ({ value: String(period.months), text: `${monthsLabel(currentProvisionCopy(), period.months)} · ${money(billingTotal(plan().price, period.months))}` }))}
                 />
               </Panel>
             </Match>
 
             <Match when={step() === 2}>
               <Panel
-                title="Database name"
+                title={say("Database name")}
                 description={
-                  engine() === "sqlite" ? "Name shown in your list. SQLite connections use a token instead of a user." : "Also the user name. Lowercase letters, digits and underscores."
+                  engine() === "sqlite" ? say("Name shown in your list. SQLite connections use a token instead of a user.") : say("Also the user name. Lowercase letters, digits and underscores.")
                 }
               >
                 <TextInput
                   id="db-name"
-                  label="Name"
+                  label={say("Name")}
                   value={name()}
                   maxLength={31}
                   onValue={(value) => setName(value.toLowerCase())}
@@ -292,47 +296,47 @@ export default function NewDatabase() {
                   invalidText="3 to 31 lowercase letters, digits or underscores, starting with a letter."
                 />
               </Panel>
-              <Panel title="Who can connect" description="Every connection uses TLS and a password. Limit it to your servers' IP addresses for more safety.">
+              <Panel title={say("Who can connect")} description={say("Every connection uses TLS and a password. Limit it to your servers' IP addresses for more safety.")}>
                 <RadioButtonGroup
-                  legend={<span class="cds--visually-hidden">Who can connect</span>}
+                  legend={<span class="cds--visually-hidden">{say("Who can connect")}</span>}
                   name="db-access"
                   orientation="vertical"
                   value={allowAny() ? "any" : "list"}
                   onChange={(value) => setAllowAny(value === "any")}
                   options={[
-                    { id: "db-access-any", value: "any", label: "From anywhere" },
-                    { id: "db-access-list", value: "list", label: "Only from these IP addresses" },
+                    { id: "db-access-any", value: "any", label: say("From anywhere") },
+                    { id: "db-access-list", value: "list", label: say("Only from these IP addresses") },
                   ]}
                 />
                 <Show when={!allowAny()}>
                   <TextArea
                     id="db-allowlist"
-                    label="IP addresses or ranges"
+                    label={say("IP addresses or ranges")}
                     rows={4}
                     placeholder={"203.0.113.10\n198.51.100.0/24\n2001:db8::/64"}
                     value={allowText()}
                     onValue={setAllowText}
-                    helper="One per line. IPv4 or IPv6, with an optional /range."
+                    helper={say("One per line. IPv4 or IPv6, with an optional /range.")}
                   />
                 </Show>
               </Panel>
             </Match>
 
             <Match when={step() === 3}>
-              <Panel title="Billing details" description="Printed on the invoice. Saved to your profile for next time.">
+              <Panel title={say("Billing details")} description={say("Printed on the invoice. Saved to your profile for next time.")}>
                 <div class="kd-billing-form">
-                  {billingField("fullName", "db-bill-name", "Full name")}
-                  {billingField("addressLine1", "db-bill-address", "Address")}
-                  {billingField("city", "db-bill-city", "City")}
-                  {billingField("postalCode", "db-bill-zip", "Postal code")}
-                  {billingField("country", "db-bill-country", "Country")}
+                  {billingField("fullName", "db-bill-name", say("Full name"))}
+                  {billingField("addressLine1", "db-bill-address", say("Address"))}
+                  {billingField("city", "db-bill-city", say("City"))}
+                  {billingField("postalCode", "db-bill-zip", say("Postal code"))}
+                  {billingField("country", "db-bill-country", say("Country"))}
                 </div>
               </Panel>
             </Match>
           </Switch>
 
           <Show when={warning()}>
-            {(text) => <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title="Not yet." subtitle={text()} class="kd-order-warning" />}
+            {(text) => <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("Not yet.")} subtitle={text()} class="kd-order-warning" />}
           </Show>
 
           {/* Wide screens: Back and Next are in the pinned summary. Only Cancel stays here, on the
@@ -342,51 +346,51 @@ export default function NewDatabase() {
               when={step() > 0}
               fallback={
                 <Button kind="ghost" href="/dashboard/databases">
-                  Cancel
+                  {say("Cancel")}
                 </Button>
               }
             >
               <Button class="kd-order-checkout" kind="secondary" icon={ChevronLeft16} onClick={() => goTo(step() - 1)}>
-                Back
+                {say("Back")}
               </Button>
             </Show>
             <Show
-              when={step() < steps.length - 1}
+              when={step() < steps().length - 1}
               fallback={
                 <Button class="kd-order-checkout" icon={ChevronRight16} onClick={openReview} aria-disabled={!ready() || undefined}>
-                  Review and pay
+                  {say("Review and pay")}
                 </Button>
               }
             >
               <Button class="kd-order-checkout" icon={ChevronRight16} onClick={next}>
-                {`Next: ${steps[step() + 1]}`}
+                {fillHosts(currentOrderCopy().next, { step: steps()[step() + 1] })}
               </Button>
             </Show>
           </div>
         </div>
 
         <aside class="kd-order-aside">
-          <Panel title="Summary">
+          <Panel title={say("Summary")}>
             <SummaryList rows={summary()} />
             <div class="kd-order-total">
               <span class="kd-order-total__value">{money(total())}</span>
               <span class="kd-muted">
-                {money(plan().price)}/month · {months()} month{months() > 1 ? "s" : ""}, paid from your credit
+                {money(plan().price)}/{currentProvisionCopy().month} · {monthsLabel(currentProvisionCopy(), months())}, {say("paid from your credit")}
               </span>
             </div>
             {/* Wide screens: the summary stays on screen, so it carries the step buttons. The main
                 button keeps its place from step to step; Back sits under it. */}
             <div class="kd-order-actions kd-order-steps">
               <Show
-                when={step() < steps.length - 1}
+                when={step() < steps().length - 1}
                 fallback={
                   <Button class={`kd-order-cta${ready() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} onClick={openReview} aria-disabled={!ready() || undefined}>
-                    Review and pay
+                    {say("Review and pay")}
                   </Button>
                 }
               >
                 <Button icon={ChevronRight16} onClick={next}>
-                  {`Next: ${steps[step() + 1]}`}
+                  {fillHosts(currentOrderCopy().next, { step: steps()[step() + 1] })}
                 </Button>
               </Show>
               {/* On the first step Back keeps its place, hidden, so the main button does not move. */}
@@ -399,13 +403,13 @@ export default function NewDatabase() {
                 tabIndex={step() === 0 ? -1 : undefined}
                 disabled={step() === 0}
               >
-                Back
+                {say("Back")}
               </Button>
             </div>
             {/* Narrow screens (steps are under the form): looks disabled until every step is done,
                 but stays clickable to explain why. */}
             <Button class={`kd-order-cta kd-order-checkout${ready() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} onClick={openReview} aria-disabled={!ready() || undefined}>
-              Review and pay
+              {say("Review and pay")}
             </Button>
           </Panel>
         </aside>
@@ -413,15 +417,15 @@ export default function NewDatabase() {
 
       <Show when={review()}>
         <Modal
-          heading="Confirm your database"
-          primaryText={submitting() ? "Creating..." : `Pay ${money(total())} from credit`}
-          secondaryText="Back"
+          heading={say("Confirm your database")}
+          primaryText={submitting() ? say("Creating...") : say("Pay {{amount}} from credit", { amount: money(total()) })}
+          secondaryText={say("Back")}
           primaryDisabled={submitting() || !agreed()}
           onClose={() => setReview(false)}
           onPrimary={() => void submit()}
         >
           <SummaryList rows={summary()} />
-          <p class="kd-muted">The database is ready a few minutes after payment. Its connection details appear on its page.</p>
+          <p class="kd-muted">{say("The database is ready a few minutes after payment. Its connection details appear on its page.")}</p>
           <OrderConsent id="db-consent" checked={agreed()} onChange={setAgreed} />
           <Show when={error()}>
             {(failure) => (
@@ -430,13 +434,13 @@ export default function NewDatabase() {
                 lowContrast
                 hideCloseButton
                 title={failure().message}
-                subtitle={failure().needsTopup ? "Add credit from your KmerHosting account, then come back." : undefined}
+                subtitle={failure().needsTopup ? say("Add credit from your KmerHosting account, then come back.") : undefined}
               />
             )}
           </Show>
           <Show when={error()?.needsTopup}>
             <Button kind="tertiary" size="sm" href={dash("/?view=credit")} target="_blank" rel="noreferrer">
-              Add credit
+              {say("Add credit")}
             </Button>
           </Show>
         </Modal>

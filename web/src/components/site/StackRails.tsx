@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import type { KmerLocale } from '@/lib/locales'
 import { For, Show, createEffect, createSignal, onCleanup, onMount } from 'solid-js'
 import { Portal } from 'solid-js/web'
@@ -138,7 +139,7 @@ export function StackRails(props: { locale: KmerLocale }) {
   })
 
   const label = () => labels[props.locale] ?? labels.en
-  const strength = (file: string) => strengths[file]?.[props.locale as 'en'] ?? strengths[file]?.en ?? ''
+  const strength = (file: string) => strengths[file]?.[props.locale as 'en'] ?? say(strengths[file]?.en ?? '')
   const [tip, setTip] = createSignal<{ name: string; text: string; left: number; top: number } | null>(null)
 
   const showTip = (element: HTMLElement, name: string, file: string) => {

@@ -1,3 +1,5 @@
+import { websiteUrl } from "@/lib/website-url";
+import { say } from "@/portal-text";
 import { DASH_ORIGIN } from "@/lib/app-urls";
 import { A, useNavigate } from "@solidjs/router";
 import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
@@ -10,7 +12,6 @@ import { siteShellCopy, type SiteShellCopy } from "@/site-shell-copy";
 import { ScrollEffects } from "./ScrollEffects";
 import { readSessionUser } from "@/lib/session-user";
 import { signOut } from "@/lib/sign-out";
-import { FREE_VPS } from "@/data/plans";
 import { locale as pageLocale } from "@/locale";
 import Close20 from "@carbon/icons/es/close/20";
 import Email16 from "@carbon/icons/es/email/16";
@@ -308,11 +309,11 @@ export function SiteHeader() {
 // Same content and layout as the footer of kmerhosting.com (components/site-footer.tsx in
 // KmerHosting/website). Pages that are relative links there point to kmerhosting.com from here.
 
-// Product names, in the order of the website catalog. They are not translated there either.
+// Product names, in the order of the website catalog. The translations are the ones of the website footer.
 const SERVICES: [string, string][] = [
   ["Email Hosting", "email-hosting"],
   ["VPS Hosting (LXC)", "lxc-vps-hosting"],
-  [FREE_VPS.outOfStock ? "Free VPS (Out of stock)" : "Free VPS", "free-vps"],
+  ["Free VPS", "free-vps"],
   ["VPS Hosting (KVM) (Out of stock)", "kvm-vps-hosting"],
   ["DirectAdmin Shared Hosting", "shared-hosting-directadmin"],
   ["cPanel Shared Hosting", "shared-hosting-cpanel"],
@@ -352,7 +353,7 @@ function footerGroups(copy: SiteShellCopy, locale: KmerLocale): FooterGroupData[
         page(copy.vpsHostingLink, "/vps-hosting"),
         page(copy.resellerHostingLink, "/reseller-hosting"),
         page(copy.domainRegistrationLink, "/domain-registration"),
-        ...SERVICES.map(([label, slug]) => page(label, `/services/${slug}`)),
+        ...SERVICES.map(([label, slug]) => page(say(label), `/services/${slug}`)),
       ],
     },
     {
@@ -385,7 +386,7 @@ function footerGroups(copy: SiteShellCopy, locale: KmerLocale): FooterGroupData[
         page(copy.infrastructureProviders, "/infrastructure"),
         page(copy.slaAvailability, "/sla"),
         { ...external(copy.systemStatus, "https://status.kmerhosting.com"), status: true },
-        external("Sitemap", "https://kmerhosting.com/sitemap"),
+        page(say("Sitemap"), "/sitemap"),
         page(copy.changelog, "/changelog"),
         { label: copy.contact, href: "mailto:hello@kmerhosting.com" },
         { label: copy.contactSales, href: "mailto:sales@kmerhosting.com?subject=Sales%20inquiry" },
@@ -417,13 +418,6 @@ function footerGroups(copy: SiteShellCopy, locale: KmerLocale): FooterGroupData[
       ],
     },
   ];
-}
-
-// The website prefixes its pages with the language, except English and the documentation.
-function websiteUrl(path: string, locale: KmerLocale) {
-  const unprefixed = locale === "en" || path === "/docs" || path.startsWith("/docs/");
-  const prefix = unprefixed ? "" : `/${locale}`;
-  return `https://kmerhosting.com${prefix}${path}`;
 }
 
 function FooterLinks(props: { group: FooterGroupData; statusLabel: string }) {

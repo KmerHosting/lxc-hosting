@@ -1,6 +1,7 @@
 // Carbon Design System markup for Solid: the same elements and `cds--*` classes that
 // @carbon/react rendered, styled by @carbon/styles (src/carbon.scss). Only the parts the pages
 // use; this is not a component-by-component copy of @carbon/react.
+import { say } from "@/portal-text";
 import { For, Index, Show, createSignal, createUniqueId, onCleanup, splitProps, type JSX, type ParentProps } from "solid-js";
 import { Dialog } from "@kobalte/core/dialog";
 import { DropdownMenu } from "@kobalte/core/dropdown-menu";
@@ -409,7 +410,7 @@ export function InlineNotification(props: {
         </div>
       </div>
       <Show when={props.onClose && !props.hideCloseButton}>
-        <button type="button" class="cds--inline-notification__close-button" aria-label="Close notification" onClick={() => props.onClose?.()}>
+        <button type="button" class="cds--inline-notification__close-button" aria-label={say("Close notification")} onClick={() => props.onClose?.()}>
           <Icon icon={Close16} class="cds--inline-notification__close-icon" />
         </button>
       </Show>
@@ -459,7 +460,7 @@ export function ActionableNotification(props: {
           </Button>
         </Show>
         <Show when={props.onClose && !props.hideCloseButton}>
-          <button type="button" class="cds--actionable-notification__close-button" aria-label="Close notification" onClick={() => props.onClose?.()}>
+          <button type="button" class="cds--actionable-notification__close-button" aria-label={say("Close notification")} onClick={() => props.onClose?.()}>
             <Icon icon={Close16} class="cds--actionable-notification__close-icon" />
           </button>
         </Show>
@@ -545,7 +546,7 @@ export function CodeSnippet(props: { code: string; type?: "single" | "inline" | 
     <Show
       when={props.type !== "inline"}
       fallback={
-        <button type="button" class={`cds--snippet cds--snippet--inline${props.class ? ` ${props.class}` : ""}`} onClick={() => void copy()} aria-label={props.copyLabel ?? "Copy to clipboard"}>
+        <button type="button" class={`cds--snippet cds--snippet--inline${props.class ? ` ${props.class}` : ""}`} onClick={() => void copy()} aria-label={props.copyLabel ?? say("Copy to clipboard")}>
           <code>{props.code}</code>
         </button>
       }
@@ -557,11 +558,11 @@ export function CodeSnippet(props: { code: string; type?: "single" | "inline" | 
           </pre>
         </div>
         <Show when={!props.hideCopyButton}>
-          <button type="button" class="cds--copy-btn cds--snippet-button" onClick={() => void copy()} aria-label={props.copyLabel ?? "Copy to clipboard"}>
+          <button type="button" class="cds--copy-btn cds--snippet-button" onClick={() => void copy()} aria-label={props.copyLabel ?? say("Copy to clipboard")}>
             <Show when={copied()} fallback={<Icon icon={Copy16} class="cds--snippet__icon" />}>
               <Icon icon={Checkmark16} class="cds--snippet__icon" />
             </Show>
-            <span class="cds--assistive-text">{copied() ? (props.feedback ?? "Copied!") : (props.copyLabel ?? "Copy")}</span>
+            <span class="cds--assistive-text">{copied() ? (props.feedback ?? say("Copied!")) : (props.copyLabel ?? say("Copy"))}</span>
           </button>
         </Show>
       </div>
@@ -592,7 +593,7 @@ export function Search(props: { id?: string; label: string; placeholder?: string
       <button
         type="button"
         class={`cds--search-close${props.value ? "" : " cds--search-close--hidden"}`}
-        aria-label="Clear search input"
+        aria-label={say("Clear search input")}
         onClick={() => props.onValue("")}
       >
         <Icon icon={Close16} />
@@ -634,7 +635,7 @@ export function Modal(props: {
                 {props.heading}
               </Dialog.Title>
               <div class="cds--modal-close-button">
-                <Dialog.CloseButton class="cds--modal-close" aria-label={props.closeLabel ?? "Close"}>
+                <Dialog.CloseButton class="cds--modal-close" aria-label={props.closeLabel ?? say("Close")}>
                   <Icon icon={Close16} size={20} class="cds--modal-close__icon" />
                 </Dialog.CloseButton>
               </div>
@@ -1079,8 +1080,8 @@ export function PasswordInput(props: {
           <button
             type="button"
             class="cds--text-input--password__visibility__toggle cds--btn cds--tooltip__trigger cds--tooltip--a11y"
-            aria-label={shown() ? "Hide password" : "Show password"}
-            title={shown() ? "Hide password" : "Show password"}
+            aria-label={shown() ? say("Hide password") : say("Show password")}
+            title={shown() ? say("Hide password") : say("Show password")}
             disabled={props.disabled}
             onClick={() => setShown(!shown())}
           >

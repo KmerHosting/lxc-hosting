@@ -1,3 +1,4 @@
+import { locale } from "@/locale";
 import { For } from "solid-js";
 import { Button } from "@/components/ui/carbon";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
@@ -7,10 +8,9 @@ import { currentPublicCopy } from "@/lxc-public-i18n";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import { setHead } from "@/lib/head";
 export default function LxcExplained() {
-  setHead(publicSeo({
-      title: "LXC Explained — KmerHosting",
-      description:
-        "What LXC is, how it differs from Docker and KVM, and when it's the right choice for your Linux server workload.",
+  setHead(() => publicSeo({
+      title: locale() === "en" ? "LXC Explained — KmerHosting" : `${currentPublicCopy().copy.lxc.title} — KmerHosting`,
+      description: locale() === "en" ? "What LXC is, how it differs from Docker and KVM, and when it's the right choice for your Linux server workload." : currentPublicCopy().copy.lxc.lead,
       path: "/lxc",
     }));
   const copy = () => currentPublicCopy().copy;

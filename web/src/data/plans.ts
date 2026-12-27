@@ -139,8 +139,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "Ubuntu",
     support: "Stable",
-    description: "Newest Ubuntu LTS image for current packages and long-term support.",
-    useCases: ["new websites", "modern APIs", "Node.js apps", "general hosting"],
+    description: "Long-term support release with a wide choice of packages.",
+    useCases: ["Websites", "APIs", "Node.js apps", "Databases"],
   },
   {
     name: "Ubuntu 24.04 LTS",
@@ -149,8 +149,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "Ubuntu",
     support: "Recommended",
-    description: "Current Ubuntu LTS with broad package support and predictable operations.",
-    useCases: ["websites", "APIs", "Node.js apps", "general hosting"],
+    description: "Long-term support release with a wide choice of packages.",
+    useCases: ["Websites", "APIs", "Node.js apps", "Databases"],
   },
   {
     name: "Ubuntu 22.04 LTS",
@@ -159,8 +159,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "Ubuntu",
     support: "Stable",
-    description: "Older Ubuntu LTS for software stacks that are not ready for 24.04 yet.",
-    useCases: ["legacy apps", "control panels", "stable production workloads"],
+    description: "Long-term support release with a wide choice of packages.",
+    useCases: ["Websites", "APIs", "Node.js apps", "Databases"],
   },
   {
     name: "Debian 12",
@@ -169,8 +169,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Conservative Linux base with low overhead and long-lived packages.",
-    useCases: ["Nginx sites", "databases", "backend services", "automation"],
+    description: "Stable base with low overhead and long-lived packages.",
+    useCases: ["Websites", "Databases", "Automation"],
   },
   {
     name: "Debian 13",
@@ -179,8 +179,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Latest Debian stable release with a conservative base and newer packages than Debian 12.",
-    useCases: ["Nginx sites", "backend services", "automation", "modern Debian stacks"],
+    description: "Stable base with low overhead and long-lived packages.",
+    useCases: ["Websites", "Databases", "Automation"],
   },
   {
     name: "Debian 14 (testing)",
@@ -189,8 +189,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Debian testing image for validating software against the next Debian release.",
-    useCases: ["compatibility testing", "newer packages", "pre-release validation"],
+    description: "Preview of the next release, for testing.",
+    useCases: ["Testing"],
   },
   {
     name: "Debian Sid",
@@ -199,8 +199,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Rolling Debian development branch for experienced users who need very recent packages.",
-    useCases: ["package testing", "development", "rolling Debian environments"],
+    description: "Rolling release with very recent packages, for experienced users.",
+    useCases: ["Development", "Testing", "Custom builds"],
   },
   {
     name: "Alpine 3.24",
@@ -209,8 +209,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Very small image for users who want a minimal musl-based environment.",
-    useCases: ["tiny services", "reverse proxies", "resource-constrained containers"],
+    description: "Very small system for light services.",
+    useCases: ["APIs", "Reverse proxy", "Small services"],
   },
   {
     name: "Alpine 3.23",
@@ -219,8 +219,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Compact Alpine release for lightweight services that require a pinned package base.",
-    useCases: ["small APIs", "reverse proxies", "container tooling"],
+    description: "Very small system for light services.",
+    useCases: ["APIs", "Reverse proxy", "Small services"],
   },
   {
     name: "Alpine 3.22",
@@ -229,8 +229,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Maintained Alpine branch for small, security-focused Linux environments.",
-    useCases: ["minimal web services", "automation", "network utilities"],
+    description: "Very small system for light services.",
+    useCases: ["APIs", "Reverse proxy", "Small services"],
   },
   {
     name: "Alpine 3.21",
@@ -239,8 +239,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Compatibility release for applications pinned to the Alpine 3.21 package set.",
-    useCases: ["legacy Alpine apps", "migration staging", "small services"],
+    description: "Very small system for light services.",
+    useCases: ["APIs", "Reverse proxy", "Small services"],
   },
   {
     name: "Alpine Edge",
@@ -249,8 +249,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Rolling Alpine branch with the newest packages and a faster update cadence.",
-    useCases: ["package testing", "latest runtimes", "development"],
+    description: "Rolling release with very recent packages, for experienced users.",
+    useCases: ["Development", "Testing", "Custom builds"],
   },
   {
     name: "Rocky Linux 9",
@@ -259,8 +259,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "RHEL-compatible base for enterprise-style Linux workloads.",
-    useCases: ["enterprise apps", "cPanel-like stacks", "RHEL-compatible tooling"],
+    description: "Compatible with Red Hat Enterprise Linux (RHEL).",
+    useCases: ["Business apps", "Hosting panels", "Migrations"],
   },
   {
     name: "Rocky Linux 8",
@@ -269,8 +269,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Older supported Rocky Linux branch for RHEL 8 compatible software.",
-    useCases: ["RHEL 8 applications", "hosting panels", "migration workloads"],
+    description: "Compatible with Red Hat Enterprise Linux (RHEL).",
+    useCases: ["Business apps", "Hosting panels", "Migrations"],
   },
   {
     name: "AlmaLinux 9",
@@ -279,8 +279,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "RHEL-compatible distribution with predictable package behavior.",
-    useCases: ["business apps", "RHEL migrations", "hosting panels"],
+    description: "Compatible with Red Hat Enterprise Linux (RHEL).",
+    useCases: ["Business apps", "Hosting panels", "Migrations"],
   },
   {
     name: "AlmaLinux 8",
@@ -289,8 +289,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Supported AlmaLinux 8 image for applications tied to the RHEL 8 ecosystem.",
-    useCases: ["enterprise compatibility", "older hosting stacks", "RHEL 8 migrations"],
+    description: "Compatible with Red Hat Enterprise Linux (RHEL).",
+    useCases: ["Business apps", "Hosting panels", "Migrations"],
   },
   {
     name: "CentOS Stream 10",
@@ -299,8 +299,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Current CentOS Stream branch tracking the next generation of Enterprise Linux.",
-    useCases: ["enterprise development", "RHEL compatibility", "CI environments"],
+    description: "Compatible with Red Hat Enterprise Linux (RHEL).",
+    useCases: ["Business apps", "Hosting panels", "Migrations"],
   },
   {
     name: "CentOS Stream 9",
@@ -309,8 +309,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "CentOS Stream 9 base for established Enterprise Linux development workflows.",
-    useCases: ["enterprise apps", "RHEL testing", "build servers"],
+    description: "Compatible with Red Hat Enterprise Linux (RHEL).",
+    useCases: ["Business apps", "Hosting panels", "Migrations"],
   },
   {
     name: "Fedora 44",
@@ -319,8 +319,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Fast-moving Linux base with newer packages.",
-    useCases: ["developer environments", "new language runtimes", "testing"],
+    description: "Recent packages, with a new release about twice a year.",
+    useCases: ["Development", "Testing"],
   },
   {
     name: "Fedora 43",
@@ -329,8 +329,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Previous Fedora release for workloads that have not moved to Fedora 44 yet.",
-    useCases: ["development", "compatibility testing", "recent Linux tooling"],
+    description: "Recent packages, with a new release about twice a year.",
+    useCases: ["Development", "Testing"],
   },
   {
     name: "Amazon Linux 2023",
@@ -339,8 +339,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Amazon Linux environment for applications designed around the AWS package ecosystem.",
-    useCases: ["AWS-compatible development", "cloud migrations", "RPM applications"],
+    description: "Compatible with the AWS package ecosystem.",
+    useCases: ["Development", "Migrations"],
   },
   {
     name: "Arch Linux",
@@ -349,8 +349,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Rolling-release image for experienced users who manage updates closely.",
-    useCases: ["custom stacks", "latest packages", "experimentation"],
+    description: "Rolling release with very recent packages, for experienced users.",
+    useCases: ["Development", "Testing", "Custom builds"],
   },
   {
     name: "Gentoo Linux (systemd)",
@@ -359,8 +359,8 @@ export const distributions: Distribution[] = [
     variant: "systemd",
     source: "LXD Images",
     support: "Advanced",
-    description: "Rolling Gentoo image using systemd for users who want fine-grained package control.",
-    useCases: ["custom builds", "source-based environments", "advanced Linux work"],
+    description: "Rolling release with very recent packages, for experienced users.",
+    useCases: ["Development", "Testing", "Custom builds"],
   },
   {
     name: "Gentoo Linux (OpenRC)",
@@ -369,8 +369,8 @@ export const distributions: Distribution[] = [
     variant: "openrc",
     source: "LXD Images",
     support: "Advanced",
-    description: "Rolling Gentoo image with OpenRC and a source-oriented package workflow.",
-    useCases: ["OpenRC systems", "custom toolchains", "advanced development"],
+    description: "Rolling release with very recent packages, for experienced users.",
+    useCases: ["Development", "Testing", "Custom builds"],
   },
   {
     name: "Oracle Linux 9",
@@ -379,8 +379,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Enterprise Linux option for Oracle-compatible package ecosystems.",
-    useCases: ["Oracle tooling", "enterprise compatibility", "testing"],
+    description: "Compatible with Red Hat Enterprise Linux (RHEL).",
+    useCases: ["Business apps", "Hosting panels", "Migrations"],
   },
   {
     name: "Oracle Linux 8",
@@ -389,8 +389,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Oracle Linux 8 base for software requiring the earlier Oracle and RHEL 8 ecosystem.",
-    useCases: ["Oracle applications", "RHEL 8 compatibility", "migration staging"],
+    description: "Compatible with Red Hat Enterprise Linux (RHEL).",
+    useCases: ["Business apps", "Hosting panels", "Migrations"],
   },
   {
     name: "openEuler 24.03",
@@ -399,8 +399,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Enterprise-oriented openEuler release with an RPM-based package ecosystem.",
-    useCases: ["enterprise services", "RPM workloads", "platform testing"],
+    description: "Enterprise system with RPM packages.",
+    useCases: ["Websites", "Business apps", "Development"],
   },
   {
     name: "openSUSE 16.0",
@@ -409,8 +409,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Stable openSUSE release with zypper tooling and a broad server package catalog.",
-    useCases: ["web servers", "SUSE-compatible apps", "development"],
+    description: "Enterprise system with RPM packages.",
+    useCases: ["Websites", "Business apps", "Development"],
   },
   {
     name: "openSUSE Tumbleweed",
@@ -419,8 +419,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Rolling openSUSE image for users who need current kernels, compilers and packages.",
-    useCases: ["latest toolchains", "rolling development", "package testing"],
+    description: "Rolling release with very recent packages, for experienced users.",
+    useCases: ["Development", "Testing", "Custom builds"],
   },
   {
     name: "Devuan Excalibur",
@@ -429,8 +429,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Current Devuan image for Debian-style systems that use alternatives to systemd.",
-    useCases: ["non-systemd servers", "Debian-compatible apps", "lightweight services"],
+    description: "Compatible with Debian, without systemd.",
+    useCases: ["Small services", "Older apps"],
   },
   {
     name: "Devuan Daedalus",
@@ -439,8 +439,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Established Devuan release for traditional init and Debian-compatible packages.",
-    useCases: ["legacy init workflows", "Debian services", "migration testing"],
+    description: "Compatible with Debian, without systemd.",
+    useCases: ["Small services", "Older apps"],
   },
   {
     name: "Linux Mint 21.3",
@@ -449,8 +449,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Ubuntu-based Linux Mint image for familiar apt packages and development tooling.",
-    useCases: ["development environments", "Ubuntu-compatible apps", "training"],
+    description: "Based on Ubuntu, with the usual apt packages.",
+    useCases: ["Development", "Learning"],
   },
   {
     name: "ALT Linux p11",
@@ -459,8 +459,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Stable ALT Linux platform using the RPM ecosystem and APT-RPM tooling.",
-    useCases: ["ALT package testing", "RPM services", "specialized Linux workloads"],
+    description: "Enterprise system with RPM packages.",
+    useCases: ["Websites", "Business apps", "Development"],
   },
   {
     name: "ALT Linux Sisyphus",
@@ -469,8 +469,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Rolling ALT Linux branch for recent packages and experienced administrators.",
-    useCases: ["rolling development", "package testing", "custom RPM stacks"],
+    description: "Rolling release with very recent packages, for experienced users.",
+    useCases: ["Development", "Testing", "Custom builds"],
   },
   {
     name: "Slackware Current",
@@ -479,8 +479,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Traditional Slackware environment for users who manage services directly.",
-    useCases: ["classic Unix workflows", "manual server setups", "Linux training"],
+    description: "Traditional Linux where you manage services yourself.",
+    useCases: ["Custom builds", "Learning"],
   },
   {
     name: "Void Linux",
@@ -489,8 +489,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Rolling Void Linux image with runit and the XBPS package manager.",
-    useCases: ["runit services", "lightweight systems", "rolling development"],
+    description: "Rolling release with very recent packages, for experienced users.",
+    useCases: ["Development", "Testing", "Custom builds"],
   },
   {
     name: "OpenWrt 25.12",
@@ -499,8 +499,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Stable",
-    description: "Current OpenWrt release for isolated routing and network service workloads.",
-    useCases: ["network services", "routing labs", "firewall testing"],
+    description: "System for routing and network services.",
+    useCases: ["Network services", "Testing"],
   },
   {
     name: "OpenWrt Snapshot",
@@ -509,8 +509,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Development OpenWrt snapshot for testing features before a stable release.",
-    useCases: ["pre-release network testing", "driver validation", "advanced labs"],
+    description: "Preview of the next release, for testing.",
+    useCases: ["Testing"],
   },
   {
     name: "Kali Linux",
@@ -519,8 +519,8 @@ export const distributions: Distribution[] = [
     variant: "default",
     source: "LXD Images",
     support: "Advanced",
-    description: "Security-focused distribution for authorized testing only.",
-    useCases: ["security labs", "authorized audits", "training"],
+    description: "Security tools, for authorized tests only.",
+    useCases: ["Security testing", "Learning"],
   },
 ];
 
@@ -541,7 +541,7 @@ export const FREE_VPS = {
 
 // What customers read next to a system: the "Recommended" one is shown as "Most popular".
 export function supportLabel(support: string) {
-  return support === "Recommended" ? "Most popular" : support;
+  return support === "Recommended" ? "Most Popular" : support;
 }
 
 /** Real release codenames only (Ubuntu, Debian, Linux Mint). Names without one are left out. */

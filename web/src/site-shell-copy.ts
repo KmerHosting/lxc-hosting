@@ -1,6 +1,6 @@
 // Strings of the public footer, which mirrors the footer of kmerhosting.com.
 // Copied from the website (KmerHosting/website: lib/site-i18n.ts, lib/public-pages-i18n.ts and
-// lib/i18n/pages): update both together. Text the website leaves in English stays in English here.
+// lib/i18n/pages): update both together.
 import { normalizeLocale, type KmerLocale } from "./lib/locales";
 
 export type SiteShellCopy = {
@@ -257,7 +257,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "Receba as nossas últimas novidades.",
     emailAddress: "Endereço de e-mail",
-    subscribe: "Subscribe",
+    subscribe: "Subscrever",
     invalidEmail: "Introduza um endereço de e-mail válido.",
   },
   de: {
@@ -512,7 +512,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "हमारी नवीनतम खबरों से अपडेट रहें।",
     emailAddress: "ईमेल पता",
-    subscribe: "Subscribe",
+    subscribe: "सदस्यता लें",
     invalidEmail: "मान्य ईमेल पता दर्ज करें।",
   }, pa: {
     footer: "ਫੁੱਟਰ",
@@ -562,7 +562,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "ਸਾਡੀਆਂ ਨਵੀਨਤਮ ਖ਼ਬਰਾਂ ਨਾਲ ਅੱਪਡੇਟ ਰਹੋ.",
     emailAddress: "ਈਮੇਲ ਪਤਾ",
-    subscribe: "Subscribe",
+    subscribe: "सदस्यता लें",
     invalidEmail: "ਸਹੀ ਈਮੇਲ ਪਤਾ ਦਾਖਲ ਕਰੋ.",
   }, gu: {
     footer: "ફૂટર",
@@ -612,7 +612,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "અમારા નવીનતમ સમાચારથી અપડેટ રહો.",
     emailAddress: "ઇમેઇલ સરનામું",
-    subscribe: "Subscribe",
+    subscribe: "सदस्यता लें",
     invalidEmail: "માન્ય ઇમેઇલ સરનામું દાખલ કરો.",
   }, mr: {
     footer: "फूटर",
@@ -662,7 +662,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "आमच्या ताज्या बातम्यांसह अपडेट राहा.",
     emailAddress: "ईमेल पत्ता",
-    subscribe: "Subscribe",
+    subscribe: "सदस्यता लें",
     invalidEmail: "वैध ईमेल पत्ता टाका.",
   }, te: {
     footer: "ఫుటర్",
@@ -712,7 +712,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "మా తాజా వార్తలతో అప్‌డేట్‌గా ఉండండి.",
     emailAddress: "ఈమెయిల్ చిరునామా",
-    subscribe: "Subscribe",
+    subscribe: "सदस्यता लें",
     invalidEmail: "చెల్లుబాటు అయ్యే ఈమెయిల్ చిరునామా నమోదు చేయండి.",
   }, ta: {
     footer: "அடிக்குறிப்பு",
@@ -762,7 +762,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "எங்கள் சமீபத்திய செய்திகளுடன் புதுப்பித்த நிலையில் இருங்கள்.",
     emailAddress: "மின்னஞ்சல் முகவரி",
-    subscribe: "Subscribe",
+    subscribe: "सदस्यता लें",
     invalidEmail: "செல்லுபடியாகும் மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்.",
   },
   bn: {
@@ -813,7 +813,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "আমাদের সর্বশেষ খবর জানুন।",
     emailAddress: "ইমেল ঠিকানা",
-    subscribe: "Subscribe",
+    subscribe: "সাবস্ক্রাইব করুন",
     invalidEmail: "একটি বৈধ ইমেল ঠিকানা দিন।",
   },
   id: {
@@ -864,7 +864,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "Ikuti kabar terbaru dari kami.",
     emailAddress: "Alamat email",
-    subscribe: "Subscribe",
+    subscribe: "Berlangganan",
     invalidEmail: "Masukkan alamat email yang valid.",
   },
   ja: {
@@ -915,7 +915,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "最新のお知らせをお届けします。",
     emailAddress: "メールアドレス",
-    subscribe: "Subscribe",
+    subscribe: "登録する",
     invalidEmail: "有効なメールアドレスを入力してください。",
   },
   ru: {
@@ -966,7 +966,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "Будьте в курсе наших новостей.",
     emailAddress: "Адрес электронной почты",
-    subscribe: "Subscribe",
+    subscribe: "Подписаться",
     invalidEmail: "Введите корректный адрес электронной почты.",
   },
   it: {
@@ -1017,7 +1017,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "Resta aggiornato sulle nostre novità.",
     emailAddress: "Indirizzo email",
-    subscribe: "Subscribe",
+    subscribe: "Iscriviti",
     invalidEmail: "Inserisci un indirizzo email valido.",
   },
   ko: {
@@ -1068,7 +1068,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "최신 소식을 받아 보세요.",
     emailAddress: "이메일 주소",
-    subscribe: "Subscribe",
+    subscribe: "구독하기",
     invalidEmail: "올바른 이메일 주소를 입력하세요.",
   },
   tr: {
@@ -1119,7 +1119,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "En son haberlerimizden haberdar olun.",
     emailAddress: "E-posta adresi",
-    subscribe: "Subscribe",
+    subscribe: "Abone ol",
     invalidEmail: "Geçerli bir e-posta adresi girin.",
   },
   vi: {
@@ -1170,7 +1170,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "Cập nhật tin tức mới nhất từ chúng tôi.",
     emailAddress: "Địa chỉ email",
-    subscribe: "Subscribe",
+    subscribe: "Đăng ký",
     invalidEmail: "Nhập địa chỉ email hợp lệ.",
   },
   ur: {
@@ -1221,7 +1221,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "ہماری تازہ ترین خبروں سے باخبر رہیں۔",
     emailAddress: "ای میل پتہ",
-    subscribe: "Subscribe",
+    subscribe: "سبسکرائب کریں",
     invalidEmail: "درست ای میل پتہ درج کریں۔",
   },
   nl: {
@@ -1272,7 +1272,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "Blijf op de hoogte van ons laatste nieuws.",
     emailAddress: "E-mailadres",
-    subscribe: "Subscribe",
+    subscribe: "Abonneren",
     invalidEmail: "Voer een geldig e-mailadres in.",
   },
   pl: {
@@ -1323,7 +1323,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "Bądź na bieżąco z naszymi nowościami.",
     emailAddress: "Adres e-mail",
-    subscribe: "Subscribe",
+    subscribe: "Zapisz się",
     invalidEmail: "Wpisz poprawny adres e-mail.",
   },
   fa: {
@@ -1374,7 +1374,7 @@ const copies: Record<KmerLocale, SiteShellCopy> = {
     newsletter: "Newsletter",
     newsletterIntro: "از آخرین اخبار ما باخبر شوید.",
     emailAddress: "نشانی ایمیل",
-    subscribe: "Subscribe",
+    subscribe: "اشتراک",
     invalidEmail: "یک نشانی ایمیل معتبر وارد کنید.",
   },
 };

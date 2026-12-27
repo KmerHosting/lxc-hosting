@@ -1,5 +1,6 @@
 import { Show } from "solid-js";
 import { databaseVersion, findEngine } from "@/data/databases";
+import { say } from "@/portal-text";
 
 // Shared by the database list and detail pages (the source exports them from its list route).
 export type DatabaseSummary = {
@@ -20,12 +21,12 @@ export function statusLabel(status: string) {
   return (
     (
       {
-        pending: "Setting up",
-        installing: "Setting up",
-        ready: "Running",
-        stopped: "Stopped",
-        failed: "Failed",
-        suspended: "Suspended",
+        pending: say("Setting up"),
+        installing: say("Setting up"),
+        ready: say("Running"),
+        stopped: say("Stopped"),
+        failed: say("Failed"),
+        suspended: say("Suspended"),
       } as Record<string, string>
     )[status] || status
   );

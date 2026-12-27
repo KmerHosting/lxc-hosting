@@ -148,5 +148,5 @@ export function homeCopy(locale: string | undefined) {
 
 export function currentHomeCopy() {
   const code = locale();
-  return { ...homeCopy(code), ...lxcOverlay(code, "home") } as ReturnType<typeof homeCopy>;
+  return { ...homeCopy(code), ...lxcOverlay(code, "lxc"), ...lxcOverlay(code, "home") } as ReturnType<typeof homeCopy>;
 }

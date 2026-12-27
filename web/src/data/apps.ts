@@ -54,7 +54,7 @@ export type CatalogApp = {
   /** Longest expected install, used as the install timeout (minutes). */
   installMinutes: number;
   /** Short note shown before installing (first sign-in, limits). */
-  note?: string;
+  notes?: string[];
 };
 
 // Docker Engine and Compose come from Docker's own packages on these families.
@@ -79,7 +79,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 15,
-    note: "Open the link to choose the site title and create the administrator account.",
+    notes: ["Open the link to create the administrator account."],
   },
   {
     slug: "ghost",
@@ -97,7 +97,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 2048,
     families: DOCKER,
     installMinutes: 15,
-    note: "Create the owner account at /ghost on your app address.",
+    notes: ["Create the owner account at /ghost on your app address."],
   },
   {
     slug: "joomla",
@@ -115,7 +115,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 15,
-    note: "The database settings are in the sign-in details; the web installer asks for them.",
+    notes: ["The database settings are in the sign-in details; the web installer asks for them."],
   },
   {
     slug: "drupal",
@@ -133,7 +133,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 15,
-    note: "The database settings are in the sign-in details; the web installer asks for them.",
+    notes: ["The database settings are in the sign-in details; the web installer asks for them."],
   },
   {
     slug: "nextcloud",
@@ -151,7 +151,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 2048,
     families: DOCKER,
     installMinutes: 20,
-    note: "The administrator account is created for you; see the sign-in details.",
+    notes: ["The first password is in the sign-in details."],
   },
   {
     slug: "classeur",
@@ -169,7 +169,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 512,
     families: ["ubuntu", "debian", "rhel", "fedora", "alpine", "amazon", "suse", "arch", "mint"],
     installMinutes: 15,
-    note: "Gives full access to the server files. The first password is in the sign-in details.",
+    notes: ["Gives full access to the server files.", "The first password is in the sign-in details."],
   },
   {
     slug: "balai",
@@ -187,7 +187,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 512,
     families: ["ubuntu", "debian", "rhel", "fedora", "alpine", "amazon", "suse", "arch", "mint"],
     installMinutes: 15,
-    note: "Can install updates and delete files on the server. The first password is in the sign-in details.",
+    notes: ["Can install updates and delete files on the server.", "The first password is in the sign-in details."],
   },
   {
     slug: "bookstack",
@@ -205,7 +205,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 15,
-    note: "Sign in with admin@admin.com and the password \"password\", then change both.",
+    notes: ["The first sign-in is admin@admin.com / password. Change both right away."],
   },
   {
     slug: "wikijs",
@@ -223,7 +223,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 15,
-    note: "Open the link to create the administrator account.",
+    notes: ["Open the link to create the administrator account."],
   },
   {
     slug: "vikunja",
@@ -241,7 +241,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 512,
     families: DOCKER,
     installMinutes: 10,
-    note: "Register the first account on the sign-in page.",
+    notes: ["The first account you register becomes the administrator. Do it right after the install."],
   },
   {
     slug: "memos",
@@ -259,7 +259,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 512,
     families: DOCKER,
     installMinutes: 10,
-    note: "The first account you register becomes the administrator.",
+    notes: ["The first account you register becomes the administrator. Do it right after the install."],
   },
   {
     slug: "freshrss",
@@ -277,7 +277,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 512,
     families: DOCKER,
     installMinutes: 10,
-    note: "Open the link to finish the setup and create your account.",
+    notes: ["Open the link to create the administrator account."],
   },
   {
     slug: "gitea",
@@ -295,7 +295,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 10,
-    note: "Open the link to confirm the settings and create the administrator account.",
+    notes: ["Open the link to create the administrator account."],
   },
   {
     slug: "gitlab",
@@ -313,7 +313,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 8192,
     families: DOCKER_MAIN,
     installMinutes: 40,
-    note: "Takes several minutes to start. The root password is in the sign-in details.",
+    notes: ["Takes several minutes to start.", "The first password is in the sign-in details."],
   },
   {
     slug: "code-server",
@@ -331,7 +331,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 2048,
     families: DOCKER,
     installMinutes: 15,
-    note: "Protected by a generated password, shown in the sign-in details.",
+    notes: ["The first password is in the sign-in details."],
   },
   {
     slug: "portainer",
@@ -349,7 +349,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 512,
     families: DOCKER,
     installMinutes: 10,
-    note: "Create the administrator within 5 minutes of the install, or restart Portainer.",
+    notes: ["Create the administrator within 5 minutes of the install, or restart Portainer."],
   },
   {
     slug: "coolify",
@@ -367,7 +367,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 4096,
     families: ["ubuntu", "debian", "rhel", "fedora"],
     installMinutes: 30,
-    note: "Register the first account right after the install: it becomes the administrator.",
+    notes: ["The first account you register becomes the administrator. Do it right after the install."],
   },
   {
     slug: "supabase",
@@ -385,7 +385,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 8192,
     families: DOCKER_MAIN,
     installMinutes: 40,
-    note: "Studio, API keys and the database password are in the sign-in details.",
+    notes: ["The keys and passwords are in the sign-in details."],
   },
   {
     slug: "directus",
@@ -403,7 +403,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 15,
-    note: "The administrator account is created for you; see the sign-in details.",
+    notes: ["The first password is in the sign-in details."],
   },
   {
     slug: "nocodb",
@@ -421,7 +421,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 10,
-    note: "The first account you register becomes the owner.",
+    notes: ["The first account you register becomes the administrator. Do it right after the install."],
   },
   {
     slug: "baserow",
@@ -439,7 +439,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 4096,
     families: DOCKER,
     installMinutes: 25,
-    note: "The first account you register becomes the administrator.",
+    notes: ["The first account you register becomes the administrator. Do it right after the install."],
   },
   {
     slug: "appsmith",
@@ -457,7 +457,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 8192,
     families: DOCKER_MAIN,
     installMinutes: 30,
-    note: "The first account you register becomes the administrator.",
+    notes: ["The first account you register becomes the administrator. Do it right after the install."],
   },
   {
     slug: "n8n",
@@ -475,7 +475,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 2048,
     families: DOCKER,
     installMinutes: 15,
-    note: "Open the link to create the owner account.",
+    notes: ["Open the link to create the administrator account."],
   },
   {
     slug: "flowise",
@@ -493,7 +493,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 2048,
     families: DOCKER,
     installMinutes: 20,
-    note: "Open the link to create the administrator account.",
+    notes: ["Open the link to create the administrator account."],
   },
   {
     slug: "open-webui",
@@ -511,7 +511,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 4096,
     families: DOCKER_MAIN,
     installMinutes: 30,
-    note: "The first account you register becomes the administrator. Models are not included.",
+    notes: ["The first account you register becomes the administrator. Do it right after the install.", "AI models are not included."],
   },
   {
     slug: "uptime-kuma",
@@ -529,7 +529,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 512,
     families: DOCKER,
     installMinutes: 10,
-    note: "Open the link to create the administrator account.",
+    notes: ["Open the link to create the administrator account."],
   },
   {
     slug: "grafana",
@@ -547,7 +547,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 10,
-    note: "The administrator password is in the sign-in details.",
+    notes: ["The first password is in the sign-in details."],
   },
   {
     slug: "metabase",
@@ -565,7 +565,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 4096,
     families: DOCKER,
     installMinutes: 20,
-    note: "Open the link to create the administrator account.",
+    notes: ["Open the link to create the administrator account."],
   },
   {
     slug: "plausible",
@@ -583,7 +583,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 4096,
     families: DOCKER_MAIN,
     installMinutes: 25,
-    note: "Register the first account to become the owner.",
+    notes: ["The first account you register becomes the administrator. Do it right after the install."],
   },
   {
     slug: "umami",
@@ -601,7 +601,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 15,
-    note: "Sign in with admin and umami, then change the password.",
+    notes: ["The first sign-in is admin / umami. Change the password right away."],
   },
   {
     slug: "matomo",
@@ -619,7 +619,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 2048,
     families: DOCKER,
     installMinutes: 15,
-    note: "The database settings are in the sign-in details; the web installer asks for them.",
+    notes: ["The database settings are in the sign-in details; the web installer asks for them."],
   },
   {
     slug: "mattermost",
@@ -637,7 +637,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 4096,
     families: DOCKER,
     installMinutes: 20,
-    note: "The first account you create becomes the system administrator.",
+    notes: ["The first account you register becomes the administrator. Do it right after the install."],
   },
   {
     slug: "rocketchat",
@@ -655,7 +655,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 4096,
     families: DOCKER_MAIN,
     installMinutes: 25,
-    note: "Open the link to run the setup wizard and create the administrator.",
+    notes: ["Open the link to create the administrator account."],
   },
   {
     slug: "listmonk",
@@ -673,7 +673,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 1024,
     families: DOCKER,
     installMinutes: 10,
-    note: "Open the link to create the administrator account, then add your SMTP server.",
+    notes: ["Open the link to create the administrator account.", "Then add your SMTP server."],
   },
   {
     slug: "odoo",
@@ -691,7 +691,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 4096,
     families: DOCKER,
     installMinutes: 20,
-    note: "Open the link to create the first database. The master password is in the sign-in details.",
+    notes: ["Open the link to create the first database. The master password is in the sign-in details."],
   },
   {
     slug: "vaultwarden",
@@ -709,7 +709,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 512,
     families: DOCKER,
     installMinutes: 10,
-    note: "Create your account, then turn off sign-ups from the admin page (token in the sign-in details).",
+    notes: ["Create your account, then turn off sign-ups on the admin page. Its token is in the sign-in details."],
   },
   {
     slug: "jellyfin",
@@ -727,7 +727,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 4096,
     families: DOCKER,
     installMinutes: 15,
-    note: "Media files take extra space. No hardware transcoding on LXC plans.",
+    notes: ["Photos and media files take extra space.", "No hardware transcoding on LXC plans."],
   },
   {
     slug: "immich",
@@ -745,7 +745,7 @@ export const APP_CATALOG: CatalogApp[] = [
     recommendedRamMb: 6144,
     families: DOCKER_MAIN,
     installMinutes: 30,
-    note: "Photos take extra space. The first account you register becomes the administrator.",
+    notes: ["Photos and media files take extra space.", "The first account you register becomes the administrator. Do it right after the install."],
   },
 ];
 
