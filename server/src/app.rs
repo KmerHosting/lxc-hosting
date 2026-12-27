@@ -132,8 +132,15 @@ async fn healthz_db(State(state): State<AppState>) -> Response {
     let ok = match *last {
         Some((at, ok)) if at.elapsed() < std::time::Duration::from_secs(5) => ok,
         _ => {
-            let check = state.db.query("select 1 as ok", Vec::new());
-            let ok = matches!(tokio::time::timeout(std::time::Duration::from_secs(8), check).await, Ok(Ok(_)));
+            // A second try, on another connection: one lost connection is not a lost database.
+            let mut ok = false;
+            for _ in 0..2 {
+                let check = state.db.query("select 1 as ok", Vec::new());
+                ok = matches!(tokio::time::timeout(std::time::Duration::from_secs(5), check).await, Ok(Ok(_)));
+                if ok {
+                    break;
+                }
+            }
             *last = Some((std::time::Instant::now(), ok));
             ok
         }
