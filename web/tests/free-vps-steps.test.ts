@@ -4,7 +4,6 @@ import { APP_CATALOG, FREE_VPS_RESOURCES, appFit } from "../src/data/apps";
 import { FREE_VPS_PROBLEMS, freeVpsProblem, validSshKey } from "../src/lib/free-vps-form";
 import { pickHost, type HostInfo } from "../src/lib/hosts";
 import { flagUrl } from "../src/lib/region";
-import { MAX_SCREENSHOT_BYTES, drawingScale, fitImage, imageType, isSameScreenshot } from "../src/lib/screenshots";
 import { FREE_VPS_SIGN_IN_URL } from "../src/lib/waitlist-intent";
 import { FREE_VPS_EN } from "../src/lxc-free-vps-i18n";
 import { HOSTS_EN } from "../src/lxc-hosts-i18n";
@@ -32,7 +31,7 @@ describe("texts of the steps", () => {
     });
   }
   it("keeps the names used in the documentation", () => {
-    expect([FREE_VPS_EN.stepServer, FREE_VPS_EN.stepShare, FREE_VPS_EN.send]).toEqual(["Server", "Share and send", "Send for activation"]);
+    expect([FREE_VPS_EN.stepServer, FREE_VPS_EN.stepSend, FREE_VPS_EN.send]).toEqual(["Server", "Review and send", "Send for activation"]);
   });
 });
 
@@ -40,18 +39,16 @@ describe("refusals", () => {
   it("has its own text for every code of the server", () => {
     const codes = [
       "free_vps_already_used", "free_vps_request_pending", "free_vps_rate_limited", "free_vps_closed", "free_vps_sold_out", "host_unavailable", "acceptable_use_required",
-      "invitation_required", "invitation_expired", "screenshots_required", "screenshot_invalid", "screenshots_identical", "screenshot_upload_failed",
+      "invitation_required", "invitation_expired",
       "app_not_available", "app_domain_required", "app_domain_not_ready", "invalid_request",
     ];
     for (const code of codes) {
       expect(FREE_VPS_PROBLEMS[code]).toBeDefined();
-      expect(freeVpsProblem(code, 400).text(FREE_VPS_EN, HOSTS_EN)).not.toBe(HOSTS_EN.errGeneric);
+      expect(freeVpsProblem(code).text(FREE_VPS_EN, HOSTS_EN)).not.toBe(HOSTS_EN.errGeneric);
     }
   });
-  it("explains an upload that got no answer, and anything unknown", () => {
-    expect(freeVpsProblem("", 0).text(FREE_VPS_EN, HOSTS_EN)).toBe(FREE_VPS_EN.errUpload);
-    expect(freeVpsProblem("", 413).text(FREE_VPS_EN, HOSTS_EN)).toBe(FREE_VPS_EN.errUpload);
-    expect(freeVpsProblem("constructor", 500).text(FREE_VPS_EN, HOSTS_EN)).toBe(HOSTS_EN.errGeneric);
+  it("explains anything unknown", () => {
+    for (const code of ["", "constructor"]) expect(freeVpsProblem(code).text(FREE_VPS_EN, HOSTS_EN)).toBe(HOSTS_EN.errGeneric);
   });
 });
 
@@ -80,44 +77,4 @@ describe("server and apps", () => {
     expect(flagUrl(null)).toBeNull();
   });
   it("signs in on the Dashboard page that leads back here", () => expect(FREE_VPS_SIGN_IN_URL).toEndWith("/?view=free-vps"));
-});
-
-describe("screenshots", () => {
-  it("knows an image by its bytes, not by its name", () => {
-    const bytes = (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0));
-    expect(imageType(bytes("\x89PNG\r\n\x1a\n"))).toBe("image/png");
-    expect(imageType(bytes("\xff\xd8\xff\xe0"))).toBe("image/jpeg");
-    expect(imageType(bytes("RIFF0000WEBPVP8 "))).toBe("image/webp");
-    expect(imageType(bytes("GIF89a"))).toBeNull();
-    expect(imageType(bytes("<svg>"))).toBeNull();
-    expect(imageType(new Uint8Array())).toBeNull();
-  });
-  it("keeps the size of a normal screenshot and shrinks a huge one", () => {
-    expect(drawingScale(1290, 2796)).toBe(1);
-    expect(drawingScale(8000, 6000)).toBeLessThan(1);
-  });
-  const encoder = (size: (type: string, scale: number) => number) => {
-    const calls: { type: string; scale: number }[] = [];
-    const encode = async (type: "image/png" | "image/jpeg", scale: number) => {
-      calls.push({ type, scale });
-      return { size: size(type, scale), type } as unknown as Blob;
-    };
-    return { calls, encode };
-  };
-  it("prefers PNG, then JPEG, then a smaller picture", async () => {
-    const small = encoder(() => 1000);
-    expect((await fitImage(small.encode, 1))?.type).toBe("image/png");
-    expect(small.calls).toHaveLength(1);
-    const photo = encoder((type, scale) => (type === "image/png" ? 9e6 : 6e5 * scale));
-    const result = await fitImage(photo.encode, 1);
-    expect(result!.type).toBe("image/jpeg");
-    expect(result!.size).toBeLessThanOrEqual(MAX_SCREENSHOT_BYTES);
-    expect(photo.calls.findIndex((c) => c.type === "image/jpeg")).toBeLessThan(photo.calls.findIndex((c) => c.scale < 1));
-  });
-  it("gives up when nothing fits", async () => expect(await fitImage(encoder(() => 9e9).encode, 1)).toBeNull());
-  it("refuses the same file and the same picture under another name", () => {
-    expect(isSameScreenshot({ sourceHash: "a", hash: "1" }, { sourceHash: "a", hash: "2" })).toBe(true);
-    expect(isSameScreenshot({ sourceHash: "a", hash: "1" }, { sourceHash: "b", hash: "1" })).toBe(true);
-    expect(isSameScreenshot({ sourceHash: "a", hash: "1" }, { sourceHash: "b", hash: "2" })).toBe(false);
-  });
 });

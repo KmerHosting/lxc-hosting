@@ -52,8 +52,8 @@ absent or `false`.
 
 Two names are new (Free VPS requests, #6): `YTS_SUPABASE_URL` (default: the production project,
 `https://igihzeyfgwhnuiflamvn.supabase.co`) and `YTS_SUPABASE_SERVICE_KEY` (the service role
-key). Free VPS requests need the key: each one saves 5 screenshots in the private bucket
-`free-vps-proofs`. Without it they are refused with `screenshot_upload_failed`.
+key). The key is used to delete the screenshots of Free VPS
+requests made before December 27, 2026; new requests carry none.
 
 `DASHBOARD_SSO_EXCHANGE_URL` may be absent, as on production today. Both versions then use the
 same built-in value, the `dashboard-sso-exchange` function of the production Supabase project

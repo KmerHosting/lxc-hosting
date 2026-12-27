@@ -13,7 +13,7 @@ fn refusal((status, code, message): free_vps::Refusal) -> axum::response::Respon
     respond(status, json!({ "error": message, "code": code }))
 }
 
-/// POST, multipart/form-data (see free_vps::parse_request, parse_app and parse_screenshots for the fields).
+/// POST, multipart/form-data (see free_vps::parse_request and parse_app for the fields).
 pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     let user = auth!(state, req);
     same_origin!(state, req);
@@ -26,7 +26,7 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     let header = |name: &str| req.header(name).map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
     let who =
         Requester { user_id: user.id.clone(), email: user.email.clone(), ip: header("x-real-ip"), country: header("cf-ipcountry").filter(|v| v.len() == 2) };
-    // Its own task: it finishes, and cleans up, even when the browser closes the connection.
+    // Its own task: it finishes even when the browser closes the connection.
     let created = tokio::spawn(async move { free_vps::create_request(&state, &who, parts).await }).await;
     Ok(match created.map_err(|e| Error::msg(format!("Free VPS request failed: {e}")))?? {
         Ok(request) => respond(201, json!({ "request": request })),

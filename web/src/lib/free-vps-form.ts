@@ -1,7 +1,7 @@
 import type { FreeVpsCopy } from "@/lxc-free-vps-i18n";
 import type { HostsCopy } from "@/lxc-hosts-i18n";
 
-export const FREE_VPS_STEPS = { server: 0, system: 1, app: 2, key: 3, share: 4 } as const;
+export const FREE_VPS_STEPS = { server: 0, system: 1, app: 2, key: 3, send: 4 } as const;
 
 type Problem = { text: (free: FreeVpsCopy, hosts: HostsCopy) => string; step?: number; invitationEnded?: boolean };
 
@@ -19,10 +19,6 @@ export const FREE_VPS_PROBLEMS: Record<string, Problem> = {
   acceptable_use_required: { text: (_, h) => h.errAcceptUse },
   invitation_required: { text: (f) => f.errInvitationRequired, invitationEnded: true },
   invitation_expired: { text: (f) => f.errInvitationExpired, invitationEnded: true },
-  screenshots_required: { text: (f) => f.errShotsRequired },
-  screenshot_invalid: { text: (f) => f.errShotInvalid },
-  screenshots_identical: { text: (f) => f.errShotsIdentical },
-  screenshot_upload_failed: { text: (f) => f.errUpload },
   // The page itself fills in the other fields this code covers.
   invalid_request: { text: (f) => f.errSshKey, step: key },
   app_not_available: { text: (f) => f.errApp, step: app },
@@ -35,9 +31,7 @@ export const validSshKey = (value: string) => value.trim().length <= 2000 && !/[
 
 const GENERIC: Problem = { text: (_, h) => h.errGeneric };
 
-/** `status` 0 means that nobody answered. */
-export function freeVpsProblem(code: string, status: number): Problem {
+export function freeVpsProblem(code: string): Problem {
   if (Object.hasOwn(FREE_VPS_PROBLEMS, code)) return FREE_VPS_PROBLEMS[code];
-  // No answer, or a web server that refused the size of the upload.
-  return status === 0 || status === 413 ? FREE_VPS_PROBLEMS.screenshot_upload_failed : GENERIC;
+  return GENERIC;
 }

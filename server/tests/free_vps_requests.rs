@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use lxc_hosting::config::Config;
-use lxc_hosting::free_vps::{self, Part, Requester, SCREENSHOT_FIELDS};
+use lxc_hosting::free_vps::{self, Part, Requester};
 use lxc_hosting::params;
 use lxc_hosting::state::AppState;
 use serde_json::Value;
@@ -52,20 +52,15 @@ insert into public.yts_hosts (id,name,public_ipv4,is_default,max_vcpu,max_ram_mb
 insert into public.yts_instances (plan_code,status) values ('free','running');
 ";
 
-/// The files of the bucket. Uploads numbered `fail_at` and above are refused while it is not 0.
+/// The files of the bucket: the screenshots of older requests. New requests upload none.
 #[derive(Default)]
 struct Bucket {
     files: Mutex<BTreeSet<String>>,
     uploads: AtomicU32,
-    fail_at: AtomicU32,
 }
 
 async fn put(State(b): State<Arc<Bucket>>, Path(path): Path<String>) -> StatusCode {
-    let number = b.uploads.fetch_add(1, Ordering::SeqCst) + 1;
-    let fail_at = b.fail_at.load(Ordering::SeqCst);
-    if fail_at > 0 && number >= fail_at {
-        return StatusCode::INTERNAL_SERVER_ERROR;
-    }
+    b.uploads.fetch_add(1, Ordering::SeqCst);
     b.files.lock().unwrap().insert(path);
     StatusCode::OK
 }
@@ -79,11 +74,11 @@ fn parts(extra: &[(&str, &str)], images: u8) -> Vec<Part> {
     let mut out: Vec<Part> =
         [("hostId", "h1"), ("distribution", "Debian 12"), ("hostname", "my-free"), ("acceptUse", "yes")].iter().map(|(k, v)| field(k, v)).collect();
     out.extend(extra.iter().map(|(k, v)| field(k, v)));
-    out.extend(SCREENSHOT_FIELDS.iter().take(images as usize).enumerate().map(|(i, name)| Part {
-        name: (*name).into(),
+    out.extend((1..=images).map(|i| Part {
+        name: if i == 1 { "screenshot".into() } else { format!("screenshot{i}") },
         filename: Some("a.png".into()),
         content_type: None,
-        data: vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, i as u8],
+        data: vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, i],
     }));
     out
 }
@@ -158,7 +153,7 @@ async fn invited_accounts_send_one_request() {
     let sampled = w.state.db.query(sampled, params![]).await.unwrap();
     assert_eq!(sampled.rows, vec![serde_json::json!({ "id": "h1" })]);
 
-    // Refused before anything is uploaded.
+    // Refused without an open invitation.
     let nobody = w.account("null,null,null").await;
     assert_eq!(w.send(&nobody, parts(&[], 5)).await.unwrap_err(), "free_vps_closed");
     let late = w.account("now()-interval '8 days',now()-interval '1 day',null").await;
@@ -170,42 +165,35 @@ async fn invited_accounts_send_one_request() {
     }
     let ann = w.account(OPEN).await;
     assert!(free_vps::open_invitation(&w.state, &ann.email).await.unwrap().is_some_and(|until| until.ends_with('Z')));
-    assert_eq!(w.send(&ann, parts(&[], 4)).await.unwrap_err(), "screenshots_required");
     assert_eq!(w.send(&ann, parts(&[("appSlug", "wordpress"), ("appDomain", "a.example.com")], 5)).await.unwrap_err(), "app_not_available");
     assert_eq!(w.send(&ann, parts(&[("appSlug", "memos"), ("appDomain", "no-such-name.invalid")], 5)).await.unwrap_err(), "app_domain_not_ready");
-    assert_eq!(w.bucket.uploads.load(Ordering::SeqCst), 0);
-
-    // An upload fails: the others are deleted and no request is saved.
-    w.bucket.fail_at.store(4, Ordering::SeqCst);
-    assert_eq!(w.send(&ann, parts(&[], 5)).await.unwrap_err(), "screenshot_upload_failed");
-    w.bucket.fail_at.store(0, Ordering::SeqCst);
-    assert_eq!(w.files(), 0);
-    assert_eq!(w.row(&ann).await, Value::Null);
-
-    // The insert fails (an unusable country value stands in for any database error): same.
+    // The insert fails (an unusable country value stands in for any database error): no request is saved.
     w.state.db.query("alter table public.lxc_free_vps_requests add constraint c check (request_country is null)", params![]).await.unwrap();
     let broken = Requester { country: Some("CM".into()), ..ann.clone() };
-    assert!(free_vps::create_request(&w.state, &broken, parts(&[], 5)).await.is_err());
-    assert_eq!(w.files(), 0);
+    assert!(free_vps::create_request(&w.state, &broken, parts(&[], 0)).await.is_err());
+    assert_eq!(w.row(&ann).await, Value::Null);
 
-    // Eight requests at the same moment: one is saved, with its five files.
+    // Eight requests at the same moment: one is saved. The images of an older page are ignored.
     let sent = futures_util::future::join_all((0..8).map(|_| w.send(&ann, parts(&[], 5)))).await;
     assert_eq!(sent.iter().filter(|r| r.is_ok()).count(), 1, "{sent:?}");
     assert!(sent.iter().filter_map(|r| r.as_ref().err()).all(|code| *code == "free_vps_request_pending"), "{sent:?}");
-    assert_eq!(w.files(), 5);
+    assert_eq!(w.bucket.uploads.load(Ordering::SeqCst), 0);
     let row = w.row(&ann).await;
     let id = row["id"].as_str().unwrap().to_string();
-    assert_eq!(row["screenshot_path"], format!("{}/{id}/1.png", ann.user_id));
-    assert_eq!(row["screenshot_path_5"], format!("{}/{id}/5.png", ann.user_id));
-    assert_eq!(row["share_count"], 5);
+    assert_eq!((&row["screenshot_path"], &row["share_count"]), (&Value::Null, &0.into()));
 
-    // Cancelled by the customer: files gone, invitation kept, a new request accepted.
+    // An older request, with screenshots, cancelled by the customer: files gone, invitation kept, a new
+    // request without any image accepted.
+    let old: Vec<String> = (1..=5).map(|i| format!("{}/{id}/{i}.png", ann.user_id)).collect();
+    w.bucket.files.lock().unwrap().extend(old.iter().cloned());
+    let paths = "update public.lxc_free_vps_requests set screenshot_path=$2,screenshot_path_2=$3,screenshot_path_3=$4,screenshot_path_4=$5,screenshot_path_5=$6 where id=$1";
+    w.state.db.query(paths, params![&id, &old[0], &old[1], &old[2], &old[3], &old[4]]).await.unwrap();
     assert!(!free_vps::cancel_request(&w.state, &nobody.user_id, &id, None).await.unwrap());
     assert!(free_vps::cancel_request(&w.state, &ann.user_id, &id, None).await.unwrap());
     assert_eq!(w.files(), 0);
     assert_eq!(w.row(&ann).await["screenshot_path_5"], Value::Null);
     assert!(free_vps::open_invitation(&w.state, &ann.email).await.unwrap().is_some());
-    assert_eq!(w.send(&ann, parts(&[], 5)).await.unwrap()["status"], "pending");
+    assert_eq!(w.send(&ann, parts(&[], 0)).await.unwrap()["status"], "pending");
 
     // Approved, but the server cannot be created: pending again with the reason, nothing left behind,
     // no email, and the worker does not take it a second time.
