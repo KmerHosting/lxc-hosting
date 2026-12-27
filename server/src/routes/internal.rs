@@ -272,9 +272,10 @@ pub async fn post(State(state): State<AppState>, req: Req) -> ApiResult {
     let Some(instance) = get_owned_instance(&state.db, user_id, &instance_id).await? else {
         return Ok(api_error(404, "instance_not_found", "Instance not found."));
     };
-    // Metrics are also read by scripts and administrator views: they are not a use.
-    if route != "metrics" {
-        crate::free_usage::record_api_use(&state, &instance).await;
+    // A Free VPS is managed from the Dashboard: the API reads it, and can only move it to a paid plan.
+    // API calls are not a use either (crate::free_usage), so a script cannot keep one alive.
+    if free_plan_refuses(instance.plan_code(), &route, &raw) {
+        return Ok(free_plan_dashboard_only());
     }
     match route.as_str() {
         "actions" => actions(&state, &instance, &raw).await,
@@ -285,6 +286,30 @@ pub async fn post(State(state): State<AppState>, req: Req) -> ApiResult {
         "terminal-ticket" => terminal_ticket(&state, user_id, &instance).await,
         "subscription" => subscription(&state, &instance, &raw).await,
         feature => feature_route(&state, user_id, &instance, feature, &raw).await,
+    }
+}
+
+fn free_plan_dashboard_only() -> Response {
+    api_error(403, "free_plan_dashboard_only", "Manage a Free VPS from the KmerHosting Dashboard. The API can only read it.")
+}
+
+fn free_plan_refuses(plan: &str, route: &str, raw: &str) -> bool {
+    plan == "free" && !free_plan_api_allowed(route, raw)
+}
+
+/// What the API may do on a Free VPS: reads, and the paid upgrade. Each test reads the action the
+/// way its handler does, so a request the handler treats as a write is never let through.
+fn free_plan_api_allowed(route: &str, raw: &str) -> bool {
+    let body: Value = serde_json::from_str(if raw.is_empty() { "{}" } else { raw }).unwrap_or(Value::Null);
+    let action = clean(field(&body, "action"));
+    match route {
+        "metrics" | "upgrade" => true,
+        // snapshots(): a missing or falsy action, or "list", lists.
+        "snapshots" => !field(&body, "action").is_some_and(truthy) || field_is(&body, "action", "list"),
+        "domains" => matches!(action.as_str(), "" | "list" | "check"),
+        "ssh-keys" => matches!(action.as_str(), "" | "list"),
+        "storage-addon" => action == "quote",
+        _ => false,
     }
 }
 
@@ -725,6 +750,54 @@ mod tests {
         ] {
             assert!(internal_scope(&format!("/instances/:id/{feature}")).is_some(), "{feature}");
         }
+    }
+
+    #[test]
+    fn a_free_vps_is_read_only_through_the_api() {
+        for (route, raw) in [
+            ("metrics", ""),
+            ("snapshots", ""),
+            ("snapshots", r#"{"action":"list"}"#),
+            ("snapshots", r#"{"action":""}"#),
+            ("domains", "{}"),
+            ("domains", r#"{"action":" list "}"#),
+            ("domains", r#"{"action":"check","domain":"example.com"}"#),
+            ("ssh-keys", ""),
+            ("ssh-keys", r#"{"action":"list"}"#),
+            ("storage-addon", r#"{"action":"quote","blocks":1}"#),
+            ("upgrade", r#"{"action":"quote","targetPlan":"t512"}"#),
+            ("upgrade", r#"{"action":"purchase","targetPlan":"t512"}"#),
+        ] {
+            assert!(free_plan_api_allowed(route, raw), "{route} {raw}");
+        }
+        for (route, raw) in [
+            ("actions", r#"{"action":"start"}"#),
+            ("actions", ""),
+            ("snapshots", r#"{"action":"create","name":"a"}"#),
+            ("snapshots", r#"{"action":"restore","name":"a"}"#),
+            ("snapshots", r#"{"action":"delete","name":"a"}"#),
+            ("snapshots", r#"{"action":"other"}"#),
+            ("root-password", ""),
+            ("reinstall", r#"{"distribution":"debian-12"}"#),
+            ("terminal-ticket", ""),
+            ("subscription", r#"{"action":"set_auto_renew","enabled":true}"#),
+            ("domains", r#"{"action":"create","domain":"example.com"}"#),
+            ("domains", r#"{"action":"update"}"#),
+            ("domains", r#"{"action":"delete"}"#),
+            ("ssh-keys", r#"{"action":"add","publicKey":"ssh-ed25519 AAAA"}"#),
+            ("ssh-keys", r#"{"action":"remove","fingerprint":"x"}"#),
+            ("storage-addon", r#"{"action":"purchase","blocks":1}"#),
+            ("storage-addon", ""),
+        ] {
+            assert!(!free_plan_api_allowed(route, raw), "{route} {raw}");
+        }
+        // Paid servers keep every route.
+        for route in ["actions", "root-password", "reinstall", "terminal-ticket", "subscription", "snapshots", "domains", "ssh-keys"] {
+            assert!(!free_plan_refuses("t512", route, r#"{"action":"create","name":"a"}"#), "{route}");
+            assert!(free_plan_refuses("free", route, r#"{"action":"create","name":"a"}"#), "{route}");
+        }
+        let response = free_plan_dashboard_only();
+        assert_eq!(response.status().as_u16(), 403);
     }
 
     #[test]

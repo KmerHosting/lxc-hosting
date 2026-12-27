@@ -2,8 +2,10 @@
 //!
 //! "Used" means the owner came back: opened the server page or the terminal, acted on the server,
 //! or signed in over SSH. A bot running alone does not count, nor does an administrator viewing the
-//! account. After `INACTIVE_AFTER_DAYS` without use the server is stopped (crate::subscriptions);
-//! the owner reactivates it with one click, or it is deleted `DELETE_AFTER_DAYS` later.
+//! account, nor a call through the KmerHosting API or MCP server, which can only read a Free VPS
+//! (crate::routes::internal). After `INACTIVE_AFTER_DAYS` without use the server is stopped
+//! (crate::subscriptions); the owner reactivates it with one click, or it is deleted
+//! `DELETE_AFTER_DAYS` later.
 
 use std::time::Duration;
 
@@ -39,11 +41,6 @@ fn must_record(plan: &str, billing_status: &str, admin_view: bool, last_used: Op
 /// The owner used this server. Never fails the request it belongs to.
 pub async fn record_owner_use(state: &AppState, user: &SessionUser, instance: &Owned) {
     record(state, user.impersonation.is_some(), instance).await;
-}
-
-/// The same for a call of the owner through the KmerHosting API, the Dashboard or the MCP server.
-pub async fn record_api_use(state: &AppState, instance: &Owned) {
-    record(state, false, instance).await;
 }
 
 async fn record(state: &AppState, admin_view: bool, instance: &Owned) {
