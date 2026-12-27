@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
+import { APP_CATALOG } from "../src/data/apps";
+import { distributions, supportLabel } from "../src/data/plans";
 import { LOCALES } from "../src/lib/locales";
 
 const source = new URL("../src/", import.meta.url);
@@ -13,6 +15,8 @@ for (const file of readdirSync(source, { recursive: true }) as string[]) {
   if (!/\.tsx?$/.test(file)) continue;
   for (const match of readFileSync(new URL(file, source), "utf8").matchAll(/\bsay\(\s*("(?:[^"\\]|\\.)*")/g)) used.add(JSON.parse(match[1]));
 }
+for (const item of distributions) for (const text of [item.description, supportLabel(item.support), ...item.useCases]) used.add(text);
+for (const app of APP_CATALOG) for (const text of [app.description, ...(app.notes ?? [])]) used.add(text);
 // The full list also holds the texts that reach say() through a variable.
 // StackRails holds its own French and Chinese texts, so those three files are shorter.
 const all = (code: string) => [...new Set([...used, ...Object.keys(overlay(["fr", "zh-Hans", "zh-Hant"].includes(code) ? "fr" : "es").text)])];

@@ -8,6 +8,7 @@ import { CarbonPage, PageHero, PageSection } from "@/components/site/Page";
 import { publicSeo } from "@/lib/seo";
 import { currentPublicCopy } from "@/lxc-public-i18n";
 import Add16 from "@carbon/icons/es/add/16";
+import { say } from "@/portal-text";
 import { setHead } from "@/lib/head";
 export default function DistributionsPage() {
   setHead(() => publicSeo({
@@ -35,10 +36,10 @@ export default function DistributionsPage() {
                 <div class="kh-card__header">
                   <h3>{distribution.name}</h3>
                   <StatusDot tone={distribution.support === "Recommended" ? "positive" : "neutral"}>
-                    {supportLabel(distribution.support)}
+                    {say(supportLabel(distribution.support))}
                   </StatusDot>
                 </div>
-                <p>{distribution.description}</p>
+                <p>{say(distribution.description)}</p>
                 <dl class="kh-card__facts">
                   <div>
                     <dt>{c().release}</dt>
@@ -62,7 +63,7 @@ export default function DistributionsPage() {
                 <h4>{c().useCases}</h4>
                 <ul>
                   <For each={distribution.useCases}>{(useCase) => (
-                    <li>{useCase}</li>
+                    <li>{say(useCase)}</li>
                   )}</For>
                 </ul>
               </Tile>

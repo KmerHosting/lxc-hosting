@@ -100,7 +100,7 @@ export default function Overview() {
       setInstances(instancesPayload.instances || []);
       setBilling({ balance: Number(billingPayload.balance || 0), ledger: billingPayload.ledger || [], documents: billingPayload.documents || [] });
     })
-    .catch((err) => setError(err instanceof Error ? err.message : "Unable to load dashboard"))
+    .catch((err) => setError(err instanceof Error ? err.message : say("Action failed")))
     .finally(() => setLoading(false));
 
   const stats = createMemo(() => {
@@ -167,8 +167,8 @@ export default function Overview() {
               </CarbonLink>
             }
           />
-          <Kpi icon={<Icon icon={Activity20} size={20} />} label={copy().runningNow} value={stats().running} meta={`${stats().stopped} stopped`} />
-          <Kpi icon={<Icon icon={Receipt20} size={20} />} label={copy().monthlySpend} value={money(stats().monthlySpend)} meta={`${stats().paidDocs} paid documents`} />
+          <Kpi icon={<Icon icon={Activity20} size={20} />} label={copy().runningNow} value={stats().running} meta={`${say("Stopped")}: ${stats().stopped}`} />
+          <Kpi icon={<Icon icon={Receipt20} size={20} />} label={copy().monthlySpend} value={money(stats().monthlySpend)} meta={`${say("Paid")}: ${stats().paidDocs}`} />
         </div>
 
         <div class="kd-split">

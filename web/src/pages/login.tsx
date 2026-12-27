@@ -69,7 +69,7 @@ export default function Login() {
         });
         const payload = (await response.json().catch(() => null)) as ExchangeResponse | null;
         if (!response.ok || !payload?.ok) {
-          throw new Error(payload?.error || "Unable to create the LXC service session");
+          throw new Error(payload?.error || say("Action failed"));
         }
         if (!cancelled) {
           const locale = normalizeLocale(payload.preferredLanguage);
@@ -82,7 +82,7 @@ export default function Login() {
           window.location.replace(safeInternalPath(payload.returnPath || requestedReturnPath));
         }
       } catch (exchangeError) {
-        if (!cancelled) setError(exchangeError instanceof Error ? exchangeError.message : "Unable to sign in to LXC");
+        if (!cancelled) setError(exchangeError instanceof Error ? exchangeError.message : say("Action failed"));
       }
     })();
     onCleanup(() => {

@@ -1,3 +1,4 @@
+import { locale } from "@/locale";
 import { say } from "@/portal-text";
 import { currentProvisionCopy, monthsLabel } from "@/lxc-provision-i18n";
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, type JSX } from "solid-js";
@@ -183,7 +184,7 @@ export default function InstanceDetails() {
       setPayload(await detailResponse.json());
       setError(null);
     } catch (err) {
-      if (!quiet) setError(err instanceof Error ? err.message : "Unable to load instance");
+      if (!quiet) setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       if (!quiet) setLoading(false);
     }
@@ -239,10 +240,10 @@ export default function InstanceDetails() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || detailCopy().serverNotCreated);
-      setMessage(`${detailCopy().status}: ${action}`);
+      setMessage(say("Request accepted. This page will update automatically."));
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Action failed");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
       setConfirm(null);
@@ -264,12 +265,12 @@ export default function InstanceDetails() {
         body: JSON.stringify({ name }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to create snapshot");
-      setMessage(`Snapshot ${result.name} created.`);
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Changes saved."));
       setSnapshotName("");
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to create snapshot");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -285,11 +286,11 @@ export default function InstanceDetails() {
         body: JSON.stringify({ name }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to delete snapshot");
-      setMessage(`Snapshot ${name} deleted.`);
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Changes saved."));
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to delete snapshot");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
       setConfirm(null);
@@ -307,11 +308,11 @@ export default function InstanceDetails() {
         body: JSON.stringify({ name }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to restore snapshot");
-      setMessage(`Snapshot ${name} restoration started. The instance will refresh automatically.`);
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Request accepted. This page will update automatically."));
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to restore snapshot");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
       setConfirm(null);
@@ -331,11 +332,11 @@ export default function InstanceDetails() {
         body: JSON.stringify({ distribution }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to reinstall the operating system");
-      setMessage(`${distribution} installation started. Network and SSH access will be restored automatically.`);
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Request accepted. This page will update automatically."));
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to reinstall the operating system");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
       setReinstallOpen(false);
@@ -353,13 +354,13 @@ export default function InstanceDetails() {
         body: JSON.stringify({ action }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to update subscription");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
       setMessage(
-        action === "schedule_cancel" ? `Cancellation scheduled for ${new Date(result.cancelAt).toLocaleDateString()}.` : "Scheduled cancellation removed. Automatic renewal is active.",
+        action === "schedule_cancel" ? say("Cancellation scheduled for {{date}}.", { date: new Date(result.cancelAt).toLocaleDateString(locale()) }) : say("The cancellation is removed. Automatic renewal is on."),
       );
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update subscription");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
       setConfirm(null);
@@ -378,11 +379,11 @@ export default function InstanceDetails() {
         body: JSON.stringify({ action: "set_billing_period", billingMonths: months }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to update the billing period");
-      setMessage(`Future renewals will cover ${months} month${months > 1 ? "s" : ""}.`);
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Next renewals: {{period}}.", { period: monthsLabel(currentProvisionCopy(), months) }));
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update the billing period");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -395,12 +396,12 @@ export default function InstanceDetails() {
     try {
       const response = await portalFetch(`/api/instances/${id()}/upgrade?plan=${encodeURIComponent(targetPlan)}`);
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to calculate upgrade price");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
       setUpgradeTarget(targetPlan);
       setUpgradeQuote(result.quote);
       setUpgradeOpen(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to calculate upgrade price");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -441,12 +442,12 @@ export default function InstanceDetails() {
         body: JSON.stringify({ targetPlan }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to start upgrade");
-      setMessage(`Upgrade started. $${Number(result.amount).toFixed(2)} was charged from account credit.`);
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Request accepted. {{amount}} was paid from your account credit. This page will update automatically.", { amount: `$${Number(result.amount).toFixed(2)}` }));
       setUpgradeOpen(false);
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to start upgrade");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -459,10 +460,10 @@ export default function InstanceDetails() {
     try {
       const response = await portalFetch(`/api/instances/${id()}/storage-addon?blocks=1`);
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to calculate storage add-on price");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
       setStorageQuote(result.quote);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to calculate storage add-on price");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -479,16 +480,16 @@ export default function InstanceDetails() {
         body: JSON.stringify({ blocks: 1, idempotencyKey: crypto.randomUUID() }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to add storage");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
       setMessage(
         result.status === "queued"
-          ? `Storage expansion queued. ${Number(result.amount).toFixed(2)} was charged from account credit; the server will update automatically.`
+          ? say("Request accepted. {{amount}} was paid from your account credit. This page will update automatically.", { amount: `$${Number(result.amount).toFixed(2)}` })
           : `30 GB added. ${Number(result.amount).toFixed(2)} was charged from account credit.`,
       );
       setStorageQuote(null);
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to add storage");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -501,11 +502,11 @@ export default function InstanceDetails() {
     try {
       const response = await portalFetch(`/api/instances/${id()}/retry-provisioning`, { method: "POST" });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to retry provisioning");
-      setMessage("Provisioning was queued again. This page will update automatically.");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Request accepted. This page will update automatically."));
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to retry provisioning");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -530,13 +531,13 @@ export default function InstanceDetails() {
         body: JSON.stringify({ password: newRootPassword() }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to change the root password");
-      setMessage("Root password changed inside the instance. KmerHosting does not store it.");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Root password changed. KmerHosting does not store it."));
       setNewRootPassword("");
       setConfirmRootPassword("");
       setRootPasswordOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to change the root password");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -558,15 +559,15 @@ export default function InstanceDetails() {
         ),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to configure the web domain");
-      setMessage(editing ? `${result.domain.domain} routing updated.` : interpolateApps(appsCopy().freeSubdomainReady, { domain: result.domain.domain }));
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(editing ? say("Changes saved.") : interpolateApps(appsCopy().freeSubdomainReady, { domain: result.domain.domain }));
       setDomainName("");
       setDomainPort(null);
       setEditingDomainId(null);
       webDns.reset();
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to configure the web domain");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -609,12 +610,12 @@ export default function InstanceDetails() {
         body: JSON.stringify({ publicKey: sshKeyInput() }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to add the SSH key");
-      setMessage("SSH key added.");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Changes saved."));
       setSshKeyInput("");
       await Promise.all([loadSshKeys(), load(true)]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to add the SSH key");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -631,12 +632,12 @@ export default function InstanceDetails() {
         body: JSON.stringify({ fingerprint }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to remove the SSH key");
-      setMessage("SSH key removed.");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Changes saved."));
       setConfirm(null);
       await Promise.all([loadSshKeys(), load(true)]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to remove the SSH key");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -652,11 +653,11 @@ export default function InstanceDetails() {
     try {
       const response = await portalFetch(`/api/instances/${id()}/events?limit=20&before=${cursor}`);
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to load more activity");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
       setExtraEvents((current) => [...current, ...result.events]);
       setEventsCursor(result.nextBefore);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to load more activity");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -673,12 +674,12 @@ export default function InstanceDetails() {
         body: JSON.stringify({ id: domainId, targetPort: inlinePort() }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to update the internal port");
-      setMessage(`${result.domain.domain} routing updated.`);
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Changes saved."));
       setInlinePortId(null);
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update the internal port");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -695,11 +696,11 @@ export default function InstanceDetails() {
         body: JSON.stringify({ id: domainId }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to remove the web domain");
-      setMessage("Web domain removed.");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      setMessage(say("Changes saved."));
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to remove the web domain");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
       setConfirm(null);
@@ -717,12 +718,12 @@ export default function InstanceDetails() {
         body: JSON.stringify(body),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to update the app");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
       setMessage(success(findApp(result.app?.slug)?.name || ""));
       await load(true);
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update the app");
+      setError(err instanceof Error ? err.message : say("Action failed"));
       return false;
     } finally {
       setPending(null);
@@ -777,10 +778,10 @@ export default function InstanceDetails() {
     try {
       const response = await portalFetch(`/api/instances/${id()}/apps?credentials=${encodeURIComponent(appId)}`);
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to read the sign-in details");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
       setCredentials({ app: name, text: String(result.credentials || "").trim() || "-" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to read the sign-in details");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setPending(null);
     }
@@ -801,7 +802,7 @@ export default function InstanceDetails() {
   // Values derived from the loaded instance; the main view renders only once it is there.
   const status = () => (settingUp() ? "deploying" : String(instance()?.status).toLowerCase());
   const busy = () => Boolean(pending()) || status() === "deploying";
-  const ssh = () => (instance()?.sshPort ? `ssh -p ${instance().sshPort} root@${instance().sshHost}` : "SSH will be available after provisioning.");
+  const ssh = () => (instance()?.sshPort ? `ssh -p ${instance().sshPort} root@${instance().sshHost}` : say("SSH is available once the server is ready."));
   const currentPlan = () => plans.find((plan) => plan.code === instance()?.planCode);
   // The Free VPS is not in the price list: every paid plan is larger.
   const availableUpgrades = () => {
@@ -2163,15 +2164,15 @@ export default function InstanceDetails() {
               <Show when={upgradeQuote()}>
                 {(quote) => (
                   <dl class="kd-dl kd-dl--compact kd-modal-fields">
-                    {row(detailCopy().currentPlan, `${quote().fromPlan.name} ($${Number(quote().fromPlan.price).toFixed(2)}/mo)`)}
-                    {row(detailCopy().newPlan, `${quote().toPlan.name} ($${Number(quote().toPlan.price).toFixed(2)}/mo)`)}
+                    {row(detailCopy().currentPlan, `${quote().fromPlan.name} (${say("{{price}}/month", { price: `$${Number(quote().fromPlan.price).toFixed(2)}` })})`)}
+                    {row(detailCopy().newPlan, `${quote().toPlan.name} (${say("{{price}}/month", { price: `$${Number(quote().toPlan.price).toFixed(2)}` })})`)}
                     {row(quote().newCycle ? detailCopy().freeUpgradeCharge : detailCopy().proratedCharge, <strong>${Number(quote().amount).toFixed(2)}</strong>)}
-                    {row("Renewal period", `${quote().billingMonths} month${quote().billingMonths > 1 ? "s" : ""}`)}
+                    {row(say("Renewal period"), monthsLabel(currentProvisionCopy(), quote().billingMonths))}
                     {row(
                       detailCopy().nextRenewalTotal,
                       `$${(billingTotal(Number(quote().toPlan.price), quote().billingMonths) + storageAddonBlocks() * quote().billingMonths).toFixed(2)}`,
                     )}
-                    {row("Next renewal", new Date(quote().renewsAt).toLocaleString())}
+                    {row(say("Next renewal"), new Date(quote().renewsAt).toLocaleString(locale()))}
                   </dl>
                 )}
               </Show>
@@ -2204,7 +2205,7 @@ export default function InstanceDetails() {
                   disabled={busy()}
                   options={distributions.map((distribution) => ({
                     value: distribution.name,
-                    text: `${withCodename(distribution.name)} - ${distribution.release} - ${supportLabel(distribution.support)}`,
+                    text: `${withCodename(distribution.name)} - ${distribution.release} - ${say(supportLabel(distribution.support))}`,
                   }))}
                 />
                 <OsHeavyNotice distro={reinstallDistro()} ramMb={Number(instance()?.ramMb || 0)} />

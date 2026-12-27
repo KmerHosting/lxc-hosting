@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { For, Show, createSignal } from "solid-js";
 import { Button, CodeSnippet, InlineNotification, TextInput } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
@@ -40,13 +41,13 @@ export function dnsCheck(endpoint: string | (() => string)) {
         body: JSON.stringify({ domain: key }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "DNS check failed");
+      if (!response.ok) throw new Error(result.error || say("Action failed"));
       setCheck(result.check as DnsCheck);
       setCheckedKey(key);
     } catch (err) {
       setCheck(null);
       setCheckedKey(key);
-      setError(err instanceof Error ? err.message : "DNS check failed");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
       setChecking(false);
     }

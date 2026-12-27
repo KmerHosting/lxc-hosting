@@ -1080,8 +1080,8 @@ export function PasswordInput(props: {
           <button
             type="button"
             class="cds--text-input--password__visibility__toggle cds--btn cds--tooltip__trigger cds--tooltip--a11y"
-            aria-label={shown() ? "Hide password" : "Show password"}
-            title={shown() ? "Hide password" : "Show password"}
+            aria-label={shown() ? say("Hide password") : say("Show password")}
+            title={shown() ? say("Hide password") : say("Show password")}
             disabled={props.disabled}
             onClick={() => setShown(!shown())}
           >

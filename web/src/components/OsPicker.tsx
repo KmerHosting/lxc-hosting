@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { Show } from "solid-js";
 import { Select, TileGroup } from "@/components/ui/carbon";
 import { StatusDot } from "@/components/dashboard/ui";
@@ -104,9 +105,9 @@ export function OsPicker(props: { distro: string; onChange: (distro: string) => 
             {support(selectedDistribution().support)}
           </StatusDot>
         </div>
-        <p>{selectedDistribution().description}</p>
+        <p>{say(selectedDistribution().description)}</p>
         <span class="kd-muted">
-          Release {selectedDistribution().release}, {selectedDistribution().variant}, {selectedDistribution().source}. Best for: {selectedDistribution().useCases.join(", ")}
+          {say("Release")}: {selectedDistribution().release}. {say("Best for")}: {selectedDistribution().useCases.map((item) => say(item)).join(", ")}
         </span>
       </div>
       <OsHeavyNotice distro={props.distro} ramMb={props.ramMb} />

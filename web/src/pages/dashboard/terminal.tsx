@@ -204,7 +204,7 @@ export default function WebTerminal() {
       downloadBlob(blob, `terminal-${id().slice(0, 8)}-${stamp()}.png`);
       setMessage(ui().screenshotSaved);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to create the screenshot.");
+      setError(err instanceof Error ? err.message : say("Action failed"));
     }
     current.focus();
   };
@@ -295,7 +295,7 @@ export default function WebTerminal() {
             body: JSON.stringify(shellUser === "root" ? {} : { user: shellUser }),
           });
           const payload = await response.json();
-          if (!response.ok) throw new Error(payload.error || "Unable to open terminal");
+          if (!response.ok) throw new Error(payload.error || say("Action failed"));
           const [{ Terminal }, { FitAddon }] = await Promise.all([import("@xterm/xterm"), import("@xterm/addon-fit")]);
           if (disposed) return;
           const term = new Terminal({
@@ -375,7 +375,7 @@ export default function WebTerminal() {
           };
         } catch (err) {
           if (disposed) return;
-          setError(err instanceof Error ? err.message : "Unable to open terminal");
+          setError(err instanceof Error ? err.message : say("Action failed"));
           setConnection("unavailable");
         }
       })();
