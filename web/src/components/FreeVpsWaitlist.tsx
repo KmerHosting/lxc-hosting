@@ -29,7 +29,8 @@ export function FreeVpsWaitlist() {
       }
       if (!response.ok) return;
       const payload = (await response.json()) as { joined?: boolean };
-      const clicked = takeWaitlistClick();
+      // The Dashboard button "Join the waitlist" leads here with ?join=waitlist.
+      const clicked = takeWaitlistClick() || new URLSearchParams(window.location.search).get("join") === "waitlist";
       if (payload.joined) setJoined(true);
       else if (clicked) await join();
     })
