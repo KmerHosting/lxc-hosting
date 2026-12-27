@@ -195,6 +195,42 @@ $fields: ".cds--text-input, .cds--password-input, .cds--text-area, .cds--select-
   .cds--btn.cds--skeleton::before { animation: none; display: none; }
 }
 
+// Table placeholders: no Carbon grid, header band or square blocks. Each cell is one rounded
+// shimmering bar, like the rest of the loading page.
+:is(.cds--data-table-container.cds--skeleton, .cds--data-table.cds--skeleton) {
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+:is(.cds--data-table-container.cds--skeleton, .cds--data-table.cds--skeleton)::before { content: none; }
+.cds--data-table.cds--skeleton :is(thead, tbody, tr, th, td) {
+  border: 0;
+  background: transparent;
+}
+.cds--data-table.cds--skeleton :is(th, td) { padding-block: 0.625rem; padding-inline: 0 1rem; }
+.cds--data-table.cds--skeleton :is(th, td) span {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  inline-size: 70%;
+  block-size: 0.875rem;
+  border-radius: 0.375rem;
+  background: var(--kh-skel);
+}
+.cds--data-table.cds--skeleton th span { inline-size: 45%; block-size: 0.75rem; }
+.cds--data-table.cds--skeleton tbody tr:nth-child(even) td span { inline-size: 55%; }
+.cds--data-table.cds--skeleton :is(th, td) span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--kh-skel-shine), transparent);
+  transform: translateX(-100%);
+  animation: kh-shimmer 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cds--data-table.cds--skeleton :is(th, td) span::before { animation: none; display: none; }
+}
+
 // The page slides with the sidebar instead of jumping.
 .kd-main { transition: padding-inline-start 280ms ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .kd-main { transition: none; } }
