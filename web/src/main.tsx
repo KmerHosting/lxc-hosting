@@ -9,8 +9,10 @@ import { SwitcherThumbs } from "./components/site/SwitcherThumbs";
 import { LxcStatusScreen, PlatformGate } from "./components/site/PlatformGate";
 import { errorStatus } from "./lib/http-status";
 import { installStaleReload } from "./lib/stale-reload";
+import { recordVisit } from "./lib/visits";
 
 installStaleReload();
+recordVisit();
 
 // The page routes of the TanStack app (src/routes there), same paths. The dashboard pages render
 // inside DashboardShell, the layout of /dashboard.
