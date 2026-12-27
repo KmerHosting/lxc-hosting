@@ -8,6 +8,7 @@ import { currentPublicCopy } from "@/lxc-public-i18n";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import { say } from "@/portal-text";
 import { setHead } from "@/lib/head";
+/** Feature, LXC, KVM. Each text goes through say(). */
 const rows: [string, string, string][] = [
   ["Custom kernel", "No", "Yes"],
   ["Root access", "Yes", "Yes"],

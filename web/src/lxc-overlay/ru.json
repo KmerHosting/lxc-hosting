@@ -995,7 +995,8 @@
 "WordPress Hosting": "WordPress хостинг",
 "Workflow automation with hundreds of integrations and AI nodes.": "Автоматизация с сотнями интеграций и узлами ИИ.",
 "Yes": "Да",
-"cPanel Shared Hosting": "cPanel Shared Hosting"
+"cPanel Shared Hosting": "cPanel Shared Hosting",
+"Root access": "Root-доступ"
 },
 "lxc": {
 "snapshots": "Snapshot",

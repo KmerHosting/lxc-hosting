@@ -994,7 +994,8 @@
 "WordPress Hosting": "استضافة WordPress",
 "Workflow automation with hundreds of integrations and AI nodes.": "أتمتة سير العمل مع مئات التكاملات وعُقد الذكاء الاصطناعي.",
 "Yes": "نعم",
-"cPanel Shared Hosting": "استضافة cPanel المشتركة"
+"cPanel Shared Hosting": "استضافة cPanel المشتركة",
+"Root access": "صلاحية root"
 },
 "lxc": {
 "newsletter": "النشرة البريدية",

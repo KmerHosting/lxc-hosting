@@ -993,7 +993,8 @@
 "WordPress Hosting": "WordPress होस्टिंग",
 "Workflow automation with hundreds of integrations and AI nodes.": "शेकडो इंटिग्रेशन आणि AI नोडसह वर्कफ्लो ऑटोमेशन.",
 "Yes": "होय",
-"cPanel Shared Hosting": "cPanel शेअर्ड होस्टिंग"
+"cPanel Shared Hosting": "cPanel शेअर्ड होस्टिंग",
+"Root access": "root अॅक्सेस"
 },
 "lxc": {
 "snapshots": "Snapshot",

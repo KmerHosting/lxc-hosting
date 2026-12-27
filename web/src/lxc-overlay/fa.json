@@ -994,7 +994,8 @@
 "WordPress Hosting": "میزبانی WordPress",
 "Workflow automation with hundreds of integrations and AI nodes.": "خودکارسازی کارها با صدها یکپارچه‌سازی و گره هوش مصنوعی.",
 "Yes": "بله",
-"cPanel Shared Hosting": "میزبانی اشتراکی cPanel"
+"cPanel Shared Hosting": "میزبانی اشتراکی cPanel",
+"Root access": "دسترسی root"
 },
 "lxc": {
 "snapshots": "Snapshot",

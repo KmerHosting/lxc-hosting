@@ -983,7 +983,8 @@
 "WordPress Hosting": "Hosting WordPress",
 "Workflow automation with hundreds of integrations and AI nodes.": "Automazione con centinaia di integrazioni e nodi IA.",
 "Yes": "Sì",
-"cPanel Shared Hosting": "Hosting condiviso cPanel"
+"cPanel Shared Hosting": "Hosting condiviso cPanel",
+"Root access": "Accesso root"
 },
 "lxc": {
 "snapshots": "Snapshot",

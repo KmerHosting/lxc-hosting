@@ -17,6 +17,8 @@ for (const file of readdirSync(source, { recursive: true }) as string[]) {
 }
 for (const item of distributions) for (const text of [item.description, supportLabel(item.support), ...item.useCases]) used.add(text);
 for (const app of APP_CATALOG) for (const text of [app.description, ...(app.notes ?? [])]) used.add(text);
+const comparison = readFileSync(new URL("pages/lxc-vs-kvm.tsx", source), "utf8").split("const rows")[1].split("];")[0];
+for (const match of comparison.matchAll(/"([^"]+)"/g)) used.add(match[1]);
 // The full list also holds the texts that reach say() through a variable.
 // StackRails holds its own French and Chinese texts, so those three files are shorter.
 const all = (code: string) => [...new Set([...used, ...Object.keys(overlay(["fr", "zh-Hans", "zh-Hant"].includes(code) ? "fr" : "es").text)])];

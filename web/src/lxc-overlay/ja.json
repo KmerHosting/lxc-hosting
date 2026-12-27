@@ -993,7 +993,8 @@
 "WordPress Hosting": "WordPressホスティング",
 "Workflow automation with hundreds of integrations and AI nodes.": "数百の連携と AI ノードを備えたワークフロー自動化。",
 "Yes": "はい",
-"cPanel Shared Hosting": "cPanel共有ホスティング"
+"cPanel Shared Hosting": "cPanel共有ホスティング",
+"Root access": "root アクセス"
 },
 "lxc": {
 "snapshots": "snapshot",
