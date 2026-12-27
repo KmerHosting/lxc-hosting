@@ -140,6 +140,7 @@ async fn kmerhosting_sign_in(State(state): State<AppState>, req: Req) -> ApiResu
                     &format!(
                         "insert into public.yts_users(id,email,full_name,country,email_verified_at,session_version)
            values ($1,$2,$3,$4,now(),0)
+           on conflict (id) do update set updated_at=now()
            returning {USER_SELECT}"
                     ),
                     params![&central_id, &email, name.cloned().unwrap_or(Value::String(local)), country.cloned()],
