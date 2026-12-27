@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.109.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.109.1...v1.109.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep the word snapshot in the Chinese emails ([#241](https://github.com/KmerHosting/lxc-hosting/issues/241)) ([e6a9986](https://github.com/KmerHosting/lxc-hosting/commit/e6a9986eb64c78bc329be0c8be6434657c93c1d4))
+
 ## [1.109.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.109.0...v1.109.1) (2026-12-27)
 
 
