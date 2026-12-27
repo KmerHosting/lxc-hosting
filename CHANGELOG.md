@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.111.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.110.2...v1.111.0) (2026-12-27)
+
+
+### Features
+
+* the API can only read a Free VPS ([#252](https://github.com/KmerHosting/lxc-hosting/issues/252)) ([bdde728](https://github.com/KmerHosting/lxc-hosting/commit/bdde7289b2adfb3a333b80f953874ce91f81b1ee))
+
 ## [1.110.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.110.1...v1.110.2) (2026-12-27)
 
 
