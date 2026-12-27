@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.110.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.109.2...v1.110.0) (2026-12-27)
+
+
+### Features
+
+* count visits that arrive from another website or a campaign link ([#244](https://github.com/KmerHosting/lxc-hosting/issues/244)) ([32ff113](https://github.com/KmerHosting/lxc-hosting/commit/32ff1134ae6d60ea5cff1286c56cf253b74d1d4f))
+
 ## [1.109.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.109.1...v1.109.2) (2026-12-27)
 
 
