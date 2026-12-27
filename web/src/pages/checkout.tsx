@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { dash } from "@/lib/app-urls";
 import { Show, For, createEffect, createMemo, createSignal, on, onMount, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
@@ -29,7 +30,7 @@ type PromoQuote = { code: string; fullAmount: number; discountAmount: number; to
 type Billing = { fullName: string; addressLine1: string; city: string; postalCode: string; country: string };
 
 export default function Checkout() {
-  setHead({ meta: [{ title: "Checkout — KmerHosting" }, { name: "robots", content: "noindex" }] });
+  setHead(() => ({ meta: [{ title: `${say("Checkout")} — KmerHosting` }, { name: "robots", content: "noindex" }] }));
   const location = useLocation();
   const navigate = useNavigate();
   // validateSearch: an invalid value throws a 400 that the root error boundary shows.

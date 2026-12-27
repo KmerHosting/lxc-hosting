@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 import { useParams } from "@solidjs/router";
 import type { Terminal as XTerm } from "@xterm/xterm";
@@ -223,7 +224,7 @@ export default function WebTerminal() {
 
   const loadUsers = async () => {
     const response = await portalFetch(`/api/instances/${id()}/linux-users`);
-    if (!response.ok) throw new Error("Unable to load the users");
+    if (!response.ok) throw new Error(say("Unable to load the users"));
     const payload = (await response.json()) as { users: { name: string }[] };
     setUsers(payload.users.map((entry) => entry.name));
   };
@@ -337,7 +338,7 @@ export default function WebTerminal() {
             term.write(`\r\n\x1b[90m${ui()[sessionEndText(event.reason)]}\x1b[0m\r\n`);
           });
           socket.addEventListener("error", () => {
-            if (!disposed) setError("The terminal connection failed.");
+            if (!disposed) setError(say("The terminal connection failed."));
           });
           // The server limits message size and speed, so a large paste goes out in pieces, in order.
           let queue = Promise.resolve();

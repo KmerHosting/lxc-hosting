@@ -21,6 +21,11 @@ const copy: Record<string, string> = {
   nl: "Verbinding verbroken. We proberen het automatisch opnieuw.",
   pl: "Utracono połączenie. Spróbujemy ponownie automatycznie.",
   fa: "اتصال قطع شد. به‌طور خودکار دوباره تلاش می‌کنیم.",
+  gu: "કનેક્શન તૂટી ગયું. અમે આપોઆપ ફરી પ્રયાસ કરીશું.",
+  mr: "कनेक्शन तुटले. आम्ही आपोआप पुन्हा प्रयत्न करू.",
+  pa: "ਕਨੈਕਸ਼ਨ ਟੁੱਟ ਗਿਆ। ਅਸੀਂ ਆਪਣੇ ਆਪ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਾਂਗੇ।",
+  ta: "இணைப்பு துண்டிக்கப்பட்டது. தானாகவே மீண்டும் முயல்வோம்.",
+  te: "కనెక్షన్ పోయింది. మేము ఆటోమేటిక్‌గా మళ్లీ ప్రయత్నిస్తాము.",
 };
 
 export const retryCopy = (locale: string | null | undefined) => copy[locale ?? "en"] ?? copy.en;

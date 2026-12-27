@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { dash } from "@/lib/app-urls";
 import { For, Show, createMemo, createSignal } from "solid-js";
 import { useNavigate } from "@solidjs/router";
@@ -85,12 +86,12 @@ export default function Overview() {
     portalFetch("/api/auth/me").then((response) => response.json()),
     portalFetch("/api/instances").then(async (response) => {
       if (response.status === 401) window.location.href = "/login";
-      if (!response.ok) throw new Error("Unable to load instances");
+      if (!response.ok) throw new Error(say("Unable to load instances"));
       return response.json();
     }),
     portalFetch("/api/billing").then(async (response) => {
       if (response.status === 401) window.location.href = "/login";
-      if (!response.ok) throw new Error("Unable to load billing");
+      if (!response.ok) throw new Error(say("Unable to load billing"));
       return response.json();
     }),
   ])

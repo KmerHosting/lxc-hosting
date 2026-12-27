@@ -184,6 +184,46 @@ const copy: Record<string, StatusSupportCopy> = {
     darkTheme: "استفاده از پوسته تیره",
     status: "وضعیت سرویس‌ها",
   },
+  gu: {
+    liveChat: "લાઇવ ચેટ",
+    liveChatFailed: "લાઇવ ચેટ લોડ થઈ શકી નથી. ફરી પ્રયાસ કરો.",
+    close: "બંધ કરો",
+    lightTheme: "લાઇટ થીમ વાપરો",
+    darkTheme: "ડાર્ક થીમ વાપરો",
+    status: "સિસ્ટમની સ્થિતિ",
+  },
+  mr: {
+    liveChat: "लाइव्ह चॅट",
+    liveChatFailed: "लाइव्ह चॅट लोड होऊ शकले नाही. पुन्हा प्रयत्न करा.",
+    close: "बंद करा",
+    lightTheme: "लाइट थीम वापरा",
+    darkTheme: "डार्क थीम वापरा",
+    status: "सिस्टमची स्थिती",
+  },
+  pa: {
+    liveChat: "ਲਾਈਵ ਚੈਟ",
+    liveChatFailed: "ਲਾਈਵ ਚੈਟ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    close: "ਬੰਦ ਕਰੋ",
+    lightTheme: "ਲਾਈਟ ਥੀਮ ਵਰਤੋ",
+    darkTheme: "ਡਾਰਕ ਥੀਮ ਵਰਤੋ",
+    status: "ਸਿਸਟਮ ਦੀ ਸਥਿਤੀ",
+  },
+  ta: {
+    liveChat: "நேரடி அரட்டை",
+    liveChatFailed: "நேரடி அரட்டையை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.",
+    close: "மூடு",
+    lightTheme: "ஒளித் தீமைப் பயன்படுத்தவும்",
+    darkTheme: "இருள் தீமைப் பயன்படுத்தவும்",
+    status: "கணினி நிலை",
+  },
+  te: {
+    liveChat: "లైవ్ చాట్",
+    liveChatFailed: "లైవ్ చాట్‌ను లోడ్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.",
+    close: "మూసివేయండి",
+    lightTheme: "లైట్ థీమ్ ఉపయోగించండి",
+    darkTheme: "డార్క్ థీమ్ ఉపయోగించండి",
+    status: "సిస్టమ్ స్థితి",
+  },
 };
 
 export function statusSupportCopy(locale: string | null | undefined): StatusSupportCopy {

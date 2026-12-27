@@ -41,7 +41,7 @@ export function AuthHandoff(props: { title: string; lead: JSX.Element; action?: 
       </aside>
       <main id="main-content" class="kh-auth__main">
         <div class="kh-auth__card">
-          <a class="kh-auth__mobile-logo" href="/" aria-label="VPS Hosting (LXC) home">
+          <a class="kh-auth__mobile-logo" href="/" aria-label="VPS Hosting (LXC)">
             <img src={isDark() ? "/brand/logo-white-transparent.png" : "/brand/logo-blue-transparent.png"} alt="" />
           </a>
           <div class="kh-auth__heading">

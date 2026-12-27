@@ -1,3 +1,5 @@
+import { say } from "@/portal-text";
+import { currentProvisionCopy, monthsLabel } from "@/lxc-provision-i18n";
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, type JSX } from "solid-js";
 import { useParams } from "@solidjs/router";
 import {
@@ -511,11 +513,11 @@ export default function InstanceDetails() {
 
   const rotateRootPassword = async () => {
     if (newRootPassword().length < 10) {
-      setError("Use at least 10 characters for the root password.");
+      setError(say("Use at least 10 characters for the root password."));
       return;
     }
     if (newRootPassword() !== confirmRootPassword()) {
-      setError("Root password confirmation does not match.");
+      setError(say("Root password confirmation does not match."));
       return;
     }
     setPending("root-password");
@@ -894,11 +896,11 @@ export default function InstanceDetails() {
         <Kpi icon={<Icon icon={Chip20} size={20} />} label="CPU" value={`${Number(latest()?.cpuPercent || 0).toFixed(1)}%`} meta={`${instance().vcpu} vCPU`} />
         <Kpi
           icon={<Icon icon={Meter20} size={20} />}
-          label="Memory"
+          label={say("Memory")}
           value={bytes(latest()?.memoryUsedBytes || 0)}
-          meta={`of ${bytes(latest()?.memoryTotalBytes || instance().ramMb * 1024 ** 2)}`}
+          meta={`/ ${bytes(latest()?.memoryTotalBytes || instance().ramMb * 1024 ** 2)}`}
         />
-        <Kpi icon={<Icon icon={DataBase20} size={20} />} label="Disk" value={bytes(latest()?.diskUsedBytes || 0)} meta={`of ${currentStorageGb()} GB`} />
+        <Kpi icon={<Icon icon={DataBase20} size={20} />} label={say("Disk")} value={bytes(latest()?.diskUsedBytes || 0)} meta={`/ ${currentStorageGb()} GB`} />
         <Kpi
           icon={<Icon icon={Network20} size={20} />}
           label={detailCopy().traffic}
@@ -945,7 +947,7 @@ export default function InstanceDetails() {
             />
           }
         >
-          <div class="kd-chart" aria-label="CPU and memory usage chart">
+          <div class="kd-chart" aria-label={say("CPU and memory usage chart")}>
             <Show when={chart().length} fallback={chartEmpty()}>
               <LineChart
                 data={chart()}
@@ -1620,7 +1622,7 @@ export default function InstanceDetails() {
                 hideLabel
                 value={String(renewalMonths())}
                 onChange={(value) => setRenewalMonths(Number(value) as BillingMonths)}
-                options={billingPeriods.map((period) => ({ value: String(period.months), text: `${period.label} - $${periodTotal(period.months).toFixed(2)}` }))}
+                options={billingPeriods.map((period) => ({ value: String(period.months), text: `${monthsLabel(currentProvisionCopy(), period.months)} - $${periodTotal(period.months).toFixed(2)}` }))}
               />
               <Button icon={Calendar16} disabled={busy() || renewalMonths() === instance().billingMonths} onClick={() => void updateBillingPeriod()}>
                 {pending() === "billing-period" ? detailCopy().saving : detailCopy().save}
@@ -1633,12 +1635,15 @@ export default function InstanceDetails() {
           <div class="kd-action-row">
             <div>
               <h3>{misc().extraStorage}</h3>
-              <p>Current storage: {currentStorageGb()} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.</p>
+              <p>{say("Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.", { size: currentStorageGb() })}</p>
               <Show when={storageQuote()}>
                 {(quote) => (
                   <p class="kd-muted">
-                    Charge now: <strong>${Number(quote().amount).toFixed(2)}</strong>. New total: {quote().totalStorageGb} GB. Storage add-on at next {quote().billingMonths}-month renewal: $
-                    {Number(quote().nextRenewalStorageAddonAmount).toFixed(2)}
+                    {say("Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.", {
+                      amount: `$${Number(quote().amount).toFixed(2)}`,
+                      size: quote().totalStorageGb,
+                      renewal: `$${Number(quote().nextRenewalStorageAddonAmount).toFixed(2)}`,
+                    })}
                   </p>
                 )}
               </Show>
@@ -1648,13 +1653,13 @@ export default function InstanceDetails() {
                 when={storageQuote()}
                 fallback={
                   <Button kind="tertiary" icon={DataBase16} disabled={busy()} onClick={() => void reviewStorageAddon()}>
-                    {pending() === "storage-quote" ? detailCopy().calculating : "Review +30 GB"}
+                    {pending() === "storage-quote" ? detailCopy().calculating : say("Review +30 GB")}
                   </Button>
                 }
               >
                 {(quote) => (
                   <Button icon={DataBase16} disabled={busy()} onClick={() => void purchaseStorageAddon()}>
-                    {pending() === "storage-addon" ? detailCopy().working : `Add 30 GB for $${Number(quote().amount).toFixed(2)} now`}
+                    {pending() === "storage-addon" ? detailCopy().working : say("Add 30 GB for {{amount}} now", { amount: `$${Number(quote().amount).toFixed(2)}` })}
                   </Button>
                 )}
               </Show>

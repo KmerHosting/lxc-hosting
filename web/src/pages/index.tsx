@@ -1,3 +1,4 @@
+import { locale } from "@/locale";
 import { Button, CarbonLink, Column, Grid, InlineNotification, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Theme, Tile } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
 import { For, createSignal, onCleanup, onMount } from "solid-js";
@@ -22,10 +23,9 @@ import Renew32 from "@carbon/icons/es/renew/32";
 import Terminal32 from "@carbon/icons/es/terminal/32";
 import { setHead } from "@/lib/head";
 export default function Home() {
-  setHead(publicSeo({
-      title: "VPS Hosting (LXC): tiny Linux servers from $1.00/month",
-      description:
-        "Affordable LXC Linux servers for websites, APIs, bots and dev environments. AMD EPYC, SSD, full root and SSH access.",
+  setHead(() => publicSeo({
+      title: locale() === "en" ? "VPS Hosting (LXC): tiny Linux servers from $1.00/month" : `VPS Hosting (LXC): ${currentHomeCopy().startingAt}`,
+      description: locale() === "en" ? "Affordable LXC Linux servers for websites, APIs, bots and dev environments. AMD EPYC, SSD, full root and SSH access." : currentHomeCopy().homeLead,
       path: "/",
     }));
   const copy = () => currentHomeCopy();

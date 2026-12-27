@@ -43,10 +43,9 @@ const chinese: Record<string, [string, string]> = {
 const word = (text: string) => (locale().startsWith("zh") ? chinese[text]?.[locale() === "zh-Hant" ? 1 : 0] : undefined) ?? text;
 
 export default function LxcVsKvm() {
-  setHead(publicSeo({
-      title: "LXC vs KVM — KmerHosting",
-      description:
-        "A transparent comparison of LXC Linux containers and KVM virtual machines, so you can pick the right one.",
+  setHead(() => publicSeo({
+      title: locale() === "en" ? "LXC vs KVM — KmerHosting" : `${currentPublicCopy().copy.comparison.title} — KmerHosting`,
+      description: locale() === "en" ? "A transparent comparison of LXC Linux containers and KVM virtual machines, so you can pick the right one." : currentPublicCopy().copy.comparison.lead,
       path: "/lxc-vs-kvm",
     }));
   const copy = () => currentPublicCopy().copy;

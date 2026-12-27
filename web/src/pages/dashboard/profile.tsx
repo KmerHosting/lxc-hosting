@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { currentHomeCopy } from "@/lxc-home-i18n";
 import { dash } from "@/lib/app-urls";
 import { Show, createSignal, type JSX } from "solid-js";
@@ -60,13 +61,13 @@ export default function ProfileSettings() {
         window.location.href = "/login";
         return null;
       }
-      if (!response.ok) throw new Error("Unable to load profile");
+      if (!response.ok) throw new Error(say("Unable to load profile"));
       return response.json() as Promise<ProfilePayload>;
     })
     .then((data) => {
       if (data) setPayload(data);
     })
-    .catch((err) => setError(err instanceof Error ? err.message : "Unable to load profile"))
+    .catch((err) => setError(err instanceof Error ? err.message : say("Unable to load profile")))
     .finally(() => setLoading(false));
 
   const user = () => payload()?.user;

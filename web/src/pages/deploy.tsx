@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, onCleanup, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
@@ -31,13 +32,12 @@ import { portalFetch } from "@/lib/portal-fetch";
 type PlanCode = (typeof plans)[number]["code"];
 
 export default function Deploy() {
-  setHead({
+  setHead(() => ({
     meta: [
-      { title: "Deploy a server — KmerHosting" },
-      { name: "description", content: "Pick a plan, a server and a Linux distribution — your LXC server is ready in under a minute." },
+      { title: `${currentProvisionCopy().deploy} — KmerHosting` },
       { name: "robots", content: "noindex" },
     ],
-  });
+  }));
   const location = useLocation();
   // An invalid plan or app throws a 400 that the root error boundary shows (TanStack's validateSearch).
   const search = createMemo(() => parseDeploySearch(searchObject(location.search)));

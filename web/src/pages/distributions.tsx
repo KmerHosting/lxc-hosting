@@ -1,3 +1,4 @@
+import { locale } from "@/locale";
 import { For } from "solid-js";
 import { Button, Tile } from "@/components/ui/carbon";
 import { StatusDot } from "@/components/dashboard/ui";
@@ -9,10 +10,9 @@ import { currentPublicCopy } from "@/lxc-public-i18n";
 import Add16 from "@carbon/icons/es/add/16";
 import { setHead } from "@/lib/head";
 export default function DistributionsPage() {
-  setHead(publicSeo({
-      title: "Available Linux distributions — KmerHosting",
-      description:
-        "Linux container images available on KmerHosting with release details, LXD aliases and common use cases.",
+  setHead(() => publicSeo({
+      title: locale() === "en" ? "Available Linux distributions — KmerHosting" : `${currentPublicCopy().copy.distributions.title} — KmerHosting`,
+      description: locale() === "en" ? "Linux container images available on KmerHosting with release details, LXD aliases and common use cases." : currentPublicCopy().copy.distributions.lead,
       path: "/distributions",
     }));
   const copy = () => currentPublicCopy().copy;

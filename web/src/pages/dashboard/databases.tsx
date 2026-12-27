@@ -5,6 +5,7 @@ import { EngineName, statusLabel, statusTone, type DatabaseSummary } from "@/com
 import { DATABASE_PLANS } from "@/data/databases";
 import AddLarge16 from "@carbon/icons/es/add--large/16";
 import { portalFetch } from "@/lib/portal-fetch";
+import { say } from "@/portal-text";
 
 export default function DatabasesList() {
   const [databases, setDatabases] = createSignal<DatabaseSummary[]>([]);
@@ -19,11 +20,11 @@ export default function DatabasesList() {
           window.location.href = "/login";
           return { databases: [] };
         }
-        if (!response.ok) throw new Error("Unable to load your databases");
+        if (!response.ok) throw new Error(say("Unable to load your databases"));
         return response.json();
       })
       .then((payload) => active && setDatabases(payload.databases || []))
-      .catch((err) => active && setError(err instanceof Error ? err.message : "Unable to load your databases"))
+      .catch((err) => active && setError(err instanceof Error ? err.message : say("Unable to load your databases")))
       .finally(() => active && setLoading(false));
   void load();
   // Refresh while a database is being set up.
@@ -38,11 +39,11 @@ export default function DatabasesList() {
   return (
     <>
       <PageHeader
-        title="Databases"
-        lead="Managed PostgreSQL, MariaDB (MySQL compatible), MongoDB, Redis and SQLite. Each database runs in its own container, with TLS, an IP allowlist and daily backups."
+        title={say("Databases")}
+        lead={say("Managed PostgreSQL, MariaDB (MySQL compatible), MongoDB, Redis and SQLite. Each database runs in its own container, with TLS, an IP allowlist and daily backups.")}
         actions={
           <Button href="/dashboard/databases/new" icon={AddLarge16}>
-            Create a database
+            {say("Create a database")}
           </Button>
         }
       />
@@ -53,24 +54,24 @@ export default function DatabasesList() {
             when={databases().length > 0}
             fallback={
               <div class="kd-empty">
-                <h3>No databases yet</h3>
-                <p class="kd-muted">From {money(DATABASE_PLANS[0].price)}/month. Ready in a few minutes, reachable over TLS from your apps.</p>
+                <h3>{say("No databases yet")}</h3>
+                <p class="kd-muted">{say("From {{price}}/month. Ready in a few minutes, reachable over TLS from your apps.", { price: money(DATABASE_PLANS[0].price) })}</p>
                 <Button href="/dashboard/databases/new" icon={AddLarge16}>
-                  Create a database
+                  {say("Create a database")}
                 </Button>
               </div>
             }
           >
             <SimpleTable
-              label="Databases"
-              empty="No databases yet"
+              label={say("Databases")}
+              empty={say("No databases yet")}
               columns={[
-                { key: "name", header: "Name" },
-                { key: "engine", header: "Engine" },
-                { key: "plan", header: "Plan" },
-                { key: "endpoint", header: "Endpoint" },
-                { key: "status", header: "Status" },
-                { key: "price", header: "Price", align: "end" },
+                { key: "name", header: say("Name") },
+                { key: "engine", header: say("Engine") },
+                { key: "plan", header: say("Plan") },
+                { key: "endpoint", header: say("Endpoint") },
+                { key: "status", header: say("Status") },
+                { key: "price", header: say("Price"), align: "end" },
               ]}
               rows={databases().map((db) => ({
                 id: db.id,
@@ -80,7 +81,7 @@ export default function DatabasesList() {
                   plan: DATABASE_PLANS.find((plan) => plan.code === db.planCode)?.name || db.planCode,
                   endpoint: db.port ? <code>{`${db.host}:${db.port}`}</code> : <span class="kd-muted">-</span>,
                   status: <StatusTag status={statusTone(db.status)} label={statusLabel(db.status)} />,
-                  price: db.price ? `${money(db.price)}/month` : "-",
+                  price: db.price ? say("{{price}}/month", { price: money(db.price) }) : "-",
                 },
               }))}
             />

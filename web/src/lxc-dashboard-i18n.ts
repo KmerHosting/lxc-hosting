@@ -1,4 +1,5 @@
 import { locale } from "./locale";
+import { lxcOverlay } from "./lxc-overlay";
 import { normalizeLocale, type KmerLocale } from "./lib/locales";
 import { COMPLETE_LXC_DASHBOARD } from "./complete-i18n";
 
@@ -754,6 +755,7 @@ export function lxcDashboardCopy(locale: string): LxcDashboardCopy {
   return COMPLETE_LXC_DASHBOARD[normalized as KmerLocale] || COMPLETE_LXC_DASHBOARD.en;
 }
 
-export function currentDashboardCopy() {
-  return lxcDashboardCopy(locale());
+export function currentDashboardCopy(): LxcDashboardCopy {
+  const code = locale();
+  return { ...lxcDashboardCopy(code), ...lxcOverlay(code, "dashc") };
 }

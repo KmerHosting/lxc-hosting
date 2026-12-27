@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { Show, createSignal } from "solid-js";
 import { Button, CarbonLink, ContentSwitcher } from "@/components/ui/carbon";
 import { FeedbackToasts, PageHeader, Panel, SimpleTable, StatusTag, TableSkeleton, money } from "@/components/dashboard/ui";
@@ -52,11 +53,11 @@ export default function InstancesList() {
         window.location.href = "/login";
         return { instances: [] };
       }
-      if (!response.ok) throw new Error("Unable to load instances");
+      if (!response.ok) throw new Error(say("Unable to load instances"));
       return response.json();
     })
     .then((payload) => setInstances(payload.instances || []))
-    .catch((err) => setError(err instanceof Error ? err.message : "Unable to load instances"))
+    .catch((err) => setError(err instanceof Error ? err.message : say("Unable to load instances")))
     .finally(() => setLoading(false));
 
   const count = (value: InstanceFilter) =>

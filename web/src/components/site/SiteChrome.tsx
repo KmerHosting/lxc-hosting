@@ -1,3 +1,5 @@
+import { websiteUrl } from "@/lib/website-url";
+import { say } from "@/portal-text";
 import { DASH_ORIGIN } from "@/lib/app-urls";
 import { A, useNavigate } from "@solidjs/router";
 import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
@@ -385,7 +387,7 @@ function footerGroups(copy: SiteShellCopy, locale: KmerLocale): FooterGroupData[
         page(copy.infrastructureProviders, "/infrastructure"),
         page(copy.slaAvailability, "/sla"),
         { ...external(copy.systemStatus, "https://status.kmerhosting.com"), status: true },
-        external("Sitemap", "https://kmerhosting.com/sitemap"),
+        page(say("Sitemap"), "/sitemap"),
         page(copy.changelog, "/changelog"),
         { label: copy.contact, href: "mailto:hello@kmerhosting.com" },
         { label: copy.contactSales, href: "mailto:sales@kmerhosting.com?subject=Sales%20inquiry" },
@@ -417,13 +419,6 @@ function footerGroups(copy: SiteShellCopy, locale: KmerLocale): FooterGroupData[
       ],
     },
   ];
-}
-
-// The website prefixes its pages with the language, except English and the documentation.
-function websiteUrl(path: string, locale: KmerLocale) {
-  const unprefixed = locale === "en" || path === "/docs" || path.startsWith("/docs/");
-  const prefix = unprefixed ? "" : `/${locale}`;
-  return `https://kmerhosting.com${prefix}${path}`;
 }
 
 function FooterLinks(props: { group: FooterGroupData; statusLabel: string }) {

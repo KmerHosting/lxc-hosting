@@ -10,8 +10,10 @@ import { ServerLocation } from "@/components/ServerLocation";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import { portalFetch } from "@/lib/portal-fetch";
+import { say } from "@/portal-text";
+import { currentProvisionCopy, monthsLabel } from "@/lxc-provision-i18n";
 
-// Order page of a custom plan, opened from "Custom plan" in the KmerHosting dashboard.
+// Order page of a custom plan, opened from say("Custom plan") in the KmerHosting dashboard.
 // The order goes through POST /api/orders with the offer's plan code and is paid from account credit.
 type Offer = {
   code: string;
@@ -98,7 +100,7 @@ export default function CustomPlanOrder() {
     }
     if (!response?.ok) {
       const hostText = payload.code === "host_full" ? currentHostsCopy().fullForPlan : payload.code === "host_unavailable" ? currentHostsCopy().errHost : null;
-      setError({ text: hostText || payload.error || "The server could not be ordered. Try again in a moment.", needsTopup: Boolean(payload.needsTopup) });
+      setError({ text: hostText || payload.error || say("The server could not be ordered. Try again in a moment."), needsTopup: Boolean(payload.needsTopup) });
       setSubmitting(false);
       return;
     }
@@ -113,37 +115,37 @@ export default function CustomPlanOrder() {
           kind="warning"
           lowContrast
           hideCloseButton
-          title="This offer is not available"
-          subtitle="It may have been withdrawn or expired. Contact KmerHosting support for a new one."
+          title={say("This offer is not available")}
+          subtitle={say("It may have been withdrawn or expired. Contact KmerHosting support for a new one.")}
         />
       }
     >
-      <Show when={offer()} fallback={<p class="kd-muted">Loading your offer...</p>}>
+      <Show when={offer()} fallback={<p class="kd-muted">{say("Loading your offer...")}</p>}>
         {(current) => {
           const total = () => billingTotal(current().price, months());
           return (
             <>
-              <PageHeader title={current().name} lead="A server built for your account." />
+              <PageHeader title={current().name} lead={say("A server built for your account.")} />
               <div class="kd-split kd-free-vps">
                 <div class="kd-stack">
                   <Show
                     when={!current().ordered}
                     fallback={
                       <>
-                        <InlineNotification kind="info" lowContrast hideCloseButton title="You already ordered this plan" />
+                        <InlineNotification kind="info" lowContrast hideCloseButton title={say("You already ordered this plan")} />
                         <div>
                           <Button href="/dashboard/instances" icon={ChevronRight16}>
-                            Open my servers
+                            {say("Open my servers")}
                           </Button>
                         </div>
                       </>
                     }
                   >
-                    <Panel title="Your server">
+                    <Panel title={say("Your server")}>
                       <div class="kd-stack">
                         <Select
                           id="custom-distro"
-                          label="Operating system"
+                          label={say("Operating system")}
                           value={distro()}
                           onChange={setDistro}
                           options={distributions.map((item) => ({ value: item.name, text: withCodename(item.name) }))}
@@ -151,31 +153,31 @@ export default function CustomPlanOrder() {
                         <OsHeavyNotice distro={distro()} ramMb={current().ramMb} />
                         <Select
                           id="custom-period"
-                          label="Billing period"
+                          label={say("Billing period")}
                           value={String(months())}
                           onChange={(value) => setMonths(Number(value) as BillingMonths)}
-                          helper="Automatic renewals use this period. You can change it before the next renewal."
+                          helper={say("Automatic renewals use this period. You can change it before the next renewal.")}
                           options={billingPeriods.map((period) => ({
                             value: String(period.months),
-                            text: `${period.label} - $${billingTotal(current().price, period.months).toFixed(2)}`,
+                            text: `${monthsLabel(currentProvisionCopy(), period.months)} - $${billingTotal(current().price, period.months).toFixed(2)}`,
                           }))}
                         />
-                        <TextArea id="custom-ssh" label="SSH public key (optional)" rows={3} value={sshKey()} onValue={setSshKey} />
+                        <TextArea id="custom-ssh" label={say("SSH public key (optional)")} rows={3} value={sshKey()} onValue={setSshKey} />
                       </div>
                     </Panel>
                     <Panel title={currentHostsCopy().serverLocation}>
                       <ServerLocation plan={current().code} hostId={hostId()} onChange={setHostId} name="custom-host" />
                     </Panel>
-                    <Panel title="Billing details">
+                    <Panel title={say("Billing details")}>
                       <div class="kd-stack">
                         <For each={BILLING_FIELDS}>
                           {([key, label]) => (
-                            <TextInput id={`custom-${key}`} label={label} value={billing()[key]} onValue={(value) => setBilling((prev) => ({ ...prev, [key]: value }))} />
+                            <TextInput id={`custom-${key}`} label={say(label)} value={billing()[key]} onValue={(value) => setBilling((prev) => ({ ...prev, [key]: value }))} />
                           )}
                         </For>
                         <Checkbox
                           id="custom-rules"
-                          label="I will not use this server for mining, spam, attacks, phishing or anything illegal. Abuse ends the server without notice."
+                          label={say("I will not use this server for mining, spam, attacks, phishing or anything illegal. Abuse ends the server without notice.")}
                           checked={accepted()}
                           onChange={setAccepted}
                         />
@@ -187,13 +189,13 @@ export default function CustomPlanOrder() {
                               lowContrast
                               hideCloseButton
                               title={failure().text}
-                              subtitle={failure().needsTopup ? "Add credit on dash.kmerhosting.com, then order again." : ""}
+                              subtitle={failure().needsTopup ? say("Add credit on dash.kmerhosting.com, then order again.") : ""}
                             />
                           )}
                         </Show>
                         <div>
                           <Button icon={ChevronRight16} disabled={submitting() || !accepted() || !agreed() || !billingComplete()} onClick={() => void order()}>
-                            {submitting() ? "Ordering..." : `Pay $${total().toFixed(2)} from credit`}
+                            {submitting() ? say("Ordering...") : say("Pay {{amount}} from credit", { amount: `$${total().toFixed(2)}` })}
                           </Button>
                         </div>
                       </div>
@@ -201,15 +203,15 @@ export default function CustomPlanOrder() {
                   </Show>
                 </div>
                 <aside class="kd-stack">
-                  <Panel title="What you get">
+                  <Panel title={say("What you get")}>
                     <ul class="kd-free-vps__list">
-                      <li>${current().price.toFixed(2)} per month</li>
+                      <li>{say("{{price}}/month", { price: `$${current().price.toFixed(2)}` })}</li>
                       <li>{current().vcpu} vCPU</li>
                       <li>{Number((current().ramMb / 1024).toFixed(2))} GB RAM</li>
-                      <li>{current().diskGb} GB NVMe storage</li>
-                      <li>{current().trafficTb} TB traffic per month</li>
-                      <li>{CUSTOM_PLAN_PORTS} extra ports, TCP and UDP</li>
-                      <li>{current().snapshots} snapshots</li>
+                      <li>{say("{{size}} GB NVMe storage", { size: current().diskGb })}</li>
+                      <li>{say("{{size}} TB traffic per month", { size: current().trafficTb })}</li>
+                      <li>{say("{{count}} extra ports, TCP and UDP", { count: CUSTOM_PLAN_PORTS })}</li>
+                      <li>{say("{{count}} snapshots", { count: current().snapshots })}</li>
                       <For each={current().features}>{(feature) => <li>{feature}</li>}</For>
                     </ul>
                   </Panel>

@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { For, Index, Show, createEffect, createSignal, onCleanup, type JSX } from "solid-js";
 import { Portal } from "solid-js/web";
 import { A } from "@solidjs/router";
@@ -46,7 +47,7 @@ export function PageBreadcrumb(props: { trail: Array<{ label: string; to?: strin
   const ui = () => currentDashboardUiCopy();
   const crumbs = () => [{ label: ui().crumbHome, to: "/dashboard" as string | undefined }, ...props.trail];
   return (
-    <nav class="cds--breadcrumb cds--breadcrumb--no-trailing-slash kd-breadcrumb" aria-label="Breadcrumb">
+    <nav class="cds--breadcrumb cds--breadcrumb--no-trailing-slash kd-breadcrumb" aria-label={say("Breadcrumb")}>
       <ol class="cds--breadcrumb cds--breadcrumb--no-trailing-slash">
         <For each={crumbs()}>
           {(crumb, index) => {
@@ -191,7 +192,7 @@ function Toast(props: { kind: "error" | "success"; title: string; timeout: numbe
       <div class="cds--toast-notification__details">
         <div class="cds--toast-notification__title">{props.title}</div>
       </div>
-      <button type="button" class="cds--toast-notification__close-button" aria-label="Close notification" onClick={() => props.onClose()}>
+      <button type="button" class="cds--toast-notification__close-button" aria-label={say("Close notification")} onClick={() => props.onClose()}>
         <Icon icon={Close16} class="cds--toast-notification__close-icon" />
       </button>
     </div>

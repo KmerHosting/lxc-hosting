@@ -1,0 +1,38 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync, readdirSync } from "node:fs";
+import { LOCALES } from "../src/lib/locales";
+
+const source = new URL("../src/", import.meta.url);
+const codes = LOCALES.map((item) => item.code).filter((code) => code !== "en");
+const overlay = (code: string) => JSON.parse(readFileSync(new URL(`lxc-overlay/${code}.json`, source), "utf8")) as Record<string, Record<string, string>>;
+const placeholders = (text: string) => (text.match(/\{\{\w+\}\}/g) ?? []).sort().join();
+
+/** Every English text passed directly to say() in the pages and components. */
+const used = new Set<string>();
+for (const file of readdirSync(source, { recursive: true }) as string[]) {
+  if (!/\.tsx?$/.test(file)) continue;
+  for (const match of readFileSync(new URL(file, source), "utf8").matchAll(/\bsay\(\s*("(?:[^"\\]|\\.)*")/g)) used.add(JSON.parse(match[1]));
+}
+// The full list also holds the texts that reach say() through a variable.
+// StackRails holds its own French and Chinese texts, so those three files are shorter.
+const all = (code: string) => [...new Set([...used, ...Object.keys(overlay(["fr", "zh-Hans", "zh-Hant"].includes(code) ? "fr" : "es").text)])];
+
+describe("portal texts", () => {
+  test("the pages use say()", () => expect(used.size).toBeGreaterThan(100));
+
+  for (const code of codes) {
+    test(`${code} has every text`, () => {
+      const text = overlay(code).text;
+      expect(all(code).filter((key) => !text[key])).toEqual([]);
+      expect(all(code).filter((key) => placeholders(text[key]) !== placeholders(key))).toEqual([]);
+    });
+  }
+
+  test("snapshot stays an English word", () => {
+    const translated = /instantané|instantâneo|istantanea|migawk|anlık görüntü|снимок(?! экрана)|снимк|снапшот|快照|スナップショット|스냅샷/i;
+    for (const code of codes) {
+      const values = Object.values(overlay(code)).flatMap((section) => Object.values(section));
+      expect({ code, texts: values.filter((value) => translated.test(value)) }).toEqual({ code, texts: [] });
+    }
+  });
+});

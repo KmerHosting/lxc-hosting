@@ -1,3 +1,4 @@
+import { say } from "@/portal-text";
 import { dash } from "@/lib/app-urls";
 import { Show, createMemo, createSignal } from "solid-js";
 import { Accordion, Button, InlineNotification, Search, Select } from "@/components/ui/carbon";
@@ -29,12 +30,12 @@ function saveBlob(blob: Blob, filename: string) {
 }
 
 export default function Billing() {
-  setHead({
+  setHead(() => ({
     meta: [
-      { title: "Billing & Credits — VPS Hosting (LXC)" },
+      { title: `${say("Billing")} — VPS Hosting (LXC)` },
       { name: "robots", content: "noindex" },
     ],
-  });
+  }));
   const copy = () => currentBillingCopy();
   const ui = () => currentDashboardUiCopy();
   const t = () => currentMiscCopy();
@@ -100,7 +101,7 @@ export default function Billing() {
         window.location.href = "/login";
         return null;
       }
-      if (!response.ok) throw new Error("Unable to load billing");
+      if (!response.ok) throw new Error(say("Unable to load billing"));
       return response.json();
     })
     .then((payload) => {
@@ -109,7 +110,7 @@ export default function Billing() {
       setLedger(payload.ledger || []);
       setDocuments(payload.documents || []);
     })
-    .catch((err) => setError(err instanceof Error ? err.message : "Unable to load billing"));
+    .catch((err) => setError(err instanceof Error ? err.message : say("Unable to load billing")));
 
   const filtered = () => documents().length > 0 && shown().length === 0;
 
@@ -120,10 +121,10 @@ export default function Billing() {
       <FeedbackToasts error={error()} onClearError={() => setError(null)} />
 
       <div class="kd-split kd-split--stretch">
-        <Kpi icon={<Icon icon={Wallet20} size={20} />} label={copy().balance} value={money(balance())} meta="Shared KmerHosting account credit" />
+        <Kpi icon={<Icon icon={Wallet20} size={20} />} label={copy().balance} value={money(balance())} meta={say("Shared KmerHosting account credit")} />
         <Panel title={copy().addCredit}>
           <p class="kd-muted-body">
-            Add credit from your Central Account Dashboard. Confirmed top-ups are added to the same KmerHosting account balance used for LXC deployments and renewals.
+            {say("Add credit from the KmerHosting dashboard. The same credit pays for your servers and their renewals.")}
           </p>
           <div>
             <Button size="md" href={CENTRAL_CREDIT_URL} icon={Launch16}>
@@ -196,7 +197,7 @@ export default function Billing() {
               { key: "description", header: copy().description },
               { key: "amount", header: copy().amount, align: "end" },
               { key: "status", header: copy().status },
-              { key: "download", header: <span class="cds--visually-hidden">Download</span>, align: "end" },
+              { key: "download", header: <span class="cds--visually-hidden">{say("Download")}</span>, align: "end" },
             ]}
             rows={shown().map((doc) => ({
               id: doc.id,
