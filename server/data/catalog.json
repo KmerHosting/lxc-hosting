@@ -248,7 +248,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "Open the link to choose the site title and create the administrator account."
+      "notes": [
+        "Open the link to create the administrator account."
+      ]
     },
     {
       "slug": "ghost",
@@ -272,7 +274,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "Create the owner account at /ghost on your app address."
+      "notes": [
+        "Create the owner account at /ghost on your app address."
+      ]
     },
     {
       "slug": "joomla",
@@ -296,7 +300,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "The database settings are in the sign-in details; the web installer asks for them."
+      "notes": [
+        "The database settings are in the sign-in details; the web installer asks for them."
+      ]
     },
     {
       "slug": "drupal",
@@ -320,7 +326,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "The database settings are in the sign-in details; the web installer asks for them."
+      "notes": [
+        "The database settings are in the sign-in details; the web installer asks for them."
+      ]
     },
     {
       "slug": "nextcloud",
@@ -344,7 +352,9 @@
         "alpine"
       ],
       "installMinutes": 20,
-      "note": "The administrator account is created for you; see the sign-in details."
+      "notes": [
+        "The first password is in the sign-in details."
+      ]
     },
     {
       "slug": "classeur",
@@ -372,7 +382,10 @@
         "mint"
       ],
       "installMinutes": 15,
-      "note": "Gives full access to the server files. The first password is in the sign-in details."
+      "notes": [
+        "Gives full access to the server files.",
+        "The first password is in the sign-in details."
+      ]
     },
     {
       "slug": "balai",
@@ -400,7 +413,10 @@
         "mint"
       ],
       "installMinutes": 15,
-      "note": "Can install updates and delete files on the server. The first password is in the sign-in details."
+      "notes": [
+        "Can install updates and delete files on the server.",
+        "The first password is in the sign-in details."
+      ]
     },
     {
       "slug": "bookstack",
@@ -424,7 +440,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "Sign in with admin@admin.com and the password \"password\", then change both."
+      "notes": [
+        "The first sign-in is admin@admin.com / password. Change both right away."
+      ]
     },
     {
       "slug": "wikijs",
@@ -448,7 +466,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "Open the link to create the administrator account."
+      "notes": [
+        "Open the link to create the administrator account."
+      ]
     },
     {
       "slug": "vikunja",
@@ -472,7 +492,9 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "Register the first account on the sign-in page."
+      "notes": [
+        "The first account you register becomes the administrator. Do it right after the install."
+      ]
     },
     {
       "slug": "memos",
@@ -496,7 +518,9 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "The first account you register becomes the administrator."
+      "notes": [
+        "The first account you register becomes the administrator. Do it right after the install."
+      ]
     },
     {
       "slug": "freshrss",
@@ -520,7 +544,9 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "Open the link to finish the setup and create your account."
+      "notes": [
+        "Open the link to create the administrator account."
+      ]
     },
     {
       "slug": "gitea",
@@ -544,7 +570,9 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "Open the link to confirm the settings and create the administrator account."
+      "notes": [
+        "Open the link to create the administrator account."
+      ]
     },
     {
       "slug": "gitlab",
@@ -567,7 +595,10 @@
         "fedora"
       ],
       "installMinutes": 40,
-      "note": "Takes several minutes to start. The root password is in the sign-in details."
+      "notes": [
+        "Takes several minutes to start.",
+        "The first password is in the sign-in details."
+      ]
     },
     {
       "slug": "code-server",
@@ -591,7 +622,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "Protected by a generated password, shown in the sign-in details."
+      "notes": [
+        "The first password is in the sign-in details."
+      ]
     },
     {
       "slug": "portainer",
@@ -615,7 +648,9 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "Create the administrator within 5 minutes of the install, or restart Portainer."
+      "notes": [
+        "Create the administrator within 5 minutes of the install, or restart Portainer."
+      ]
     },
     {
       "slug": "coolify",
@@ -638,7 +673,9 @@
         "fedora"
       ],
       "installMinutes": 30,
-      "note": "Register the first account right after the install: it becomes the administrator."
+      "notes": [
+        "The first account you register becomes the administrator. Do it right after the install."
+      ]
     },
     {
       "slug": "supabase",
@@ -661,7 +698,9 @@
         "fedora"
       ],
       "installMinutes": 40,
-      "note": "Studio, API keys and the database password are in the sign-in details."
+      "notes": [
+        "The keys and passwords are in the sign-in details."
+      ]
     },
     {
       "slug": "directus",
@@ -685,7 +724,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "The administrator account is created for you; see the sign-in details."
+      "notes": [
+        "The first password is in the sign-in details."
+      ]
     },
     {
       "slug": "nocodb",
@@ -709,7 +750,9 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "The first account you register becomes the owner."
+      "notes": [
+        "The first account you register becomes the administrator. Do it right after the install."
+      ]
     },
     {
       "slug": "baserow",
@@ -733,7 +776,9 @@
         "alpine"
       ],
       "installMinutes": 25,
-      "note": "The first account you register becomes the administrator."
+      "notes": [
+        "The first account you register becomes the administrator. Do it right after the install."
+      ]
     },
     {
       "slug": "appsmith",
@@ -756,7 +801,9 @@
         "fedora"
       ],
       "installMinutes": 30,
-      "note": "The first account you register becomes the administrator."
+      "notes": [
+        "The first account you register becomes the administrator. Do it right after the install."
+      ]
     },
     {
       "slug": "n8n",
@@ -780,7 +827,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "Open the link to create the owner account."
+      "notes": [
+        "Open the link to create the administrator account."
+      ]
     },
     {
       "slug": "flowise",
@@ -804,7 +853,9 @@
         "alpine"
       ],
       "installMinutes": 20,
-      "note": "Open the link to create the administrator account."
+      "notes": [
+        "Open the link to create the administrator account."
+      ]
     },
     {
       "slug": "open-webui",
@@ -827,7 +878,10 @@
         "fedora"
       ],
       "installMinutes": 30,
-      "note": "The first account you register becomes the administrator. Models are not included."
+      "notes": [
+        "The first account you register becomes the administrator. Do it right after the install.",
+        "AI models are not included."
+      ]
     },
     {
       "slug": "uptime-kuma",
@@ -851,7 +905,9 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "Open the link to create the administrator account."
+      "notes": [
+        "Open the link to create the administrator account."
+      ]
     },
     {
       "slug": "grafana",
@@ -875,7 +931,9 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "The administrator password is in the sign-in details."
+      "notes": [
+        "The first password is in the sign-in details."
+      ]
     },
     {
       "slug": "metabase",
@@ -899,7 +957,9 @@
         "alpine"
       ],
       "installMinutes": 20,
-      "note": "Open the link to create the administrator account."
+      "notes": [
+        "Open the link to create the administrator account."
+      ]
     },
     {
       "slug": "plausible",
@@ -922,7 +982,9 @@
         "fedora"
       ],
       "installMinutes": 25,
-      "note": "Register the first account to become the owner."
+      "notes": [
+        "The first account you register becomes the administrator. Do it right after the install."
+      ]
     },
     {
       "slug": "umami",
@@ -946,7 +1008,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "Sign in with admin and umami, then change the password."
+      "notes": [
+        "The first sign-in is admin / umami. Change the password right away."
+      ]
     },
     {
       "slug": "matomo",
@@ -970,7 +1034,9 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "The database settings are in the sign-in details; the web installer asks for them."
+      "notes": [
+        "The database settings are in the sign-in details; the web installer asks for them."
+      ]
     },
     {
       "slug": "mattermost",
@@ -994,7 +1060,9 @@
         "alpine"
       ],
       "installMinutes": 20,
-      "note": "The first account you create becomes the system administrator."
+      "notes": [
+        "The first account you register becomes the administrator. Do it right after the install."
+      ]
     },
     {
       "slug": "rocketchat",
@@ -1017,7 +1085,9 @@
         "fedora"
       ],
       "installMinutes": 25,
-      "note": "Open the link to run the setup wizard and create the administrator."
+      "notes": [
+        "Open the link to create the administrator account."
+      ]
     },
     {
       "slug": "listmonk",
@@ -1041,7 +1111,10 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "Open the link to create the administrator account, then add your SMTP server."
+      "notes": [
+        "Open the link to create the administrator account.",
+        "Then add your SMTP server."
+      ]
     },
     {
       "slug": "odoo",
@@ -1065,7 +1138,9 @@
         "alpine"
       ],
       "installMinutes": 20,
-      "note": "Open the link to create the first database. The master password is in the sign-in details."
+      "notes": [
+        "Open the link to create the first database. The master password is in the sign-in details."
+      ]
     },
     {
       "slug": "vaultwarden",
@@ -1089,7 +1164,9 @@
         "alpine"
       ],
       "installMinutes": 10,
-      "note": "Create your account, then turn off sign-ups from the admin page (token in the sign-in details)."
+      "notes": [
+        "Create your account, then turn off sign-ups on the admin page. Its token is in the sign-in details."
+      ]
     },
     {
       "slug": "jellyfin",
@@ -1113,7 +1190,10 @@
         "alpine"
       ],
       "installMinutes": 15,
-      "note": "Media files take extra space. No hardware transcoding on LXC plans."
+      "notes": [
+        "Photos and media files take extra space.",
+        "No hardware transcoding on LXC plans."
+      ]
     },
     {
       "slug": "immich",
@@ -1136,7 +1216,10 @@
         "fedora"
       ],
       "installMinutes": 30,
-      "note": "Photos take extra space. The first account you register becomes the administrator."
+      "notes": [
+        "Photos and media files take extra space.",
+        "The first account you register becomes the administrator. Do it right after the install."
+      ]
     }
   ],
   "appAddressUpdate": {
