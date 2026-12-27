@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.110.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.110.1...v1.110.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* concurrent first sign-ins no longer fail; send security headers ([#250](https://github.com/KmerHosting/lxc-hosting/issues/250)) ([5880fa7](https://github.com/KmerHosting/lxc-hosting/commit/5880fa7f986d33dc376b89b8576f22be7fa427f3))
+
 ## [1.110.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.110.0...v1.110.1) (2026-12-27)
 
 
