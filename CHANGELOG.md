@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.113.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.112.0...v1.113.0) (2026-12-28)
+
+
+### Features
+
+* **instant:** projects use the customer's own domain, 1 GB of free space ([#260](https://github.com/KmerHosting/lxc-hosting/issues/260)) ([9f424d5](https://github.com/KmerHosting/lxc-hosting/commit/9f424d5ffadca524c9b5f351a23a0f22352deaea))
+
 ## [1.112.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.111.1...v1.112.0) (2026-12-28)
 
 
