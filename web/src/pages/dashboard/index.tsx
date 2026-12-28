@@ -22,6 +22,7 @@ import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
 import { currentDeployInstanceLabel } from "@/lxc-deploy-i18n";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { plans } from "@/data/plans";
+import { may, member } from "@/lib/member-access";
 import { freeGrants } from "@/lib/free-grants";
 import { currentOfferCopy } from "@/lib/offer-copy";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
@@ -91,6 +92,8 @@ export default function Overview() {
     }),
     portalFetch("/api/billing").then(async (response) => {
       if (response.status === 401) window.location.href = "/login";
+      // A member whose role does not include billing: the page shows the servers alone.
+      if (response.status === 403) return {};
       if (!response.ok) throw new Error(say("Unable to load billing"));
       return response.json();
     }),
@@ -120,19 +123,25 @@ export default function Overview() {
         lead={copy().welcome.replace("{name}", displayName())}
         actions={
           <>
-            <Button href="/deploy" icon={AddLarge16}>
-              {currentDeployInstanceLabel()}
-            </Button>
-            <Button kind="tertiary" href={CENTRAL_CREDIT_URL} icon={Wallet16}>
-              {copy().addCredit}
-            </Button>
+            <Show when={may("billing.spend")}>
+              <Button href="/deploy" icon={AddLarge16}>
+                {currentDeployInstanceLabel()}
+              </Button>
+            </Show>
+            <Show when={may("billing.view")}>
+              <Button kind="tertiary" href={CENTRAL_CREDIT_URL} icon={Wallet16}>
+                {copy().addCredit}
+              </Button>
+            </Show>
           </>
         }
       />
 
       <FeedbackToasts error={error()} onClearError={() => setError(null)} />
-      <FreeOfferBanner />
-      <OpenFreeVpsRequest />
+      <Show when={!member()}>
+        <FreeOfferBanner />
+        <OpenFreeVpsRequest />
+      </Show>
       <Show
         when={!loading()}
         fallback={
@@ -147,16 +156,18 @@ export default function Overview() {
         }
       >
         <div class="kd-kpis">
-          <Kpi
-            icon={<Icon icon={Wallet20} size={20} />}
-            label={copy().creditBalance}
-            value={money(billing().balance)}
-            meta={
-              <CarbonLink href={CENTRAL_CREDIT_URL} size="sm">
-                {copy().requestTopup}
-              </CarbonLink>
-            }
-          />
+          <Show when={may("billing.view")}>
+            <Kpi
+              icon={<Icon icon={Wallet20} size={20} />}
+              label={copy().creditBalance}
+              value={money(billing().balance)}
+              meta={
+                <CarbonLink href={CENTRAL_CREDIT_URL} size="sm">
+                  {copy().requestTopup}
+                </CarbonLink>
+              }
+            />
+          </Show>
           <Kpi
             icon={<Icon icon={VirtualMachine20} size={20} />}
             label={copy().instances}
@@ -168,7 +179,9 @@ export default function Overview() {
             }
           />
           <Kpi icon={<Icon icon={Activity20} size={20} />} label={copy().runningNow} value={stats().running} meta={`${say("Stopped")}: ${stats().stopped}`} />
-          <Kpi icon={<Icon icon={Receipt20} size={20} />} label={copy().monthlySpend} value={money(stats().monthlySpend)} meta={`${say("Paid")}: ${stats().paidDocs}`} />
+          <Show when={may("billing.view")}>
+            <Kpi icon={<Icon icon={Receipt20} size={20} />} label={copy().monthlySpend} value={money(stats().monthlySpend)} meta={`${say("Paid")}: ${stats().paidDocs}`} />
+          </Show>
         </div>
 
         <div class="kd-split">
@@ -198,52 +211,56 @@ export default function Overview() {
             />
           </Panel>
 
-          <Panel title={copy().creditActivity}>
-            <Show when={billing().ledger.length} fallback={<p class="kd-muted">{copy().noCredit}</p>}>
-              <ul class="kd-list">
-                <For each={billing().ledger.slice(0, 5)}>
-                  {(item) => (
-                    <li>
-                      <div class="kd-list__row">
-                        <span>{item.description}</span>
-                        <strong class={Number(item.amount) >= 0 ? "kd-positive" : undefined}>{signedMoney(item.amount)}</strong>
-                      </div>
-                      <span class="kd-muted">{new Date(item.createdAt).toLocaleString()}</span>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </Show>
-          </Panel>
+          <Show when={may("billing.view")}>
+            <Panel title={copy().creditActivity}>
+              <Show when={billing().ledger.length} fallback={<p class="kd-muted">{copy().noCredit}</p>}>
+                <ul class="kd-list">
+                  <For each={billing().ledger.slice(0, 5)}>
+                    {(item) => (
+                      <li>
+                        <div class="kd-list__row">
+                          <span>{item.description}</span>
+                          <strong class={Number(item.amount) >= 0 ? "kd-positive" : undefined}>{signedMoney(item.amount)}</strong>
+                        </div>
+                        <span class="kd-muted">{new Date(item.createdAt).toLocaleString()}</span>
+                      </li>
+                    )}
+                  </For>
+                </ul>
+              </Show>
+            </Panel>
+          </Show>
         </div>
 
-        <Panel title={copy().latestInvoices} aside={<CarbonLink href="/dashboard/billing">{copy().openBilling}</CarbonLink>}>
-          <SimpleTable
-            label={copy().latestInvoices}
-            columns={[
-              { key: "number", header: ui().number },
-              { key: "kind", header: "Type" },
-              { key: "description", header: "Description" },
-              { key: "amount", header: "Amount", align: "end" },
-              { key: "status", header: copy().status },
-              { key: "download", header: <span class="cds--visually-hidden">{copy().downloadPdf}</span>, align: "end" },
-            ]}
-            rows={billing()
-              .documents.slice(0, 4)
-              .map((doc) => ({
-                id: doc.id,
-                cells: {
-                  number: <code>{doc.number}</code>,
-                  kind: doc.kind,
-                  description: doc.description,
-                  amount: money(doc.amount),
-                  status: <DocumentStatusTag status={doc.status} />,
-                  download: <DownloadButton href={`/api/billing/documents/${doc.id}/download`} label={copy().downloadPdf} />,
-                },
-              }))}
-            empty={copy().latestInvoices}
-          />
-        </Panel>
+        <Show when={may("billing.view")}>
+          <Panel title={copy().latestInvoices} aside={<CarbonLink href="/dashboard/billing">{copy().openBilling}</CarbonLink>}>
+            <SimpleTable
+              label={copy().latestInvoices}
+              columns={[
+                { key: "number", header: ui().number },
+                { key: "kind", header: "Type" },
+                { key: "description", header: "Description" },
+                { key: "amount", header: "Amount", align: "end" },
+                { key: "status", header: copy().status },
+                { key: "download", header: <span class="cds--visually-hidden">{copy().downloadPdf}</span>, align: "end" },
+              ]}
+              rows={billing()
+                .documents.slice(0, 4)
+                .map((doc) => ({
+                  id: doc.id,
+                  cells: {
+                    number: <code>{doc.number}</code>,
+                    kind: doc.kind,
+                    description: doc.description,
+                    amount: money(doc.amount),
+                    status: <DocumentStatusTag status={doc.status} />,
+                    download: <DownloadButton href={`/api/billing/documents/${doc.id}/download`} label={copy().downloadPdf} />,
+                  },
+                }))}
+              empty={copy().latestInvoices}
+            />
+          </Panel>
+        </Show>
       </Show>
     </>
   );

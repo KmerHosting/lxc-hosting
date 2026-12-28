@@ -38,6 +38,14 @@ One binary, `lxc-hosting`, has three subcommands:
 
 The binary reads `.env` from its working directory.
 
+## Members of an account
+
+A customer can let other people work on their account (roles and permissions: `docs/ACCOUNT_MEMBERS.md` in kmerhosting-supabase). The dash opens the portal for them with a ticket of its own kind, and the session holds the account's owner and the member.
+
+- `server/src/member_rules.rs`: the permission each API route needs. A route that is not listed is closed to members, so add a new one there (a test checks that every route of `app.rs` is decided).
+- `server/src/members.rs`: on every request of a member, reads the membership in the database, checks the permission, records a change in the owner's history before it runs, and takes passwords and the balance out of the answer when the role does not include them.
+- A member session lasts 8 hours and is never extended. Removing a member ends it on the next request. A terminal that is already open stays open, and SSH keys or passwords they copied keep working: change those.
+
 ## Repository layout
 
 ```

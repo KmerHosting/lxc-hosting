@@ -640,6 +640,10 @@
 "errAppDomain": "Домен приложения не указывает на выбранный сервер или уже используется. Проверьте его снова."
 },
 "text": {
+"You are working on the account of {{name}}": "Вы работаете с аккаунтом {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "У вас нет прав на это действие в этом аккаунте. Обратитесь к владельцу.",
+"Only the owner of this account can do this.": "Это может сделать только владелец этого аккаунта.",
+"You no longer have access to this account.": "У вас больше нет доступа к этому аккаунту.",
 "Dashboard": "Панель управления",
 "Skip to main content": "Перейти к основному содержанию",
 "Setting up": "Настраивается",

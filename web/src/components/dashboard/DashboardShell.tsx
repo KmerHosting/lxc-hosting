@@ -17,6 +17,8 @@ import { setHead } from "@/lib/head";
 import { dashTheme } from "./theme";
 import { PanelSkeleton } from "./ui";
 import { AdminViewBanner } from "./AdminViewBanner";
+import { MemberBanner } from "./MemberBanner";
+import { may, member } from "@/lib/member-access";
 import { RenewalCreditBanner } from "./RenewalCreditBanner";
 import { CommandPalette, paletteShortcut, type PaletteItem } from "./CommandPalette";
 import Asleep20 from "@carbon/icons/es/asleep/20";
@@ -174,8 +176,9 @@ export function DashboardShell(props: { children?: JSX.Element }) {
       items: [
         { to: "/dashboard", label: copy().overview, icon: Dashboard16, exact: true },
         { to: "/dashboard/instances", label: copy().instances, icon: Screen16 },
-        { to: "/deploy", label: deployLabel(), icon: Deploy16 },
-        { to: "/dashboard/free-vps", label: "Free VPS", icon: Rocket16 },
+        ...(may("billing.spend") ? [{ to: "/deploy", label: deployLabel(), icon: Deploy16 }] : []),
+        // Free services stay with the owner of the account.
+        ...(member() ? [] : [{ to: "/dashboard/free-vps", label: "Free VPS", icon: Rocket16 }]),
       ],
     },
     {
@@ -183,22 +186,24 @@ export function DashboardShell(props: { children?: JSX.Element }) {
       icon: DataBase16,
       items: [
         { to: "/dashboard/databases", label: currentOrderCopy().databases, icon: DataBase16, exact: true },
-        { to: "/dashboard/databases/new", label: currentOrderCopy().createDatabase, icon: Layers16, exact: true },
+        ...(may("billing.spend") ? [{ to: "/dashboard/databases/new", label: currentOrderCopy().createDatabase, icon: Layers16, exact: true }] : []),
       ],
     },
     {
       title: ui().accountMenu,
       icon: UserAvatar16,
       items: [
-        { to: "/dashboard/billing", label: billingCopy().title, icon: Wallet16 },
-        { to: "/dashboard/profile", label: currentHomeCopy().profileSettings, icon: Settings16 },
-        { to: "/dashboard/history", label: profileCopy().historyTitle, icon: RecentlyViewed16 },
+        ...(may("billing.view") ? [{ to: "/dashboard/billing", label: billingCopy().title, icon: Wallet16 }] : []),
+        ...(member() ? [] : [{ to: "/dashboard/profile", label: currentHomeCopy().profileSettings, icon: Settings16 }]),
+        ...(may("billing.view") ? [{ to: "/dashboard/history", label: profileCopy().historyTitle, icon: RecentlyViewed16 }] : []),
       ],
     },
-  ]);
+  ].filter((group) => group.items.length > 0));
 
   const paletteItems = createMemo<PaletteItem[]>(() => [
-    { id: "action:deploy", group: "actions", label: deployLabel(), keywords: "new create order server vps", run: () => navigate("/deploy") },
+    ...(may("billing.spend")
+      ? [{ id: "action:deploy", group: "actions", label: deployLabel(), keywords: "new create order server vps", run: () => navigate("/deploy") } satisfies PaletteItem]
+      : []),
     {
       id: "action:credit",
       group: "actions",
@@ -486,6 +491,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
       <main id={DASH_MAIN_ID} class="kd-main">
         <div class="kd-content">
           <AdminViewBanner />
+          <MemberBanner account={user()} />
           <Show when={/^\/dashboard(\/instances|\/billing)?\/?$/.test(location.pathname)}>
             <RenewalCreditBanner />
           </Show>

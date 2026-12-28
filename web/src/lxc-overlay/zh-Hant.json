@@ -644,6 +644,10 @@
 "errAppDomain": "應用程式的網域未指向所選伺服器，或已被使用。請重新檢查。"
 },
 "text": {
+"You are working on the account of {{name}}": "您正在操作 {{name}} 的帳戶",
+"You do not have permission to do this on this account. Ask its owner.": "您沒有在此帳戶執行此操作的權限。請聯絡帳戶擁有者。",
+"Only the owner of this account can do this.": "只有此帳戶的擁有者可以執行此操作。",
+"You no longer have access to this account.": "您已無法存取此帳戶。",
 "Dashboard": "控制面板",
 "Skip to main content": "跳到主要內容",
 "Setting up": "設定中",

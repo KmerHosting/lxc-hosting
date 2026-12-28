@@ -638,6 +638,10 @@
 "errAppDomain": "آپ کی ایپ کا ڈومین منتخب سرور کی طرف اشارہ نہیں کرتا یا پہلے ہی استعمال میں ہے۔ اسے دوبارہ چیک کریں۔"
 },
 "text": {
+"You are working on the account of {{name}}": "آپ {{name}} کے اکاؤنٹ پر کام کر رہے ہیں",
+"You do not have permission to do this on this account. Ask its owner.": "آپ کو اس اکاؤنٹ پر یہ کرنے کی اجازت نہیں ہے۔ اس کے مالک سے پوچھیں۔",
+"Only the owner of this account can do this.": "یہ صرف اس اکاؤنٹ کا مالک کر سکتا ہے۔",
+"You no longer have access to this account.": "اب آپ کو اس اکاؤنٹ تک رسائی نہیں ہے۔",
 "Dashboard": "ڈیش بورڈ",
 "Skip to main content": "مرکزی مواد پر جائیں",
 "Setting up": "سیٹ اپ ہو رہا ہے",

@@ -638,6 +638,10 @@
 "errAppDomain": "તમારી ઍપનું ડોમેન પસંદ કરેલા સર્વર તરફ નિર્દેશ કરતું નથી અથવા પહેલેથી વપરાશમાં છે. ફરી તપાસો."
 },
 "text": {
+"You are working on the account of {{name}}": "તમે {{name}} ના ખાતા પર કામ કરી રહ્યા છો",
+"You do not have permission to do this on this account. Ask its owner.": "તમને આ ખાતા પર આ કરવાની પરવાનગી નથી. તેના માલિકને પૂછો.",
+"Only the owner of this account can do this.": "આ ફક્ત આ ખાતાના માલિક કરી શકે છે.",
+"You no longer have access to this account.": "તમારી પાસે હવે આ ખાતાની ઍક્સેસ નથી.",
 "Dashboard": "ડેશબોર્ડ",
 "Skip to main content": "મુખ્ય સામગ્રી પર જાઓ",
 "Setting up": "સેટ થઈ રહ્યું છે",

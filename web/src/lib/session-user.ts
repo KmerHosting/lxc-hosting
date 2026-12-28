@@ -1,3 +1,5 @@
+import { noteMember } from "@/lib/member-access";
+
 type Fetch = (url: string) => Promise<Pick<Response, "ok" | "json">>;
 
 /**
@@ -9,7 +11,11 @@ export async function readSessionUser<T>(request: Fetch = (url) => fetch(url), r
     if (attempt) await new Promise((resolve) => setTimeout(resolve, retryMs));
     try {
       const response = await request("/api/auth/me");
-      if (response.ok) return ((await response.json()) as { user?: T | null }).user || null;
+      if (response.ok) {
+        const payload = (await response.json()) as { user?: T | null };
+        noteMember(payload);
+        return payload.user || null;
+      }
     } catch {
       // Network error or unreadable answer: one more try.
     }

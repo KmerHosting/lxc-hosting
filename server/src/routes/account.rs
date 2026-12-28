@@ -205,7 +205,8 @@ fn locale_of(body: &Value) -> String {
 pub async fn language(State(state): State<AppState>, req: Req) -> ApiResult {
     let Some(session) = read_session(&state, &req) else { return Ok(error(401, "Authentication required")) };
     let body = req.json_or_null();
-    if session.impersonation.is_some() {
+    // An administrator and a member choose for themselves: the owner's language stays.
+    if session.impersonation.is_some() || session.member.is_some() {
         return Ok(ok(json!({ "locale": locale_of(&body), "synchronized": false })));
     }
     let locale = locale_of(&body).trim().to_string();

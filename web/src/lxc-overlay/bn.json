@@ -638,6 +638,10 @@
 "errAppDomain": "আপনার অ্যাপের ডোমেইন বেছে নেওয়া সার্ভারের দিকে নির্দেশ করে না, বা আগেই ব্যবহৃত। আবার পরীক্ষা করুন।"
 },
 "text": {
+"You are working on the account of {{name}}": "আপনি {{name}}-এর অ্যাকাউন্টে কাজ করছেন",
+"You do not have permission to do this on this account. Ask its owner.": "এই অ্যাকাউন্টে এটি করার অনুমতি আপনার নেই। এর মালিককে জিজ্ঞাসা করুন।",
+"Only the owner of this account can do this.": "শুধু এই অ্যাকাউন্টের মালিক এটি করতে পারেন।",
+"You no longer have access to this account.": "এই অ্যাকাউন্টে আপনার আর অ্যাক্সেস নেই।",
 "Dashboard": "ড্যাশবোর্ড",
 "Skip to main content": "মূল বিষয়বস্তুতে যান",
 "Setting up": "সেট আপ হচ্ছে",

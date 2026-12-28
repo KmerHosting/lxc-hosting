@@ -14,6 +14,7 @@ import Save16 from "@carbon/icons/es/save/16";
 import Stop16 from "@carbon/icons/es/stop/16";
 import View16 from "@carbon/icons/es/view/16";
 import ViewOff16 from "@carbon/icons/es/view--off/16";
+import { may, memberRefusal } from "@/lib/member-access";
 import { portalFetch } from "@/lib/portal-fetch";
 import { say } from "@/portal-text";
 
@@ -285,7 +286,14 @@ export default function DatabaseDetail() {
                     <div>
                       <dt>{current().engine === "sqlite" ? say("Token") : say("Password")}</dt>
                       <dd>
-                        <Show when={current().password} fallback={<span class="kd-muted">{say("Available once the database is ready")}</span>}>
+                        <Show
+                          when={current().password}
+                          fallback={
+                            <span class="kd-muted">
+                              {may("services.access") ? say("Available once the database is ready") : memberRefusal("member_permission_required")}
+                            </span>
+                          }
+                        >
                           <span class="kd-secret">
                             <code>{showSecret() ? current().password : "•".repeat(16)}</code>
                             <Button

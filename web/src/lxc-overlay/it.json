@@ -628,6 +628,10 @@
 "errAppDomain": "Il dominio della tua app non punta al server scelto o è già in uso. Verificalo di nuovo."
 },
 "text": {
+"You are working on the account of {{name}}": "Sta lavorando sull'account di {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "Non ha il permesso di farlo su questo account. Chieda al proprietario.",
+"Only the owner of this account can do this.": "Solo il proprietario di questo account può farlo.",
+"You no longer have access to this account.": "Non ha più accesso a questo account.",
 "Dashboard": "Dashboard",
 "Skip to main content": "Vai al contenuto principale",
 "Setting up": "In configurazione",

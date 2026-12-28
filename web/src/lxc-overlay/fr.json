@@ -447,6 +447,10 @@
 "errAppDomain": "Le domaine de votre application ne pointe pas vers le serveur choisi, ou est déjà utilisé. Vérifiez-le de nouveau."
 },
 "text": {
+"You are working on the account of {{name}}": "Vous travaillez sur le compte de {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "Vous n'avez pas la permission de faire cela sur ce compte. Demandez à son propriétaire.",
+"Only the owner of this account can do this.": "Seul le propriétaire de ce compte peut faire cela.",
+"You no longer have access to this account.": "Vous n'avez plus accès à ce compte.",
 "Dashboard": "Tableau de bord",
 "Skip to main content": "Aller au contenu principal",
 "Setting up": "Configuration",
