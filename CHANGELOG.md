@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.114.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.113.0...v1.114.0) (2026-12-28)
+
+
+### Features
+
+* **mail:** VPS emails in the common KmerHosting layout, with a text version ([#262](https://github.com/KmerHosting/lxc-hosting/issues/262)) ([8eb9770](https://github.com/KmerHosting/lxc-hosting/commit/8eb9770e795f449c56c603dadd3e2b3b7f054612))
+
 ## [1.113.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.112.0...v1.113.0) (2026-12-28)
 
 
