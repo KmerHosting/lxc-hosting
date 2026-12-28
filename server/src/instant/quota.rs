@@ -1,4 +1,4 @@
-//! Quota accounting: the free plan has 3 GB per user for all projects (their run container's disk)
+//! Quota accounting: the free plan has 1 GB per user for all projects (their run container's disk)
 //! and attached databases together. Unlimited projects and deploys within that space.
 
 use crate::db::Database;
@@ -30,8 +30,16 @@ impl Quota {
         }
         Ok(())
     }
+    /// What a project of `old_bytes` may grow to. Never less than its size of today: a project that
+    /// was over the limit before the limit went down can still be updated, as long as it does not grow.
+    pub fn room_for(&self, old_bytes: u64) -> u64 {
+        self.limit.saturating_sub(self.used.saturating_sub(old_bytes)).max(old_bytes)
+    }
     /// After a build: the new size of a project replaces its old size.
     pub fn check_replacement(&self, old_bytes: u64, new_bytes: u64) -> Result<(), InstantError> {
+        if old_bytes > 0 && new_bytes <= old_bytes {
+            return Ok(());
+        }
         Quota { used: self.used.saturating_sub(old_bytes), limit: self.limit }.check(new_bytes)
     }
 }
@@ -60,26 +68,40 @@ mod tests {
     use crate::instant::{GB, MB};
 
     #[test]
-    fn three_gigabytes_free() {
-        let q = Quota { used: 2 * GB, limit: plan_limit("free") };
-        assert_eq!(q.limit, 3 * GB);
-        assert!(q.check(GB).is_ok());
-        let e = q.check(GB + 1).unwrap_err();
+    fn one_gigabyte_free() {
+        let q = Quota { used: 600 * MB, limit: plan_limit("free") };
+        assert_eq!(q.limit, GB);
+        assert!(q.check(424 * MB).is_ok());
+        let e = q.check(425 * MB).unwrap_err();
         assert_eq!(e.code, "QUOTA_EXCEEDED");
         assert_eq!(e.status, 402);
-        assert_eq!(q.remaining(), GB);
+        assert!(e.message.contains("1 GB"), "{}", e.message);
+        assert_eq!(q.remaining(), 424 * MB);
     }
 
     #[test]
     fn redeploys_count_the_new_size_instead_of_the_old_one() {
-        let q = Quota { used: 2900 * MB, limit: 3 * GB };
-        assert!(q.check_replacement(800 * MB, 900 * MB).is_ok());
+        let q = Quota { used: 900 * MB, limit: GB };
+        assert!(q.check_replacement(300 * MB, 400 * MB).is_ok());
         assert!(q.check_replacement(100 * MB, 400 * MB).is_err());
+        assert_eq!(q.room_for(300 * MB), 424 * MB);
+    }
+
+    #[test]
+    fn a_project_from_the_old_limit_can_be_updated_without_growing() {
+        let q = Quota { used: 2400 * MB, limit: GB };
+        assert!(q.check_replacement(2400 * MB, 2400 * MB).is_ok());
+        assert!(q.check_replacement(2400 * MB, 900 * MB).is_ok());
+        assert_eq!(q.check_replacement(2400 * MB, 2401 * MB).unwrap_err().code, "QUOTA_EXCEEDED");
+        assert_eq!(q.room_for(2400 * MB), 2400 * MB);
+        // A new project has no such exception.
+        assert!(q.check_replacement(0, MB).is_err());
+        assert_eq!(q.room_for(0), 0);
     }
 
     #[test]
     fn sizes_read_well() {
-        assert_eq!(human(3 * GB), "3 GB");
+        assert_eq!(human(GB), "1 GB");
         assert_eq!(human(1536 * MB), "1.5 GB");
         assert_eq!(human(200 * MB), "200 MB");
     }

@@ -21,7 +21,7 @@ use crate::params;
 use crate::state::AppState;
 use crate::util::{num_of, opt_str, str_of};
 
-use super::{InstantError, archive, codes, crypto, engine, git, internal, limits, placement, quota, slug};
+use super::{InstantError, archive, codes, crypto, domains, engine, git, internal, limits, placement, quota, slug};
 
 type Res = Result<Response, InstantError>;
 
@@ -131,9 +131,11 @@ pub async fn cors(request: Request, next: axum::middleware::Next) -> Response {
 // ---- JSON views ----
 
 fn project_json(p: &Value, with_env: bool) -> Value {
+    let domain = opt_str(p, "domain");
     let mut out = json!({
-        "id": p.get("id"), "name": p.get("name"), "slug": p.get("slug"), "domain": p.get("domain"),
-        "url": format!("https://{}", str_of(p, "domain")), "hostId": p.get("hostId"), "sourceType": p.get("sourceType"),
+        "id": p.get("id"), "name": p.get("name"), "slug": p.get("slug"), "domain": domain,
+        "url": domain.as_ref().map(|d| format!("https://{d}")), "freeAddress": domain.as_deref().is_some_and(crate::domain_proxy::is_protected_zone_domain),
+        "domainSetup": p.get("domainSetup"), "hostId": p.get("hostId"), "sourceType": p.get("sourceType"),
         "gitUrl": p.get("gitUrl"), "gitBranch": p.get("gitBranch"), "hasGitToken": p.get("gitTokenEnc").is_some_and(|v| !v.is_null()),
         "hasToken": p.get("gitTokenEnc").is_some_and(|v| !v.is_null()),
         "rootDir": p.get("rootDir"), "framework": p.get("framework"), "runtime": p.get("runtime"), "buildCmd": p.get("buildCmd"),
@@ -155,7 +157,11 @@ fn project_json(p: &Value, with_env: bool) -> Value {
 const VIEW_COLUMNS: &str = r#"id,user_id as "userId",name,slug,host_id as "hostId",domain,source_type as "sourceType",git_url as "gitUrl",git_branch as "gitBranch",
   git_token_enc as "gitTokenEnc",root_dir as "rootDir",framework,runtime,build_cmd as "buildCmd",start_cmd as "startCmd",output_dir as "outputDir",port,env,
   status,status_reason as "statusReason",error_code as "errorCode",disk_bytes::text as "diskBytes",suspended_by_admin as "suspendedByAdmin",
-  created_at as "createdAt",updated_at as "updatedAt""#;
+  created_at as "createdAt",updated_at as "updatedAt",
+  (select jsonb_build_object('domain',d.domain,'status',d.status,'reason',d.reason,'found',d.found,'ipv4',host(h.public_ipv4),
+      'checkedAt',d.checked_at,'expiresAt',d.expires_at)
+     from public.instant_domains d join public.yts_hosts h on h.id=d.host_id
+    where d.project_id=instant_projects.id and (d.status<>'released' or d.reason='record_removed') order by d.created_at desc limit 1) as "domainSetup""#;
 
 const DEPLOYMENT_COLUMNS: &str = r#"id,project_id as "projectId",trigger,status,error_code as "errorCode",error_message as "errorMessage",fix_hint as "fixHint",
   detected,created_at as "createdAt",started_at as "startedAt",finished_at as "finishedAt""#;
@@ -242,8 +248,8 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, reque
     )
 }
 
-/// Rate limits and quota before any new deployment.
-async fn admit(state: &AppState, user: &str) -> Result<quota::Quota, InstantError> {
+/// Rate limits and quota before any new deployment. `old_bytes`: the size of the project it replaces.
+async fn admit(state: &AppState, user: &str, old_bytes: u64) -> Result<quota::Quota, InstantError> {
     let r = state
         .db
         .query(
@@ -263,7 +269,7 @@ async fn admit(state: &AppState, user: &str) -> Result<quota::Quota, InstantErro
         return Err(InstantError::new(429, "TOO_MANY_BUILDS", "You already have 3 builds running.", "Wait for one of them to finish."));
     }
     let q = quota::usage(&state.db, user).await.map_err(internal)?;
-    if q.used >= q.limit {
+    if q.room_for(old_bytes) == 0 {
         return Err(codes::quota(q.used, q.limit));
     }
     Ok(q)
@@ -276,8 +282,9 @@ struct Upload {
 }
 
 /// Streams the multipart `file` field to the upload folder (500 MB cap), checks its kind by
-/// content and, for zip and tar archives, its index. Other fields are returned as text.
-async fn receive_upload(request: Request, remaining_quota: u64) -> Result<Upload, InstantError> {
+/// content and, for zip and tar archives, its index. Other fields are returned as text. For a new
+/// project the `domain` field comes first: without it nothing is received.
+async fn receive_upload(request: Request, remaining_quota: u64, new_project: bool) -> Result<Upload, InstantError> {
     let mut multipart = axum::extract::Multipart::from_request(request, &()).await.map_err(|_| {
         InstantError::new(400, "INVALID_UPLOAD", "The upload could not be read.", "Send the archive as multipart/form-data in a field named file.")
     })?;
@@ -293,6 +300,9 @@ async fn receive_upload(request: Request, remaining_quota: u64) -> Result<Upload
         {
             let name = field.name().unwrap_or("").to_string();
             if name == "file" && !got_file {
+                if new_project {
+                    domains::parse(fields.get("domain").map(String::as_str))?;
+                }
                 got_file = true;
                 let mut f = tokio::fs::OpenOptions::new().create_new(true).write(true).open(&tmp).await.map_err(internal)?;
                 let mut written: u64 = 0;
@@ -376,10 +386,10 @@ async fn create_inner(state: AppState, request: Request) -> Res {
         let (h, m, u) = (request.headers().clone(), request.method().clone(), request.uri().clone());
         authenticate(&state, &h, &m, &u).await?
     };
-    let q = admit(&state, &user).await?;
+    let q = admit(&state, &user, 0).await?;
     let is_multipart = request.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).is_some_and(|v| v.starts_with("multipart/form-data"));
-    let (source_type, upload, git_url, branch, token, root_dir, name) = if is_multipart {
-        let upload = receive_upload(request, q.remaining()).await?;
+    let (source_type, upload, git_url, branch, token, root_dir, name, domain, shown) = if is_multipart {
+        let upload = receive_upload(request, q.remaining(), true).await?;
         let root = clean_root_dir(upload.fields.get("rootDir").map(String::as_str));
         let root = match root {
             Ok(r) => r,
@@ -389,11 +399,13 @@ async fn create_inner(state: AppState, request: Request) -> Res {
             }
         };
         let name = clean_name(upload.fields.get("name").map(String::as_str), "my-project");
-        ("zip", Some(upload), None, None, None, root, name)
+        let (domain, shown) = (upload.fields.get("domain").cloned(), upload.fields.get("hostId").cloned());
+        ("zip", Some(upload), None, None, None, root, name, domain, shown)
     } else {
         let bytes =
             axum::body::to_bytes(request.into_body(), 64 * 1024).await.map_err(|_| InstantError::new(400, "INVALID_BODY", "The request is too large.", ""))?;
         let body: Value = serde_json::from_slice(&bytes).map_err(|_| InstantError::new(400, "INVALID_BODY", "Send JSON or a multipart upload.", ""))?;
+        domains::parse(opt_str(&body, "domain").as_deref())?;
         let url = git::validate_url(str_of(&body, "gitUrl"))?;
         let branch = opt_str(&body, "branch").map(|b| b.trim().to_string()).filter(|b| !b.is_empty());
         if branch.as_deref().is_some_and(|b| !git::valid_branch(b)) {
@@ -404,9 +416,11 @@ async fn create_inner(state: AppState, request: Request) -> Res {
             return Err(InstantError::new(400, "INVALID_TOKEN", "This access token is not valid.", "Paste the personal access token without spaces."));
         }
         let repo = url.rsplit('/').next().unwrap_or("project").trim_end_matches(".git").to_string();
-        ("git", None, Some(url), branch, token, clean_root_dir(opt_str(&body, "rootDir").as_deref())?, clean_name(opt_str(&body, "name").as_deref(), &repo))
+        let root = clean_root_dir(opt_str(&body, "rootDir").as_deref())?;
+        let name = clean_name(opt_str(&body, "name").as_deref(), &repo);
+        ("git", None, Some(url), branch, token, root, name, opt_str(&body, "domain"), opt_str(&body, "hostId"))
     };
-    let created = create_rows(&state, &user, source_type, upload.as_ref(), git_url, branch, token, root_dir, name).await;
+    let created = create_rows(&state, &user, source_type, upload.as_ref(), git_url, branch, token, root_dir, name, domain, shown).await;
     match created {
         Ok(v) => ok(202, v),
         Err(e) => {
@@ -429,30 +443,31 @@ async fn create_rows(
     token: Option<String>,
     root_dir: String,
     name: String,
+    domain: Option<String>,
+    shown_host: Option<String>,
 ) -> Result<Value, InstantError> {
     let token_enc = match token {
         Some(t) => Some(crypto::encrypt(&t).ok_or_else(|| internal("INSTANT_SECRET_KEY is not configured"))?),
         None => None,
     };
-    let host = placement::pick_host(state)
-        .await
-        .map_err(|_| InstantError::new(503, "NO_CAPACITY", "No server has room for a new project right now.", "Try again later."))?;
+    let host = pick_host(state, shown_host.as_deref()).await?;
+    let request = domains::examine(state, user, domain.as_deref(), &host, None).await?;
     let zone = host.free_zone();
     let names = slug::nginx_server_names(&host).await;
     let client = state.db.connect_client().await.map_err(internal)?;
     client.begin().await.map_err(internal)?;
     let work = async {
         let s = slug::reserve(&client, &zone, &names).await?;
-        let domain = format!("{s}.{zone}");
         let p = client
             .query(
-                "insert into public.instant_projects (user_id,name,slug,host_id,domain,source_type,git_url,git_branch,git_token_enc,root_dir,status)
-                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'queued') returning id",
-                params![user, &name, &s, &host.id, &domain, source_type, git_url, branch, token_enc, &root_dir],
+                "insert into public.instant_projects (user_id,name,slug,host_id,source_type,git_url,git_branch,git_token_enc,root_dir,status)
+                 values ($1,$2,$3,$4,$5,$6,$7,$8,$9,'queued') returning id",
+                params![user, &name, &s, &host.id, source_type, git_url, branch, token_enc, &root_dir],
             )
             .await?
             .into_first()
             .ok_or_else(|| crate::error::Error::msg("insert failed"))?;
+        domains::insert(&client, str_of(&p, "id"), user, &host.id, &request).await?;
         let d = client
             .query(
                 "insert into public.instant_deployments (project_id,user_id,trigger,source_object) values ($1,$2,$3,$4) returning id",
@@ -468,6 +483,7 @@ async fn create_rows(
         Ok(v) => {
             client.commit().await.map_err(internal)?;
             super::worker::wake();
+            domains::wake();
             v
         }
         Err(e) => {
@@ -480,6 +496,78 @@ async fn create_rows(
     let d =
         state.db.query(&format!("select {DEPLOYMENT_COLUMNS} from public.instant_deployments where id=$1"), params![&deployment_id]).await.map_err(internal)?;
     Ok(json!({ "project": project_json(&p, true), "deployment": d.into_first() }))
+}
+
+async fn pick_host(state: &AppState, shown: Option<&str>) -> Result<crate::hosts::HostRef, InstantError> {
+    placement::pick_host(state, shown)
+        .await
+        .map_err(|_| InstantError::new(503, "NO_CAPACITY", "No server has room for a new project right now.", "Try again later."))
+}
+
+/// Where the A record of a new project's domain must point.
+pub async fn domain_target(State(state): State<AppState>, request: Request) -> Response {
+    let (h, m, u) = (request.headers().clone(), request.method().clone(), request.uri().clone());
+    respond_result(
+        async move {
+            authenticate(&state, &h, &m, &u).await?;
+            let host = pick_host(&state, None).await?;
+            ok(200, json!({ "hostId": host.id, "ipv4": domains::host_ipv4(&host)? }))
+        }
+        .await,
+    )
+}
+
+async fn small_json(request: Request) -> Result<Value, InstantError> {
+    let bytes =
+        axum::body::to_bytes(request.into_body(), 4 * 1024).await.map_err(|_| InstantError::new(413, "INVALID_BODY", "The request is too large.", ""))?;
+    Ok(serde_json::from_slice(&bytes).unwrap_or_default())
+}
+
+/// What the page checks before it sends an archive: the same rules as the creation. Changes nothing.
+pub async fn domain_check(State(state): State<AppState>, request: Request) -> Response {
+    let (h, m, u) = (request.headers().clone(), request.method().clone(), request.uri().clone());
+    respond_result(
+        async move {
+            let user = authenticate(&state, &h, &m, &u).await?;
+            domains::assert_not_too_fast(&user)?;
+            let body = small_json(request).await?;
+            let host = pick_host(&state, opt_str(&body, "hostId").as_deref()).await?;
+            let found = domains::examine(&state, &user, opt_str(&body, "domain").as_deref(), &host, None).await?;
+            ok(200, json!({ "domain": found.domain, "status": found.status, "hostId": host.id, "ipv4": domains::host_ipv4(&host)? }))
+        }
+        .await,
+    )
+}
+
+/// `{domain}`: asks for a domain (the first one, another one, or the same one again once a request
+/// is over). `{}`: looks at the current request now.
+pub async fn domain_set(State(state): State<AppState>, Path(id): Path<String>, request: Request) -> Response {
+    let (h, m, u) = (request.headers().clone(), request.method().clone(), request.uri().clone());
+    respond_result(
+        async move {
+            let user = authenticate(&state, &h, &m, &u).await?;
+            let p = owned(&state, &user, &id).await?;
+            if matches!(str_of(&p, "status"), "deleting" | "suspended") {
+                return Err(InstantError::new(409, "NOT_AVAILABLE", "The domain of this project cannot be changed now.", ""));
+            }
+            domains::assert_not_too_fast(&user)?;
+            let body = small_json(request).await?;
+            match opt_str(&body, "domain") {
+                None => {
+                    if !domains::check_now(&state, &id).await.map_err(internal)? {
+                        return Err(domains::refusals::required());
+                    }
+                }
+                Some(raw) => {
+                    let host = crate::hosts::get(&state.db, str_of(&p, "hostId")).await.map_err(internal)?;
+                    let asked = domains::examine(&state, &user, Some(&raw), &host, Some(&id)).await?;
+                    domains::replace(&state, &p, &user, &asked).await.map_err(internal)?;
+                }
+            }
+            ok(202, json!({ "project": project_json(&owned(&state, &user, &id).await?, true) }))
+        }
+        .await,
+    )
 }
 
 pub async fn update(State(state): State<AppState>, Path(id): Path<String>, request: Request) -> Response {
@@ -600,7 +688,8 @@ pub async fn redeploy(State(state): State<AppState>, Path(id): Path<String>, req
             if matches!(str_of(&p, "status"), "deleting" | "suspended") {
                 return Err(InstantError::new(409, "NOT_DEPLOYABLE", "This project cannot be deployed right now.", "A suspended project can be redeployed once support lifts the suspension."));
             }
-            let q = admit(&state, &user).await?;
+            let old = num_of(&p, "diskBytes") as u64;
+            let q = admit(&state, &user, old).await?;
             let source = if str_of(&p, "sourceType") == "git" {
                 None
             } else {
@@ -608,7 +697,7 @@ pub async fn redeploy(State(state): State<AppState>, Path(id): Path<String>, req
                 if !is_multipart {
                     return Err(InstantError::new(400, "ARCHIVE_REQUIRED", "Upload the new version of your project.", "Drop a new archive to redeploy an uploaded project."));
                 }
-                Some(receive_upload(request, q.remaining() + num_of(&p, "diskBytes") as u64).await?.path)
+                Some(receive_upload(request, q.room_for(old), false).await?.path)
             };
             let d = state
                 .db
@@ -785,12 +874,17 @@ mod tests {
 
     #[test]
     fn project_views_never_show_secrets() {
-        let p = json!({ "id": "x", "domain": "abcd.host77.kmerhosting.com", "gitTokenEnc": "v1:abc", "env": { "A": "v1:zzz" }, "diskBytes": "12" });
+        let p = json!({ "id": "x", "domain": "shop.example.com", "gitTokenEnc": "v1:abc", "env": { "A": "v1:zzz" }, "diskBytes": "12" });
         let v = project_json(&p, false);
         assert_eq!(v["hasGitToken"], json!(true));
         assert!(!v.to_string().contains("v1:abc"));
         assert!(v.get("env").is_none());
-        assert_eq!(v["url"], json!("https://abcd.host77.kmerhosting.com"));
+        assert_eq!(v["url"], json!("https://shop.example.com"));
+        assert_eq!(v["freeAddress"], json!(false));
         assert_eq!(v["diskBytes"], json!(12));
+        // Not verified yet: no address to show.
+        let v = project_json(&json!({ "id": "x", "domain": null, "domainSetup": { "status": "waiting" } }), false);
+        assert_eq!((&v["domain"], &v["url"]), (&Value::Null, &Value::Null));
+        assert_eq!(v["domainSetup"]["status"], json!("waiting"));
     }
 }

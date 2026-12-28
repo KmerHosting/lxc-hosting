@@ -204,7 +204,7 @@ impl DnsCheck {
 
 /// IPv6 addresses an AAAA record may point to for a server behind `expected_host`: that host's
 /// `public_ipv6` (multi-host), plus YTS_HOST_PUBLIC_IPV6 for the local host as before.
-fn host_ipv6(expected_host: &str) -> Vec<String> {
+pub(crate) fn host_ipv6(expected_host: &str) -> Vec<String> {
     let mut allowed: Vec<String> =
         env("YTS_HOST_PUBLIC_IPV6").unwrap_or_default().split(',').map(|v| v.trim().to_lowercase()).filter(|v| !v.is_empty()).collect();
     if let Some(v6) = crate::hosts::cached_public_ipv6_of(expected_host) {
@@ -535,7 +535,7 @@ fn url_hostname(value: Option<String>) -> String {
     value.and_then(|v| url::Url::parse(&v).ok()).and_then(|u| u.host_str().map(str::to_string)).unwrap_or_default()
 }
 
-fn assert_not_reserved(domain: &str) -> Result<()> {
+pub(crate) fn assert_not_reserved(domain: &str) -> Result<()> {
     let mut reserved = vec![url_hostname(env("APP_URL")), url_hostname(env("YTS_PUBLIC_ORIGIN")), env("YTS_LXD_DOMAIN").unwrap_or_default()];
     reserved.extend(env("YTS_RESERVED_DOMAINS").unwrap_or_default().split(',').map(str::to_string));
     if reserved.iter().map(|v| v.trim().to_lowercase()).any(|v| !v.is_empty() && v == domain) {
@@ -641,6 +641,49 @@ pub async fn update_domain_proxy(host: &Host, id: &str, domain: &str, private_ip
     let aliases = certified_domain_aliases(host, domain, public_host, cert_name).await;
     write_route(host, &paths.available, &render_tls_domain_config(domain, private_ipv4, target_port, cert_name, &aliases)).await?;
     reload_nginx(host).await
+}
+
+/// Answers a fixed page on a domain (a suspended project) with its own certificate. The renewal of
+/// that certificate keeps working.
+pub async fn hold_domain_proxy(host: &Host, id: &str, domain: &str, cert_name: &str, message: &str) -> Result<()> {
+    let _queue = PROXY_QUEUE.lock().await;
+    let paths = route_paths(host, id)?;
+    write_route(host, &paths.available, &render_held_domain_config(domain, cert_name, message)).await?;
+    enable_route(host, &paths.available, &paths.enabled).await?;
+    reload_nginx(host).await
+}
+
+fn render_held_domain_config(domain: &str, cert_name: &str, message: &str) -> String {
+    format!(
+        "server {{
+  listen 80;
+  listen [::]:80;
+  server_name {domain};
+
+  location ^~ /.well-known/acme-challenge/ {{
+    root {};
+    default_type text/plain;
+    try_files $uri =404;
+  }}
+
+  location / {{
+    return 301 https://$host$request_uri;
+  }}
+}}
+
+server {{
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  server_name {domain};
+  ssl_certificate /etc/letsencrypt/live/{cert_name}/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/{cert_name}/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  default_type text/plain;
+  return 503 \"{message}\\n\";
+}}
+",
+        acme_root()
+    )
 }
 
 pub async fn remove_instance_domain_proxies(state: &AppState, instance_id: &str) -> Result<()> {
@@ -939,6 +982,15 @@ mod tests {
             let v = v.clone();
             Box::pin(async move { Ok(v) })
         })
+    }
+
+    #[test]
+    fn a_held_domain_keeps_its_certificate_and_reaches_no_app() {
+        let s = render_held_domain_config("shop.example.com", "yts-domain-instant-1", "This project is suspended.");
+        assert!(s.contains("return 503 \"This project is suspended.\\n\";"), "{s}");
+        assert!(s.contains("/etc/letsencrypt/live/yts-domain-instant-1/fullchain.pem"));
+        assert!(s.contains("acme-challenge"));
+        assert!(!s.contains("proxy_pass"));
     }
 
     // tests/dns-check.test.ts

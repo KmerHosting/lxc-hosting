@@ -101,6 +101,9 @@ fn instant_router() -> Router<AppState> {
     use crate::instant::routes as instant;
     Router::new()
         .route("/api/instant/quota", get(instant::quota_get))
+        .route("/api/instant/domain-target", get(instant::domain_target))
+        .route("/api/instant/domains/check", post(instant::domain_check))
+        .route("/api/instant/projects/{id}/domain", post(instant::domain_set))
         .route("/api/instant/projects", get(instant::list).post(instant::create).layer(DefaultBodyLimit::max(instant::upload_limit())))
         .route("/api/instant/projects/{id}", get(instant::detail).patch(instant::update).delete(instant::delete))
         .route("/api/instant/projects/{id}/redeploy", post(instant::redeploy).layer(DefaultBodyLimit::max(instant::upload_limit())))
