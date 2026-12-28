@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.112.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.111.1...v1.112.0) (2026-12-28)
+
+
+### Features
+
+* let members of an account use the portal with the permissions of their role ([#258](https://github.com/KmerHosting/lxc-hosting/issues/258)) ([3b3d533](https://github.com/KmerHosting/lxc-hosting/commit/3b3d533cf08bd3ba3f1fe18c8dffcc16bd6d4c8c))
+
 ## [1.111.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.111.0...v1.111.1) (2026-12-27)
 
 
