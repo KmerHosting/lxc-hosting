@@ -86,22 +86,31 @@ async fn record(db: &Database, session: &SessionUser, member: &Member, req: &Req
 
 /// Takes out what the member may not see, wherever it is in the answer. True when something was.
 fn hide(value: &mut Value, access: bool, billing: bool) -> bool {
+    let mut hidden = false;
     match value {
-        Value::Array(items) => items.iter_mut().fold(false, |done, item| hide(item, access, billing) || done),
-        Value::Object(fields) => fields.iter_mut().fold(false, |done, (name, field)| {
-            let secret = match name.as_str() {
-                "rootPassword" | "password" | "connectionString" => !access,
-                "creditBalance" | "billingProfile" => !billing,
-                _ => false,
-            };
-            if secret && !field.is_null() {
-                *field = Value::Null;
-                return true;
+        Value::Array(items) => {
+            for item in items {
+                hidden |= hide(item, access, billing);
             }
-            hide(field, access, billing) || done
-        }),
-        _ => false,
+        }
+        Value::Object(fields) => {
+            for (name, field) in fields {
+                let secret = match name.as_str() {
+                    "rootPassword" | "password" | "connectionString" => !access,
+                    "creditBalance" | "billingProfile" => !billing,
+                    _ => false,
+                };
+                if !secret {
+                    hidden |= hide(field, access, billing);
+                } else if !field.is_null() {
+                    *field = Value::Null;
+                    hidden = true;
+                }
+            }
+        }
+        _ => {}
     }
+    hidden
 }
 
 async fn without_secrets(response: Response, granted: &[String]) -> Response {
