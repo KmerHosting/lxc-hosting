@@ -25,6 +25,12 @@ pub struct Words {
     /// Before and after the support address.
     pub help_before: &'static str,
     pub help_after: &'static str,
+    pub team: &'static str,
+    /// The links under the card.
+    pub dashboard: &'static str,
+    pub help_center: &'static str,
+    pub status: &'static str,
+    /// Why the customer gets this email.
     pub footer: &'static str,
 }
 
@@ -43,9 +49,13 @@ const EN: Words = Words {
     customer: "customer",
     your_server: "your server",
     open_portal: "Open customer portal",
-    help_before: "Need help? Contact ",
+    help_before: "Need help? Write to ",
     help_after: ".",
-    footer: "KmerHosting LLC, transactional service notification",
+    team: "The KmerHosting team",
+    dashboard: "Dashboard",
+    help_center: "Help center",
+    status: "Service status",
+    footer: "You are receiving this email because you have a KmerHosting account.",
 };
 const ZH_HANS: Words = Words {
     html_lang: "zh-Hans",
@@ -54,9 +64,13 @@ const ZH_HANS: Words = Words {
     customer: "尊敬的客户",
     your_server: "您的服务器",
     open_portal: "打开客户控制台",
-    help_before: "需要帮助？请联系 ",
+    help_before: "需要帮助？请发送邮件至 ",
     help_after: "。",
-    footer: "KmerHosting LLC，服务通知邮件",
+    team: "KmerHosting 团队",
+    dashboard: "控制台",
+    help_center: "帮助中心",
+    status: "服务状态",
+    footer: "您收到此邮件，是因为您拥有 KmerHosting 账户。",
 };
 const ZH_HANT: Words = Words {
     html_lang: "zh-Hant",
@@ -65,9 +79,13 @@ const ZH_HANT: Words = Words {
     customer: "親愛的客戶",
     your_server: "您的伺服器",
     open_portal: "開啟客戶控制台",
-    help_before: "需要協助嗎？請聯絡 ",
+    help_before: "需要協助？請寄信至 ",
     help_after: "。",
-    footer: "KmerHosting LLC，服務通知郵件",
+    team: "KmerHosting 團隊",
+    dashboard: "控制台",
+    help_center: "說明中心",
+    status: "服務狀態",
+    footer: "您收到此郵件，是因為您擁有 KmerHosting 帳戶。",
 };
 
 /// English label of the details table, Simplified, Traditional.
@@ -317,7 +335,7 @@ impl Lang {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::mail::{email_subject, render_email};
+    use crate::mail::{email_subject, render_email, render_text};
     use serde_json::{Map, Value, json};
 
     /// Every template the server queues, with the "no translation" test email last.
@@ -398,7 +416,18 @@ mod tests {
                 ] {
                     assert!(html.contains(fact), "{template}: {fact}");
                 }
-                for left in ["Hello", "Need help", "customer portal", "transactional", "Renewal", "date", "Reason<", "credit"] {
+                for left in [
+                    "Hello",
+                    "Need help",
+                    "customer portal",
+                    "The KmerHosting team",
+                    "Help center",
+                    "You are receiving",
+                    "Renewal",
+                    "date",
+                    "Reason<",
+                    "credit",
+                ] {
                     assert!(!html.contains(left), "{template}: {left}");
                 }
                 assert_eq!(html.matches("web-1").count(), english.matches("web-1").count(), "{template}");
@@ -413,11 +442,11 @@ mod tests {
             found.sort();
             found
         };
-        // Without facts the only digits of a page are those of its style and message.
+        // The text version has no style, so its only digits are those of the message.
         for template in QUEUED {
-            let english = digits(&render_email(template, &Map::new(), Lang::En));
+            let english = digits(&render_text(template, &Map::new(), Lang::En));
             for lang in [Lang::ZhHans, Lang::ZhHant] {
-                assert_eq!(digits(&render_email(template, &Map::new(), lang)), english, "{template}");
+                assert_eq!(digits(&render_text(template, &Map::new(), lang)), english, "{template}");
             }
         }
     }
@@ -440,7 +469,7 @@ mod tests {
         let mut all: Vec<&str> = LABELS.iter().chain(REASONS.iter()).map(|row| row[2]).collect();
         all.extend(TEMPLATES.iter().flat_map(|(_, _, hant)| [hant.subject, hant.title, hant.message]));
         let w = Lang::ZhHant.words();
-        all.extend([w.hello, w.customer, w.your_server, w.open_portal, w.help_before, w.footer]);
+        all.extend([w.hello, w.customer, w.your_server, w.open_portal, w.help_before, w.team, w.dashboard, w.help_center, w.status, w.footer]);
         for text in all {
             assert!(!text.chars().any(|c| simplified.contains(c)), "{text}");
         }
