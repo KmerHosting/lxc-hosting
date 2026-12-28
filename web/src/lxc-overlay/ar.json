@@ -639,6 +639,10 @@
 "errAppDomain": "نطاق تطبيقك لا يشير إلى الخادم المختار أو أنه مستخدم بالفعل. تحقق منه مجددًا."
 },
 "text": {
+"You are working on the account of {{name}}": "أنت تعمل على حساب {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "ليست لديك صلاحية لفعل ذلك على هذا الحساب. اسأل مالكه.",
+"Only the owner of this account can do this.": "مالك هذا الحساب وحده يمكنه فعل ذلك.",
+"You no longer have access to this account.": "لم يعد لديك وصول إلى هذا الحساب.",
 "Dashboard": "لوحة التحكم",
 "Skip to main content": "الانتقال إلى المحتوى الرئيسي",
 "Setting up": "قيد الإعداد",

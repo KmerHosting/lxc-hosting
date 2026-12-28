@@ -90,6 +90,8 @@ pub fn router(state: AppState) -> Router {
     let api = api.merge(instant_router());
     api.fallback(fallback)
         .layer(DefaultBodyLimit::max(BODY_LIMIT))
+        // A member of the account gets only what their role allows (members.rs).
+        .layer(axum::middleware::from_fn_with_state(state.clone(), crate::members::guard))
         .layer(axum::middleware::from_fn_with_state(state.clone(), test_mode_guard))
         .with_state(state)
 }

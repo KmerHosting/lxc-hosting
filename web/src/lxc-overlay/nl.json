@@ -624,6 +624,10 @@
 "errAppDomain": "Het domein van uw app verwijst niet naar de gekozen server of is al in gebruik. Controleer het opnieuw."
 },
 "text": {
+"You are working on the account of {{name}}": "U werkt in het account van {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "U hebt hiervoor geen rechten op dit account. Vraag het de eigenaar.",
+"Only the owner of this account can do this.": "Alleen de eigenaar van dit account kan dit doen.",
+"You no longer have access to this account.": "U hebt geen toegang meer tot dit account.",
 "Dashboard": "Dashboard",
 "Skip to main content": "Naar de hoofdinhoud",
 "Setting up": "Wordt ingesteld",

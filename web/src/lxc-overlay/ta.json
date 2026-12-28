@@ -638,6 +638,10 @@
 "errAppDomain": "உங்கள் பயன்பாட்டின் டொமைன் தேர்ந்தெடுத்த சேவையகத்தைச் சுட்டவில்லை அல்லது ஏற்கனவே பயன்பாட்டில் உள்ளது. மீண்டும் சரிபாருங்கள்."
 },
 "text": {
+"You are working on the account of {{name}}": "நீங்கள் {{name}} என்பவரின் கணக்கில் பணிபுரிகிறீர்கள்",
+"You do not have permission to do this on this account. Ask its owner.": "இந்தக் கணக்கில் இதைச் செய்ய உங்களுக்கு அனுமதி இல்லை. அதன் உரிமையாளரிடம் கேளுங்கள்.",
+"Only the owner of this account can do this.": "இந்தக் கணக்கின் உரிமையாளர் மட்டுமே இதைச் செய்ய முடியும்.",
+"You no longer have access to this account.": "இந்தக் கணக்கிற்கான அணுகல் உங்களுக்கு இனி இல்லை.",
 "Dashboard": "டாஷ்போர்டு",
 "Skip to main content": "முதன்மை உள்ளடக்கத்திற்குச் செல்",
 "Setting up": "அமைக்கப்படுகிறது",

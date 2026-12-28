@@ -4,6 +4,7 @@ import { FeedbackToasts, PageHeader, Panel, SimpleTable, StatusTag, TableSkeleto
 import { EngineName, statusLabel, statusTone, type DatabaseSummary } from "@/components/dashboard/database-ui";
 import { DATABASE_PLANS } from "@/data/databases";
 import AddLarge16 from "@carbon/icons/es/add--large/16";
+import { may } from "@/lib/member-access";
 import { portalFetch } from "@/lib/portal-fetch";
 import { say } from "@/portal-text";
 
@@ -42,9 +43,11 @@ export default function DatabasesList() {
         title={say("Databases")}
         lead={say("Managed PostgreSQL, MariaDB (MySQL compatible), MongoDB, Redis and SQLite. Each database runs in its own container, with TLS, an IP allowlist and daily backups.")}
         actions={
-          <Button href="/dashboard/databases/new" icon={AddLarge16}>
-            {say("Create a database")}
-          </Button>
+          <Show when={may("billing.spend")}>
+            <Button href="/dashboard/databases/new" icon={AddLarge16}>
+              {say("Create a database")}
+            </Button>
+          </Show>
         }
       />
       <FeedbackToasts error={error()} onClearError={() => setError(null)} />
@@ -56,9 +59,11 @@ export default function DatabasesList() {
               <div class="kd-empty">
                 <h3>{say("No databases yet")}</h3>
                 <p class="kd-muted">{say("From {{price}}/month. Ready in a few minutes, reachable over TLS from your apps.", { price: money(DATABASE_PLANS[0].price) })}</p>
-                <Button href="/dashboard/databases/new" icon={AddLarge16}>
-                  {say("Create a database")}
-                </Button>
+                <Show when={may("billing.spend")}>
+                  <Button href="/dashboard/databases/new" icon={AddLarge16}>
+                    {say("Create a database")}
+                  </Button>
+                </Show>
               </div>
             }
           >

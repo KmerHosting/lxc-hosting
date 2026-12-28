@@ -633,6 +633,10 @@
 "errAppDomain": "Domain aplikasi Anda tidak mengarah ke server yang dipilih, atau sudah digunakan. Periksa kembali."
 },
 "text": {
+"You are working on the account of {{name}}": "Anda sedang bekerja di akun {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "Anda tidak punya izin untuk melakukan ini di akun ini. Tanyakan kepada pemiliknya.",
+"Only the owner of this account can do this.": "Hanya pemilik akun ini yang dapat melakukannya.",
+"You no longer have access to this account.": "Anda tidak lagi memiliki akses ke akun ini.",
 "Dashboard": "Dasbor",
 "Skip to main content": "Lewati ke konten utama",
 "Setting up": "Sedang disiapkan",

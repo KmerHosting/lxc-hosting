@@ -634,6 +634,10 @@
 "errAppDomain": "Domena aplikacji nie wskazuje na wybrany serwer lub jest już używana. Sprawdź ją ponownie."
 },
 "text": {
+"You are working on the account of {{name}}": "Pracujesz na koncie {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "Nie masz uprawnień, aby to zrobić na tym koncie. Zapytaj właściciela.",
+"Only the owner of this account can do this.": "Może to zrobić tylko właściciel tego konta.",
+"You no longer have access to this account.": "Nie masz już dostępu do tego konta.",
 "Dashboard": "Panel",
 "Skip to main content": "Przejdź do głównej treści",
 "Setting up": "Konfigurowanie",

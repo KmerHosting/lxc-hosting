@@ -6,6 +6,7 @@ import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
 import { currentDeployInstanceLabel } from "@/lxc-deploy-i18n";
+import { may } from "@/lib/member-access";
 import { regionLabel } from "@/lib/region";
 import AddLarge16 from "@carbon/icons/es/add--large/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
@@ -68,9 +69,11 @@ export default function InstancesList() {
       <PageHeader
         title={copy().instances}
         actions={
-          <Button href="/deploy" icon={AddLarge16}>
-            {currentDeployInstanceLabel()}
-          </Button>
+          <Show when={may("billing.spend")}>
+            <Button href="/deploy" icon={AddLarge16}>
+              {currentDeployInstanceLabel()}
+            </Button>
+          </Show>
         }
       />
 

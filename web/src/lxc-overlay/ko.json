@@ -638,6 +638,10 @@
 "errAppDomain": "앱의 도메인이 선택한 서버를 가리키지 않거나 이미 사용 중입니다. 다시 확인하세요."
 },
 "text": {
+"You are working on the account of {{name}}": "{{name}}의 계정에서 작업 중입니다",
+"You do not have permission to do this on this account. Ask its owner.": "이 계정에서 이 작업을 할 권한이 없습니다. 소유자에게 문의하세요.",
+"Only the owner of this account can do this.": "이 계정의 소유자만 할 수 있습니다.",
+"You no longer have access to this account.": "이 계정에 더 이상 접근할 수 없습니다.",
 "Dashboard": "대시보드",
 "Skip to main content": "본문으로 이동",
 "Setting up": "설정 중",

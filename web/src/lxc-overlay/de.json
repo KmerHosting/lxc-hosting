@@ -628,6 +628,10 @@
 "errAppDomain": "Die Domain Ihrer App zeigt nicht auf den gewählten Server oder wird bereits verwendet. Prüfen Sie sie erneut."
 },
 "text": {
+"You are working on the account of {{name}}": "Sie arbeiten im Konto von {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "Sie haben in diesem Konto keine Berechtigung dafür. Fragen Sie den Inhaber.",
+"Only the owner of this account can do this.": "Das kann nur der Inhaber dieses Kontos tun.",
+"You no longer have access to this account.": "Sie haben keinen Zugriff mehr auf dieses Konto.",
 "Dashboard": "Dashboard",
 "Skip to main content": "Zum Hauptinhalt springen",
 "Setting up": "Wird eingerichtet",

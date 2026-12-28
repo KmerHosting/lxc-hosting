@@ -637,6 +637,10 @@
 "errAppDomain": "Uygulamanızın alan adı seçilen sunucuya yönlenmiyor veya zaten kullanılıyor. Yeniden kontrol edin."
 },
 "text": {
+"You are working on the account of {{name}}": "{{name}} hesabında çalışıyorsunuz",
+"You do not have permission to do this on this account. Ask its owner.": "Bu hesapta bunu yapma izniniz yok. Hesap sahibine sorun.",
+"Only the owner of this account can do this.": "Bunu yalnızca bu hesabın sahibi yapabilir.",
+"You no longer have access to this account.": "Bu hesaba artık erişiminiz yok.",
 "Dashboard": "Kontrol paneli",
 "Skip to main content": "Ana içeriğe geç",
 "Setting up": "Kuruluyor",

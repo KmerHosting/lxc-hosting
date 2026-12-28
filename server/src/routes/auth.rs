@@ -10,8 +10,11 @@ use serde_json::{Value, json};
 use crate::central_credit::get_central_credit_balance;
 use crate::config::env;
 use crate::http::{ApiResult, AppError, Req, json as respond, ok, with_cookie};
+use crate::member_rules::BILLING;
 use crate::params;
-use crate::session::{ACTIVE_ACCOUNT_CONDITION, clear_session_cookie, create_session_cookie, read_session, session_needs_renewal};
+use crate::session::{
+    ACTIVE_ACCOUNT_CONDITION, Member, clear_session_cookie, create_member_cookie, create_session_cookie, read_session, session_needs_renewal,
+};
 use crate::state::AppState;
 use crate::util::{js_string, number_or_zero, truthy};
 
@@ -102,7 +105,7 @@ async fn kmerhosting_sign_in(State(state): State<AppState>, req: Req) -> ApiResu
         .http
         .post(exchange_url())
         .header("Content-Type", "application/json")
-        .body(json!({ "product": "lxc", "ticket": ticket, "identityProtocol": 2 }).to_string())
+        .body(json!({ "product": "lxc", "ticket": ticket, "identityProtocol": 3 }).to_string())
         .timeout(Duration::from_secs(15))
         .send()
         .await;
@@ -113,10 +116,19 @@ async fn kmerhosting_sign_in(State(state): State<AppState>, req: Req) -> ApiResu
     let payload: Option<Value> = exchange.bytes().await.ok().and_then(|b| serde_json::from_slice(&b).ok()).filter(|v: &Value| !v.is_null());
     let account = payload.as_ref().and_then(|p| p.get("account"));
     if !status.is_success() || !account.and_then(|a| a.get("email")).is_some_and(truthy) {
-        return Ok(respond(if status.as_u16() == 401 { 401 } else { 502 }, json!({ "error": exchange_error(payload.as_ref()) })));
+        // 403: a member whose access to the account ended between the dash and here.
+        let status = if matches!(status.as_u16(), 401 | 403) { status.as_u16() } else { 502 };
+        return Ok(respond(status, json!({ "error": exchange_error(payload.as_ref()) })));
     }
     let central = account.cloned().unwrap_or(Value::Null);
     let payload = payload.unwrap_or(Value::Null);
+    // A member of the account opened it: the session is theirs, limited to their role (members.rs).
+    let member = payload.get("member").filter(|m| !m.is_null());
+    let member = match member.map(|m| Member::from_value(m).filter(|m| is_central_uuid(&m.id))) {
+        None => None,
+        Some(Some(member)) if payload.get("impersonation").is_none_or(Value::is_null) => Some(member),
+        Some(_) => return Ok(respond(502, json!({ "error": "The central LXC identity is invalid" }))),
+    };
     let email = js_string(central.get("email")).trim().to_lowercase();
     let central_id = string_or_empty(central.get("id"));
     let mapped = string_or_empty(payload.get("productIdentity").and_then(|p| p.get("externalUserId")));
@@ -189,8 +201,17 @@ async fn kmerhosting_sign_in(State(state): State<AppState>, req: Req) -> ApiResu
     });
     let admin_id = string_or_empty(payload.get("impersonation").and_then(|i| i.get("adminUserId")));
     let admin_view = is_central_uuid(&admin_id);
+    if let Some(member) = &member {
+        // The guard asks the database on each request; asking here too gives a clear answer now.
+        if crate::members::permissions(&state.db, &central_id, &member.id).await?.is_none() {
+            return Ok(crate::members::access_ended());
+        }
+    }
     let cookie_user = if admin_view { crate::routes::spread(user.clone(), json!({ "impersonation": { "adminUserId": admin_id } })) } else { user.clone() };
-    let cookie = create_session_cookie(secret(&state)?, &cookie_user);
+    let cookie = match &member {
+        Some(member) => create_member_cookie(secret(&state)?, &user, member),
+        None => create_session_cookie(secret(&state)?, &cookie_user),
+    };
     let preferred = first_truthy(&[central.get("preferredLanguage"), central.get("preferred_language")]).cloned().unwrap_or(json!("en"));
     let return_path = first_truthy(&[payload.get("returnPath")]).cloned().unwrap_or(json!("/dashboard"));
     Ok(with_cookie(
@@ -218,6 +239,17 @@ pub async fn me(State(state): State<AppState>, req: Req) -> ApiResult {
     let Some(user) = user.filter(|u| version(u) == session.session_version as f64) else {
         return Ok(with_cookie(ok(json!({ "user": null })), &clear_session_cookie()));
     };
+    if let Some(member) = &session.member {
+        let Some(permissions) = crate::members::permissions(&state.db, &session.id, &member.id).await? else {
+            return Ok(with_cookie(ok(json!({ "user": null, "memberAccessEnded": true })), &clear_session_cookie()));
+        };
+        let mut user = crate::routes::spread(user, json!({ "role": "customer" }));
+        if !permissions.iter().any(|p| p == BILLING) {
+            user["creditBalance"] = Value::Null;
+        }
+        let member = json!({ "email": member.email, "fullName": member.full_name, "permissions": permissions });
+        return Ok(ok(json!({ "user": user, "impersonation": null, "member": member })));
+    }
     let impersonation = if session.impersonation.is_some() { json!({ "readOnly": false }) } else { Value::Null };
     let response = ok(json!({ "user": user, "impersonation": impersonation }));
     // Sliding 7-day session: re-issue the cookie once it is a day old.

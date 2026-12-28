@@ -638,6 +638,10 @@
 "errAppDomain": "आपके ऐप का डोमेन चुने गए सर्वर की ओर इशारा नहीं करता या पहले से उपयोग में है। उसे फिर से जाँचें।"
 },
 "text": {
+"You are working on the account of {{name}}": "आप {{name}} के खाते पर काम कर रहे हैं",
+"You do not have permission to do this on this account. Ask its owner.": "आपको इस खाते पर ऐसा करने की अनुमति नहीं है। इसके मालिक से पूछें।",
+"Only the owner of this account can do this.": "यह केवल इस खाते का मालिक कर सकता है।",
+"You no longer have access to this account.": "अब आपके पास इस खाते का एक्सेस नहीं है।",
 "Dashboard": "डैशबोर्ड",
 "Skip to main content": "मुख्य सामग्री पर जाएँ",
 "Setting up": "सेट हो रहा है",

@@ -638,6 +638,10 @@
 "errAppDomain": "アプリのドメインが選択したサーバーを指していないか、すでに使用されています。もう一度確認してください。"
 },
 "text": {
+"You are working on the account of {{name}}": "{{name}} のアカウントで作業中です",
+"You do not have permission to do this on this account. Ask its owner.": "このアカウントでこの操作を行う権限がありません。所有者にお問い合わせください。",
+"Only the owner of this account can do this.": "この操作はアカウントの所有者のみが行えます。",
+"You no longer have access to this account.": "このアカウントへのアクセス権はもうありません。",
 "Dashboard": "ダッシュボード",
 "Skip to main content": "メインコンテンツへ移動",
 "Setting up": "設定中",

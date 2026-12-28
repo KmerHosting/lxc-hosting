@@ -633,6 +633,10 @@
 "errAppDomain": "O domínio da sua aplicação não aponta para o servidor escolhido ou já está a ser usado. Verifique-o novamente."
 },
 "text": {
+"You are working on the account of {{name}}": "Está a trabalhar na conta de {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "Não tem permissão para fazer isto nesta conta. Pergunte ao proprietário.",
+"Only the owner of this account can do this.": "Só o proprietário desta conta pode fazer isto.",
+"You no longer have access to this account.": "Já não tem acesso a esta conta.",
 "Dashboard": "Painel",
 "Skip to main content": "Ir para o conteúdo principal",
 "Setting up": "A configurar",

@@ -51,7 +51,7 @@ fn promo_preview_and_order_check_one_use_per_account() {
 fn central_sso_requires_the_mapped_uuid_to_equal_the_kmerhosting_uuid() {
     let auth = source("src/routes/auth.rs");
     for needle in [
-        r#""identityProtocol": 2"#,
+        r#""identityProtocol": 3"#,
         "productIdentity",
         "insert into public.yts_users(id,email,full_name,country,email_verified_at,session_version)",
         "set email=$2,full_name=$3,country=$4",

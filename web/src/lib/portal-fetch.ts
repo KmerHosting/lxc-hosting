@@ -1,3 +1,4 @@
+import { translateRefusal } from "@/lib/member-access";
 import { retryOnce, type Failure, type Repeat } from "@/lib/retry-once";
 
 // fetch() for the portal's own API, sent once more when nobody answered and a repeat is harmless.
@@ -54,5 +55,5 @@ export async function portalFetch(url: string, init: RequestInit = {}): Promise<
     report,
   });
   if (!response) throw new TypeError("No answer from the server");
-  return response;
+  return translateRefusal(response);
 }

@@ -639,6 +639,10 @@
 "errAppDomain": "دامنه برنامه شما به سرور انتخاب‌شده اشاره نمی‌کند یا قبلاً استفاده شده است. دوباره آن را بررسی کنید."
 },
 "text": {
+"You are working on the account of {{name}}": "شما روی حساب {{name}} کار می‌کنید",
+"You do not have permission to do this on this account. Ask its owner.": "در این حساب اجازه این کار را ندارید. از مالک آن بپرسید.",
+"Only the owner of this account can do this.": "فقط مالک این حساب می‌تواند این کار را انجام دهد.",
+"You no longer have access to this account.": "دیگر به این حساب دسترسی ندارید.",
 "Dashboard": "داشبورد",
 "Skip to main content": "رفتن به محتوای اصلی",
 "Setting up": "در حال راه‌اندازی",

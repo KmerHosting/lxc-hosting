@@ -638,6 +638,10 @@
 "errAppDomain": "तुमच्या अ‍ॅपचे डोमेन निवडलेल्या सर्व्हरकडे निर्देश करत नाही किंवा आधीच वापरात आहे. ते पुन्हा तपासा."
 },
 "text": {
+"You are working on the account of {{name}}": "तुम्ही {{name}} यांच्या खात्यावर काम करत आहात",
+"You do not have permission to do this on this account. Ask its owner.": "तुम्हाला या खात्यावर हे करण्याची परवानगी नाही. मालकाला विचारा.",
+"Only the owner of this account can do this.": "हे फक्त या खात्याचा मालक करू शकतो.",
+"You no longer have access to this account.": "तुम्हाला आता या खात्याचा प्रवेश नाही.",
 "Dashboard": "डॅशबोर्ड",
 "Skip to main content": "मुख्य मजकुराकडे जा",
 "Setting up": "सेट होत आहे",

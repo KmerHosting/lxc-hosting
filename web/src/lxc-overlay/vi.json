@@ -636,6 +636,10 @@
 "errAppDomain": "Tên miền của ứng dụng không trỏ đến máy chủ đã chọn hoặc đã được sử dụng. Hãy kiểm tra lại."
 },
 "text": {
+"You are working on the account of {{name}}": "Bạn đang làm việc trên tài khoản của {{name}}",
+"You do not have permission to do this on this account. Ask its owner.": "Bạn không có quyền làm việc này trên tài khoản này. Hãy hỏi chủ tài khoản.",
+"Only the owner of this account can do this.": "Chỉ chủ tài khoản này mới làm được việc này.",
+"You no longer have access to this account.": "Bạn không còn quyền truy cập tài khoản này.",
 "Dashboard": "Bảng điều khiển",
 "Skip to main content": "Chuyển đến nội dung chính",
 "Setting up": "Đang thiết lập",

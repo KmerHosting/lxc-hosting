@@ -638,6 +638,10 @@
 "errAppDomain": "మీ యాప్ డొమైన్ ఎంచుకున్న సర్వర్‌కు సూచించడం లేదు లేదా ఇప్పటికే వాడుకలో ఉంది. మళ్లీ తనిఖీ చేయండి."
 },
 "text": {
+"You are working on the account of {{name}}": "మీరు {{name}} ఖాతాలో పని చేస్తున్నారు",
+"You do not have permission to do this on this account. Ask its owner.": "ఈ ఖాతాలో దీన్ని చేయడానికి మీకు అనుమతి లేదు. దాని యజమానిని అడగండి.",
+"Only the owner of this account can do this.": "ఈ ఖాతా యజమాని మాత్రమే దీన్ని చేయగలరు.",
+"You no longer have access to this account.": "మీకు ఇకపై ఈ ఖాతాకు యాక్సెస్ లేదు.",
 "Dashboard": "డ్యాష్‌బోర్డ్",
 "Skip to main content": "ప్రధాన విషయానికి వెళ్లండి",
 "Setting up": "సెట్ అవుతోంది",
