@@ -13,6 +13,8 @@ struct TransactionalEmail<'a> {
     to: &'a str,
     subject: String,
     html: String,
+    /// The same email without HTML.
+    text: String,
     category: String,
 }
 
@@ -41,11 +43,23 @@ fn sender() -> (String, String) {
     (env("MAILTRAP_SENDER_EMAIL").unwrap_or_else(|| "support@kmerhosting.com".into()), env("MAILTRAP_SENDER_NAME").unwrap_or_else(|| "KmerHosting".into()))
 }
 
+/// The text version, then the HTML one: a mail reader shows the last it can.
+fn alternative_body(boundary: &str, text: &str, html: &str) -> String {
+    let mut out = String::new();
+    for (kind, content) in [("plain", text), ("html", html)] {
+        let encoded = base64::engine::general_purpose::STANDARD.encode(content.as_bytes());
+        let body = encoded.as_bytes().chunks(76).map(|c| String::from_utf8_lossy(c).into_owned()).collect::<Vec<_>>().join("\r\n");
+        out.push_str(&format!("--{boundary}\r\nContent-Type: text/{kind}; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n{body}\r\n"));
+    }
+    out + &format!("--{boundary}--\r\n")
+}
+
 async fn send_via_local_mailu(input: &TransactionalEmail<'_>) -> Result<Value> {
     use tokio::io::AsyncWriteExt;
     let (sender_email, sender_name) = sender();
     let container = env("MAILU_SMTP_CONTAINER").unwrap_or_else(|| "mailu-smtp-1".into());
     let message_id = format!("yts-{}@kmerhosting.com", uuid::Uuid::new_v4());
+    let boundary = format!("kh-{}", uuid::Uuid::new_v4().simple());
     let headers = [
         format!("From: {} <{}>", mime_header(&sender_name), clean_header(&sender_email)),
         format!("To: <{}>", clean_header(input.to)),
@@ -53,13 +67,10 @@ async fn send_via_local_mailu(input: &TransactionalEmail<'_>) -> Result<Value> {
         format!("Message-ID: <{message_id}>"),
         format!("X-YourTinyServer-Category: {}", clean_header(&input.category)),
         "MIME-Version: 1.0".into(),
-        "Content-Type: text/html; charset=UTF-8".into(),
-        "Content-Transfer-Encoding: base64".into(),
+        format!("Content-Type: multipart/alternative; boundary=\"{boundary}\""),
     ]
     .join("\r\n");
-    let encoded = base64::engine::general_purpose::STANDARD.encode(input.html.as_bytes());
-    let body = encoded.as_bytes().chunks(76).map(|c| String::from_utf8_lossy(c).into_owned()).collect::<Vec<_>>().join("\r\n");
-    let raw = format!("{headers}\r\n\r\n{body}\r\n");
+    let raw = format!("{headers}\r\n\r\n{}", alternative_body(&boundary, &input.text, &input.html));
     let mut child = tokio::process::Command::new("docker")
         .args(["exec", "-i", &container, "/usr/sbin/sendmail", "-f", &sender_email, "-t", "-oi"])
         .stdin(std::process::Stdio::piped())
@@ -125,6 +136,7 @@ async fn post_mail(http: &reqwest::Client, url: &str, key: &str, input: &Transac
             "from": { "email": email, "name": name },
             "to": [{ "email": input.to }],
             "subject": input.subject,
+            "text": input.text,
             "html": input.html,
             "category": input.category,
         }))
@@ -164,7 +176,7 @@ async fn send_transactional(http: &reqwest::Client, input: TransactionalEmail<'_
 }
 
 fn escape_html(value: &str) -> String {
-    value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#039;")
+    value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
 }
 
 fn js_string(v: &Value) -> String {
@@ -288,9 +300,10 @@ pub fn email_subject(template: &str, subject: &str, payload: &Map<String, Value>
     }
 }
 
-fn build_details(payload: &Map<String, Value>, lang: Lang) -> String {
+/// The facts of the email with their labels, in the reader's language.
+fn build_details(payload: &Map<String, Value>, lang: Lang) -> Vec<(&'static str, String)> {
     let plain = |k: &str| payload.get(k).filter(|v| !v.is_null()).map(js_string);
-    let rows: Vec<(&str, Option<String>)> = vec![
+    let rows: Vec<(&'static str, Option<String>)> = vec![
         ("Server", plain("hostname")),
         ("Plan", plain("planName")),
         ("Amount", money(payload.get("amount"))),
@@ -305,19 +318,20 @@ fn build_details(payload: &Map<String, Value>, lang: Lang) -> String {
         ("New plan", plain("toPlan")),
         ("Reason", plain("reason").map(|reason| lang.reason(&reason))),
     ];
-    rows.into_iter()
-        .filter_map(|(label, value)| value.filter(|v| !v.is_empty()).map(|v| (label, v)))
-        .map(|(label, value)| {
-            format!(
-                "<tr><td style=\"padding:9px 12px;color:#666;border-bottom:1px solid #e5e5e5\">{}</td><td style=\"padding:9px 12px;text-align:right;font-weight:600;border-bottom:1px solid #e5e5e5\">{}</td></tr>",
-                escape_html(lang.label(label)),
-                escape_html(&value)
-            )
-        })
-        .collect()
+    rows.into_iter().filter_map(|(label, value)| value.filter(|v| !v.is_empty()).map(|v| (lang.label(label), v))).collect()
 }
 
-pub fn render_email(template: &str, payload: &Map<String, Value>, lang: Lang) -> String {
+/// What an email says, before its layout.
+struct Content {
+    title: String,
+    hello: String,
+    message: String,
+    details: Vec<(&'static str, String)>,
+    url: String,
+    words: &'static crate::mail_texts::Words,
+}
+
+fn content(template: &str, payload: &Map<String, Value>, lang: Lang) -> Content {
     let lang = email_lang(template, lang);
     let words = lang.words();
     let (title, message) = match lang.template(template) {
@@ -327,45 +341,123 @@ pub fn render_email(template: &str, payload: &Map<String, Value>, lang: Lang) ->
             (title, message)
         }
     };
-    let app_url = env("APP_URL").unwrap_or_else(|| "https://lxc.kmerhosting.com".into());
     let raw_name = payload.get("customerName").filter(|v| crate::util::truthy(v)).map(js_string).unwrap_or_else(|| words.customer.into());
     let name = if raw_name.trim().is_empty() { words.customer.to_string() } else { raw_name.trim().to_string() };
-    let details = build_details(payload, lang);
-    let table = if details.is_empty() {
+    let app_url = env("APP_URL").unwrap_or_else(|| "https://lxc.kmerhosting.com".into());
+    Content {
+        title: title.into(),
+        hello: words.hello.replace("{name}", &name),
+        message,
+        details: build_details(payload, lang),
+        url: format!("{app_url}/dashboard/instances"),
+        words,
+    }
+}
+
+const FONT: &str = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
+/// The layout of every KmerHosting email: square card, plain blue band, no gradient. It repeats
+/// `emailShell` of kmerhosting-supabase (supabase/functions/_shared/email-layout.ts): change both.
+pub fn render_email(template: &str, payload: &Map<String, Value>, lang: Lang) -> String {
+    let c = content(template, payload, lang);
+    let words = c.words;
+    let paragraph = |text: &str| format!("<p style=\"margin:0 0 16px;{FONT};font-size:15px;line-height:24px;color:#1F2937\">{}</p>", escape_html(text));
+    let rows: String = c
+        .details
+        .iter()
+        .map(|(label, value)| {
+            format!(
+                "<tr><td style=\"padding:8px 0;{FONT};font-size:13px;line-height:20px;color:#6B7280;width:40%;vertical-align:top\">{}</td><td style=\"padding:8px 0;{FONT};font-size:14px;line-height:20px;color:#1F2937;font-weight:600;vertical-align:top;word-break:break-word\">{}</td></tr>",
+                escape_html(label),
+                escape_html(value)
+            )
+        })
+        .collect();
+    let table = if rows.is_empty() {
         String::new()
     } else {
-        format!("<table role=\"presentation\" style=\"width:100%;border-collapse:collapse;margin:0 0 24px;background:#fafafa\">{details}</table>")
+        format!(
+            "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:20px 0;border-top:1px solid #E5E7EB;border-bottom:1px solid #E5E7EB\">{rows}</table>"
+        )
     };
     format!(
-        r#"<!doctype html>
-<html lang="{html_lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title></head>
-<body style="margin:0;padding:24px;background:#f7f7f7;color:#111;font-family:Arial,Helvetica,sans-serif">
-  <div style="max-width:620px;margin:0 auto;background:#fff;border-top:6px solid #1a73e8">
-    <div style="padding:28px 32px 20px;border-bottom:1px solid #d9d9d9">
-      <div style="font-size:22px;font-weight:700">KmerHosting</div>
-      <div style="margin-top:4px;color:#666;font-size:13px">VPS Hosting (LXC)</div>
-    </div>
-    <div style="padding:30px 32px">
-      <h1 style="margin:0 0 18px;font-size:26px;line-height:1.2">{t}</h1>
-      <p style="margin:0 0 14px;line-height:1.6">{hello}</p>
-      <p style="margin:0 0 22px;line-height:1.6">{message}</p>
-      {table}
-      <a href="{url}/dashboard/instances" style="display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;padding:11px 18px;font-weight:600">{open_portal}</a>
-      <p style="margin:24px 0 0;color:#666;font-size:13px;line-height:1.5">{help_before}<a href="mailto:support@kmerhosting.com" style="color:#111">support@kmerhosting.com</a>{help_after}</p>
-    </div>
-    <div style="padding:18px 32px;background:#f2f2f2;color:#666;font-size:12px">{footer}</div>
-  </div>
-</body></html>"#,
-        t = escape_html(title),
+        r##"<!doctype html>
+<html lang="{html_lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>{title}</title>
+</head>
+<body style="margin:0;padding:0;background:#F3F4F6">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F3F4F6">{preheader}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3F4F6">
+<tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #E5E7EB;border-radius:0;overflow:hidden">
+<tr><td align="center" style="background:#1A73E8;padding:14px 32px 18px;text-align:center">
+<a href="https://kmerhosting.com" target="_blank" style="text-decoration:none;color:#ffffff">
+<img src="https://dash.kmerhosting.com/brand/logo_transparent_white.png" width="64" height="64" alt="" style="display:block;margin:0 auto;border:0;width:64px;height:64px">
+<span style="display:block;margin-top:-4px;{FONT};font-size:15px;font-weight:300;letter-spacing:0.6px;line-height:20px;color:#ffffff">KmerHosting</span>
+</a>
+</td></tr>
+<tr><td style="padding:36px 32px 12px">
+<h1 style="margin:0 0 20px;{FONT};font-size:22px;line-height:30px;font-weight:700;color:#1F2937">{title}</h1>
+{hello}{message}{table}<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px"><tr><td style="border-radius:6px;background:#1A73E8"><a href="{url}" target="_blank" style="display:inline-block;padding:13px 26px;{FONT};font-size:15px;font-weight:600;line-height:20px;color:#ffffff;text-decoration:none;border-radius:6px">{open_portal}</a></td></tr></table>
+<p style="margin:24px 0 0;{FONT};font-size:15px;line-height:24px;color:#1F2937">{team}</p>
+</td></tr>
+<tr><td style="padding:24px 32px 28px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #E5E7EB"><tr><td style="padding-top:20px;{FONT};font-size:13px;line-height:20px;color:#6B7280">
+{help_before}<a href="mailto:support@kmerhosting.com" style="color:#1A73E8;text-decoration:none">support@kmerhosting.com</a>{help_after}
+</td></tr></table>
+</td></tr>
+</table>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
+<tr><td align="center" style="padding:20px 24px 8px;{FONT};font-size:12px;line-height:18px;color:#6B7280">
+<a href="https://dash.kmerhosting.com" target="_blank" style="color:#6B7280;text-decoration:underline">{dashboard}</a> &nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://kmerhosting.com/support" target="_blank" style="color:#6B7280;text-decoration:underline">{help_center}</a> &nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://status.kmerhosting.com" target="_blank" style="color:#6B7280;text-decoration:underline">{status}</a>
+</td></tr>
+<tr><td align="center" style="padding:4px 24px 32px;{FONT};font-size:12px;line-height:18px;color:#6B7280">
+{footer}<br>
+© {year} KmerHosting<br>
+P.O. Box 19901, Bastos, Yaoundé, Cameroon
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>"##,
+        title = escape_html(&c.title),
+        preheader = escape_html(&c.message.chars().take(140).collect::<String>()),
         html_lang = words.html_lang,
-        hello = words.hello.replace("{name}", &escape_html(&name)),
+        hello = paragraph(&c.hello),
+        message = paragraph(&c.message),
+        url = escape_html(&c.url),
         open_portal = words.open_portal,
+        team = words.team,
         help_before = words.help_before,
         help_after = words.help_after,
+        dashboard = words.dashboard,
+        help_center = words.help_center,
+        status = words.status,
         footer = words.footer,
-        message = escape_html(&message),
-        url = escape_html(&app_url),
+        year = chrono::Utc::now().format("%Y"),
     )
+}
+
+/// The same email without HTML.
+pub fn render_text(template: &str, payload: &Map<String, Value>, lang: Lang) -> String {
+    let c = content(template, payload, lang);
+    let colon = if c.words.html_lang == "en" { ": " } else { "：" };
+    let fact = |label: &str, value: &str| format!("{label}{colon}{value}");
+    let mut parts = vec![c.hello, c.message];
+    if !c.details.is_empty() {
+        parts.push(c.details.iter().map(|(label, value)| fact(label, value)).collect::<Vec<_>>().join("\n"));
+    }
+    parts.push(fact(c.words.open_portal, &c.url));
+    parts.push(format!("{}\nsupport@kmerhosting.com", c.words.team));
+    parts.join("\n\n")
 }
 
 pub async fn send_lifecycle_email(http: &reqwest::Client, to: &str, subject: &str, template: &str, payload: &Map<String, Value>, lang: Lang) -> Result<Value> {
@@ -376,6 +468,7 @@ pub async fn send_lifecycle_email(http: &reqwest::Client, to: &str, subject: &st
             to,
             subject: format!("{prefix} {}", email_subject(template, subject, payload, lang)),
             html: render_email(template, payload, lang),
+            text: render_text(template, payload, lang),
             category: format!("yourtinyserver-{template}"),
         },
     )
@@ -425,5 +518,63 @@ mod tests {
         assert!(html.contains("web&lt;1&gt; was renewed successfully"));
         assert!(html.contains(">$4.50 USD</td>"));
         assert_eq!(clean_header(" a\r\nb\n\nc "), "a b c");
+    }
+
+    #[test]
+    fn one_look_and_a_text_version() {
+        let payload = json!({ "hostname": "web<1>", "amount": 4.5, "customerName": "Ada" });
+        let payload = payload.as_object().unwrap();
+        for lang in [Lang::En, Lang::ZhHans, Lang::ZhHant] {
+            let html = render_email("renewal-success", payload, lang);
+            assert!(html.contains("<td align=\"center\" style=\"background:#1A73E8;padding:14px 32px 18px;text-align:center\">"));
+            assert!(html.contains("logo_transparent_white.png") && html.contains("border-radius:0;overflow:hidden"));
+            assert!(!html.contains("gradient") && !html.contains("border-radius:10px"));
+            let text = render_text("renewal-success", payload, lang);
+            assert!(text.contains("web<1>") && text.contains("$4.50 USD") && text.contains("/dashboard/instances") && text.contains(lang.words().team));
+            assert!(!text.contains("</") && !text.contains('{'));
+        }
+        assert!(render_text("renewal-success", payload, Lang::En).starts_with("Hello Ada,\n\nweb<1> was renewed"));
+    }
+
+    #[test]
+    fn the_fallback_email_has_both_versions() {
+        let body = alternative_body("b", "Hello", "<p>Hello</p>");
+        let text = body.find("text/plain").unwrap();
+        assert!(text < body.find("text/html").unwrap());
+        assert!(body.contains("\r\n\r\nSGVsbG8=\r\n") && body.ends_with("--b--\r\n"));
+    }
+
+    /// Writes every email to a folder, to look at them: `EMAIL_PREVIEW_DIR=/tmp/x cargo test -- --ignored write_previews`.
+    #[test]
+    #[ignore]
+    fn write_previews() {
+        let dir = std::env::var("EMAIL_PREVIEW_DIR").expect("EMAIL_PREVIEW_DIR");
+        for (name, payload) in [
+            ("renewal-reminder", json!({ "planName": "VPS 4", "amount": 6, "balance": 12.5, "renewsAt": "2027-01-22T13:05:00Z" })),
+            ("renewal-success", json!({ "planName": "VPS 4", "amount": 6, "balance": 6.5, "renewsAt": "2027-02-22T13:05:00Z" })),
+            ("renewal-failed", json!({ "amount": 6, "balance": 1.2, "nextAttempt": "2027-01-23T13:05:00Z", "graceEndsAt": "2027-01-29T13:05:00Z" })),
+            ("suspended", json!({ "amount": 6, "balance": 1.2, "deleteAt": "2027-02-05T13:05:00Z" })),
+            ("deletion-warning", json!({ "deleteAt": "2027-02-05T13:05:00Z" })),
+            ("cancellation-scheduled", json!({ "cancelAt": "2027-01-22T13:05:00Z" })),
+            ("cancellation-removed", json!({ "renewsAt": "2027-01-22T13:05:00Z" })),
+            ("free-unused", json!({ "inactiveAt": "2027-01-22T00:00:00Z", "deleteAt": "2027-02-21T00:00:00Z" })),
+            ("free-inactive", json!({ "deleteAt": "2027-02-21T00:00:00Z" })),
+            ("cancelled", json!({})),
+            ("upgrade-completed", json!({ "fromPlan": "VPS 2", "toPlan": "VPS 4", "amount": 3 })),
+            ("upgrade-refunded", json!({ "fromPlan": "VPS 2", "toPlan": "VPS 4", "amount": 3 })),
+            ("free-vps-received", json!({})),
+            ("free-vps-approved", json!({})),
+            ("free-vps-rejected", json!({ "reason": "You already have a Free VPS. One per account at a time." })),
+            ("test", json!({})),
+        ] {
+            let mut payload = payload.as_object().unwrap().clone();
+            payload.insert("customerName".into(), "Marie Ngono".into());
+            if !matches!(name, "free-vps-received" | "free-vps-rejected" | "test") {
+                payload.insert("hostname".into(), "my-server".into());
+            }
+            for lang in [Lang::En, Lang::ZhHans, Lang::ZhHant] {
+                std::fs::write(format!("{dir}/vps-{name}.{}.html", lang.words().html_lang), render_email(name, &payload, lang)).unwrap();
+            }
+        }
     }
 }
