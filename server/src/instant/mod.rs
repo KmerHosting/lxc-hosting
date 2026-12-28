@@ -2,7 +2,8 @@
 //! docs/instant-deploy.md). A customer drops an archive or gives a Git URL; the source is checked
 //! (archive guards, ClamAV), the framework is detected, the project is built in a throwaway
 //! unprivileged LXC container and runs in its own container (LXD project `instant-deploy`, bridge
-//! `khinstbr0`, network ACL `kh-instant`) behind nginx on `<slug>.<host free zone>`.
+//! `khinstbr0`, network ACL `kh-instant`) behind nginx on the customer's own domain (domains.rs).
+//! Projects of before 2027 may still have a free address, `<slug>.<host free zone>`.
 //!
 //! Nothing a customer sends ever becomes shell syntax on a host: host commands are argument
 //! vectors (hosts.rs quotes every word), customer commands only run inside their container, and
@@ -12,6 +13,7 @@ pub mod archive;
 pub mod crypto;
 pub mod databases;
 pub mod detect;
+pub mod domains;
 pub mod engine;
 pub mod git;
 pub mod nginx;
@@ -36,9 +38,10 @@ pub const MB: u64 = 1024 * 1024;
 /// Limits of the free plan and of every upload (SPEC "Limits").
 pub mod limits {
     use super::{GB, MB};
-    pub const FREE_QUOTA_BYTES: u64 = 3 * GB;
+    pub const FREE_QUOTA_BYTES: u64 = GB;
     pub const PRO_QUOTA_BYTES: u64 = 20 * GB;
     pub const UPLOAD_MAX_BYTES: u64 = 500 * MB;
+    /// Hard cap while unpacking, whatever the quota (which is checked on the unpacked files).
     pub const EXTRACTED_MAX_BYTES: u64 = 2 * GB;
     pub const MAX_FILES: usize = 50_000;
     pub const MAX_DEPTH: usize = 30;
@@ -46,6 +49,8 @@ pub mod limits {
     /// Entries smaller than this are not ratio-checked one by one (tiny files compress very well).
     pub const RATIO_MIN_ENTRY_BYTES: u64 = MB;
     pub const DEPLOYS_PER_HOUR: i64 = 10;
+    /// Domains of one account that wait for their A record.
+    pub const WAITING_DOMAINS_PER_USER: i64 = 3;
     pub const CONCURRENT_BUILDS_PER_USER: i64 = 3;
     pub const GLOBAL_CONCURRENT_BUILDS: usize = 2;
     pub const BUILD_TIMEOUT_MS: u64 = 15 * 60 * 1000;
@@ -54,7 +59,6 @@ pub mod limits {
     pub const RUN_MEMORY: &str = "512MiB";
     pub const RUN_CPU_ALLOWANCE: &str = "100%";
     pub const RUN_PROCESSES: &str = "512";
-    pub const GIT_MAX_BYTES: u64 = 2 * GB;
     pub const GIT_TIMEOUT_MS: u64 = 5 * 60 * 1000;
     pub const LOG_MAX_BYTES: usize = 200 * 1024;
 }
@@ -165,7 +169,7 @@ pub mod codes {
             402,
             "QUOTA_EXCEEDED",
             format!("This would use more than your {} of Instant Deploy space ({} used).", super::quota::human(limit), super::quota::human(used)),
-            "Delete a project or a database you no longer need. Pro (20 GB) is coming soon.",
+            "Make the project smaller, or delete a project or a database you no longer need. Pro (20 GB) is coming soon.",
         )
     }
 }

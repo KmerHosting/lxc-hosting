@@ -1,3 +1,4 @@
+//! Free addresses of before own domains (domains.rs), still served for the projects that have one.
 //! nginx on the host: `<slug>.<zone>` → the project's container. The host's wildcard certificate
 //! for the zone is used when there is one (host77: /etc/letsencrypt/live/host77-wildcard); else a
 //! certificate is requested per name through domain_proxy (HTTP-01), as for VPS free domains.

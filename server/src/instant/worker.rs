@@ -198,6 +198,7 @@ pub fn start(state: &AppState) {
     if !state.start_once("instant-deploy-worker") {
         return;
     }
+    super::domains::start(state);
     let state = state.clone();
     tokio::spawn(async move {
         if let Err(e) = recover(&state).await

@@ -7,8 +7,8 @@
 //! 2. detection, runtime packages, install and build as the unprivileged `app` user (15 min);
 //! 3. the build container is copied to the run container `khi-<slug>-<id>` (512 MiB, 1 vCPU
 //!    share), the build container is deleted, the app starts under OpenRC's supervise-daemon;
-//! 4. once the port answers and the size fits the quota, nginx switches to the new container and
-//!    the previous one is deleted (zero downtime on redeploy).
+//! 4. once the port answers and the size fits the quota, nginx switches the project's domain, if it
+//!    is verified (domains.rs), to the new container and the previous one is deleted (zero downtime).
 //!
 //! Every failure ends with a code, a message and a fix hint on the deployment, and every
 //! container made on the way is deleted.
@@ -24,7 +24,7 @@ use crate::state::AppState;
 use crate::util::{opt_str, shell_quote, str_of};
 
 use super::detect::{Plan, Serve, Tree};
-use super::{InstantError, LXD_PROJECT, TOOLS_IMAGE, archive, codes, crypto, git, limits, nginx};
+use super::{InstantError, LXD_PROJECT, TOOLS_IMAGE, archive, codes, crypto, domains, git, limits};
 
 /// Folder of the portal where uploaded archives wait for their build (deleted after it).
 pub fn upload_dir() -> String {
@@ -382,7 +382,7 @@ async fn pipeline(
 ) -> std::result::Result<(), Failure> {
     let deployment_id = str_of(deployment, "id");
     let remaining = |started: Instant| limits::BUILD_TIMEOUT_MS.saturating_sub(started.elapsed().as_millis() as u64).max(10_000);
-    log.line(&format!("Building on {} ({})", host.name, str_of(project, "domain")));
+    log.line(&format!("Building on {}", host.name));
     ensure_tools_image(host).await?;
     lxc(
         host,
@@ -455,6 +455,9 @@ rm -f /tmp/src.archive"#;
     let report = sh(host, build, archive::TREE_REPORT_SCRIPT, &["/src"], 300_000).await?;
     let summary = archive::check_tree_report(&report)?;
     log.line(&format!("{} files, {}", summary.files, super::quota::human(summary.total_bytes)));
+    // The files alone are over the space left: no need to build.
+    let old_size = crate::util::num_of(project, "diskBytes") as u64;
+    super::quota::usage(&state.db, str_of(project, "userId")).await?.check_replacement(old_size, summary.total_bytes)?;
     sh(
         host,
         build,
@@ -627,13 +630,12 @@ rm -f /tmp/src.archive"#;
         }
         let size = disk_bytes(host, &run).await?;
         let used = super::quota::usage(&state.db, str_of(project, "userId")).await?;
-        let old = crate::util::num_of(project, "diskBytes") as u64;
-        used.check_replacement(old, size)?;
-        nginx::publish(host, str_of(project, "slug"), str_of(project, "domain"), &ip, plan.port, false).await?;
-        Ok::<(String, u64), Failure>((ip, size))
+        used.check_replacement(old_size, size)?;
+        let address = domains::publish(state, host, project, &ip, plan.port, false).await?;
+        Ok::<(String, u64, Option<String>), Failure>((ip, size, address))
     }
     .await;
-    let (ip, size) = match live {
+    let (ip, size, address) = match live {
         Ok(v) => v,
         Err(e) => {
             delete_container(host, &run).await;
@@ -650,13 +652,22 @@ rm -f /tmp/src.archive"#;
             params![str_of(project, "id"), &run, &ip, plan.port as i64, size],
         )
         .await?;
+    // A domain verified during the build got its route to the previous container, or waits for this one.
+    let address = match address {
+        Some(domain) => Some(domain),
+        None => domains::publish(state, host, project, &ip, plan.port, false).await?,
+    };
+    domains::check_now(state, str_of(project, "id")).await?;
     if let Some(old) = previous {
         if let Some(old_ip) = opt_str(project, "privateIpv4") {
             let _ = super::databases::revoke_app(host, str_of(project, "id"), &old_ip).await;
         }
         delete_container(host, &old).await;
     }
-    log.line(&format!("Live at https://{}", str_of(project, "domain")));
+    match address {
+        Some(domain) => log.line(&format!("Live at https://{domain}")),
+        None => log.line("The project is running. It goes online when the A record of its domain is found."),
+    }
     Ok(())
 }
 
@@ -789,7 +800,7 @@ async fn finish(state: &AppState, deployment_id: &str, project: Option<&Value>, 
 pub async fn delete_project(state: &AppState, project: &Value) -> Result<()> {
     let host = hosts::get(&state.db, str_of(project, "hostId")).await?;
     let id = str_of(project, "id");
-    nginx::unpublish(&host, str_of(project, "slug")).await?;
+    domains::unpublish_all(state, &host, project).await?;
     super::databases::delete_all(state, &host, id).await?;
     if let Some(c) = opt_str(project, "container") {
         delete_container(&host, &c).await;
@@ -828,9 +839,9 @@ pub async fn set_running(state: &AppState, project: &Value, running: bool) -> Re
     let port = crate::util::num_of(project, "port") as u16;
     if running {
         let _ = lxc(&host, crate::args!["start", &container], 120_000).await;
-        nginx::publish(&host, str_of(project, "slug"), str_of(project, "domain"), &ip, port.max(1), false).await?;
+        domains::publish(state, &host, project, &ip, port.max(1), false).await?;
     } else {
-        nginx::publish(&host, str_of(project, "slug"), str_of(project, "domain"), &ip, port.max(1), true).await?;
+        domains::publish(state, &host, project, &ip, port.max(1), true).await?;
         let _ = lxc(&host, crate::args!["stop", &container, "--force"], 120_000).await;
     }
     state

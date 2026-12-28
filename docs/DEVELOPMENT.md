@@ -46,6 +46,20 @@ A customer can let other people work on their account (roles and permissions: `d
 - `server/src/members.rs`: on every request of a member, reads the membership in the database, checks the permission, records a change in the owner's history before it runs, and takes passwords and the balance out of the answer when the role does not include them.
 - A member session lasts 8 hours and is never extended. Removing a member ends it on the next request. A terminal that is already open stays open, and SSH keys or passwords they copied keep working: change those.
 
+## Domains of Instant Deploy projects
+
+`server/src/instant/domains.rs`. A project is built at once and goes online when the domain its owner entered is verified; there is no free address for new projects.
+
+All the projects and servers of a host share one IPv4, so an A record that points to it does not say whose domain it is. The proof is a change seen after the request:
+
+| Record when the domain is entered | What the customer does |
+| --- | --- |
+| Not pointing here | Creates one A record |
+| Already pointing here, domain known as this account's (registered with KmerHosting, or a subdomain of a name it serves on a VPS) | Nothing |
+| Already pointing here, otherwise | Deletes the A record, waits until the page says it is gone, creates it again |
+
+Refused: KmerHosting names, a name served by a VPS, an app or another project, a name whose domain belongs to another account, a name under a wildcard record that points here, a fourth waiting domain. A request ends after 48 hours. Two accounts waiting for one name both stop (`conflict`): support decides. An owner takes a name back from another project by deleting its A record for 24 hours and asking for it.
+
 ## Repository layout
 
 ```

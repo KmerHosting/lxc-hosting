@@ -74,10 +74,12 @@ pub async fn capacities(state: &AppState) -> Result<Vec<Capacity>> {
     Ok(out)
 }
 
-/// The host a new project goes to.
-pub async fn pick_host(state: &AppState) -> Result<HostRef> {
+/// The host a new project goes to. `shown`: the one whose address the page already gave for the A
+/// record; it is kept while it still has room.
+pub async fn pick_host(state: &AppState, shown: Option<&str>) -> Result<HostRef> {
     let caps = capacities(state).await?;
-    let id = choose(&caps).ok_or_else(|| Error::coded("CapacityError", "HOST_FULL", "No host has room for a new project right now"))?;
+    let kept = shown.and_then(|id| choose(&caps.iter().filter(|c| c.host_id == id).cloned().collect::<Vec<_>>()));
+    let id = kept.or_else(|| choose(&caps)).ok_or_else(|| Error::coded("CapacityError", "HOST_FULL", "No host has room for a new project right now"))?;
     hosts::get(&state.db, &id).await
 }
 

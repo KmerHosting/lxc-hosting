@@ -1,4 +1,5 @@
-//! Project slugs: `<slug>.<host free zone>`, lowercase [a-z0-9], 4 characters while any 4-character
+//! Project slugs: the name of a project's containers (and, for the projects of before own domains,
+//! of its free address `<slug>.<host free zone>`), lowercase [a-z0-9], 4 characters while any 4-character
 //! slug is free, then 5, and so on. A slug is unused when it is not reserved, not in
 //! `yts_subdomain_labels` for the zone (VPS free domains live there too), not an Instant Deploy
 //! slug on any host, and not a server_name of an nginx site on the host. The slug is then kept in
@@ -171,7 +172,7 @@ pub async fn reserve(client: &Db, zone: &str, nginx_names: &HashSet<String>) -> 
             return Ok(slug);
         }
     }
-    Err(crate::error::Error::msg("No free Instant Deploy domain is available"))
+    Err(crate::error::Error::msg("No free Instant Deploy slug is available"))
 }
 
 #[cfg(test)]

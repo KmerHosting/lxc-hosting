@@ -326,3 +326,20 @@ A Free VPS is free indefinitely (`server/src/free_usage.rs`): its traffic month 
 in over SSH (read from `/var/log/wtmp` inside the server, every 6 hours). Not used for 27 days: one
 email. 30 days: stopped, data kept, one click to reactivate. 30 more days: deleted.
 **Apply `db/migrations/20261223230000_free_vps_last_used.sql` before installing the release that uses it.**
+
+## Instant Deploy: own domains and 1 GB
+
+Every new project needs the customer's own domain, and the free space is 1 GB per account
+(`server/src/instant/domains.rs`, `quota.rs`). Projects online on a free address keep it.
+
+**Apply `db/migrations/20261229110000_instant_own_domains.sql` before installing the release that uses
+it.** It only adds, so the version before keeps working on it. Then install the portal, then the dash
+release that shows the domain field (a dash of before gets `DOMAIN_REQUIRED` when it creates a project).
+
+- The portal asks `1.1.1.1`, `8.8.8.8` and `9.9.9.9` where a domain points (UDP and TCP port 53 open
+  towards them; `INSTANT_DNS_RESOLVERS` names others). At least two must answer.
+- Certificates and routes are those of the VPS domains: `yts-domain-instant-<id>.conf` in the nginx
+  folder of the host, webroot `YTS_ACME_WEBROOT`.
+- Going back: install the previous portal version. Do not undo the migration once a project uses its own
+  domain (the down file refuses). While the previous version runs, a redeploy of such a project on a host
+  with the wildcard certificate is served with the wrong certificate: go forward again soon.

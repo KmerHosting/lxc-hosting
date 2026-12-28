@@ -96,6 +96,12 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
         run: cargo test --locked --test members -- --ignored
+      - name: Instant Deploy domains against PostgreSQL
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+          INSTANT_UPLOAD_DIR: /tmp/instant-uploads
+        run: cargo test --locked --test instant_domains -- --ignored
       - name: Release build (embeds web/dist)
         working-directory: server
         run: cargo build --locked --release
