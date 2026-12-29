@@ -356,7 +356,8 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 .kd-grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); align-items: start; }
 .kd-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .kd-actions--end { justify-content: flex-end; }
-.kd-empty { display: grid; justify-items: start; gap: 0.75rem; padding: 1rem 0; }
+// Not on the empty row of a table: its cell must stay a table cell to span every column.
+.kd-empty:not(td) { display: grid; justify-items: start; gap: 0.75rem; padding: 1rem 0; }
 .kd-order-warning { max-inline-size: none; }
 .kd-panel .cds--radio-button-group + .cds--form-item,
 .kd-panel .cds--radio-button-group ~ .cds--btn { margin-block-start: 1rem; }

@@ -900,11 +900,22 @@
   > .cds--form-item, > .cds--text-input-wrapper { flex: 1 1 14rem; }
 }
 
-// A field with helper text is taller than its input, so align the button with
-// the input itself: skip the label (1rem line + $spacing-03 margin).
-.kd-form-row--helper {
-  align-items: flex-start;
-  > .cds--btn { margin-block-start: calc(1rem + #{$spacing-03}); }
+// A field with helper text next to its button: label, input and helper text each get their own
+// grid row and the button shares the input's row, so both line up whatever the label or helper length.
+.kd-form-row.kd-form-row--helper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 $spacing-05;
+  > .cds--form-item, .cds--text-input__field-outer-wrapper { display: contents; }
+  .cds--label { grid-area: 1 / 1; }
+  .cds--text-input__field-wrapper { grid-area: 2 / 1; }
+  :is(.cds--form__helper-text, .cds--form-requirement) { grid-area: 3 / 1; }
+  > .cds--form-item + .cds--btn { grid-area: 2 / 2; align-self: center; margin: 0; }
+
+  @include breakpoint-down('md') {
+    grid-template-columns: minmax(0, 1fr);
+    > .cds--form-item + .cds--btn { grid-area: 4 / 1; justify-self: start; margin-block-start: $spacing-05; }
+  }
 }
 
 .kd-code-block {
@@ -1006,7 +1017,15 @@
 .kd-muted-body { color: $text-secondary; }
 .kd-terminal .yts-terminal { block-size: 100%; }
 .kd-instance-meta { display: flex; flex-wrap: wrap; align-items: center; gap: $spacing-03; }
-.kd-row-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: $spacing-02; }
+.kd-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $spacing-02;
+  // Port edited in place: the field has the height of the save and cancel buttons next to it.
+  .cds--number input[type='number'] { block-size: 2rem; min-block-size: 0; }
+}
 .kd-error-text { @include type-style('label-01'); color: $text-error; }
 .kd-snippet { max-inline-size: none; }
 .kd-action-row--first { border-block-start: 0; padding-block-start: 0; }
