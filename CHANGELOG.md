@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.116.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.115.2...v1.116.0) (2026-12-29)
+
+
+### Features
+
+* leave the Free VPS waitlist ([#270](https://github.com/KmerHosting/lxc-hosting/issues/270)) ([729a567](https://github.com/KmerHosting/lxc-hosting/commit/729a567935388950445b8aeb7930ed8c13ef18b6))
+
 ## [1.115.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.115.1...v1.115.2) (2026-12-29)
 
 
