@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.115.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.115.0...v1.115.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **portal:** make the texts match what the server does ([#266](https://github.com/KmerHosting/lxc-hosting/issues/266)) ([afecdd0](https://github.com/KmerHosting/lxc-hosting/commit/afecdd07d2e2addcae3bb58b4aac4001da3b5357))
+
 ## [1.115.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.114.0...v1.115.0) (2026-12-29)
 
 
