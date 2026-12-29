@@ -154,7 +154,12 @@ export default function FreeVps() {
                     )}
                   </Match>
                   <Match when={waitlist()}>
-                    <FreeVpsWaitlist />
+                    <FreeVpsWaitlist
+                      onRefused={() => {
+                        void loadInvitation();
+                        void reload();
+                      }}
+                    />
                   </Match>
                 </Switch>
               </FreeVpsPlans>

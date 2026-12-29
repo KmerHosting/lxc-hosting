@@ -36,3 +36,12 @@ export function takeWaitlistClick(now = Date.now(), store: Store | null = browse
     return false;
   }
 }
+
+/** The address without ?join=waitlist, which the Dashboard button "Join the waitlist" adds, or null
+ * when it is not there. The page drops it once read: a reload must not put back somebody who left. */
+export function withoutJoinRequest(href: string): string | null {
+  const url = new URL(href);
+  if (url.searchParams.get("join") !== "waitlist") return null;
+  url.searchParams.delete("join");
+  return url.pathname + url.search + url.hash;
+}

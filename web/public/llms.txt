@@ -33,7 +33,7 @@ A host with no room left for the chosen plan is marked "Full for this plan" and 
 
 KmerHosting Free VPS: $0, free indefinitely, no credit card. 1 vCPU, 256 MB RAM, 3 GB disk, 3 GB traffic per month, root access, France. One per account, on request, after approval, usually ready in 1 to 24 hours. Places are limited.
 
-- Request: join the waitlist on the Free VPS page. When a place is reserved for you, you get an invitation by email. Then choose a host and an operating system, accept the acceptable-use rule, and send the request for approval.
+- Request: join the waitlist on the Free VPS page. When a place is reserved for you, you get an invitation by email. Then choose a host and an operating system, accept the acceptable-use rule, and send the request for approval. You can leave the waitlist from the same page; joining again starts at the end of the list.
 - Unused server: reminder after 27 days, stopped at 30 days with its data kept, deleted at 60 days. One click reactivates a stopped server. Opening the server page, using the terminal or signing in over SSH counts as use.
 - API and MCP: the KmerHosting API can read a Free VPS (details, metrics, snapshots, domains, SSH keys) and upgrade it to a paid plan; every other change is made in the KmerHosting Dashboard. API calls do not count as use.
 - Upgrade: from $1/month, with the same server, data and SSH port.

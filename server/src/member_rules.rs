@@ -237,6 +237,7 @@ mod tests {
             ("DELETE", "/api/free-vps/requests/r"),
             ("GET", "/api/free-vps/status"),
             ("POST", "/api/free-vps/waitlist"),
+            ("DELETE", "/api/free-vps/waitlist"),
             ("GET", "/api/instant/projects"),
             ("POST", "/api/instant/projects"),
             ("DELETE", "/api/instant/projects/p"),

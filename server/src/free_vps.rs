@@ -544,6 +544,31 @@ pub async fn on_waitlist(state: &AppState, email: &str) -> Result<bool> {
     Ok(rows.first().is_some())
 }
 
+/// Takes the account off the Free VPS waitlist: Ok when it is no longer on it, also when it was not.
+/// Its place is lost, so it is refused while there is something to lose without having seen it: an
+/// open invitation, or a request in preparation, whose approval reads this row. One statement, so an
+/// invitation given at the same moment is kept.
+pub async fn leave_waitlist(state: &AppState, user_id: &str, email: &str) -> Result<std::result::Result<(), Refusal>> {
+    state
+        .db
+        .query(
+            "delete from public.product_waitlist w where lower(w.email)=lower($1) and w.product=$2
+                and (w.invited_at is null or w.invite_used_at is not null or w.invite_expires_at <= now())
+                and not exists (select 1 from public.lxc_free_vps_requests r
+                                 where r.user_id=$3 and (r.status='pending' or (r.status='approved' and r.order_id is null)))",
+            params![email, WAITLIST_PRODUCT, user_id],
+        )
+        .await?;
+    if !on_waitlist(state, email).await? {
+        return Ok(Ok(()));
+    }
+    Ok(Err(if open_invitation(state, email).await?.is_some() {
+        refuse(409, "free_vps_invited", "A Free VPS is reserved for you, so you keep your place on the waitlist.")
+    } else {
+        refuse(409, "free_vps_request_pending", "Your Free VPS request is in preparation. Cancel it before you leave the waitlist.")
+    }))
+}
+
 /// A short language tag such as "fr" or "zh-Hans"; "en" for anything else.
 pub fn clean_locale(raw: Option<&str>) -> &str {
     raw.map(str::trim).filter(|v| (2..=10).contains(&v.len()) && v.chars().all(|c| c.is_ascii_alphabetic() || c == '-')).unwrap_or("en")
