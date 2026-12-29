@@ -4,7 +4,7 @@
 // unexpected `free` value is ignored instead of breaking the page.
 export const DEPLOY_PLANS = ["t512", "t1g", "t2g", "t4g", "t8g", "t12g", "t16g"] as const;
 export type DeployPlan = (typeof DEPLOY_PLANS)[number];
-export type DeploySearch = { plan?: DeployPlan; free?: boolean; app?: string; months?: 1 | 3 | 6 | 12; promo?: string };
+export type DeploySearch = { plan?: DeployPlan; free?: boolean; app?: string; months?: 1 | 3 | 6 | 12; promo?: string; step?: "system" };
 
 export class SearchError extends Error {
   status = 400;
@@ -50,6 +50,8 @@ export function parseDeploySearch(search: Record<string, unknown>): DeploySearch
   if ([1, 3, 6, 12].includes(Number(search.months))) out.months = Number(search.months) as DeploySearch["months"];
   const promo = promoCode(search.promo);
   if (promo) out.promo = promo;
+  // step=system skips the plan step: only with a plan in the link, there is nothing chosen otherwise.
+  if (search.step === "system" && out.plan) out.step = "system";
   return out;
 }
 

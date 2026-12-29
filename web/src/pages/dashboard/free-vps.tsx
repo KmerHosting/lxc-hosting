@@ -1,11 +1,11 @@
-import { For, Show, createSignal } from "solid-js";
+import { Match, Show, Switch, createSignal } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { ActionableNotification, Button, InlineNotification } from "@/components/ui/carbon";
 import { PageHeader, Panel } from "@/components/dashboard/ui";
-import { FREE_VPS } from "@/data/plans";
 import { FreeVpsRequestPanel, useFreeVpsRequest } from "@/components/FreeVpsRequest";
 import { FreeVpsRules, FreeVpsSteps } from "@/components/FreeVpsSteps";
 import { FreeVpsWaitlist } from "@/components/FreeVpsWaitlist";
+import { FreeVpsPlans } from "@/components/FreeVpsPlans";
 import { FreeVpsSkeleton } from "@/components/FreeVpsSkeleton";
 import type { freeVpsProblem } from "@/lib/free-vps-form";
 import { FREE_VPS_SIGN_IN_URL } from "@/lib/waitlist-intent";
@@ -70,6 +70,8 @@ export default function FreeVps() {
   };
   const canRequest = () => !waiting() && !existing() && !requestBlocks();
   const invited = () => canRequest() && Boolean(invitedUntil());
+  // Nobody invited this account: it can join the waitlist.
+  const waitlist = () => canRequest() && !invitedUntil() && invitation() !== "failed";
   const showSteps = () => invited() && (!request() || newRequest());
   const untilText = () => new Date(invitedUntil()!).toLocaleString(locale(), { dateStyle: "long", timeStyle: "short" });
 
@@ -96,93 +98,70 @@ export default function FreeVps() {
       <Show
         when={showSteps()}
         fallback={
-          <div class="kd-split kd-free-vps">
-            <div class="kd-stack">
-              <Show when={!waiting()} fallback={<FreeVpsSkeleton />}>
-                <Show when={existing()}>
-                  {(current) => (
-                    <InlineNotification
-                      kind="info"
-                      lowContrast
-                      hideCloseButton
-                      title={misc().freeVpsAlready}
-                      subtitle={fillHosts(misc().freeVpsAlreadyText, { hostname: current().hostname })}
-                    />
-                  )}
-                </Show>
-                <Show when={canRequest() && invitationProblem()}>
-                  {(found) => <InlineNotification kind="error" lowContrast hideCloseButton role="alert" title={found().text(free(), copy())} />}
-                </Show>
-                {invitationNotice()}
-                {requestPanel()}
-                <Show when={canRequest() && !invitedUntil()}>
-                  <Show
-                    when={invitation() === "failed"}
-                    fallback={
-                      <>
-                        {/* The invitation email leads here. Signed out, the page cannot know who is invited: the
-                            Dashboard signs the customer in and leads back to this page. */}
-                        <Show when={signedOut()}>
-                          <ActionableNotification
-                            class="kd-free-vps__notice"
-                            kind="info"
-                            lowContrast
-                            inline
-                            hideCloseButton
-                            title={free().inviteSignIn}
-                            actionLabel={misc().continueWithKmer}
-                            onAction={() => window.location.assign(FREE_VPS_SIGN_IN_URL)}
-                          />
-                        </Show>
-                        <FreeVpsWaitlist />
-                      </>
-                    }
-                  >
-                    <ActionableNotification
-                      class="kd-free-vps__notice"
-                      kind="error"
-                      lowContrast
-                      inline
-                      hideCloseButton
-                      role="alert"
-                      title={free().inviteCheckFailed}
-                      actionLabel={currentAppsCopy().retry}
-                      onAction={() => void loadInvitation()}
-                    />
-                  </Show>
-                </Show>
-                {/* The request card already opens this VPS; servers without a request need their own button. */}
-                <Show when={request()?.instanceId !== existing()?.id && existing()}>
-                  {(current) => (
-                    <div>
-                      <Button
-                        href={`/dashboard/instances/${current().id}`}
-                        onClick={(event) => {
-                          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                          event.preventDefault();
-                          navigate(`/dashboard/instances/${encodeURIComponent(String(current().id))}`);
-                        }}
-                        icon={ChevronRight16}
-                      >
-                        {copy().openVps}
-                      </Button>
-                    </div>
-                  )}
-                </Show>
+          <div class="kd-stack">
+            <Show when={!waiting()} fallback={<FreeVpsSkeleton />}>
+              <Show when={canRequest() && invitationProblem()}>
+                {(found) => <InlineNotification kind="error" lowContrast hideCloseButton role="alert" title={found().text(free(), copy())} />}
               </Show>
-            </div>
-            <aside class="kd-stack">
-              <Panel title={misc().freeVpsWhatYouGet}>
-                <ul class="kd-free-vps__list">
-                  <For each={[FREE_VPS.vcpu, FREE_VPS.ram, misc().freeVpsDisk, misc().freeVpsTraffic, misc().freeVpsPort, misc().freeVpsVirt, misc().freeVpsNoSnapshots]}>
-                    {(line) => <li>{line}</li>}
-                  </For>
-                </ul>
-              </Panel>
+              {invitationNotice()}
+              {requestPanel()}
+              {/* The invitation email leads here. Signed out, the page cannot know who is invited: the
+                  Dashboard signs the customer in and leads back to this page. */}
+              <Show when={waitlist() && signedOut()}>
+                <ActionableNotification
+                  class="kd-free-vps__notice"
+                  kind="info"
+                  lowContrast
+                  inline
+                  hideCloseButton
+                  title={free().inviteSignIn}
+                  actionLabel={misc().continueWithKmer}
+                  onAction={() => window.location.assign(FREE_VPS_SIGN_IN_URL)}
+                />
+              </Show>
+              <Show when={canRequest() && invitation() === "failed"}>
+                <ActionableNotification
+                  class="kd-free-vps__notice"
+                  kind="error"
+                  lowContrast
+                  inline
+                  hideCloseButton
+                  role="alert"
+                  title={free().inviteCheckFailed}
+                  actionLabel={currentAppsCopy().retry}
+                  onAction={() => void loadInvitation()}
+                />
+              </Show>
+              <FreeVpsPlans quiet={Boolean(existing() || request()?.instanceId)}>
+                <Switch>
+                  {/* The request panel already opens this VPS; a server without a request needs its own button. */}
+                  <Match when={request()?.instanceId !== existing()?.id && existing()}>
+                    {(current) => (
+                      <>
+                        <p class="kd-muted">{fillHosts(misc().freeVpsAlreadyText, { hostname: current().hostname })}</p>
+                        <Button
+                          href={`/dashboard/instances/${current().id}`}
+                          onClick={(event) => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                            event.preventDefault();
+                            navigate(`/dashboard/instances/${encodeURIComponent(String(current().id))}`);
+                          }}
+                          icon={ChevronRight16}
+                        >
+                          {copy().openVps}
+                        </Button>
+                      </>
+                    )}
+                  </Match>
+                  <Match when={waitlist()}>
+                    <FreeVpsWaitlist />
+                  </Match>
+                </Switch>
+              </FreeVpsPlans>
               <Panel title={misc().freeVpsHowFree}>
                 <FreeVpsRules />
               </Panel>
-            </aside>
+            </Show>
           </div>
         }
       >

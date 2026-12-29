@@ -413,7 +413,7 @@ export default function WebTerminal() {
             }
             title={
               <span class="kd-terminal-title">
-                {ui().webTerminal}
+                <span class="cds--visually-hidden">{ui().webTerminal}</span>
                 <StatusDot tone={status().tone}>{status().label}</StatusDot>
               </span>
             }

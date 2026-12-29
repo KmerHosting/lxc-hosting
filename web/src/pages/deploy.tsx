@@ -60,9 +60,10 @@ export default function Deploy() {
   const [managed, setManaged] = createSignal(false);
   const [summaryOpen, setSummaryOpen] = createSignal(false);
   // The order is split in steps: plan, system, apps, then settings. The summary stays beside them.
-  const [step, setStep] = createSignal(0);
+  const firstStep = search().step === "system" ? 1 : 0;
+  const [step, setStep] = createSignal(firstStep);
   // Furthest step reached with Next. Checkout opens only once every step was gone through.
-  const [reached, setReached] = createSignal(0);
+  const [reached, setReached] = createSignal(firstStep);
   let stepsRef: HTMLDivElement | undefined;
   scrollToStep(step, () => stepsRef);
   const [checkoutWarning, setCheckoutWarning] = createSignal(false);

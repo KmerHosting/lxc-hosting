@@ -122,6 +122,16 @@ export function Panel(props: { title?: JSX.Element; description?: JSX.Element; a
   );
 }
 
+/** One label over its value, inside a `<dl class="kd-facts">` grid. */
+export function Fact(props: { label: JSX.Element; children: JSX.Element }) {
+  return (
+    <div>
+      <dt>{props.label}</dt>
+      <dd>{props.children}</dd>
+    </div>
+  );
+}
+
 export function Kpi(props: { icon: JSX.Element; label: string; value: JSX.Element; meta?: JSX.Element }) {
   return (
     <div class="kd-kpi">

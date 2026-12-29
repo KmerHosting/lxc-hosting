@@ -531,6 +531,28 @@ export function ContentSwitcher(props: {
   );
 }
 
+/** Icon button that copies a text and shows a check mark for two seconds. */
+export function CopyButton(props: { text: string; label?: string; feedback?: string; class?: string }) {
+  const [copied, setCopied] = createSignal(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(props.text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* the text stays selectable */
+    }
+  };
+  return (
+    <button type="button" class={`cds--copy-btn${props.class ? ` ${props.class}` : ""}`} onClick={() => void copy()} aria-label={props.label ?? say("Copy to clipboard")}>
+      <Show when={copied()} fallback={<Icon icon={Copy16} class="cds--snippet__icon" />}>
+        <Icon icon={Checkmark16} class="cds--snippet__icon" />
+      </Show>
+      <span class="cds--assistive-text">{copied() ? (props.feedback ?? say("Copied!")) : (props.label ?? say("Copy"))}</span>
+    </button>
+  );
+}
+
 export function CodeSnippet(props: { code: string; type?: "single" | "inline" | "multi"; copyLabel?: string; feedback?: string; class?: string; hideCopyButton?: boolean }) {
   const [copied, setCopied] = createSignal(false);
   const copy = async () => {
@@ -558,12 +580,7 @@ export function CodeSnippet(props: { code: string; type?: "single" | "inline" | 
           </pre>
         </div>
         <Show when={!props.hideCopyButton}>
-          <button type="button" class="cds--copy-btn cds--snippet-button" onClick={() => void copy()} aria-label={props.copyLabel ?? say("Copy to clipboard")}>
-            <Show when={copied()} fallback={<Icon icon={Copy16} class="cds--snippet__icon" />}>
-              <Icon icon={Checkmark16} class="cds--snippet__icon" />
-            </Show>
-            <span class="cds--assistive-text">{copied() ? (props.feedback ?? say("Copied!")) : (props.copyLabel ?? say("Copy"))}</span>
-          </button>
+          <CopyButton class="cds--snippet-button" text={props.code} label={props.copyLabel} feedback={props.feedback} />
         </Show>
       </div>
     </Show>

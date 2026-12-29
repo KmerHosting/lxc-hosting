@@ -1,14 +1,21 @@
 import { For, Show, createSignal } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { Button, InlineNotification, Modal, TextArea } from "@/components/ui/carbon";
-import { Panel, StatusDot, type StatusTone } from "@/components/dashboard/ui";
+import { Icon } from "@/components/ui/icon";
+import { Fact, Panel } from "@/components/dashboard/ui";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { currentAppsCopy } from "@/lxc-apps-i18n";
 import { findApp } from "@/data/apps";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { freeVpsRequestState } from "@/lib/free-vps-request";
 import { loadHosts } from "@/lib/hosts";
+import { locale } from "@/locale";
+import { say } from "@/portal-text";
+import CheckmarkOutline16 from "@carbon/icons/es/checkmark--outline/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
+import ErrorOutline16 from "@carbon/icons/es/error--outline/16";
+import InProgress16 from "@carbon/icons/es/in-progress/16";
+import RadioButton16 from "@carbon/icons/es/radio-button/16";
 import { portalFetch } from "@/lib/portal-fetch";
 
 // GET /api/free-vps/requests/me
@@ -45,7 +52,10 @@ export function useFreeVpsRequest() {
   return { request, loaded, reload };
 }
 
-const date = (value?: string | null) => (value ? new Date(value).toLocaleString() : "");
+const date = (value?: string | null) => (value ? new Date(value).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" }) : "");
+
+type StepState = "done" | "current" | "todo" | "failed";
+const stepIcon = { done: CheckmarkOutline16, current: InProgress16, todo: RadioButton16, failed: ErrorOutline16 };
 
 export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged: () => void; onNewRequest?: () => void; compact?: boolean }) {
   const navigate = useNavigate();
@@ -57,27 +67,27 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
 
   const req = () => props.request;
   const state = () => freeVpsRequestState(req());
-  const steps = (): Array<{ label: string; tone: StatusTone; when?: string | null }> => {
+  const steps = (): Array<{ label: string; state: StepState; when?: string | null }> => {
     const c = copy();
     const r = req();
-    const out: Array<{ label: string; tone: StatusTone; when?: string | null }> = [
-      { label: c.tlSent, tone: "positive", when: r.createdAt },
-      { label: c.tlReview, tone: r.status === "pending" ? "information" : "positive" },
+    const out: Array<{ label: string; state: StepState; when?: string | null }> = [
+      { label: c.tlSent, state: "done", when: r.createdAt },
+      { label: c.tlReview, state: r.status === "pending" ? "current" : "done" },
     ];
-    if (r.status === "rejected") out.push({ label: c.tlRejected, tone: "negative", when: r.reviewedAt });
-    else if (state() === "suspended") out.push({ label: currentMiscCopy().filterSuspended, tone: "negative" });
-    else out.push({ label: c.tlReady, tone: state() === "ready" ? "positive" : r.status === "approved" ? "information" : "neutral" });
+    if (r.status === "rejected") out.push({ label: c.tlRejected, state: "failed", when: r.reviewedAt });
+    else if (state() === "suspended") out.push({ label: currentMiscCopy().filterSuspended, state: "failed" });
+    else out.push({ label: c.tlReady, state: state() === "ready" ? "done" : r.status === "approved" ? "current" : "todo" });
     return out;
   };
+  /** One sentence under the title, only when it says more than the last step. */
   const lead = () => {
     const c = copy();
-    if (req().status === "pending") return c.requestPending;
-    if (req().status === "rejected") return c.requestRejected;
+    if (req().status === "pending") return `${c.requestPending} ${c.reviewTime}`;
     if (state() === "suspended") {
       const removal = req().deleteAt;
       return removal ? fillHosts(c.requestSuspendedUntil, { date: date(removal) }) : c.requestSuspended;
     }
-    return state() === "ready" ? c.requestReady : c.requestApproved;
+    return state() === "creating" ? c.requestApproved : undefined;
   };
 
   // Cancel dialog: optional reason, quick-pick chips plus free text.
@@ -108,69 +118,69 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
     props.onChanged();
   }
 
+  const hasAction = () => Boolean(req().instanceId) || req().status === "pending" || Boolean(req().status === "rejected" && props.onNewRequest);
+  const actions = () => (
+    <div class="kd-button-row">
+      <Show when={req().instanceId}>
+        <Button
+          icon={ChevronRight16}
+          href={`/dashboard/instances/${req().instanceId}`}
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+            event.preventDefault();
+            navigate(`/dashboard/instances/${encodeURIComponent(String(req().instanceId))}`);
+          }}
+        >
+          {copy().openVps}
+        </Button>
+      </Show>
+      <Show when={req().status === "pending"}>
+        <Button kind="tertiary" disabled={busy()} onClick={() => setAskCancel(true)}>
+          {busy() ? copy().cancelling : copy().cancelRequest}
+        </Button>
+      </Show>
+      <Show when={req().status === "rejected" && props.onNewRequest}>
+        <Button kind="tertiary" onClick={() => props.onNewRequest?.()}>
+          {copy().newRequest}
+        </Button>
+      </Show>
+    </div>
+  );
+
   return (
-    <Panel title={copy().myRequest}>
-      <div class="kd-stack">
-        <p>{lead()}</p>
-        <Show when={req().status === "pending"}>
-          <span class="kd-muted">{copy().reviewTime}</span>
-        </Show>
-        <ol class="kd-request-steps">
-          <For each={steps()}>
-            {(step) => (
-              <li>
-                <StatusDot tone={step.tone}>{step.label}</StatusDot>
-                <Show when={step.when}>
-                  <span class="kd-request-steps__date">{date(step.when)}</span>
-                </Show>
-              </li>
-            )}
-          </For>
-        </ol>
-        <Show when={req().status === "rejected" && req().rejectReason}>
-          <InlineNotification kind="error" lowContrast hideCloseButton title={fillHosts(copy().rejectReason, { reason: req().rejectReason })} />
-        </Show>
-        <Show when={!props.compact}>
-          <span class="kd-muted">
-            {req().hostname} · {req().distribution}
-            <Show when={hostName()}>{` · ${fillHosts(copy().requestServer, { name: hostName() })}`}</Show>
-          </span>
+    <Panel class="kd-request" title={copy().myRequest} description={lead()} aside={hasAction() ? actions() : undefined}>
+      <ol class="kd-request-steps">
+        <For each={steps()}>
+          {(step) => (
+            <li class={`kd-request-step kd-request-step--${step.state}`} aria-current={step.state === "current" ? "step" : undefined}>
+              <Icon icon={stepIcon[step.state]} />
+              <span class="kd-request-step__label">{step.label}</span>
+              <Show when={step.when}>
+                <span class="kd-request-step__date">{date(step.when)}</span>
+              </Show>
+            </li>
+          )}
+        </For>
+      </ol>
+      <Show when={req().status === "rejected" && req().rejectReason}>
+        <InlineNotification kind="error" lowContrast hideCloseButton title={fillHosts(copy().rejectReason, { reason: req().rejectReason })} />
+      </Show>
+      <Show when={error()}>{(text) => <InlineNotification kind="error" lowContrast hideCloseButton title={text()} />}</Show>
+      <Show when={!props.compact}>
+        <dl class="kd-facts">
+          <Fact label={say("Name")}>{req().hostname}</Fact>
+          <Fact label={say("Operating system")}>{req().distribution}</Fact>
+          <Show when={hostName()}>{(name) => <Fact label={copy().serverLocation}>{name()}</Fact>}</Show>
           <Show when={req().appSlug}>
             {(slug) => (
-              <span class="kd-muted">
-                {currentAppsCopy().summaryApp}: {findApp(slug())?.name ?? slug()}
+              <Fact label={currentAppsCopy().summaryApp}>
+                {findApp(slug())?.name ?? slug()}
                 <Show when={req().appDomain}>{(domain) => <> · <bdi>{domain()}</bdi></>}</Show>
-              </span>
+              </Fact>
             )}
           </Show>
-        </Show>
-        <Show when={error()}>{(text) => <InlineNotification kind="error" lowContrast hideCloseButton title={text()} />}</Show>
-        <div class="kd-button-row">
-          <Show when={req().instanceId}>
-            <Button
-              icon={ChevronRight16}
-              href={`/dashboard/instances/${req().instanceId}`}
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                event.preventDefault();
-                navigate(`/dashboard/instances/${encodeURIComponent(String(req().instanceId))}`);
-              }}
-            >
-              {copy().openVps}
-            </Button>
-          </Show>
-          <Show when={req().status === "pending"}>
-            <Button kind="tertiary" disabled={busy()} onClick={() => setAskCancel(true)}>
-              {busy() ? copy().cancelling : copy().cancelRequest}
-            </Button>
-          </Show>
-          <Show when={req().status === "rejected" && props.onNewRequest}>
-            <Button kind="tertiary" onClick={() => props.onNewRequest?.()}>
-              {copy().newRequest}
-            </Button>
-          </Show>
-        </div>
-      </div>
+        </dl>
+      </Show>
       <Show when={askCancel()}>
         <Modal
           size="sm"

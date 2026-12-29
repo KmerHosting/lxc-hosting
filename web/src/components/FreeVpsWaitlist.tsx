@@ -1,18 +1,15 @@
 import { Show, createSignal } from "solid-js";
-import { A } from "@solidjs/router";
 import { Button, InlineNotification } from "@/components/ui/carbon";
-import { Panel } from "@/components/dashboard/ui";
+import { StatusDot } from "@/components/dashboard/ui";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { FREE_VPS_SIGN_IN_URL, rememberWaitlistClick, takeWaitlistClick } from "@/lib/waitlist-intent";
 import { locale } from "@/locale";
 import { portalFetch } from "@/lib/portal-fetch";
 
-// Shown instead of the request form while new Free VPS requests are closed (YTS_FREE_VPS_CLOSED).
+// Bottom of the Free VPS card, instead of the request form, while new requests are closed (YTS_FREE_VPS_CLOSED).
 export function FreeVpsWaitlist() {
   const copy = () => currentHostsCopy();
-  // The sentence around the link, so each language keeps its own word order.
-  const paidParts = () => copy().waitPaid.split("{{link}}");
   const [joined, setJoined] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
   const [failed, setFailed] = createSignal(false);
@@ -61,36 +58,29 @@ export function FreeVpsWaitlist() {
   }
 
   return (
-    <Panel title={joined() ? copy().waitJoinedTitle : copy().waitTitle}>
-      <div class="kd-stack" role="status" aria-live="polite">
-        <p>{joined() ? copy().waitJoinedText : copy().waitText}</p>
+    <div class="kd-plan-card__waitlist" role="status" aria-live="polite">
+      <Show
+        when={!joined()}
+        fallback={
+          <>
+            <StatusDot tone="positive">{copy().waitJoinedTitle}</StatusDot>
+            <p class="kd-muted">{copy().waitJoinedText}</p>
+          </>
+        }
+      >
+        <p class="kd-muted">{copy().waitText}</p>
         <Show when={failed()}>
           <InlineNotification kind="error" lowContrast hideCloseButton title={copy().waitFailed} />
         </Show>
-        <Show when={!joined() && signedOut()}>
-          <p>{currentMiscCopy().signInLead}</p>
-          <div>
-            <Button onClick={signIn}>{currentMiscCopy().continueWithKmer}</Button>
-          </div>
+        <Show when={!owner()} fallback={<InlineNotification kind="info" lowContrast hideCloseButton title={currentMiscCopy().freeVpsAlready} />}>
+          <Show when={signedOut()}>
+            <p class="kd-muted">{currentMiscCopy().signInLead}</p>
+          </Show>
+          <Button disabled={busy() || checking()} onClick={() => (signedOut() ? signIn() : void join())}>
+            {signedOut() ? currentMiscCopy().continueWithKmer : copy().waitJoin}
+          </Button>
         </Show>
-        <Show when={owner()}>
-          <InlineNotification kind="info" lowContrast hideCloseButton title={currentMiscCopy().freeVpsAlready} />
-        </Show>
-        <Show when={!joined() && !signedOut() && !owner()}>
-          <div>
-            <Button disabled={busy() || checking()} onClick={() => void join()}>
-              {copy().waitJoin}
-            </Button>
-          </div>
-        </Show>
-        <p class="kd-muted">
-          {paidParts()[0]}
-          <A href="/deploy" class="kd-plain-link">
-            {copy().waitPaidLink}
-          </A>
-          {paidParts()[1]}
-        </p>
-      </div>
-    </Panel>
+      </Show>
+    </div>
   );
 }
