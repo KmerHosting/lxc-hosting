@@ -21,6 +21,14 @@ describe("deploy page link", () => {
   });
 });
 
+describe("link to one plan", () => {
+  test("opens on the system step only when the plan is known", () => {
+    expect(read("?plan=t512&step=system")).toEqual({ plan: "t512", step: "system" });
+    expect(read("?step=system")).toEqual({});
+    expect(read("?plan=t512&step=settings")).toEqual({ plan: "t512" });
+  });
+});
+
 describe("promo banner link", () => {
   test("carries the period and the code to checkout", () => {
     expect(read("?months=12&promo=holiday50")).toEqual({ months: 12, promo: "HOLIDAY50" });

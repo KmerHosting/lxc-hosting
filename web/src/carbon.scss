@@ -972,7 +972,9 @@
 // The page blocks rise in with an animation, which makes each one its own stacking layer: without
 // this the terminal frame paints over the toolbar's tooltips. The margin is the gap above the frame.
 .kd-terminal-page > .kd-page-header { position: relative; z-index: 2; margin-block-end: $spacing-03; }
-.kd-terminal-title { display: inline-flex; flex-wrap: wrap; align-items: center; gap: $spacing-04; }
+// The connection state, centred on the height of the toolbar buttons.
+.kd-terminal-page .kd-page-header__row { align-items: center; }
+.kd-terminal-title { display: flex; align-items: center; min-block-size: 2rem; }
 .kd-terminal-page--full {
   position: fixed;
   inset: 0;

@@ -8,6 +8,7 @@ import {
   Button,
   CarbonLink,
   CodeSnippet,
+  CopyButton,
   InlineNotification,
   Modal,
   NumberInput,
@@ -49,7 +50,7 @@ import Upgrade16 from "@carbon/icons/es/upgrade/16";
 import Application16 from "@carbon/icons/es/application/16";
 import Application20 from "@carbon/icons/es/application/20";
 import Login16 from "@carbon/icons/es/login/16";
-import { FeedbackToasts, Kpi, PageHeader, Panel, SimpleTable, StatusDot, StatusTag, KpiRowSkeleton, PanelSkeleton, PageBreadcrumb } from "@/components/dashboard/ui";
+import { Fact, FeedbackToasts, Kpi, PageHeader, Panel, SimpleTable, StatusDot, StatusTag, KpiRowSkeleton, PanelSkeleton, PageBreadcrumb } from "@/components/dashboard/ui";
 import { LineChart } from "@/components/dashboard/LineChart";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { billingPeriods, billingTotal, distributions, managedMonthlyPrice, plans, supportLabel, withCodename, type BillingMonths } from "@/data/plans";
@@ -998,32 +999,50 @@ export default function InstanceDetails() {
     </>
   );
 
+  /** What an SSH app asks for. */
+  const loginDetails = () => {
+    const { sshHost, sshPort, ipv4 } = instance();
+    const address = sshHost || ipv4;
+    return [
+      ...(address ? [{ label: detailCopy().sharedIpv4, value: String(address) }] : []),
+      ...(sshPort
+        ? [
+            { label: say("Port"), value: String(sshPort) },
+            { label: say("User"), value: "root" },
+          ]
+        : []),
+    ];
+  };
+  /** Public ports of the server: SSH, the same number on UDP (not on databases), then the range of a paid plan. */
+  const ports = (): { number: string; protocols: string[]; use: string }[] => {
+    const { sshPort, extraPorts, planCode } = instance();
+    return [
+      ...(sshPort ? [{ number: String(sshPort), protocols: ["TCP"], use: "SSH" }] : []),
+      ...(sshPort && !String(planCode).startsWith("db") ? [{ number: String(sshPort), protocols: ["UDP"], use: detailCopy().portServices }] : []),
+      ...(extraPorts
+        ? [{ number: `${extraPorts.start}-${extraPorts.end}`, protocols: ["TCP", "UDP"], use: interpolateInstance(detailCopy().portExtra, { count: extraPorts.count }) }]
+        : []),
+    ];
+  };
+
   const accessPanel = () => (
     <>
-      <div class="kd-halves">
-        <Panel title={detailCopy().sshCommand}>
-          <div class="kd-access-block">
-            <CodeSnippet type="single" feedback="Copied" class="kd-snippet" code={ssh()} />
-            <Show when={instance().sshPort && !String(instance().planCode).startsWith("db")}>
-              <p class="kd-muted">{interpolateInstance(detailCopy().udpPort, { port: instance().sshPort })}</p>
-            </Show>
-          </div>
-          <Show
-            when={instance().extraPorts}
-            fallback={
-              <Show when={instance().planCode === "free" && instance().sshPort}>
-                <p class="kd-muted">{detailCopy().extraPortsFree}</p>
-              </Show>
-            }
-          >
-            <div class="kd-access-block kd-access-block--split">
-              <h3 class="kd-access-block__title">{detailCopy().extraPorts}</h3>
-              <CodeSnippet type="single" feedback="Copied" class="kd-snippet" code={`${instance().sshHost}:${instance().extraPorts.start}-${instance().extraPorts.end}`} />
-              <p class="kd-muted">
-                {interpolateInstance(detailCopy().extraPortsRange, { count: instance().extraPorts.count })}. {detailCopy().extraPortsHelp}
-              </p>
-            </div>
+      <div class={ports().length ? "kd-halves kd-access" : "kd-access"}>
+        <Panel title={detailCopy().sshConnect} description={instance().sshPort ? detailCopy().sshConnectHelp : ssh()}>
+          <Show when={instance().sshPort}>
+            <CodeSnippet type="single" copyLabel={detailCopy().sshCommand} feedback={say("Copied")} class="kd-snippet" code={ssh()} />
           </Show>
+          <ul class="kd-copy-rows">
+            <For each={loginDetails()}>
+              {(item) => (
+                <li>
+                  <span class="kd-copy-rows__label">{item.label}</span>
+                  <code dir="ltr">{item.value}</code>
+                  <CopyButton text={item.value} label={`${say("Copy")}: ${item.label}`} feedback={say("Copied")} />
+                </li>
+              )}
+            </For>
+          </ul>
           <Show when={status() === "running" && !billingBlocked()}>
             <div>
               <Button kind="tertiary" size="md" icon={Password16} disabled={busy()} onClick={() => setRootPasswordOpen(true)}>
@@ -1032,22 +1051,42 @@ export default function InstanceDetails() {
             </div>
           </Show>
         </Panel>
-        <Panel title={detailCopy().accessSpecs}>
-          <Show when={(instance() as { hostName?: string }).hostName}>
-            {(name) => <p class="kd-muted">{interpolateInstance((detailCopy() as Record<string, string>).host, { name: name() })}</p>}
-          </Show>
-          <dl class="kd-dl">
-            {row(detailCopy().plan, instance().planName)}
-            {row(detailCopy().resources, `${instance().vcpu} vCPU, ${instance().ramMb} MB RAM, ${instance().diskGb} GB SSD`)}
-            {row(
-              detailCopy().traffic,
-              `${instance().trafficTb < 1 ? `${Math.round(instance().trafficTb * 1000)} GB` : `${instance().trafficTb} TB`}, ${instance().bandwidthMbit} Mbit/s`,
-            )}
-            {row(detailCopy().sharedIpv4, <code>{instance().sshHost || instance().ipv4 || "Shared"}</code>)}
-            {row(detailCopy().sharedIpv6, <code>{instance().ipv6 || "Unavailable"}</code>)}
-            {row(detailCopy().renews, new Date(instance().renewsAt).toLocaleDateString())}
-          </dl>
-        </Panel>
+        <Show when={ports().length}>
+          <Panel title={detailCopy().yourPorts} description={detailCopy().extraPortsHelp}>
+            <ul class="kd-copy-rows kd-copy-rows--ports">
+              <For each={ports()}>
+                {(port) => (
+                  <li>
+                    <span class="kd-port">
+                      <code dir="ltr">{port.number}</code>
+                      <span class="kd-port__use">{port.use}</span>
+                    </span>
+                    <span class="kd-port__protocols">
+                      <For each={port.protocols}>
+                        {(protocol) => (
+                          <Tag size="sm" type="blue">
+                            {protocol}
+                          </Tag>
+                        )}
+                      </For>
+                    </span>
+                    <CopyButton text={port.number} label={`${say("Copy")}: ${port.protocols.join(" + ")} ${port.number}`} feedback={say("Copied")} />
+                  </li>
+                )}
+              </For>
+            </ul>
+            <Show when={instance().extraPorts}>
+              {(range) => (
+                <p class="kd-muted">
+                  {interpolateInstance(detailCopy().portExample, { port: range().start, address: `\u2066${instance().sshHost}:${range().start}\u2069` })}
+                </p>
+              )}
+            </Show>
+            <Show when={instance().planCode === "free"}>
+              <p class="kd-muted">{detailCopy().extraPortsFree}</p>
+            </Show>
+          </Panel>
+        </Show>
       </div>
       <Panel title={misc().sshKeysTitle} description={misc().sshKeysHelp} aside={`${sshKeys()?.length ?? 0} / 20`}>
         <Show when={status() === "running"} fallback={<p>{misc().sshKeysNeedRunning}</p>}>
@@ -1110,6 +1149,22 @@ export default function InstanceDetails() {
             empty={misc().noSshKeys}
           />
         </Show>
+      </Panel>
+      <Panel title={say("Your server")}>
+        <dl class="kd-facts kd-facts--three">
+          <Fact label={detailCopy().plan}>{instance().planName}</Fact>
+          <Fact label={detailCopy().resources}>
+            <bdi>{`${instance().vcpu} vCPU, ${instance().ramMb} MB RAM, ${instance().diskGb} GB SSD`}</bdi>
+          </Fact>
+          <Fact label={detailCopy().traffic}>
+            <bdi>{`${instance().trafficTb < 1 ? `${Math.round(instance().trafficTb * 1000)} GB` : `${instance().trafficTb} TB`}, ${instance().bandwidthMbit} Mbit/s`}</bdi>
+          </Fact>
+          <Fact label={detailCopy().sharedIpv6}>
+            <code dir="ltr">{instance().ipv6 || "-"}</code>
+          </Fact>
+          <Show when={(instance() as { hostName?: string }).hostName}>{(name) => <Fact label={currentHostsCopy().serverLocation}>{name()}</Fact>}</Show>
+          <Fact label={detailCopy().renews}>{new Date(instance().renewsAt).toLocaleDateString()}</Fact>
+        </dl>
       </Panel>
     </>
   );
