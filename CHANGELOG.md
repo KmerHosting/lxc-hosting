@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.115.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.114.0...v1.115.0) (2026-12-29)
+
+
+### Features
+
+* **portal:** clearer Access, Free VPS and terminal pages ([#264](https://github.com/KmerHosting/lxc-hosting/issues/264)) ([c1e0730](https://github.com/KmerHosting/lxc-hosting/commit/c1e0730a8b19fd5d53fd977e346832938660f3fc))
+
 ## [1.114.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.113.0...v1.114.0) (2026-12-28)
 
 
