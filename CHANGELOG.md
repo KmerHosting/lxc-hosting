@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.115.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.115.1...v1.115.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **portal:** line up field buttons and empty table rows ([#268](https://github.com/KmerHosting/lxc-hosting/issues/268)) ([3a7d6af](https://github.com/KmerHosting/lxc-hosting/commit/3a7d6af871c34d56753718cadee106e1b9066aa8))
+
 ## [1.115.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.115.0...v1.115.1) (2026-12-29)
 
 
