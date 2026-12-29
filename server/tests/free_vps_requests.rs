@@ -195,6 +195,31 @@ async fn invited_accounts_send_one_request() {
     assert!(free_vps::open_invitation(&w.state, &ann.email).await.unwrap().is_some());
     assert_eq!(w.send(&ann, parts(&[], 0)).await.unwrap()["status"], "pending");
 
+    // Leaving the waitlist: an open invitation or a request in preparation keeps the place, everybody
+    // else leaves, only for themselves and for this product, and may join again at the end of the list.
+    let leave = async |who: &Requester| free_vps::leave_waitlist(&w.state, &who.user_id, &who.email).await.unwrap().map_err(|r| r.1);
+    let bob = w.account(OPEN).await;
+    let eve = w.account("null,null,null").await;
+    assert_eq!(leave(&bob).await, Err("free_vps_invited"));
+    let expire = "update public.product_waitlist set invite_expires_at=now()-interval '1 minute' where lower(email)=lower($1)";
+    w.state.db.query(expire, params![&ann.email]).await.unwrap();
+    assert_eq!(leave(&ann).await, Err("free_vps_request_pending"));
+    let renew = "update public.product_waitlist set invite_expires_at=now()+interval '7 days' where lower(email)=lower($1)";
+    w.state.db.query(renew, params![&ann.email]).await.unwrap();
+    w.state.db.query("insert into public.product_waitlist (email,product) values (lower($1),'database-hosting')", params![&eve.email]).await.unwrap();
+    for who in [&late, &used, &eve, &eve] {
+        assert_eq!(leave(who).await, Ok(()));
+        assert!(!free_vps::on_waitlist(&w.state, &who.email).await.unwrap());
+    }
+    for who in [&ann, &bob, &nobody] {
+        assert!(free_vps::on_waitlist(&w.state, &who.email).await.unwrap());
+    }
+    assert_eq!(w.state.db.query("select 1 from public.product_waitlist where product='database-hosting'", params![]).await.unwrap().rows.len(), 1);
+    assert!(free_vps::join_waitlist(&w.state, &eve.user_id, &eve.email, "en").await.unwrap());
+    let last =
+        w.state.db.query("select email from public.product_waitlist where product='free-vps' order by created_at desc limit 1", params![]).await.unwrap();
+    assert_eq!(last.rows[0]["email"], eve.email.to_lowercase());
+
     // Approved, but the server cannot be created: pending again with the reason, nothing left behind,
     // no email, and the worker does not take it a second time.
     let sql = |text: &'static str| w.state.db.query(text, params![]);

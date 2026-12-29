@@ -16,6 +16,7 @@ function harmless(path: string, method: string, body: Record<string, unknown>) {
       return typeof body.idempotencyKey === "string" && body.idempotencyKey.length >= 16;
     case "PUT /api/profile/billing":
     case "POST /api/free-vps/waitlist":
+    case "DELETE /api/free-vps/waitlist":
     case "PATCH /api/instances/:id/subscription":
     case "PATCH /api/instances/:id/root-password":
       return true;

@@ -51,6 +51,16 @@ pub async fn join_waitlist(State(state): State<AppState>, req: Req) -> ApiResult
     Ok(respond(200, json!({ "ok": true })))
 }
 
+/// DELETE: takes the signed-in account off the Free VPS waitlist. Harmless when repeated.
+pub async fn leave_waitlist(State(state): State<AppState>, req: Req) -> ApiResult {
+    let user = auth!(state, req);
+    same_origin!(state, req);
+    Ok(match free_vps::leave_waitlist(&state, &user.id, &user.email).await? {
+        Ok(()) => respond(200, json!({ "ok": true })),
+        Err(r) => refusal(r),
+    })
+}
+
 /// GET: whether the signed-in account is on the waitlist, and its open invitation or null.
 pub async fn waitlist(State(state): State<AppState>, req: Req) -> ApiResult {
     let user = auth!(state, req);

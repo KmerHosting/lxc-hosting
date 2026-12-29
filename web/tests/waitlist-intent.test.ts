@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { rememberWaitlistClick, takeWaitlistClick } from "../src/lib/waitlist-intent";
+import { rememberWaitlistClick, takeWaitlistClick, withoutJoinRequest } from "../src/lib/waitlist-intent";
 
 function store() {
   const data = new Map<string, string>();
@@ -26,5 +26,17 @@ describe("waitlist click kept through the sign-in", () => {
   it("works without browser storage", () => {
     expect(() => rememberWaitlistClick(1, null)).not.toThrow();
     expect(takeWaitlistClick(2, null)).toBe(false);
+  });
+});
+
+describe("join request in the address", () => {
+  const page = "https://lxc.kmerhosting.com/dashboard/free-vps";
+  it("is dropped, and nothing else", () => {
+    expect(withoutJoinRequest(`${page}?join=waitlist`)).toBe("/dashboard/free-vps");
+    expect(withoutJoinRequest(`${page}?ref=dash&join=waitlist#plans`)).toBe("/dashboard/free-vps?ref=dash#plans");
+  });
+  it("is null when the address asks for nothing", () => {
+    expect(withoutJoinRequest(page)).toBeNull();
+    expect(withoutJoinRequest(`${page}?join=other`)).toBeNull();
   });
 });

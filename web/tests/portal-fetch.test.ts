@@ -15,6 +15,10 @@ describe("what the portal may send twice", () => {
     expect(post(`/api/instances/${ID}/actions`, { action: "start" })).toBe("write");
     expect(post(`/api/instances/${ID}/actions`, { action: "restart" })).toBe("never");
   });
+  test("joining and leaving the waitlist", () => {
+    expect(post("/api/free-vps/waitlist", { locale: "fr" })).toBe("write");
+    expect(repeatOf("/api/free-vps/waitlist", { method: "DELETE" })).toBe("write");
+  });
   test("never what the server would do again", () => {
     for (const path of ["storage-addon", "upgrade", "reinstall", "snapshots", "retry-provisioning", "apps", "ssh-keys", "domains"]) {
       expect(post(`/api/instances/${ID}/${path}`, { idempotencyKey: ID })).toBe("never");
