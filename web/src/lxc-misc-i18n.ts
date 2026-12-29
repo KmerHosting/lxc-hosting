@@ -76,7 +76,7 @@ export const MISC_EN = {
   freeVpsOutOfStock: "Out of stock",
   freeVpsServerName: "Server name",
   freeVpsServerNameInvalid: "Lowercase letters, digits and hyphens, 2 to 48 characters.",
-  freeVpsSshKeyHelp: "Without a key, a root password is shown on the server page once it is ready.",
+  freeVpsSshKeyHelp: "Without a key, set a root password in the Access tab once the server is ready.",
   freeVpsRules: "I will not use this server for mining, spam, attacks, phishing or anything illegal. Abuse ends the server without notice.",
   freeVpsDisk: "3 GB disk",
   freeVpsTraffic: "3 GB traffic per month",

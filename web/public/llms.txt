@@ -9,7 +9,8 @@ KmerHosting is a cloud computing and web hosting company (spelled "KmerHosting",
 - Order a paid VPS: pick a plan, an operating system, an optional open-source app, a region and a server (host), then check out with account credit.
 - Request a Free VPS (see below).
 - Manage a server: start, stop, restart, freeze, reinstall, root password rotation, snapshots, resource and traffic metrics, a browser terminal, extra ports, and HTTPS domains.
-- Install optional open-source apps (for example WordPress, Nextcloud, n8n, Supabase, Uptime Kuma, Classeur) when you set up your server; apps can be preinstalled at that step.
+- Install optional open-source apps (for example WordPress, Nextcloud, n8n, Supabase, Uptime Kuma, Classeur) when you order your server, or later from its Apps tab. Each app runs on a domain you own, checked by DNS before the install. Up to 5 apps per server.
+- Create a managed database (PostgreSQL, MariaDB, MongoDB, Redis or SQLite) from $3/month, with TLS, an IP allowlist and daily backups.
 - Upgrade a plan with a displayed, prorated quote.
 
 ## Plans
@@ -32,7 +33,7 @@ A host with no room left for the chosen plan is marked "Full for this plan" and 
 
 KmerHosting Free VPS: $0, free indefinitely, no credit card. 1 vCPU, 256 MB RAM, 3 GB disk, 3 GB traffic per month, root access, France. One per account, on request, after approval, usually ready in 1 to 24 hours. Places are limited.
 
-- Request: choose a host and an operating system, accept the acceptable-use rule, and send. When all places are taken, the portal offers a waitlist.
+- Request: join the waitlist on the Free VPS page. When a place is reserved for you, you get an invitation by email. Then choose a host and an operating system, accept the acceptable-use rule, and send the request for approval.
 - Unused server: reminder after 27 days, stopped at 30 days with its data kept, deleted at 60 days. One click reactivates a stopped server. Opening the server page, using the terminal or signing in over SSH counts as use.
 - API and MCP: the KmerHosting API can read a Free VPS (details, metrics, snapshots, domains, SSH keys) and upgrade it to a paid plan; every other change is made in the KmerHosting Dashboard. API calls do not count as use.
 - Upgrade: from $1/month, with the same server, data and SSH port.
@@ -42,7 +43,7 @@ KmerHosting Free VPS: $0, free indefinitely, no credit card. 1 vCPU, 256 MB RAM,
 
 - Servers share the public IPv4 of their host; there is no dedicated IPv4 per server. Each server gets one TCP port for SSH and the same port number on UDP, plus extra ports on paid plans, shown in the server's Access tab.
 - IPv6 is shared per host (see the server's page for the address).
-- Web apps are published from the Domains tab on your own domain, with an automatic Let's Encrypt certificate.
+- Web apps are published from the Domains tab on your own domain, with an automatic Let's Encrypt certificate. There is no free KmerHosting subdomain.
 - TUN devices, WireGuard and other UDP VPNs work on your UDP port. Xray/VLESS and V2Ray work through WebSocket or XHTTP behind HTTPS on a domain.
 
 ## Operating systems

@@ -237,7 +237,7 @@ export default function NewDatabase() {
             </Match>
 
             <Match when={step() === 1}>
-              <Panel title={say("Plan")} description={say("Same plans for every engine. You can move to a bigger plan later.")}>
+              <Panel title={say("Plan")} description={say("Same prices for every engine.")}>
                 <TileGroup
                   name="db-plan"
                   legend={say("Plan")}

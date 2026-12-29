@@ -150,7 +150,6 @@ export default function InstanceDetails() {
   const [domainName, setDomainName] = createSignal("");
   const [domainPort, setDomainPort] = createSignal<number | null>(null);
   const [editingDomainId, setEditingDomainId] = createSignal<string | null>(null);
-  // The Web domains form starts on the free KmerHosting subdomain; the customer can switch to their own domain.
   const [appPickerOpen, setAppPickerOpen] = createSignal(false);
   const [appChoice, setAppChoice] = createSignal<string | null>(null);
   // The install dialog has two steps so the address choice cannot be missed: 1 app, 2 address.

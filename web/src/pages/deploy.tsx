@@ -73,8 +73,8 @@ export default function Deploy() {
     setCheckoutWarning(false);
   };
   const [appSlug, setAppSlug] = createSignal<string | null>(findApp(search().app)?.slug ?? null);
-  // Address of the app: free KmerHosting subdomain, or the customer's own domain once its DNS
-  // points to the shared IPv4 of the host (POST /api/domains/check). The order API checks again.
+  // Address of the app: the customer's own domain, once its DNS points to the shared IPv4 of the host
+  // (POST /api/domains/check). The order API checks again.
   const [appDomain, setAppDomain] = createSignal("");
   const [hostIp, setHostIp] = createSignal("");
   const appDns = dnsCheck("/api/domains/check");
@@ -327,7 +327,7 @@ export default function Deploy() {
             </Match>
 
             <Match when={step() === 2}>
-              <Panel title={appsCopy().sectionTitle} description={appsCopy().sectionHelp}>
+              <Panel title={stripStep(appsCopy().sectionTitle)} description={appsCopy().sectionHelp}>
                 <AppCatalogPicker copy={appsCopy()} value={appSlug()} onChange={setAppSlug} resources={resources()} distribution={distro()} />
                 <Show when={chosenApp()}>
                   {(app) => (
@@ -465,7 +465,7 @@ export default function Deploy() {
             <>
               <div>
                 <dt>{stripStep(copy().sshKey)}</dt>
-                <dd>{sshKey().trim() ? copy().provided : copy().temporaryPassword}</dd>
+                <dd>{sshKey().trim() ? copy().provided : appsCopy().none}</dd>
               </div>
               <div>
                 <dt>{currentCheckoutCopy().total}</dt>
