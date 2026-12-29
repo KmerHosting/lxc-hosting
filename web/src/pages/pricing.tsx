@@ -55,7 +55,7 @@ const OFFERS_JSON_LD = JSON.stringify({
 export default function Pricing() {
   setHead(() => publicSeo({
       title: locale() === "en" ? "Pricing — VPS Hosting (LXC)" : `${lxcCopy(locale()).pricing} — VPS Hosting (LXC)`,
-      description: locale() === "en" ? "Run Boukarou, the free self-hosted edition, for $0 forever, or choose one of seven managed LXC hosting plans from $1.00/month." : lxcCopy(locale()).pricingLead,
+      description: locale() === "en" ? "Run Boukarou, the free self-hosted edition, for $0 forever, or choose one of seven hosted LXC plans from $1.00/month." : lxcCopy(locale()).pricingLead,
       path: "/pricing",
     }));
   const copy = () => lxcCopy(locale()) as Record<string, string>;

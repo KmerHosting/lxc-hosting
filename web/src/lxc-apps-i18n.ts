@@ -8,7 +8,7 @@ import { lxcOverlay } from "./lxc-overlay";
 export const APPS_EN = {
   sectionTitle: "8. Open-source app (optional)",
   sectionHelp:
-    "Install a ready-to-use app on your server, with HTTPS on a free KmerHosting address or on your own domain after a DNS check. You can uninstall it later from the dashboard.",
+    "Install a ready-to-use app on your server, with HTTPS on your own domain after a DNS check. You can uninstall it later from the dashboard.",
   none: "None",
   noneHelp: "Deploy a clean server with only the operating system.",
   search: "Search apps",
@@ -26,11 +26,8 @@ export const APPS_EN = {
   noResults: "No app matches your search.",
   selected: "Selected",
   summaryApp: "App",
-  installNote: "Installs after the server is ready, on a KmerHosting address with HTTPS.",
   tabApps: "Apps",
   panelTitle: "Open-source apps",
-  panelDescription:
-    "Apps installed from the catalog. Each one has its own KmerHosting address with HTTPS.",
   installApp: "Install an app",
   installTitle: "Install an open-source app",
   installAction: "Install",

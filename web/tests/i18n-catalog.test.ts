@@ -21,7 +21,7 @@ describe("LXC product catalogue", () => {
   test("uses French copy for the confirmed public, profile and newsletter gaps", () => {
     const copy = lxcCopy("fr") as Record<string, string>;
     expect(copy.pricingLead).toBe("Auto-hébergez pour 0 $ à vie ou choisissez une offre hébergée. En USD, résiliable à tout moment.");
-    expect(copy.homeTitle).toBe("Votre serveur Linux, prêt en quelques secondes.");
+    expect(copy.homeTitle).toBe("Votre serveur Linux, prêt en quelques minutes.");
     expect(copy.invalidEmail).toBe("Saisissez une adresse e-mail valide.");
     expect(copy.profileSettings).toBe("Paramètres du profil");
   });

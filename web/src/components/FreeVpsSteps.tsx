@@ -171,7 +171,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
       [stripStep(copy().operatingSystem), distro()],
       [appsCopy().summaryApp, app ? app.name : appsCopy().none],
       ...(app ? ([[appsCopy().appAddressTitle, domainBlocked() ? appsCopy().modeOwn : domainInputKey(appDomain())]] as Array<[string, JSX.Element]>) : []),
-      [keyLabel(), sshKey().trim() ? copy().provided : copy().temporaryPassword],
+      [keyLabel(), sshKey().trim() ? copy().provided : appsCopy().none],
     ];
   };
 

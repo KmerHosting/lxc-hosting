@@ -17,7 +17,7 @@ export const ORDER_EN = {
   stable: "Stable",
   advanced: "Advanced",
   nameHelp: "Generated automatically. The LXD instance name and hostname will match.",
-  sshHelp: "If you don't add a key, we'll email you a temporary root password.",
+  sshHelp: "Without a key, set a root password in the Access tab once the server is ready.",
   finishTitle: "Finish every step first.",
   finishBody: "Go through {{steps}} with Next, then continue to checkout. You are on {{step}}.",
   postalCode: "Postal code",
