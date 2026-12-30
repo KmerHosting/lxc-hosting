@@ -205,9 +205,8 @@ fn order_error(e: &Error) -> Response {
     if e.is("CapacityError") {
         return respond(409, json!({ "error": e.message, "code": e.code() }));
     }
-    match e.message.as_str() {
-        "PLAN_NOT_FOUND" => return error(404, "Plan not found"),
-        _ => {}
+    if e.message == "PLAN_NOT_FOUND" {
+        return error(404, "Plan not found");
     }
     if e.code() == "23505" {
         return error(409, "This order is already being processed");
