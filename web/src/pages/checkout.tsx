@@ -267,8 +267,11 @@ export default function Checkout() {
     setLoading(false);
     const step = nextStep(saved, { accountId, amountMicros: micros(total()), consent: accepted(), balanceMicros });
     if (step === "finish") await submitOrder();
-    else if (step === "changed") setPriceChanged(true);
-    else if (step === "topup") purchase.askTopUp(currentOrder(), { amountMicros: micros(total()), balanceMicros: balanceMicros ?? 0 });
+    else if (step === "changed") {
+      setPriceChanged(true);
+      // The notice is beside the pay button, below the form on a phone.
+      document.getElementById("checkout-consent")?.scrollIntoView({ block: "center" });
+    } else if (step === "topup") purchase.askTopUp(currentOrder(), { amountMicros: micros(total()), balanceMicros: balanceMicros ?? 0 });
   }
   onMount(() => {
     if (draft) void resume(draft);

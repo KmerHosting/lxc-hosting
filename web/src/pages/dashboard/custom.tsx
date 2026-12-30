@@ -132,7 +132,11 @@ export default function CustomPlanOrder() {
     setAgreed(data.consent === true);
     const step = nextStep(saved, { accountId, amountMicros: micros(total()), consent: accepted() && agreed() });
     if (step === "finish") await order();
-    else if (step === "changed") setPriceChanged(true);
+    else if (step === "changed") {
+      setPriceChanged(true);
+      // The notice is beside the pay button, below the form on a phone.
+      document.getElementById("custom-consent")?.scrollIntoView({ block: "center" });
+    }
   }
 
   async function order() {
