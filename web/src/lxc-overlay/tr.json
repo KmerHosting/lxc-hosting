@@ -998,7 +998,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "Yüzlerce entegrasyon ve yapay zekâ düğümüyle iş akışı otomasyonu.",
 "Yes": "Evet",
 "cPanel Shared Hosting": "cPanel Shared Hosting",
-"Root access": "Root erişimi"
+"Root access": "Root erişimi",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "KmerHosting bakiyeniz bu satın alma için yetersiz. Önce bakiye yükleyin, ardından siparişiniz kendiliğinden tamamlanır.",
+"Your balance": "Bakiyeniz",
+"Amount to pay": "Ödenecek tutar",
+"Missing amount": "Eksik tutar",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "En az {{minimum}} yükleyebilirsiniz. Artan {{left}} bakiyenizde kalır.",
+"Not enough balance": "Yetersiz bakiye",
+"Top up {{amount}}": "{{amount}} yükle",
+"Sign in to pay": "Ödemek için giriş yapın",
+"Your order is saved. You come back to this step right after.": "Siparişiniz kaydedildi. Hemen ardından bu adıma dönersiniz.",
+"Pay {{amount}} from balance": "Bakiyeden {{amount}} öde",
+"The price has changed. Check the new amount before paying.": "Fiyat değişti. Ödemeden önce yeni tutarı kontrol edin.",
+"Finishing your order…": "Siparişiniz tamamlanıyor…",
+"Sign in": "Giriş yap",
+"Create an account": "Hesap oluştur"
 },
 "lxc": {
 "snapshots": "Snapshot'lar",

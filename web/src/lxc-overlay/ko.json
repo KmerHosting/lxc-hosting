@@ -999,7 +999,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "수백 개의 연동과 AI 노드를 갖춘 업무 자동화.",
 "Yes": "예",
 "cPanel Shared Hosting": "cPanel 공유 호스팅",
-"Root access": "root 접근"
+"Root access": "root 접근",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "KmerHosting 잔액이 부족하여 구매할 수 없습니다. 먼저 충전하면 주문이 자동으로 완료됩니다.",
+"Your balance": "내 잔액",
+"Amount to pay": "결제 금액",
+"Missing amount": "부족한 금액",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "최소 충전 금액은 {{minimum}}입니다. 남은 금액 {{left}}은 잔액에 그대로 남습니다.",
+"Not enough balance": "잔액이 부족합니다",
+"Top up {{amount}}": "{{amount}} 충전",
+"Sign in to pay": "로그인하고 결제하기",
+"Your order is saved. You come back to this step right after.": "주문이 저장되었습니다. 로그인하면 바로 이 단계로 돌아옵니다.",
+"Pay {{amount}} from balance": "잔액에서 {{amount}} 결제",
+"The price has changed. Check the new amount before paying.": "가격이 변경되었습니다. 결제하기 전에 새 금액을 확인하세요.",
+"Finishing your order…": "주문을 완료하는 중…",
+"Sign in": "로그인",
+"Create an account": "계정 만들기"
 },
 "lxc": {
 "snapshots": "snapshot",

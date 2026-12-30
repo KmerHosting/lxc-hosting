@@ -999,7 +999,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "数百の連携と AI ノードを備えたワークフロー自動化。",
 "Yes": "はい",
 "cPanel Shared Hosting": "cPanel共有ホスティング",
-"Root access": "root アクセス"
+"Root access": "root アクセス",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "この購入には KmerHosting の残高が足りません。先にチャージすると、その後注文は自動的に完了します。",
+"Your balance": "現在の残高",
+"Amount to pay": "お支払い金額",
+"Missing amount": "不足額",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "チャージは {{minimum}} からです。残りの {{left}} は残高に残ります。",
+"Not enough balance": "残高が足りません",
+"Top up {{amount}}": "{{amount}} をチャージ",
+"Sign in to pay": "サインインして支払う",
+"Your order is saved. You come back to this step right after.": "ご注文は保存されています。サインイン後、すぐにこのステップに戻ります。",
+"Pay {{amount}} from balance": "残高から {{amount}} を支払う",
+"The price has changed. Check the new amount before paying.": "価格が変わりました。お支払いの前に新しい金額をご確認ください。",
+"Finishing your order…": "ご注文を完了しています…",
+"Sign in": "サインイン",
+"Create an account": "アカウントを作成"
 },
 "lxc": {
 "snapshots": "snapshot",

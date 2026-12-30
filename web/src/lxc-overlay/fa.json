@@ -1000,7 +1000,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "خودکارسازی کارها با صدها یکپارچه‌سازی و گره هوش مصنوعی.",
 "Yes": "بله",
 "cPanel Shared Hosting": "میزبانی اشتراکی cPanel",
-"Root access": "دسترسی root"
+"Root access": "دسترسی root",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "موجودی KmerHosting شما برای این خرید کافی نیست. ابتدا آن را شارژ کنید، سپس سفارش شما خودکار تکمیل می‌شود.",
+"Your balance": "موجودی شما",
+"Amount to pay": "مبلغ قابل پرداخت",
+"Missing amount": "مبلغ کسری",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "حداقل مبلغ شارژ {{minimum}} است. {{left}} باقی‌مانده در موجودی شما می‌ماند.",
+"Not enough balance": "موجودی کافی نیست",
+"Top up {{amount}}": "شارژ {{amount}}",
+"Sign in to pay": "برای پرداخت وارد شوید",
+"Your order is saved. You come back to this step right after.": "سفارش شما ذخیره شده است. بلافاصله پس از آن به همین مرحله برمی‌گردید.",
+"Pay {{amount}} from balance": "پرداخت {{amount}} از موجودی",
+"The price has changed. Check the new amount before paying.": "قیمت تغییر کرده است. پیش از پرداخت، مبلغ جدید را بررسی کنید.",
+"Finishing your order…": "در حال تکمیل سفارش شما…",
+"Sign in": "ورود",
+"Create an account": "ایجاد حساب"
 },
 "lxc": {
 "snapshots": "Snapshot",

@@ -999,7 +999,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "સેંકડો ઇન્ટિગ્રેશન અને AI નોડ સાથે વર્કફ્લો ઓટોમેશન.",
 "Yes": "હા",
 "cPanel Shared Hosting": "cPanel શેર્ડ હોસ્ટિંગ",
-"Root access": "root એક્સેસ"
+"Root access": "root એક્સેસ",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "આ ખરીદી માટે તમારું KmerHosting બેલેન્સ ઓછું છે. પહેલાં ટોપ-અપ કરો, પછી તમારો ઓર્ડર આપમેળે પૂરો થશે.",
+"Your balance": "તમારું બેલેન્સ",
+"Amount to pay": "ચૂકવવાની રકમ",
+"Missing amount": "ખૂટતી રકમ",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "ઓછામાં ઓછું ટોપ-અપ {{minimum}} છે. બાકીના {{left}} તમારા બેલેન્સમાં રહે છે.",
+"Not enough balance": "પૂરતું બેલેન્સ નથી",
+"Top up {{amount}}": "{{amount}} ટોપ-અપ કરો",
+"Sign in to pay": "ચૂકવવા માટે સાઇન ઇન કરો",
+"Your order is saved. You come back to this step right after.": "તમારો ઓર્ડર સાચવેલો છે. ત્યાર પછી તરત તમે આ જ પગલા પર પાછા આવશો.",
+"Pay {{amount}} from balance": "બેલેન્સમાંથી {{amount}} ચૂકવો",
+"The price has changed. Check the new amount before paying.": "કિંમત બદલાઈ છે. ચૂકવતા પહેલાં નવી રકમ તપાસો.",
+"Finishing your order…": "તમારો ઓર્ડર પૂરો થઈ રહ્યો છે…",
+"Sign in": "સાઇન ઇન કરો",
+"Create an account": "ખાતું બનાવો"
 },
 "lxc": {
 "snapshots": "Snapshot",

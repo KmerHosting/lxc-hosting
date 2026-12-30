@@ -973,6 +973,20 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "工作流自动化，带数百种集成和 AI 节点。",
 "Yes": "是",
 "cPanel Shared Hosting": "cPanel 共享主机",
-"Root access": "Root 权限"
+"Root access": "Root 权限",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "您的 KmerHosting 余额不足以支付此次购买。请先充值，之后订单会自动完成。",
+"Your balance": "您的余额",
+"Amount to pay": "应付金额",
+"Missing amount": "还差金额",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "最低充值金额为 {{minimum}}。剩余的 {{left}} 会保留在您的余额中。",
+"Not enough balance": "余额不足",
+"Top up {{amount}}": "充值 {{amount}}",
+"Sign in to pay": "登录后付款",
+"Your order is saved. You come back to this step right after.": "您的订单已保存。登录后会立即回到这一步。",
+"Pay {{amount}} from balance": "用余额支付 {{amount}}",
+"The price has changed. Check the new amount before paying.": "价格已变动。付款前请核对新的金额。",
+"Finishing your order…": "正在完成您的订单…",
+"Sign in": "登录",
+"Create an account": "创建账户"
 }
 }

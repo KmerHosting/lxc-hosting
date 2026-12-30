@@ -779,7 +779,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "Automatisation avec des centaines d’intégrations et des nœuds IA.",
 "Yes": "Oui",
 "cPanel Shared Hosting": "Hébergement mutualisé cPanel",
-"Root access": "Accès root"
+"Root access": "Accès root",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "Votre solde KmerHosting est insuffisant pour cet achat. Rechargez-le d’abord, puis votre commande se terminera toute seule.",
+"Your balance": "Votre solde",
+"Amount to pay": "Montant à payer",
+"Missing amount": "Montant manquant",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "La recharge minimum est de {{minimum}}. Les {{left}} restants sont conservés sur votre solde.",
+"Not enough balance": "Solde insuffisant",
+"Top up {{amount}}": "Recharger {{amount}}",
+"Sign in to pay": "Connectez-vous pour payer",
+"Your order is saved. You come back to this step right after.": "Votre commande est enregistrée. Vous reviendrez à cette étape juste après.",
+"Pay {{amount}} from balance": "Payer {{amount}} avec le solde",
+"The price has changed. Check the new amount before paying.": "Le prix a changé. Vérifiez le nouveau montant avant de payer.",
+"Finishing your order…": "Finalisation de votre commande…",
+"Sign in": "Se connecter",
+"Create an account": "Créer un compte"
 },
 "dashc": {
 "support": "Assistance",

@@ -985,7 +985,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "Automatisering met honderden integraties en AI-nodes.",
 "Yes": "Ja",
 "cPanel Shared Hosting": "cPanel Shared Hosting",
-"Root access": "Root-toegang"
+"Root access": "Root-toegang",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "Je KmerHosting-saldo is te laag voor deze aankoop. Waardeer het eerst op, daarna wordt je bestelling vanzelf afgerond.",
+"Your balance": "Je saldo",
+"Amount to pay": "Te betalen bedrag",
+"Missing amount": "Ontbrekend bedrag",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "Je kunt minimaal {{minimum}} opwaarderen. De resterende {{left}} blijft op je saldo staan.",
+"Not enough balance": "Onvoldoende saldo",
+"Top up {{amount}}": "{{amount}} opwaarderen",
+"Sign in to pay": "Log in om te betalen",
+"Your order is saved. You come back to this step right after.": "Je bestelling is opgeslagen. Je komt daarna meteen terug bij deze stap.",
+"Pay {{amount}} from balance": "{{amount}} betalen met saldo",
+"The price has changed. Check the new amount before paying.": "De prijs is gewijzigd. Controleer het nieuwe bedrag voordat je betaalt.",
+"Finishing your order…": "Je bestelling wordt afgerond…",
+"Sign in": "Inloggen",
+"Create an account": "Account aanmaken"
 },
 "lxc": {
 "newsletter": "Nieuwsbrief",

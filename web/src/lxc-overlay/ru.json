@@ -1001,7 +1001,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "Автоматизация с сотнями интеграций и узлами ИИ.",
 "Yes": "Да",
 "cPanel Shared Hosting": "cPanel Shared Hosting",
-"Root access": "Root-доступ"
+"Root access": "Root-доступ",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "На вашем балансе KmerHosting недостаточно средств для этой покупки. Сначала пополните его, затем заказ завершится автоматически.",
+"Your balance": "Ваш баланс",
+"Amount to pay": "Сумма к оплате",
+"Missing amount": "Не хватает",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "Минимальное пополнение: {{minimum}}. Оставшиеся {{left}} сохранятся на вашем балансе.",
+"Not enough balance": "Недостаточно средств на балансе",
+"Top up {{amount}}": "Пополнить на {{amount}}",
+"Sign in to pay": "Войдите, чтобы оплатить",
+"Your order is saved. You come back to this step right after.": "Ваш заказ сохранён. Сразу после входа вы вернётесь к этому шагу.",
+"Pay {{amount}} from balance": "Оплатить {{amount}} с баланса",
+"The price has changed. Check the new amount before paying.": "Цена изменилась. Проверьте новую сумму перед оплатой.",
+"Finishing your order…": "Завершаем ваш заказ…",
+"Sign in": "Войти",
+"Create an account": "Создать аккаунт"
 },
 "lxc": {
 "snapshots": "Snapshot",

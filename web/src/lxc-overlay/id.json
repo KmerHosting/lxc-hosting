@@ -994,7 +994,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "Otomatisasi alur kerja dengan ratusan integrasi dan node AI.",
 "Yes": "Ya",
 "cPanel Shared Hosting": "Shared Hosting cPanel",
-"Root access": "Akses root"
+"Root access": "Akses root",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "Saldo KmerHosting Anda tidak cukup untuk pembelian ini. Isi saldo dulu, lalu pesanan Anda akan selesai dengan sendirinya.",
+"Your balance": "Saldo Anda",
+"Amount to pay": "Jumlah yang harus dibayar",
+"Missing amount": "Kekurangan",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "Isi ulang minimum adalah {{minimum}}. Sisa {{left}} tetap ada di saldo Anda.",
+"Not enough balance": "Saldo tidak cukup",
+"Top up {{amount}}": "Isi saldo {{amount}}",
+"Sign in to pay": "Masuk untuk membayar",
+"Your order is saved. You come back to this step right after.": "Pesanan Anda tersimpan. Anda akan kembali ke langkah ini setelahnya.",
+"Pay {{amount}} from balance": "Bayar {{amount}} dari saldo",
+"The price has changed. Check the new amount before paying.": "Harga telah berubah. Periksa jumlah baru sebelum membayar.",
+"Finishing your order…": "Menyelesaikan pesanan Anda…",
+"Sign in": "Masuk",
+"Create an account": "Buat akun"
 },
 "lxc": {
 "snapshots": "Snapshot",

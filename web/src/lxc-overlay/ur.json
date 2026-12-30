@@ -999,7 +999,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "سینکڑوں انضمام اور AI نوڈز کے ساتھ ورک فلو آٹومیشن۔",
 "Yes": "ہاں",
 "cPanel Shared Hosting": "cPanel شیئرڈ ہوسٹنگ",
-"Root access": "روٹ رسائی"
+"Root access": "روٹ رسائی",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "اس خریداری کے لیے آپ کا KmerHosting بیلنس کم ہے۔ پہلے ٹاپ اپ کریں، پھر آپ کا آرڈر خود مکمل ہو جائے گا۔",
+"Your balance": "آپ کا بیلنس",
+"Amount to pay": "قابلِ ادائیگی رقم",
+"Missing amount": "کم پڑنے والی رقم",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "کم از کم ٹاپ اپ {{minimum}} ہے۔ باقی {{left}} آپ کے بیلنس میں رہتے ہیں۔",
+"Not enough balance": "بیلنس ناکافی ہے",
+"Top up {{amount}}": "{{amount}} کا ٹاپ اپ کریں",
+"Sign in to pay": "ادائیگی کے لیے سائن اِن کریں",
+"Your order is saved. You come back to this step right after.": "آپ کا آرڈر محفوظ ہے۔ آپ فوراً بعد اسی مرحلے پر واپس آئیں گے۔",
+"Pay {{amount}} from balance": "بیلنس سے {{amount}} ادا کریں",
+"The price has changed. Check the new amount before paying.": "قیمت بدل گئی ہے۔ ادائیگی سے پہلے نئی رقم دیکھ لیں۔",
+"Finishing your order…": "آپ کا آرڈر مکمل ہو رہا ہے…",
+"Sign in": "سائن اِن",
+"Create an account": "اکاؤنٹ بنائیں"
 },
 "lxc": {
 "newsletter": "نیوز لیٹر",

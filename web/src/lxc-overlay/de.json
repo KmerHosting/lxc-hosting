@@ -989,7 +989,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "Automatisierung mit Hunderten Integrationen und KI-Knoten.",
 "Yes": "Ja",
 "cPanel Shared Hosting": "cPanel Shared Hosting",
-"Root access": "Root-Zugriff"
+"Root access": "Root-Zugriff",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "Ihr KmerHosting-Guthaben reicht für diesen Kauf nicht aus. Laden Sie es zuerst auf, danach wird Ihre Bestellung automatisch abgeschlossen.",
+"Your balance": "Ihr Guthaben",
+"Amount to pay": "Zu zahlender Betrag",
+"Missing amount": "Fehlender Betrag",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "Die Mindestaufladung beträgt {{minimum}}. Die übrigen {{left}} bleiben auf Ihrem Guthaben.",
+"Not enough balance": "Guthaben reicht nicht aus",
+"Top up {{amount}}": "{{amount}} aufladen",
+"Sign in to pay": "Zum Bezahlen anmelden",
+"Your order is saved. You come back to this step right after.": "Ihre Bestellung ist gespeichert. Sie kehren direkt danach zu diesem Schritt zurück.",
+"Pay {{amount}} from balance": "{{amount}} mit Guthaben bezahlen",
+"The price has changed. Check the new amount before paying.": "Der Preis hat sich geändert. Prüfen Sie den neuen Betrag, bevor Sie bezahlen.",
+"Finishing your order…": "Ihre Bestellung wird abgeschlossen…",
+"Sign in": "Anmelden",
+"Create an account": "Konto erstellen"
 },
 "lxc": {
 "emailAddress": "E-Mail-Adresse",

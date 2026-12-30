@@ -1000,7 +1000,21 @@
 "Workflow automation with hundreds of integrations and AI nodes.": "أتمتة سير العمل مع مئات التكاملات وعُقد الذكاء الاصطناعي.",
 "Yes": "نعم",
 "cPanel Shared Hosting": "استضافة cPanel المشتركة",
-"Root access": "صلاحية root"
+"Root access": "صلاحية root",
+"Your KmerHosting balance is too low for this purchase. Top up first, then your order finishes by itself.": "رصيدك في KmerHosting لا يكفي لهذا الشراء. اشحن رصيدك أولًا، ثم يكتمل طلبك تلقائيًا.",
+"Your balance": "رصيدك",
+"Amount to pay": "المبلغ المطلوب دفعه",
+"Missing amount": "المبلغ الناقص",
+"The minimum top-up is {{minimum}}. The {{left}} left over stays on your balance.": "الحد الأدنى للشحن هو {{minimum}}. يبقى المبلغ المتبقي {{left}} في رصيدك.",
+"Not enough balance": "الرصيد غير كافٍ",
+"Top up {{amount}}": "اشحن {{amount}}",
+"Sign in to pay": "سجّل الدخول للدفع",
+"Your order is saved. You come back to this step right after.": "تم حفظ طلبك. ستعود إلى هذه الخطوة بعد ذلك مباشرة.",
+"Pay {{amount}} from balance": "ادفع {{amount}} من الرصيد",
+"The price has changed. Check the new amount before paying.": "تغيّر السعر. تحقق من المبلغ الجديد قبل الدفع.",
+"Finishing your order…": "جارٍ إكمال طلبك…",
+"Sign in": "تسجيل الدخول",
+"Create an account": "إنشاء حساب"
 },
 "lxc": {
 "newsletter": "النشرة البريدية",
