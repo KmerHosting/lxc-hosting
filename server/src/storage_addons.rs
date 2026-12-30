@@ -219,7 +219,7 @@ pub async fn create_storage_addon(state: &AppState, user_id: &str, instance_id: 
         Err(e) => {
             client.rollback().await;
             if e.message == "INSUFFICIENT_CREDIT" {
-                return Err(Error::msg("Insufficient credit balance"));
+                return Err(Error { message: "Insufficient credit balance".into(), ..e });
             }
             return Err(e);
         }
