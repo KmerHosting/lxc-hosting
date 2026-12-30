@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.117.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.116.0...v1.117.0) (2026-12-30)
+
+
+### Features
+
+* **purchase:** one balance button, sign in only at the last step ([#273](https://github.com/KmerHosting/lxc-hosting/issues/273)) ([f691906](https://github.com/KmerHosting/lxc-hosting/commit/f691906a6e8d38344913ac8b7806341f3726d8f8))
+
 ## [1.116.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.115.2...v1.116.0) (2026-12-29)
 
 
