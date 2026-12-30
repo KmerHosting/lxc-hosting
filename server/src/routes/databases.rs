@@ -12,6 +12,7 @@ use crate::billing::{DocumentsInput, LedgerInput, add_ledger_entry, create_billi
 use crate::billing_profile::{parse_billing_profile, save_billing_profile};
 use crate::capacity::{DEFAULT_HOST_ID, reserve_allocation};
 use crate::catalog::{billing_total, engine_fits_plan, engine_versions, find_engine, is_database_name};
+use crate::central_credit::with_shortfall;
 use crate::database_engines::backup_extension;
 use crate::databases::{
     DB_PORT_OFFSET, DatabaseRow, backup_file, database_busy, get_owned_database, list_database_backups, list_user_databases, parse_allowlist, public_database,
@@ -176,6 +177,11 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
         }
         Err(e) => {
             client.rollback().await;
+            drop(client);
+            if e.message == "INSUFFICIENT_CREDIT" {
+                let body = json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true });
+                return Ok(respond(402, with_shortfall(&state, &user.id, &e, body).await));
+            }
             Ok(order_error(&e))
         }
     }
@@ -199,10 +205,8 @@ fn order_error(e: &Error) -> Response {
     if e.is("CapacityError") {
         return respond(409, json!({ "error": e.message, "code": e.code() }));
     }
-    match e.message.as_str() {
-        "INSUFFICIENT_CREDIT" => return respond(402, json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true })),
-        "PLAN_NOT_FOUND" => return error(404, "Plan not found"),
-        _ => {}
+    if e.message == "PLAN_NOT_FOUND" {
+        return error(404, "Plan not found");
     }
     if e.code() == "23505" {
         return error(409, "This order is already being processed");

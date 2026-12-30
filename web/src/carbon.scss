@@ -2526,3 +2526,8 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
 .kd-skeleton-button.cds--skeleton__placeholder { inline-size: 8rem; block-size: 2rem; }
 .kd-skeleton-tile.cds--skeleton__placeholder { inline-size: 100%; block-size: 6rem; }
 .kd-host-grid:has(> .kd-skeleton-tile) { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: $spacing-05; }
+
+// Low balance pop-up (components/BalanceDialog.tsx): three amounts, the missing one stands out.
+.kd-balance { margin-block: 1rem; }
+.kd-balance dd { text-align: end; font-variant-numeric: tabular-nums; }
+.kd-balance__missing dd { font-weight: 600; }

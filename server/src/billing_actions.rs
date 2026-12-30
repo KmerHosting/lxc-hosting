@@ -3,6 +3,7 @@
 
 use serde_json::{Value, json};
 
+use crate::central_credit::with_shortfall;
 use crate::instance_access::get_owned_instance;
 use crate::state::AppState;
 use crate::storage_addons::{create_storage_addon, get_storage_addon_quote};
@@ -14,6 +15,10 @@ pub type ActionResult = (u16, Value);
 pub const UPGRADE_PLANS: [&str; 7] = ["t512", "t1g", "t2g", "t4g", "t8g", "t12g", "t16g"];
 
 fn upgrade_error(message: &str) -> &str {
+    // The raw refusal of the central billing, as create_upgrade returns it.
+    if message == "INSUFFICIENT_CREDIT" {
+        return "Insufficient credit balance";
+    }
     const ALLOWED: [&str; 6] = [
         "Instance or target plan not found",
         "Resume active billing before upgrading",
@@ -41,6 +46,16 @@ fn storage_error(message: &str) -> &str {
         "Storage expansion is temporarily unavailable on this host",
     ];
     if ALLOWED.contains(&message) { message } else { "Unable to process storage add-on" }
+}
+
+/// The body of a refused purchase; a low balance also says that a top-up is needed.
+fn purchase_refusal(message: &str, billing_url: &str) -> Value {
+    let needs_topup = message == "Insufficient credit balance";
+    json!({
+        "error": if needs_topup { "Not enough credit. Add credit to continue." } else { message },
+        "needsTopup": needs_topup,
+        "billingUrl": billing_url,
+    })
 }
 
 /// `upgradePlanSchema.safeParse(value)`.
@@ -120,16 +135,8 @@ pub async fn upgrade_purchase_action(state: &AppState, user_id: &str, instance_i
             Ok((202, json!({ "ok": true, "status": "applying", "amount": upgrade.get("amount") })))
         }
         Err(e) => {
-            let message = upgrade_error(&e.message);
-            let needs_topup = message == "Insufficient credit balance";
-            Ok((
-                409,
-                json!({
-                    "error": if needs_topup { "Not enough credit. Add credit to continue." } else { message },
-                    "needsTopup": needs_topup,
-                    "billingUrl": "/dashboard/billing",
-                }),
-            ))
+            let body = purchase_refusal(upgrade_error(&e.message), "/dashboard/billing");
+            Ok((409, with_shortfall(state, user_id, &e, body).await))
         }
     }
 }
@@ -162,16 +169,8 @@ pub async fn storage_purchase_action(state: &AppState, user_id: &str, instance_i
             json!({ "ok": true, "changeId": result.change_id, "amount": result.amount, "status": result.status }),
         )),
         Err(e) => {
-            let message = storage_error(&e.message);
-            let needs_topup = message == "Insufficient credit balance";
-            Ok((
-                409,
-                json!({
-                    "error": if needs_topup { "Not enough credit. Add credit to continue." } else { message },
-                    "needsTopup": needs_topup,
-                    "billingUrl": "https://dash.kmerhosting.com/?view=credit",
-                }),
-            ))
+            let body = purchase_refusal(storage_error(&e.message), "https://dash.kmerhosting.com/?view=credit");
+            Ok((409, with_shortfall(state, user_id, &e, body).await))
         }
     }
 }
@@ -193,5 +192,16 @@ mod tests {
         assert_eq!(parse_storage_purchase(&json!({ "blocks": 2, "idempotencyKey": "short" })), None);
         assert_eq!(upgrade_error("boom"), "Unable to process upgrade");
         assert_eq!(storage_error("Instance not found"), "Instance not found");
+    }
+
+    #[test]
+    fn a_low_balance_asks_for_a_topup_on_upgrade_and_storage() {
+        // create_upgrade returns the raw central refusal, create_storage_addon its own text.
+        let upgrade = purchase_refusal(upgrade_error("INSUFFICIENT_CREDIT"), "/dashboard/billing");
+        let storage = purchase_refusal(storage_error("Insufficient credit balance"), "/dashboard/billing");
+        assert_eq!(upgrade, json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true, "billingUrl": "/dashboard/billing" }));
+        assert_eq!(upgrade, storage);
+        let other = purchase_refusal(upgrade_error("Another upgrade is already in progress"), "/dashboard/billing");
+        assert_eq!(other, json!({ "error": "Another upgrade is already in progress", "needsTopup": false, "billingUrl": "/dashboard/billing" }));
     }
 }

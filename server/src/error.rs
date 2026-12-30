@@ -12,6 +12,8 @@ pub struct Error {
     pub kind: &'static str,
     pub status: Option<u16>,
     pub stderr: String,
+    /// INSUFFICIENT_CREDIT: what the refused charge costs in USD (set by billing::add_ledger_entry).
+    pub required_usd: Option<f64>,
 }
 
 pub type Result<T, E = Error> = std::result::Result<T, E>;

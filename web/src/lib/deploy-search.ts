@@ -147,3 +147,13 @@ export function stringifySearch(search: Record<string, unknown>) {
   const text = params.toString();
   return text ? `?${text}` : "";
 }
+
+/** return_to of the sign-in page and continue_url of the top-up page are dropped past 500 characters. */
+const MAX_RETURN_PATH = 400;
+
+/** The checkout page with these choices. `short`: without the SSH key when it makes the address too
+ * long to come back to. */
+export function checkoutPath(search: CheckoutSearch, short = false) {
+  const path = `/checkout${stringifySearch(search)}`;
+  return short && path.length > MAX_RETURN_PATH ? `/checkout${stringifySearch({ ...search, sshKey: undefined })}` : path;
+}

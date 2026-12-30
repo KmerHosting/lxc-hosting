@@ -1,6 +1,8 @@
 //! Central KmerHosting credit (src/lib/server/central-credit.ts). The balance lives in the central
 //! Dashboard billing function; LXC keeps a mirror in yts_users.credit_balance.
 
+use std::time::Duration;
+
 use serde_json::{Value, json};
 
 use crate::error::{Error, Result};
@@ -96,6 +98,32 @@ pub async fn get_central_credit_balance(state: &AppState, user_id: &str) -> Resu
     })
 }
 
+/// How long a refusal waits for the balance before it is answered without the amounts.
+const BALANCE_READ_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Adds `requiredUsd`, `balanceUsd` and `missingUsd` to the answer of a low-balance refusal. A
+/// balance that can't be read leaves the answer as it is. This calls the central Dashboard: roll
+/// back and release the database connection first.
+pub async fn with_shortfall(state: &AppState, user_id: &str, refusal: &Error, mut body: Value) -> Value {
+    let Some(required) = refusal.required_usd else { return body };
+    match tokio::time::timeout(BALANCE_READ_TIMEOUT, get_central_credit_balance(state, user_id)).await {
+        Ok(Ok(credit)) => add_shortfall(&mut body, required, credit.balance),
+        Ok(Err(e)) => tracing::warn!("Balance of a low-balance refusal not read: {e}"),
+        Err(_) => tracing::warn!("Balance of a low-balance refusal not read: timeout"),
+    }
+    body
+}
+
+fn add_shortfall(body: &mut Value, required: f64, balance: f64) {
+    let Some(map) = body.as_object_mut() else { return };
+    // In whole micro-USD, so 7.2 - 1.1 stays 6.1.
+    let micros = |usd: f64| crate::catalog::js_round(usd * USD_MICROS_PER_DOLLAR);
+    let missing = (micros(required) - micros(balance)).max(0.0) / USD_MICROS_PER_DOLLAR;
+    map.insert("requiredUsd".into(), crate::util::num(required));
+    map.insert("balanceUsd".into(), crate::util::num(balance));
+    map.insert("missingUsd".into(), crate::util::num(missing));
+}
+
 #[derive(Debug, Clone)]
 pub struct CreditInput {
     pub user_id: String,
@@ -160,5 +188,19 @@ mod tests {
         assert_eq!(central_entry_type("adjustment", -1.0), "service_debit");
         assert_eq!(central_entry_type("renewal", -1.0), "service_debit");
         assert_eq!(central_entry_type("topup", 1.0), "manual_credit");
+    }
+
+    #[test]
+    fn shortfall_is_added_next_to_the_existing_fields() {
+        let mut body = json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true });
+        add_shortfall(&mut body, 7.2, 1.1);
+        assert_eq!(
+            body,
+            json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true, "requiredUsd": 7.2, "balanceUsd": 1.1, "missingUsd": 6.1 })
+        );
+        // Whole amounts are plain integers, and a balance topped up meanwhile leaves nothing missing.
+        let mut body = json!({});
+        add_shortfall(&mut body, 1.0, 5.0);
+        assert_eq!(body, json!({ "requiredUsd": 1, "balanceUsd": 5, "missingUsd": 0 }));
     }
 }

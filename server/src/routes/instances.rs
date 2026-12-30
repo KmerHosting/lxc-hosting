@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 
 use crate::billing::{DocumentsInput, LedgerInput, add_ledger_entry, create_billing_documents};
 use crate::capacity::reserve_allocation;
+use crate::central_credit::with_shortfall;
 use crate::error::Error;
 use crate::http::{ApiResult, Req, error, json as respond, ok};
 use crate::instance_access::{Owned, get_owned_instance, list_instance_events, parse_event_paging, record_instance_event};
@@ -474,11 +475,15 @@ pub async fn retry_provisioning(State(state): State<AppState>, Path(id): Path<St
         Ok(()) => Ok(respond(202, json!({ "ok": true, "status": "deploying" }))),
         Err(e) => {
             client.rollback().await;
+            drop(client);
+            if e.message == "INSUFFICIENT_CREDIT" {
+                let body = json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true });
+                return Ok(respond(402, with_shortfall(&state, &user.id, &e, body).await));
+            }
             if e.is("CapacityError") {
                 return Ok(error(409, &e.message));
             }
             Ok(match e.message.as_str() {
-                "INSUFFICIENT_CREDIT" => respond(402, json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true })),
                 "CUSTOM_REORDER" => error(409, "Order your custom plan again from the KmerHosting dashboard."),
                 "NOT_RETRYABLE" => error(409, "Automatic provisioning is still running or the order is not retryable"),
                 _ => {
