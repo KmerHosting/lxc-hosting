@@ -614,7 +614,7 @@
 "promoHelp": "ছাড়টি এই অর্ডারের জন্য। নবায়ন স্বাভাবিক মূল্যে হবে।",
 "discount": "ছাড় ({{code}})",
 "freeOfferTitle": "বিনামূল্যের অফার: {{campaign}}",
-"freeOfferBody": "এই সার্ভারটি {{months}} মাসের জন্য বিনামূল্যে। আপনার ক্রেডিট থেকে কিছু কাটা হয় না। স্বয়ংক্রিয় নবায়ন বন্ধ থাকে: বিনামূল্যের মেয়াদ শেষে স্বাভাবিক মূল্যে রাখবেন কি না তা আপনি ঠিক করবেন।",
+"freeOfferBody": "এই সার্ভারটি {{months}} মাসের জন্য বিনামূল্যে। আপনার ব্যালান্স থেকে কিছু কাটা হয় না। স্বয়ংক্রিয় নবায়ন বন্ধ থাকে: বিনামূল্যের মেয়াদ শেষে স্বাভাবিক মূল্যে রাখবেন কি না তা আপনি ঠিক করবেন।",
 "freeOfferAvailable": "{{plan}}-এর জন্য আপনার একটি বিনামূল্যের অফার আছে ({{months}} মাস)।",
 "useFreeOffer": "আমার বিনামূল্যের অফার ব্যবহার করুন",
 "claimFree": "বিনামূল্যে ডিপ্লয় করুন",
@@ -1013,7 +1013,15 @@
 "The price has changed. Check the new amount before paying.": "দাম বদলেছে। পরিশোধের আগে নতুন পরিমাণ দেখে নিন।",
 "Finishing your order…": "আপনার অর্ডার সম্পন্ন হচ্ছে…",
 "Sign in": "সাইন ইন",
-"Create an account": "অ্যাকাউন্ট তৈরি করুন"
+"Create an account": "অ্যাকাউন্ট তৈরি করুন",
+"30 GB added. {{amount}} was paid from your balance.": "30 GB যোগ হয়েছে। আপনার ব্যালান্স থেকে {{amount}} পরিশোধ হয়েছে।",
+"Pay from balance and retry": "ব্যালান্স থেকে পরিশোধ করে আবার চেষ্টা করুন",
+"The charge was returned to your balance.": "টাকা আপনার ব্যালান্সে ফেরত দেওয়া হয়েছে।",
+"You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "আপনি এখন এক মাসের জন্য {{amount}} পরিশোধ করছেন। এরপর সার্ভার প্রতি মাসে আপনার ব্যালান্স থেকে স্বয়ংক্রিয়ভাবে নবায়ন হবে। আপনি যেকোনো সময় এটি বন্ধ করতে পারেন।",
+"Your code is checked after you sign in.": "সাইন ইন করার পর আপনার কোড যাচাই করা হয়।",
+"Renewals are paid from your balance for the same period.": "নবায়নের মূল্য একই মেয়াদের জন্য আপনার ব্যালান্স থেকে নেওয়া হয়।",
+"paid from your balance": "আপনার ব্যালান্স থেকে পরিশোধ",
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "অনুরোধ গৃহীত হয়েছে। আপনার অ্যাকাউন্ট ব্যালান্স থেকে {{amount}} পরিশোধ হয়েছে। এই পৃষ্ঠা নিজে থেকেই আপডেট হবে।"
 },
 "lxc": {
 "snapshots": "Snapshot",

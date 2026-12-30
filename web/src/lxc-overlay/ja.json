@@ -1013,7 +1013,15 @@
 "The price has changed. Check the new amount before paying.": "価格が変わりました。お支払いの前に新しい金額をご確認ください。",
 "Finishing your order…": "ご注文を完了しています…",
 "Sign in": "サインイン",
-"Create an account": "アカウントを作成"
+"Create an account": "アカウントを作成",
+"30 GB added. {{amount}} was paid from your balance.": "30 GB を追加しました。残高から {{amount}} を支払いました。",
+"Pay from balance and retry": "残高から支払って再試行",
+"The charge was returned to your balance.": "料金は残高に返金されました。",
+"You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "今、1 か月分として {{amount}} を支払います。その後、サーバーは毎月残高から自動更新されます。いつでもオフにできます。",
+"Your code is checked after you sign in.": "コードはサインイン後に確認されます。",
+"Renewals are paid from your balance for the same period.": "更新料金は同じ期間分を残高から支払います。",
+"paid from your balance": "残高から支払い",
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "リクエストを受け付けました。アカウント残高から {{amount}} を支払いました。このページは自動で更新されます。"
 },
 "lxc": {
 "snapshots": "snapshot",

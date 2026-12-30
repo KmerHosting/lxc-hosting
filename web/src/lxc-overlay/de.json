@@ -1003,7 +1003,15 @@
 "The price has changed. Check the new amount before paying.": "Der Preis hat sich geändert. Prüfen Sie den neuen Betrag, bevor Sie bezahlen.",
 "Finishing your order…": "Ihre Bestellung wird abgeschlossen…",
 "Sign in": "Anmelden",
-"Create an account": "Konto erstellen"
+"Create an account": "Konto erstellen",
+"30 GB added. {{amount}} was paid from your balance.": "30 GB hinzugefügt. {{amount}} wurden aus Ihrem Guthaben bezahlt.",
+"Pay from balance and retry": "Mit Guthaben bezahlen und erneut versuchen",
+"The charge was returned to your balance.": "Der Betrag wurde Ihrem Guthaben wieder gutgeschrieben.",
+"You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Sie zahlen jetzt {{amount}} für einen Monat. Danach verlängert sich der Server jeden Monat automatisch mit Ihrem Guthaben. Sie können das jederzeit ausschalten.",
+"Your code is checked after you sign in.": "Ihr Code wird nach der Anmeldung geprüft.",
+"Renewals are paid from your balance for the same period.": "Verlängerungen werden für denselben Zeitraum mit Ihrem Guthaben bezahlt.",
+"paid from your balance": "mit Ihrem Guthaben bezahlt",
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Anfrage angenommen. {{amount}} wurden aus Ihrem Guthaben bezahlt. Diese Seite aktualisiert sich von selbst."
 },
 "lxc": {
 "emailAddress": "E-Mail-Adresse",

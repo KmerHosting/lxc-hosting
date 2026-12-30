@@ -609,7 +609,7 @@
 "promoHelp": "Diskon berlaku untuk pesanan ini. Perpanjangan dengan harga normal.",
 "discount": "Diskon ({{code}})",
 "freeOfferTitle": "Penawaran gratis: {{campaign}}",
-"freeOfferBody": "Server ini gratis selama {{months}} bulan. Kredit Anda tidak dipotong. Perpanjangan otomatis tetap nonaktif: setelah masa gratis berakhir, Anda memilih apakah akan mempertahankannya dengan harga normal.",
+"freeOfferBody": "Server ini gratis selama {{months}} bulan. Saldo Anda tidak dipotong. Perpanjangan otomatis tetap nonaktif: setelah masa gratis berakhir, Anda memilih apakah akan mempertahankannya dengan harga normal.",
 "freeOfferAvailable": "Anda memiliki penawaran gratis untuk {{plan}} ({{months}} bulan).",
 "useFreeOffer": "Gunakan penawaran gratis saya",
 "claimFree": "Deploy gratis",
@@ -1008,7 +1008,15 @@
 "The price has changed. Check the new amount before paying.": "Harga telah berubah. Periksa jumlah baru sebelum membayar.",
 "Finishing your order…": "Menyelesaikan pesanan Anda…",
 "Sign in": "Masuk",
-"Create an account": "Buat akun"
+"Create an account": "Buat akun",
+"30 GB added. {{amount}} was paid from your balance.": "30 GB ditambahkan. {{amount}} dibayar dari saldo Anda.",
+"Pay from balance and retry": "Bayar dari saldo dan coba lagi",
+"The charge was returned to your balance.": "Biaya telah dikembalikan ke saldo Anda.",
+"You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Anda membayar {{amount}} sekarang untuk satu bulan. Setelah itu server diperpanjang otomatis setiap bulan dari saldo Anda. Anda dapat menonaktifkannya kapan saja.",
+"Your code is checked after you sign in.": "Kode Anda diperiksa setelah Anda masuk.",
+"Renewals are paid from your balance for the same period.": "Perpanjangan dibayar dari saldo Anda untuk periode yang sama.",
+"paid from your balance": "dibayar dari saldo Anda",
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Permintaan diterima. {{amount}} dibayar dari saldo akun Anda. Halaman ini diperbarui sendiri."
 },
 "lxc": {
 "snapshots": "Snapshot",

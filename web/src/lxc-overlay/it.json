@@ -604,7 +604,7 @@
 "promoHelp": "Lo sconto vale per questo ordine. I rinnovi sono al prezzo normale.",
 "discount": "Sconto ({{code}})",
 "freeOfferTitle": "Offerta gratuita: {{campaign}}",
-"freeOfferBody": "Questo server è gratuito per {{months}} mesi. Non viene addebitato nulla sul tuo credito. Il rinnovo automatico resta disattivato: alla fine del periodo gratuito scegli se tenerlo al prezzo normale.",
+"freeOfferBody": "Questo server è gratuito per {{months}} mesi. Non viene addebitato nulla sul tuo saldo. Il rinnovo automatico resta disattivato: alla fine del periodo gratuito scegli se tenerlo al prezzo normale.",
 "freeOfferAvailable": "Hai un’offerta gratuita per {{plan}} ({{months}} mesi).",
 "useFreeOffer": "Usa la mia offerta gratuita",
 "claimFree": "Distribuisci gratis",
@@ -1003,7 +1003,15 @@
 "The price has changed. Check the new amount before paying.": "Il prezzo è cambiato. Controlla il nuovo importo prima di pagare.",
 "Finishing your order…": "Completamento dell’ordine…",
 "Sign in": "Accedi",
-"Create an account": "Crea un account"
+"Create an account": "Crea un account",
+"30 GB added. {{amount}} was paid from your balance.": "30 GB aggiunti. {{amount}} pagati con il tuo saldo.",
+"Pay from balance and retry": "Paga con il saldo e riprova",
+"The charge was returned to your balance.": "L’importo è stato restituito sul tuo saldo.",
+"You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Paghi {{amount}} ora per un mese. Poi il server si rinnova automaticamente ogni mese con il tuo saldo. Puoi disattivarlo in qualsiasi momento.",
+"Your code is checked after you sign in.": "Il codice viene verificato dopo l’accesso.",
+"Renewals are paid from your balance for the same period.": "I rinnovi si pagano con il tuo saldo per lo stesso periodo.",
+"paid from your balance": "pagato con il tuo saldo",
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Richiesta accettata. {{amount}} pagati con il saldo del tuo account. Questa pagina si aggiorna da sola."
 },
 "lxc": {
 "snapshots": "Snapshot",

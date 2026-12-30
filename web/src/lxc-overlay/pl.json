@@ -1009,7 +1009,15 @@
 "The price has changed. Check the new amount before paying.": "Cena się zmieniła. Sprawdź nową kwotę przed zapłatą.",
 "Finishing your order…": "Kończymy Twoje zamówienie…",
 "Sign in": "Zaloguj się",
-"Create an account": "Utwórz konto"
+"Create an account": "Utwórz konto",
+"30 GB added. {{amount}} was paid from your balance.": "Dodano 30 GB. {{amount}} zapłacono z Twojego salda.",
+"Pay from balance and retry": "Zapłać z salda i spróbuj ponownie",
+"The charge was returned to your balance.": "Kwota wróciła na Twoje saldo.",
+"You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Płacisz teraz {{amount}} za jeden miesiąc. Potem serwer odnawia się automatycznie co miesiąc z Twojego salda. Możesz to wyłączyć w każdej chwili.",
+"Your code is checked after you sign in.": "Twój kod zostanie sprawdzony po zalogowaniu.",
+"Renewals are paid from your balance for the same period.": "Odnowienia są opłacane z Twojego salda za ten sam okres.",
+"paid from your balance": "opłacane z Twojego salda",
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Prośba przyjęta. {{amount}} zapłacono z salda konta. Ta strona odświeży się sama."
 },
 "lxc": {
 "snapshots": "Snapshoty",

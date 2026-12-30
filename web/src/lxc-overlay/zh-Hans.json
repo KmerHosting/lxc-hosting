@@ -987,6 +987,14 @@
 "The price has changed. Check the new amount before paying.": "价格已变动。付款前请核对新的金额。",
 "Finishing your order…": "正在完成您的订单…",
 "Sign in": "登录",
-"Create an account": "创建账户"
+"Create an account": "创建账户",
+"30 GB added. {{amount}} was paid from your balance.": "已添加 30 GB。已从您的余额支付 {{amount}}。",
+"Pay from balance and retry": "用余额支付并重试",
+"The charge was returned to your balance.": "费用已退回您的余额。",
+"You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "您现在支付一个月的费用 {{amount}}。之后服务器每月自动从您的余额续费，您可以随时关闭。",
+"Your code is checked after you sign in.": "登录后会验证您的优惠码。",
+"Renewals are paid from your balance for the same period.": "续费按相同周期从您的余额中支付。",
+"paid from your balance": "从您的余额支付",
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "请求已接受。已从账户余额支付 {{amount}}。此页面会自动更新。"
 }
 }

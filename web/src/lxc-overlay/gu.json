@@ -614,7 +614,7 @@
 "promoHelp": "છૂટ આ ઑર્ડર માટે છે. નવીકરણ સામાન્ય કિંમતે થશે.",
 "discount": "છૂટ ({{code}})",
 "freeOfferTitle": "મફત ઑફર: {{campaign}}",
-"freeOfferBody": "આ સર્વર {{months}} મહિના માટે મફત છે. તમારી ક્રેડિટમાંથી કંઈ કપાતું નથી. આપમેળે નવીકરણ બંધ રહે છે: મફત સમયગાળો પૂરો થાય ત્યારે તેને સામાન્ય કિંમતે રાખવું કે નહીં તે તમે નક્કી કરો છો.",
+"freeOfferBody": "આ સર્વર {{months}} મહિના માટે મફત છે. તમારા બેલેન્સમાંથી કંઈ કપાતું નથી. આપમેળે નવીકરણ બંધ રહે છે: મફત સમયગાળો પૂરો થાય ત્યારે તેને સામાન્ય કિંમતે રાખવું કે નહીં તે તમે નક્કી કરો છો.",
 "freeOfferAvailable": "તમારી પાસે {{plan}} માટે મફત ઑફર છે ({{months}} મહિના).",
 "useFreeOffer": "મારી મફત ઑફર વાપરો",
 "claimFree": "મફતમાં ડિપ્લૉય કરો",
@@ -1013,7 +1013,15 @@
 "The price has changed. Check the new amount before paying.": "કિંમત બદલાઈ છે. ચૂકવતા પહેલાં નવી રકમ તપાસો.",
 "Finishing your order…": "તમારો ઓર્ડર પૂરો થઈ રહ્યો છે…",
 "Sign in": "સાઇન ઇન કરો",
-"Create an account": "ખાતું બનાવો"
+"Create an account": "ખાતું બનાવો",
+"30 GB added. {{amount}} was paid from your balance.": "30 GB ઉમેરાયા. તમારા બેલેન્સમાંથી {{amount}} ચૂકવાયા.",
+"Pay from balance and retry": "બેલેન્સમાંથી ચૂકવો અને ફરી પ્રયાસ કરો",
+"The charge was returned to your balance.": "રકમ તમારા બેલેન્સમાં પાછી જમા થઈ.",
+"You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "તમે હમણાં એક મહિના માટે {{amount}} ચૂકવો છો. ત્યાર પછી સર્વર દર મહિને તમારા બેલેન્સમાંથી આપમેળે રિન્યૂ થાય છે. તમે આને ગમે ત્યારે બંધ કરી શકો છો.",
+"Your code is checked after you sign in.": "તમે સાઇન ઇન કરો પછી તમારો કોડ તપાસવામાં આવે છે.",
+"Renewals are paid from your balance for the same period.": "નવીકરણ એ જ સમયગાળા માટે તમારા બેલેન્સમાંથી ચૂકવાય છે.",
+"paid from your balance": "તમારા બેલેન્સમાંથી ચૂકવાય છે",
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "વિનંતી સ્વીકારાઈ. તમારા ખાતાના બેલેન્સમાંથી {{amount}} ચૂકવાયા. આ પેજ આપોઆપ અપડેટ થશે."
 },
 "lxc": {
 "snapshots": "Snapshot",

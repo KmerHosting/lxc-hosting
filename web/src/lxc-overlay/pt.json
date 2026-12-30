@@ -609,7 +609,7 @@
 "promoHelp": "O desconto aplica-se a esta encomenda. As renovações são ao preço normal.",
 "discount": "Desconto ({{code}})",
 "freeOfferTitle": "Oferta gratuita: {{campaign}}",
-"freeOfferBody": "Este servidor é gratuito durante {{months}} meses. Nada é cobrado do seu crédito. A renovação automática fica desativada: no fim do período gratuito, decide se o mantém ao preço normal.",
+"freeOfferBody": "Este servidor é gratuito durante {{months}} meses. Nada é cobrado do seu saldo. A renovação automática fica desativada: no fim do período gratuito, decide se o mantém ao preço normal.",
 "freeOfferAvailable": "Tem uma oferta gratuita para {{plan}} ({{months}} meses).",
 "useFreeOffer": "Usar a minha oferta gratuita",
 "claimFree": "Implementar grátis",
@@ -1008,7 +1008,15 @@
 "The price has changed. Check the new amount before paying.": "O preço mudou. Verifique o novo montante antes de pagar.",
 "Finishing your order…": "A concluir a sua encomenda…",
 "Sign in": "Iniciar sessão",
-"Create an account": "Criar uma conta"
+"Create an account": "Criar uma conta",
+"30 GB added. {{amount}} was paid from your balance.": "30 GB adicionados. {{amount}} foram pagos com o seu saldo.",
+"Pay from balance and retry": "Pagar com o saldo e tentar de novo",
+"The charge was returned to your balance.": "O valor foi devolvido ao seu saldo.",
+"You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Paga {{amount}} agora por um mês. Depois, o servidor renova-se automaticamente todos os meses com o seu saldo. Pode desativar isto a qualquer momento.",
+"Your code is checked after you sign in.": "O seu código é verificado depois de iniciar sessão.",
+"Renewals are paid from your balance for the same period.": "As renovações são pagas com o seu saldo pelo mesmo período.",
+"paid from your balance": "pago com o seu saldo",
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Pedido aceite. {{amount}} foram pagos com o saldo da sua conta. Esta página atualiza-se sozinha."
 },
 "lxc": {
 "newsletter": "Boletim informativo",
