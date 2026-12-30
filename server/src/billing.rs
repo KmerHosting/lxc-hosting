@@ -149,6 +149,14 @@ where
     Err(Error::msg("CENTRAL_DEBIT_ATTEMPTS_EXHAUSTED"))
 }
 
+/// A low-balance refusal remembers what the charge costs, for the amounts shown to the customer.
+fn with_required(e: Error, amount: f64) -> Error {
+    if e.message != "INSUFFICIENT_CREDIT" {
+        return e;
+    }
+    Error { required_usd: Some(amount.abs()), ..e }
+}
+
 async fn ledger_entry(state: &AppState, db: &Db, input: &LedgerInput) -> Result<f64> {
     let key = input.idempotency_key.as_deref().filter(|k| !k.is_empty());
     if let Some(key) = key {
@@ -178,7 +186,7 @@ async fn ledger_entry(state: &AppState, db: &Db, input: &LedgerInput) -> Result<
         payment_id: input.payment_id.clone(),
     };
     let (central, central_input) = if txid.is_some() {
-        charge_once(central_input, |entry| async move { apply_central_credit(state, &entry).await }).await?
+        charge_once(central_input, |entry| async move { apply_central_credit(state, &entry).await }).await.map_err(|e| with_required(e, input.amount))?
     } else {
         (apply_central_credit(state, &central_input).await?, central_input)
     };
@@ -387,5 +395,13 @@ mod tests {
         central.0.borrow_mut().push(("topup".into(), 5.0));
         assert_eq!(central.charge(-6.0).await.unwrap_err().message, "INSUFFICIENT_CREDIT");
         assert_eq!(central.balance(), 5.0);
+    }
+
+    #[test]
+    fn a_low_balance_refusal_carries_the_price() {
+        let refused = with_required(Error::msg("INSUFFICIENT_CREDIT"), -7.2);
+        assert_eq!(refused.message, "INSUFFICIENT_CREDIT");
+        assert_eq!(refused.required_usd, Some(7.2));
+        assert_eq!(with_required(Error::msg("CENTRAL_BILLING_FAILED"), -7.2).required_usd, None);
     }
 }

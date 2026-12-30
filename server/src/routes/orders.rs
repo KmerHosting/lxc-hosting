@@ -8,6 +8,7 @@ use crate::billing::{DocumentsInput, LedgerInput, add_ledger_entry, create_billi
 use crate::billing_profile::{parse_billing_profile, save_billing_profile};
 use crate::capacity::{host_public_ipv4, reserve_allocation};
 use crate::catalog::{billing_total, is_custom_plan, js_round, plan_resources};
+use crate::central_credit::with_shortfall;
 use crate::db::{Db, P};
 use crate::error::{Error, Result};
 use crate::http::{ApiResult, Req, error, json as respond};
@@ -182,6 +183,14 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
             json!({ "error": "The Free VPS is available on request, after approval: send your request from the dashboard.", "code": "free_vps_requires_request" }),
         ));
     }
+    // Before the checks below: they can refuse a repeated order, such as an app domain the first one took.
+    let duplicate = state
+        .db
+        .query("select id,status from public.yts_orders where user_id=$1 and idempotency_key=$2 limit 1", params![&user.id, &input.idempotency_key])
+        .await?;
+    if let Some(row) = duplicate.first() {
+        return Ok(respond(200, json!({ "orderId": row.get("id"), "status": row.get("status"), "redirectUrl": "/dashboard/instances" })));
+    }
     let custom = is_custom_plan(Some(&input.plan));
     let extras =
         input.managed || input.free_grant || input.promo_code.as_deref().is_some_and(|p| !p.is_empty()) || input.app.is_some() || input.app_domain.is_some();
@@ -226,13 +235,6 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
             }
         }
     }
-    let duplicate = state
-        .db
-        .query("select id,status from public.yts_orders where user_id=$1 and idempotency_key=$2 limit 1", params![&user.id, &input.idempotency_key])
-        .await?;
-    if let Some(row) = duplicate.first() {
-        return Ok(respond(200, json!({ "orderId": row.get("id"), "status": row.get("status"), "redirectUrl": "/dashboard/instances" })));
-    }
     let client = state.db.connect_client().await?;
     client.begin().await?;
     match place_order(&state, &client, &user.id, &user.email, &input, app_domain.as_deref(), &host.id).await {
@@ -242,6 +244,11 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
         }
         Err(e) => {
             client.rollback().await;
+            drop(client);
+            if e.message == "INSUFFICIENT_CREDIT" {
+                let body = json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true });
+                return Ok(respond(402, with_shortfall(&state, &user.id, &e, body).await));
+            }
             Ok(order_error(&e, free_vps, &host.id))
         }
     }
@@ -253,7 +260,6 @@ pub fn order_error(e: &Error, free_vps: bool, host_id: &str) -> axum::response::
         return respond(409, json!({ "error": e.message, "code": "host_full", "reason": e.code(), "hostId": host_id }));
     }
     match e.message.as_str() {
-        "INSUFFICIENT_CREDIT" => return respond(402, json!({ "error": "Not enough credit. Add credit to continue.", "needsTopup": true })),
         "PLAN_NOT_FOUND" => return error(404, if free_vps { "The Free VPS is not available right now." } else { "Plan not found" }),
         "FREE_VPS_ALREADY_USED" => {
             return respond(
@@ -560,6 +566,17 @@ mod tests {
         let src = include_str!("orders.rs");
         assert!(src.contains(r#""code": "free_vps_requires_request""#));
         assert!(src.contains("pub async fn place_order("));
+    }
+
+    #[test]
+    fn a_repeated_order_is_answered_before_the_checks_it_could_fail() {
+        let src = include_str!("orders.rs");
+        let create = src.split("pub async fn create(").nth(1).and_then(|s| s.split("pub fn order_error(").next()).unwrap();
+        let duplicate = create.find("where user_id=$1 and idempotency_key=$2 limit 1").unwrap();
+        assert!(duplicate < create.find("order_host(&state").unwrap());
+        assert!(duplicate < create.find("prepare_own_app_domain(&state").unwrap());
+        // A refused order is rolled back: the same key works again after a top-up.
+        assert!(create.find("client.rollback().await;").unwrap() < create.find("with_shortfall(&state").unwrap());
     }
 
     #[test]
