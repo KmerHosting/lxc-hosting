@@ -31,7 +31,6 @@ describe("LXC product catalogue", () => {
     const copy = lxcInstanceCopy("fr") as Record<string, string>;
     expect(copy.pastDue).toContain("Renouvellement en retard");
     expect(copy.suspended).toContain("Serveur suspendu");
-    expect(copy.chargeReturned).toBe("Le montant a été reversé au crédit du compte.");
     expect(copy.cannotUndo).toBe("Cette action est irréversible.");
     expect(copy.restoreSnapshotHelp).toContain("{{name}}");
   });

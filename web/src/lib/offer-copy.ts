@@ -10,7 +10,7 @@ export const OFFER_EN = {
   promoHelp: "The discount applies to this order. Renewals are at the normal price.",
   discount: "Discount ({{code}})",
   freeOfferTitle: "Free offer: {{campaign}}",
-  freeOfferBody: "This server is offered free for {{months}} months. Nothing is charged to your credit. Auto-renew stays off: when the free period ends, you choose whether to keep it at the normal price.",
+  freeOfferBody: "This server is offered free for {{months}} months. Nothing is taken from your balance. Auto-renew stays off: when the free period ends, you choose whether to keep it at the normal price.",
   freeOfferAvailable: "You have a free offer for {{plan}} ({{months}} months).",
   useFreeOffer: "Use my free offer",
   claimFree: "Deploy for free",

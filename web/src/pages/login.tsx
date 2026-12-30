@@ -1,5 +1,6 @@
 import { say } from "@/portal-text";
 import { dash } from "@/lib/app-urls";
+import { signInUrl } from "@/components/BalanceDialog";
 import { Show, createSignal, onCleanup, onMount } from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 import { isRtl, localeCookie, normalizeLocale } from "@/lib/locales";
@@ -42,6 +43,9 @@ export default function Login() {
   // Both values are optional in links: a plain /login is valid.
   const ticket = typeof search.kh_sso === "string" ? search.kh_sso : "";
   const returnTo = typeof search.return_to === "string" ? search.return_to : "/dashboard";
+  // The page to come back to goes along: an order waiting there is not lost.
+  const signInLink = typeof search.return_to === "string" ? signInUrl(safeInternalPath(returnTo)) : LXC_SIGN_IN_URL;
+  const registerLink = typeof search.return_to === "string" ? signInUrl(safeInternalPath(returnTo), "register") : dash("/register");
   const [error, setError] = createSignal("");
   const t = () => currentMiscCopy();
   const hasTicket = Boolean(ticket.trim());
@@ -95,8 +99,8 @@ export default function Login() {
         <AuthHandoff
           title={currentLxcCopy().signIn}
           lead={t().signInLead}
-          action={{ href: LXC_SIGN_IN_URL, label: t().continueWithKmer }}
-          secondary={{ href: dash("/register"), label: currentLxcCopy().createAccount }}
+          action={{ href: signInLink, label: t().continueWithKmer }}
+          secondary={{ href: registerLink, label: currentLxcCopy().createAccount }}
         />
       }>
       {/* Coming from the Dashboard with a ticket: the same hand-off screen as the Dashboard sign-in
@@ -109,7 +113,7 @@ export default function Login() {
         actions={
           error()
             ? [
-                { label: t().tryAgain, href: LXC_SIGN_IN_URL },
+                { label: t().tryAgain, href: signInLink },
                 { label: t().backToLxc, href: "/", kind: "tertiary" },
               ]
             : []
