@@ -105,7 +105,6 @@ export const MISC_EN = {
   almostFullTraffic: "{{percent}}% of the monthly traffic used",
   upgradeFor: "Upgrade for ${{price}}",
   upgradeGives: "{{plan}}: {{ram}} RAM, {{disk}} disk, {{traffic}} traffic per month. Same server, same data.",
-  upgradeTopUp: "The minimum top-up is $5. What you do not spend stays in your account credit.",
 };
 
 export type LxcMiscCopy = typeof MISC_EN;

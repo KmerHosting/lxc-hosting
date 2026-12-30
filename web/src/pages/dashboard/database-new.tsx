@@ -1,5 +1,4 @@
-import { dash } from "@/lib/app-urls";
-import { For, Match, Show, Switch, createEffect, createMemo, createSignal } from "solid-js";
+import { For, Match, Show, Switch, createEffect, createMemo, createSignal, onMount } from "solid-js";
 import { Button, InlineNotification, Modal, ProgressIndicator, RadioButtonGroup, Select, TextArea, TextInput, TileGroup } from "@/components/ui/carbon";
 import { PageHeader, Panel, money } from "@/components/dashboard/ui";
 import { OrderConsent } from "@/components/OrderConsent";
@@ -23,16 +22,25 @@ import { scrollToStep } from "@/lib/step-scroll";
 import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import { portalFetch } from "@/lib/portal-fetch";
+import { createPurchase, readBalance } from "@/lib/purchase";
+import { takeDraft, type PurchaseDraft } from "@/lib/purchase-draft";
+import { belongsTo, billingComplete, micros, nextStep, type Billing } from "@/lib/purchase-resume";
 import { say } from "@/portal-text";
 
 const steps = () => [say("Engine"), say("Plan"), say("Access"), say("Billing")];
 
-type Billing = {
-  fullName: string;
-  addressLine1: string;
-  city: string;
-  postalCode: string;
-  country: string;
+/** Everything chosen for the database, kept while the customer signs in or tops up. */
+type DatabaseDraft = {
+  step: number;
+  engine: DatabaseEngine;
+  version: string;
+  plan: DatabasePlanCode;
+  months: BillingMonths;
+  name: string;
+  allowAny: boolean;
+  allowText: string;
+  billing: Billing;
+  consent: boolean;
 };
 
 function SummaryList(props: { rows: Array<[string, string]> }) {
@@ -67,13 +75,18 @@ export default function NewDatabase() {
   const [warning, setWarning] = createSignal<string | null>(null);
   const [submitting, setSubmitting] = createSignal(false);
   const [agreed, setAgreed] = createSignal(false);
-  const [error, setError] = createSignal<{ message: string; needsTopup?: boolean } | null>(null);
-  const idempotencyKey = crypto.randomUUID();
+  const [error, setError] = createSignal<string | null>(null);
+  const [priceChanged, setPriceChanged] = createSignal(false);
+  const purchase = createPurchase();
+  const draft = takeDraft<DatabaseDraft>("database");
+  let idempotencyKey: string = crypto.randomUUID();
+  // The details typed for this order win over the saved profile.
+  let billingRestored = false;
 
   portalFetch("/api/profile")
     .then((response) => (response.ok ? response.json() : null))
     .then((payload) => {
-      if (!payload) return;
+      if (!payload || billingRestored) return;
       const profile = payload.billingProfile || {};
       setBilling({
         fullName: profile.fullName || payload.user?.fullName || "",
@@ -108,9 +121,7 @@ export default function NewDatabase() {
       if (!allowAny() && allowlist().length === 0) return say("Add at least one IP address, or allow connections from anywhere.");
     }
     if (index === 3) {
-      const b = billing();
-      if (b.fullName.trim().length < 2 || b.addressLine1.trim().length < 3 || b.city.trim().length < 2 || !b.postalCode.trim() || b.country.trim().length < 2)
-        return say("Fill in the billing details: full name, address, city, postal code and country.");
+      if (!billingComplete(billing())) return say("Fill in the billing details: full name, address, city, postal code and country.");
     }
     return null;
   };
@@ -145,9 +156,33 @@ export default function NewDatabase() {
     setReview(true);
   };
 
+  /** The order with every choice on screen, for the pop-ups. */
+  const currentOrder = () => {
+    const data: DatabaseDraft = {
+      step: step(),
+      engine: engine(),
+      version: engineVersion(),
+      plan: planCode(),
+      months: months(),
+      name: name(),
+      allowAny: allowAny(),
+      allowText: allowText(),
+      billing: billing(),
+      consent: agreed(),
+    };
+    return { kind: "database", data, amountMicros: micros(total()), idempotencyKey, path: "/dashboard/databases/new" };
+  };
+
+  const pay = () => {
+    // Known to be signed out: the sign-in pop-up without sending the order first.
+    if (purchase.account() === null) purchase.askSignIn(currentOrder());
+    else void submit();
+  };
+
   async function submit() {
     setSubmitting(true);
     setError(null);
+    setPriceChanged(false);
     const response = await portalFetch("/api/databases", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -164,17 +199,50 @@ export default function NewDatabase() {
       }),
     }).catch(() => null);
     const payload = response ? await response.json().catch(() => ({})) : {};
-    setSubmitting(false);
     if (response?.status === 401) {
-      window.location.href = "/login";
+      setSubmitting(false);
+      purchase.askSignIn(currentOrder());
       return;
     }
     if (!response?.ok) {
-      setError({ message: payload.error || say("Unable to create the database"), needsTopup: payload.needsTopup });
+      if (!(await purchase.refused(payload, currentOrder()))) setError(payload.error || say("Unable to create the database"));
+      setSubmitting(false);
       return;
     }
     window.location.href = payload.redirectUrl || "/dashboard/databases";
   }
+
+  /** Back to the review with everything filled in, then the order is finished or waits for a click. */
+  async function resume(saved: PurchaseDraft<DatabaseDraft>) {
+    if (!belongsTo(saved, saved.accountId ? await purchase.ready : null)) return;
+    const { data } = saved;
+    billingRestored = true;
+    setEngine(data.engine);
+    setVersion(data.version);
+    setPlanCode(data.plan);
+    setMonths(data.months);
+    setName(data.name);
+    setAllowAny(data.allowAny);
+    setAllowText(data.allowText);
+    setBilling(data.billing);
+    setAgreed(data.consent === true);
+    idempotencyKey = saved.idempotencyKey;
+    // The review only opens once every step is done.
+    setReached(steps().length - 1);
+    setStep(data.step);
+    setSubmitting(true);
+    setReview(true);
+    const accountId = await purchase.ready;
+    const balanceMicros = saved.resume === "signin" && accountId ? await readBalance() : null;
+    setSubmitting(false);
+    const step = nextStep(saved, { accountId, amountMicros: micros(total()), consent: agreed(), balanceMicros });
+    if (step === "finish") await submit();
+    else if (step === "changed") setPriceChanged(true);
+    else if (step === "topup") purchase.askTopUp(currentOrder(), { amountMicros: micros(total()), balanceMicros: balanceMicros ?? 0 });
+  }
+  onMount(() => {
+    if (draft) void resume(draft);
+  });
 
   const ramLabel = (ramMb: number) => (ramMb >= 1024 ? `${ramMb / 1024} GB` : `${ramMb} MB`);
   const summary = createMemo<Array<[string, string]>>(() => [
@@ -273,7 +341,7 @@ export default function NewDatabase() {
                   label={say("Period")}
                   value={String(months())}
                   onChange={(value) => setMonths(Number(value) as BillingMonths)}
-                  helper={say("Renewals are paid from your credit for the same period.")}
+                  helper={say("Renewals are paid from your balance for the same period.")}
                   options={billingPeriods.map((period) => ({ value: String(period.months), text: `${monthsLabel(currentProvisionCopy(), period.months)} · ${money(billingTotal(plan().price, period.months))}` }))}
                 />
               </Panel>
@@ -375,7 +443,7 @@ export default function NewDatabase() {
             <div class="kd-order-total">
               <span class="kd-order-total__value">{money(total())}</span>
               <span class="kd-muted">
-                {money(plan().price)}/{currentProvisionCopy().month} · {monthsLabel(currentProvisionCopy(), months())}, {say("paid from your credit")}
+                {money(plan().price)}/{currentProvisionCopy().month} · {monthsLabel(currentProvisionCopy(), months())}, {say("paid from your balance")}
               </span>
             </div>
             {/* Wide screens: the summary stays on screen, so it carries the step buttons. The main
@@ -415,36 +483,26 @@ export default function NewDatabase() {
         </aside>
       </div>
 
-      <Show when={review()}>
+      {/* One pop-up at a time: the review comes back when the sign-in or balance pop-up is closed. */}
+      <Show when={review() && !purchase.open()}>
         <Modal
           heading={say("Confirm your database")}
-          primaryText={submitting() ? say("Creating...") : say("Pay {{amount}} from credit", { amount: money(total()) })}
+          primaryText={submitting() ? say("Creating...") : say("Pay {{amount}} from balance", { amount: money(total()) })}
           secondaryText={say("Back")}
           primaryDisabled={submitting() || !agreed()}
           onClose={() => setReview(false)}
-          onPrimary={() => void submit()}
+          onPrimary={pay}
         >
           <SummaryList rows={summary()} />
           <p class="kd-muted">{say("The database is ready a few minutes after payment. Its connection details appear on its page.")}</p>
           <OrderConsent id="db-consent" checked={agreed()} onChange={setAgreed} />
-          <Show when={error()}>
-            {(failure) => (
-              <InlineNotification
-                kind="error"
-                lowContrast
-                hideCloseButton
-                title={failure().message}
-                subtitle={failure().needsTopup ? say("Add credit from your KmerHosting account, then come back.") : undefined}
-              />
-            )}
+          <Show when={priceChanged()}>
+            <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />
           </Show>
-          <Show when={error()?.needsTopup}>
-            <Button kind="tertiary" size="sm" href={dash("/?view=credit")} target="_blank" rel="noreferrer">
-              {say("Add credit")}
-            </Button>
-          </Show>
+          <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
         </Modal>
       </Show>
+      <purchase.Popups />
     </>
   );
 }

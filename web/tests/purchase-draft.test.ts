@@ -34,10 +34,12 @@ test("a draft of another page or older than a day is not used", () => {
   expect(takeDraft("vps")).toBeNull();
 });
 
-test("only the same account, for the same amount, after a top-up, is charged without a click", () => {
+test("only the same account, for the same amount or less, after a top-up, is charged without a click", () => {
   expect(mayFinish(base, { accountId: "a", amountMicros: 1_000_000 })).toBe(true);
   expect(mayFinish(base, { accountId: "b", amountMicros: 1_000_000 })).toBe(false);
+  expect(mayFinish(base, { accountId: "a", amountMicros: 990_000 })).toBe(true);
   expect(mayFinish(base, { accountId: "a", amountMicros: 1_200_000 })).toBe(false);
+  expect(mayFinish(base, { accountId: "a", amountMicros: 0 })).toBe(false);
   expect(mayFinish({ ...base, resume: "signin" }, { accountId: "a", amountMicros: 1_000_000 })).toBe(false);
   expect(mayFinish({ ...base, accountId: null }, { accountId: null, amountMicros: 1_000_000 })).toBe(false);
 });

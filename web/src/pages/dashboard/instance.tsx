@@ -68,6 +68,10 @@ import { appLogoUrl } from "@/data/app-logos";
 import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
 import { LxcStatusScreen } from "@/components/site/PlatformGate";
 import { portalFetch } from "@/lib/portal-fetch";
+import { signInUrl } from "@/components/BalanceDialog";
+import { createPurchase, here } from "@/lib/purchase";
+import { takeDraft, type PurchaseDraft } from "@/lib/purchase-draft";
+import { belongsTo, micros, nextStep } from "@/lib/purchase-resume";
 
 type Metric = {
   sampledAt: string;
@@ -89,6 +93,11 @@ type Confirm = {
   title: string;
   description: string;
 };
+
+/** A paid change of this server, kept while the customer tops up. */
+type ServerDraft = { instanceId: string; targetPlan?: string };
+const SERVER_PURCHASES = ["vps-upgrade", "vps-storage", "vps-retry"] as const;
+const BILLING_TAB = 5;
 
 function bytes(value: number, rate = false) {
   const units = ["B", "KB", "MB", "GB", "TB"];
@@ -143,6 +152,12 @@ export default function InstanceDetails() {
   const [upgradeOpen, setUpgradeOpen] = createSignal(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [storageQuote, setStorageQuote] = createSignal<any>(null);
+  // One key per quote: paying twice for the same quote buys one block.
+  let storageKey: string = crypto.randomUUID();
+  const [priceChanged, setPriceChanged] = createSignal(false);
+  const [tab, setTab] = createSignal(0);
+  const purchase = createPurchase();
+  let draftRead = false;
   const [rootPasswordOpen, setRootPasswordOpen] = createSignal(false);
   const [newRootPassword, setNewRootPassword] = createSignal("");
   const [confirmRootPassword, setConfirmRootPassword] = createSignal("");
@@ -175,7 +190,7 @@ export default function InstanceDetails() {
     try {
       const detailResponse = await portalFetch(`/api/instances/${instanceId}`);
       if (detailResponse.status === 401) {
-        window.location.href = "/login";
+        window.location.href = signInUrl(here());
         return;
       }
       if (!detailResponse.ok) setLoadStatus(detailResponse.status);
@@ -183,6 +198,11 @@ export default function InstanceDetails() {
       setLoadStatus(null);
       setPayload(await detailResponse.json());
       setError(null);
+      // Read once the server is on screen: an expired session keeps the draft for after the sign-in.
+      if (!draftRead) {
+        draftRead = true;
+        void resumePurchase();
+      }
     } catch (err) {
       if (!quiet) setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
@@ -389,12 +409,59 @@ export default function InstanceDetails() {
     }
   };
 
+  const serverOrder = (kind: (typeof SERVER_PURCHASES)[number], amount: unknown, targetPlan?: string, idempotencyKey: string = crypto.randomUUID()) => ({
+    kind,
+    data: { instanceId: id(), targetPlan } satisfies ServerDraft,
+    amountMicros: micros(Number(amount || 0)),
+    idempotencyKey,
+    path: `/dashboard/instances/${id()}`,
+  });
+
+  /** The session ended: sign in, then back to this server. */
+  const signedOut = (response: Response) => {
+    if (response.status !== 401) return false;
+    window.location.href = signInUrl(here());
+    return true;
+  };
+
+  /** Back from a top-up: a new quote, then the purchase the customer had confirmed, once. */
+  const resumePurchase = async () => {
+    const saved = SERVER_PURCHASES.map((kind) => takeDraft<ServerDraft>(kind)).find(Boolean) as PurchaseDraft<ServerDraft> | undefined;
+    if (!saved || saved.data.instanceId !== id()) return;
+    const accountId = await purchase.ready;
+    if (!belongsTo(saved, accountId)) return;
+    const step = (amountMicros: number) => nextStep(saved, { accountId, amountMicros, consent: true });
+    if (saved.kind === "vps-upgrade" && saved.data.targetPlan) {
+      await reviewUpgrade(saved.data.targetPlan);
+      if (!upgradeQuote()) return;
+      const next = step(micros(Number(upgradeQuote().amount)));
+      if (next === "finish") await submitUpgrade();
+      else if (next === "changed") setPriceChanged(true);
+    } else if (saved.kind === "vps-storage") {
+      setTab(BILLING_TAB);
+      await reviewStorageAddon(saved.idempotencyKey);
+      if (!storageQuote()) return;
+      const next = step(micros(Number(storageQuote().amount)));
+      if (next === "finish") await purchaseStorageAddon();
+      else if (next === "changed") {
+        setPriceChanged(true);
+        // The storage row is far down the page: say it on top too.
+        setError(say("The price has changed. Check the new amount before paying."));
+      }
+    } else if (saved.kind === "vps-retry" && retryCharges()) {
+      // The amount of an order never changes, and the server refuses a retry already under way.
+      if (step(saved.amountMicros) === "finish") await retryProvisioning();
+    }
+  };
+
   const reviewUpgrade = async (targetPlan: string) => {
     setPending("upgrade-quote");
     setError(null);
+    setPriceChanged(false);
     setUpgradeQuote(null);
     try {
       const response = await portalFetch(`/api/instances/${id()}/upgrade?plan=${encodeURIComponent(targetPlan)}`);
+      if (signedOut(response)) return;
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || say("Action failed"));
       setUpgradeTarget(targetPlan);
@@ -441,9 +508,14 @@ export default function InstanceDetails() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ targetPlan }),
       });
+      if (signedOut(response)) return;
       const result = await response.json();
+      if (!response.ok && (await purchase.refused(result, serverOrder("vps-upgrade", upgradeQuote()?.amount, targetPlan)))) {
+        setUpgradeOpen(false);
+        return;
+      }
       if (!response.ok) throw new Error(result.error || say("Action failed"));
-      setMessage(say("Request accepted. {{amount}} was paid from your account credit. This page will update automatically.", { amount: `$${Number(result.amount).toFixed(2)}` }));
+      setMessage(say("Request accepted. {{amount}} was paid from your balance. This page will update automatically.", { amount: `$${Number(result.amount).toFixed(2)}` }));
       setUpgradeOpen(false);
       await load(true);
     } catch (err) {
@@ -453,12 +525,15 @@ export default function InstanceDetails() {
     }
   };
 
-  const reviewStorageAddon = async () => {
+  const reviewStorageAddon = async (key: string = crypto.randomUUID()) => {
     setPending("storage-quote");
     setError(null);
+    setPriceChanged(false);
+    storageKey = key;
     setStorageQuote(null);
     try {
       const response = await portalFetch(`/api/instances/${id()}/storage-addon?blocks=1`);
+      if (signedOut(response)) return;
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || say("Action failed"));
       setStorageQuote(result.quote);
@@ -477,14 +552,16 @@ export default function InstanceDetails() {
       const response = await portalFetch(`/api/instances/${id()}/storage-addon`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ blocks: 1, idempotencyKey: crypto.randomUUID() }),
+        body: JSON.stringify({ blocks: 1, idempotencyKey: storageKey }),
       });
+      if (signedOut(response)) return;
       const result = await response.json();
+      if (!response.ok && (await purchase.refused(result, serverOrder("vps-storage", storageQuote()?.amount, undefined, storageKey)))) return;
       if (!response.ok) throw new Error(result.error || say("Action failed"));
       setMessage(
         result.status === "queued"
-          ? say("Request accepted. {{amount}} was paid from your account credit. This page will update automatically.", { amount: `$${Number(result.amount).toFixed(2)}` })
-          : `30 GB added. ${Number(result.amount).toFixed(2)} was charged from account credit.`,
+          ? say("Request accepted. {{amount}} was paid from your balance. This page will update automatically.", { amount: `$${Number(result.amount).toFixed(2)}` })
+          : say("30 GB added. {{amount}} was paid from your balance.", { amount: `$${Number(result.amount).toFixed(2)}` }),
       );
       setStorageQuote(null);
       await load(true);
@@ -501,7 +578,9 @@ export default function InstanceDetails() {
     setMessage(null);
     try {
       const response = await portalFetch(`/api/instances/${id()}/retry-provisioning`, { method: "POST" });
+      if (signedOut(response)) return;
       const result = await response.json();
+      if (!response.ok && (await purchase.refused(result, serverOrder("vps-retry", result.requiredUsd)))) return;
       if (!response.ok) throw new Error(result.error || say("Action failed"));
       setMessage(say("Request accepted. This page will update automatically."));
       await load(true);
@@ -880,6 +959,8 @@ export default function InstanceDetails() {
   };
   const showLimitNotice = () => !billingBlocked() && (trafficBlocked() || (limitsReached().length > 0 && Boolean(nextPlan())));
   const retryable = () => status() === "failed" && ["failed", "refunded"].includes(instance()?.orderStatus);
+  // A refunded order is charged again; a free server never was.
+  const retryCharges = () => retryable() && Boolean(instance()?.compensatedAt) && !instance()?.freeUpgrade;
   const billingTagStatus = () =>
     instance()?.billingStatus === "active" ? "running" : instance()?.billingStatus === "past_due" || instance()?.billingStatus === "cancellation_scheduled" ? "stopped" : "failed";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1702,6 +1783,9 @@ export default function InstanceDetails() {
                   </p>
                 )}
               </Show>
+              <Show when={storageQuote() && priceChanged()}>
+                <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />
+              </Show>
             </div>
             <div class="kd-action-row__controls">
               <Show
@@ -1714,7 +1798,7 @@ export default function InstanceDetails() {
               >
                 {(quote) => (
                   <Button icon={DataBase16} disabled={busy()} onClick={() => void purchaseStorageAddon()}>
-                    {pending() === "storage-addon" ? detailCopy().working : say("Add 30 GB for {{amount}} now", { amount: `$${Number(quote().amount).toFixed(2)}` })}
+                    {pending() === "storage-addon" ? detailCopy().working : say("Pay {{amount}} from balance", { amount: `$${Number(quote().amount).toFixed(2)}` })}
                   </Button>
                 )}
               </Show>
@@ -1950,8 +2034,8 @@ export default function InstanceDetails() {
               hideCloseButton
               inline
               title={detailCopy().provisioningFailed}
-              subtitle={`${detailCopy().serverNotCreated} ${instance().compensatedAt ? detailCopy().chargeReturned : ""}`}
-              actionLabel={pending() === "retry-provisioning" ? detailCopy().queue : detailCopy().retryProvisioning}
+              subtitle={`${detailCopy().serverNotCreated} ${instance().compensatedAt ? say("The charge was returned to your balance.") : ""}`}
+              actionLabel={pending() === "retry-provisioning" ? detailCopy().queue : retryCharges() ? say("Pay from balance and retry") : detailCopy().retryProvisioning}
               onAction={() => {
                 if (!busy()) void retryProvisioning();
               }}
@@ -1990,6 +2074,8 @@ export default function InstanceDetails() {
           <Show when={!settingUp() && !retryable()}>
             <Tabs
               label={instance().hostname}
+              selected={tab()}
+              onChange={setTab}
               class="kd-tabs"
               panelClass="kd-tabs-panel"
               tabs={[ui().tabOverview, ui().tabAccess, ui().tabDomains, appsCopy().tabApps, ui().tabSnapshots, ui().tabBilling, ui().tabSettings, ui().tabActivity]}
@@ -2203,10 +2289,12 @@ export default function InstanceDetails() {
             )}
           </Show>
 
+          <purchase.Popups />
+
           <Show when={upgradeOpen()}>
             <Modal
               heading={detailCopy().reviewUpgrade}
-              primaryText={pending() === "upgrade" ? detailCopy().starting : interpolateInstance(detailCopy().payAndUpgrade, { amount: Number(upgradeQuote()?.amount || 0).toFixed(2) })}
+              primaryText={pending() === "upgrade" ? detailCopy().starting : say("Pay {{amount}} from balance", { amount: `$${Number(upgradeQuote()?.amount || 0).toFixed(2)}` })}
               secondaryText={detailCopy().cancelButton}
               primaryDisabled={busy() || !upgradeQuote()}
               onClose={() => {
@@ -2214,7 +2302,7 @@ export default function InstanceDetails() {
               }}
               onPrimary={() => void submitUpgrade()}
             >
-              <p>{upgradeQuote()?.newCycle ? interpolateInstance(detailCopy().freeUpgradeNote, { amount: Number(upgradeQuote().amount).toFixed(2) }) : detailCopy().upgradeReviewHelp}</p>
+              <p>{upgradeQuote()?.newCycle ? say("You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.", { amount: `$${Number(upgradeQuote().amount).toFixed(2)}` }) : detailCopy().upgradeReviewHelp}</p>
               <Show when={upgradeQuote()}>
                 {(quote) => (
                   <dl class="kd-dl kd-dl--compact kd-modal-fields">
@@ -2230,9 +2318,8 @@ export default function InstanceDetails() {
                   </dl>
                 )}
               </Show>
-              <p class="kd-muted kd-modal-note">{detailCopy().accountCreditCharge}</p>
-              <Show when={Number(upgradeQuote()?.amount || 0) < 5}>
-                <p class="kd-muted kd-modal-note">{misc().upgradeTopUp}</p>
+              <Show when={priceChanged()}>
+                <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" class="kd-modal-note" title={say("The price has changed. Check the new amount before paying.")} />
               </Show>
             </Modal>
           </Show>

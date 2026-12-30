@@ -10,11 +10,15 @@ import { ServerLocation } from "@/components/ServerLocation";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import { portalFetch } from "@/lib/portal-fetch";
+import { signInUrl } from "@/components/BalanceDialog";
+import { createPurchase, here } from "@/lib/purchase";
+import { takeDraft, type PurchaseDraft } from "@/lib/purchase-draft";
+import { belongsTo, billingComplete, micros, nextStep } from "@/lib/purchase-resume";
 import { say } from "@/portal-text";
 import { currentProvisionCopy, monthsLabel } from "@/lxc-provision-i18n";
 
 // Order page of a custom plan, opened from say("Custom plan") in the KmerHosting dashboard.
-// The order goes through POST /api/orders with the offer's plan code and is paid from account credit.
+// The order goes through POST /api/orders with the offer's plan code and is paid from the balance.
 type Offer = {
   code: string;
   name: string;
@@ -38,10 +42,24 @@ const BILLING_FIELDS = [
 type Billing = Record<(typeof BILLING_FIELDS)[number][0] | "addressLine2", string>;
 const emptyBilling: Billing = { fullName: "", addressLine1: "", addressLine2: "", city: "", postalCode: "", country: "" };
 
+/** Everything chosen for the server, kept while the customer tops up. */
+type CustomDraft = {
+  offerId: string;
+  hostname: string;
+  billing: Billing;
+  hostId?: string;
+  distro: string;
+  months: BillingMonths;
+  sshKey: string;
+  rules: boolean;
+  consent: boolean;
+};
+
 export default function CustomPlanOrder() {
   const params = useParams();
-  const idempotencyKey = crypto.randomUUID();
-  const hostname = `vps-${crypto.randomUUID().replace(/-/g, "").slice(0, 6)}`;
+  const purchase = createPurchase();
+  let idempotencyKey: string = crypto.randomUUID();
+  let hostname = `vps-${crypto.randomUUID().replace(/-/g, "").slice(0, 6)}`;
   const [offer, setOffer] = createSignal<Offer | null>(null);
   const [missing, setMissing] = createSignal(false);
   const [billing, setBilling] = createSignal<Billing>(emptyBilling);
@@ -51,32 +69,78 @@ export default function CustomPlanOrder() {
   const [sshKey, setSshKey] = createSignal("");
   const [accepted, setAccepted] = createSignal(false);
   const [submitting, setSubmitting] = createSignal(false);
-  const [error, setError] = createSignal<{ text: string; needsTopup?: boolean } | null>(null);
+  const [error, setError] = createSignal<string | null>(null);
+  const [priceChanged, setPriceChanged] = createSignal(false);
+  // The details typed for this order win over the saved profile.
+  let billingRestored = false;
 
   portalFetch(`/api/custom-offers/${encodeURIComponent(params.id ?? "")}`)
     .then(async (response) => {
-      if (response.status === 401) window.location.href = "/login";
+      // The offer belongs to one account: sign in first, then back here (with the draft, not read yet).
+      if (response.status === 401) {
+        window.location.href = signInUrl(here());
+        return;
+      }
       if (!response.ok) return setMissing(true);
       setOffer(((await response.json()) as { offer: Offer }).offer);
+      const draft = takeDraft<CustomDraft>("custom");
+      if (draft) void resume(draft);
     })
     .catch(() => setMissing(true));
   portalFetch("/api/profile")
     .then((response) => (response.ok ? response.json() : {}))
     .then((payload: { billingProfile?: Partial<Billing> | null }) => {
       const saved = payload.billingProfile;
-      if (saved)
+      if (saved && !billingRestored)
         setBilling((current) => Object.fromEntries(Object.entries(current).map(([key, value]) => [key, saved[key as keyof Billing] || value])) as Billing);
     })
     .catch(() => undefined);
 
-  const billingComplete = () => BILLING_FIELDS.every(([key]) => billing()[key].trim().length >= (key === "postalCode" ? 1 : 2));
-
   const [agreed, setAgreed] = createSignal(false);
+  const total = () => billingTotal(offer()?.price ?? 0, months());
+
+  /** The order with every choice on screen, for the pop-ups. */
+  const currentOrder = () => {
+    const data: CustomDraft = {
+      offerId: params.id ?? "",
+      hostname,
+      billing: billing(),
+      hostId: hostId(),
+      distro: distro(),
+      months: months(),
+      sshKey: sshKey(),
+      rules: accepted(),
+      consent: agreed(),
+    };
+    return { kind: "custom", data, amountMicros: micros(total()), idempotencyKey, path: `/dashboard/custom/${encodeURIComponent(params.id ?? "")}` };
+  };
+
+  /** Fills the page in again, then finishes the order, or says why it waits for a click. */
+  async function resume(saved: PurchaseDraft<CustomDraft>) {
+    const { data } = saved;
+    const accountId = await purchase.ready;
+    if (data.offerId !== params.id || offer()?.ordered || !belongsTo(saved, accountId)) return;
+    billingRestored = true;
+    hostname = data.hostname;
+    idempotencyKey = saved.idempotencyKey;
+    setBilling(data.billing);
+    setHostId(data.hostId);
+    setDistro(data.distro);
+    setMonths(data.months);
+    setSshKey(data.sshKey);
+    setAccepted(data.rules === true);
+    setAgreed(data.consent === true);
+    const step = nextStep(saved, { accountId, amountMicros: micros(total()), consent: accepted() && agreed() });
+    if (step === "finish") await order();
+    else if (step === "changed") setPriceChanged(true);
+  }
+
   async function order() {
     const current = offer();
     if (!current) return;
     setSubmitting(true);
     setError(null);
+    setPriceChanged(false);
     const response = await portalFetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -95,12 +159,13 @@ export default function CustomPlanOrder() {
     }).catch(() => null);
     const payload = response ? await response.json().catch(() => ({})) : {};
     if (response?.status === 401) {
-      window.location.href = "/login";
+      // Session expired: back here with everything filled in.
+      window.location.href = signInUrl(purchase.keep(currentOrder(), "signin").path);
       return;
     }
     if (!response?.ok) {
       const hostText = payload.code === "host_full" ? currentHostsCopy().fullForPlan : payload.code === "host_unavailable" ? currentHostsCopy().errHost : null;
-      setError({ text: hostText || payload.error || say("The server could not be ordered. Try again in a moment."), needsTopup: Boolean(payload.needsTopup) });
+      if (!(await purchase.refused(payload, currentOrder()))) setError(hostText || payload.error || say("The server could not be ordered. Try again in a moment."));
       setSubmitting(false);
       return;
     }
@@ -122,7 +187,6 @@ export default function CustomPlanOrder() {
     >
       <Show when={offer()} fallback={<p class="kd-muted">{say("Loading your offer...")}</p>}>
         {(current) => {
-          const total = () => billingTotal(current().price, months());
           return (
             <>
               <PageHeader title={current().name} lead={say("A server built for your account.")} />
@@ -182,20 +246,13 @@ export default function CustomPlanOrder() {
                           onChange={setAccepted}
                         />
                         <OrderConsent id="custom-consent" checked={agreed()} onChange={setAgreed} />
-                        <Show when={error()}>
-                          {(failure) => (
-                            <InlineNotification
-                              kind="error"
-                              lowContrast
-                              hideCloseButton
-                              title={failure().text}
-                              subtitle={failure().needsTopup ? say("Add credit on dash.kmerhosting.com, then order again.") : ""}
-                            />
-                          )}
+                        <Show when={priceChanged()}>
+                          <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />
                         </Show>
+                        <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
                         <div>
-                          <Button icon={ChevronRight16} disabled={submitting() || !accepted() || !agreed() || !billingComplete()} onClick={() => void order()}>
-                            {submitting() ? say("Ordering...") : say("Pay {{amount}} from credit", { amount: `$${total().toFixed(2)}` })}
+                          <Button icon={ChevronRight16} disabled={submitting() || !accepted() || !agreed() || !billingComplete(billing())} onClick={() => void order()}>
+                            {submitting() ? say("Ordering...") : say("Pay {{amount}} from balance", { amount: `$${total().toFixed(2)}` })}
                           </Button>
                         </div>
                       </div>
@@ -217,6 +274,7 @@ export default function CustomPlanOrder() {
                   </Panel>
                 </aside>
               </div>
+              <purchase.Popups />
             </>
           );
         }}

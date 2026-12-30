@@ -1,5 +1,4 @@
 import { say } from "@/portal-text";
-import { dash } from "@/lib/app-urls";
 import { Show, For, createEffect, createMemo, createSignal, on, onMount, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { ActionableNotification, Button, InlineNotification, Modal, TextInput } from "@/components/ui/carbon";
@@ -13,12 +12,14 @@ import { findApp } from "@/data/apps";
 import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
 import { regionLabel } from "@/lib/region";
 import { currentOfferCopy } from "@/lib/offer-copy";
-import { parseCheckoutSearch, searchObject } from "@/lib/deploy-search";
+import { checkoutPath, parseCheckoutSearch, searchObject, type CheckoutSearch } from "@/lib/deploy-search";
 import { setHead } from "@/lib/head";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { useHosts } from "@/lib/hosts";
-import Wallet16 from "@carbon/icons/es/wallet/16";
 import { portalFetch } from "@/lib/portal-fetch";
+import { createPurchase, readBalance } from "@/lib/purchase";
+import { takeDraft, type PurchaseDraft } from "@/lib/purchase-draft";
+import { belongsTo, billingComplete, micros, nextStep, type Billing } from "@/lib/purchase-resume";
 
 type FreeGrant = {
   planCode: string;
@@ -27,14 +28,29 @@ type FreeGrant = {
   campaignTitle: string;
 };
 type PromoQuote = { code: string; fullAmount: number; discountAmount: number; total: number };
-type Billing = { fullName: string; addressLine1: string; city: string; postalCode: string; country: string };
+/** Everything chosen for the order, kept while the customer signs in or tops up. */
+type CheckoutDraft = { search: CheckoutSearch; billing: Billing; promo: string; promoApplied: boolean; useGrant: boolean; consent: boolean };
 
 export default function Checkout() {
   setHead(() => ({ meta: [{ title: `${say("Checkout")} — KmerHosting` }, { name: "robots", content: "noindex" }] }));
   const location = useLocation();
   const navigate = useNavigate();
+  const purchase = createPurchase();
+  const draft = takeDraft<CheckoutDraft>("vps");
+  // Back from signing in or a top-up: the choices come from the draft. They also go back in the
+  // address, as when the page was first opened, so a reload keeps them.
+  const openedSearch = location.search;
+  const [restored, setRestored] = createSignal<CheckoutSearch | null>(null);
+  const showSearch = (search: CheckoutSearch) => {
+    setRestored(search);
+    window.history.replaceState(window.history.state, "", checkoutPath(search));
+  };
+  if (draft) showSearch(draft.data.search);
   // validateSearch: an invalid value throws a 400 that the root error boundary shows.
-  const s = createMemo(() => parseCheckoutSearch(searchObject(location.search)));
+  const s = createMemo(() => {
+    const kept = restored();
+    return kept && location.search === openedSearch ? kept : parseCheckoutSearch(searchObject(location.search));
+  });
   const copy = () => currentCheckoutCopy();
   const order = () => currentOrderCopy();
   const offer = () => currentOfferCopy();
@@ -51,6 +67,8 @@ export default function Checkout() {
   const [promo, setPromo] = createSignal<PromoQuote | null>(null);
   const [promoError, setPromoError] = createSignal("");
   const [promoBusy, setPromoBusy] = createSignal(false);
+  // Codes belong to an account: a visitor's code is checked once signed in.
+  const [promoLater, setPromoLater] = createSignal(false);
   // A free offer covers the plan as is: its own number of months, self-managed.
   const freeMode = () => Boolean(grant() && useGrant());
   const months = () => (freeMode() ? grant()!.freeMonths : s().months) as BillingMonths;
@@ -59,9 +77,10 @@ export default function Checkout() {
   const fullTotal = () => billingTotal(plan().price, months(), managed());
   const total = () => (freeMode() ? 0 : (promo()?.total ?? fullTotal()));
 
+  let grantsReady: Promise<void> = Promise.resolve();
   createEffect(
     on([() => plan().code, () => s().free], ([code, free]) => {
-      portalFetch("/api/promo")
+      grantsReady = portalFetch("/api/promo")
         .then((response) => (response.ok ? response.json() : null))
         .then((payload) => {
           const match = (payload?.freeGrants as FreeGrant[] | undefined)?.find((item) => item.planCode === code) || null;
@@ -80,11 +99,12 @@ export default function Checkout() {
     }),
   );
 
-  async function applyPromo(fromLink = false) {
+  async function applyPromo() {
     const code = promoInput().trim();
     if (!code) return;
     setPromoBusy(true);
     setPromoError("");
+    setPromoLater(false);
     const response = await portalFetch("/api/promo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -93,7 +113,10 @@ export default function Checkout() {
     const payload = response ? await response.json().catch(() => ({})) : {};
     setPromoBusy(false);
     // Signed out: the code stays in the field, the page asks to sign in when ordering.
-    if (fromLink && response?.status === 401) return;
+    if (response?.status === 401) {
+      setPromoLater(true);
+      return;
+    }
     if (!response?.ok) {
       setPromo(null);
       setPromoError(payload.error || order().codeError);
@@ -105,24 +128,34 @@ export default function Checkout() {
   // The code of a promo banner link is applied when the page opens.
   onMount(() => {
     const code = s().promo;
-    if (!code || s().free) return;
+    if (draft || !code || s().free) return;
     setPromoInput(code);
-    void applyPromo(true);
+    void applyPromo();
   });
   const [loading, setLoading] = createSignal(false);
   const [accepted, setAccepted] = createSignal(false);
-  const [checkoutError, setCheckoutError] = createSignal<{ message: string; needsTopup?: boolean } | null>(null);
+  const [checkoutError, setCheckoutError] = createSignal<string | null>(null);
+  const [priceChanged, setPriceChanged] = createSignal(false);
   const [billingName, setBillingName] = createSignal("");
   const [billingAddress, setBillingAddress] = createSignal("");
   const [billingCity, setBillingCity] = createSignal("");
   const [billingZip, setBillingZip] = createSignal("");
   const [billingCountry, setBillingCountry] = createSignal("");
-  const idempotencyKey = crypto.randomUUID();
+  let idempotencyKey: string = crypto.randomUUID();
+  const billing = (): Billing => ({
+    fullName: billingName(),
+    addressLine1: billingAddress(),
+    city: billingCity(),
+    postalCode: billingZip(),
+    country: billingCountry(),
+  });
+  // The details typed for this order win over the saved profile.
+  let billingRestored = false;
 
   portalFetch("/api/profile")
     .then((response) => (response.ok ? response.json() : null))
     .then((payload) => {
-      if (!payload) return;
+      if (!payload || billingRestored) return;
       const profile = payload.billingProfile || {};
       setBillingName(profile.fullName || payload.user?.fullName || "");
       setBillingAddress(profile.addressLine1 || "");
@@ -132,9 +165,18 @@ export default function Checkout() {
     })
     .catch(() => undefined);
 
-  async function submitOrder(savedBilling?: Billing) {
+  /** The order with every choice on screen, for the pop-ups. */
+  const currentOrder = () => {
+    const code = promo()?.code ?? promoInput().trim();
+    const search: CheckoutSearch = { ...s(), hostname: hostname(), free: s().free || useGrant(), promo: code || undefined };
+    const data: CheckoutDraft = { search, billing: billing(), promo: code, promoApplied: Boolean(promo()), useGrant: useGrant(), consent: accepted() };
+    return { kind: "vps", data, amountMicros: micros(total()), idempotencyKey, path: checkoutPath(search, true) };
+  };
+
+  async function submitOrder() {
     setLoading(true);
     setCheckoutError(null);
+    setPriceChanged(false);
     const app = chosenApp();
     const freeNow = freeMode();
     const quote = promo();
@@ -155,37 +197,27 @@ export default function Checkout() {
         idempotencyKey,
         freeGrant: freeNow,
         promoCode: !freeNow && quote ? quote.code : undefined,
-        billing: savedBilling || {
-          fullName: billingName(),
-          addressLine1: billingAddress(),
-          city: billingCity(),
-          postalCode: billingZip(),
-          country: billingCountry(),
-        },
+        billing: billing(),
       }),
     }).catch(() => null);
     // No answer, even after the automatic retry: say so instead of waiting forever.
     if (!response) {
-      setCheckoutError({ message: order().orderError });
+      setCheckoutError(order().orderError);
       setLoading(false);
       return;
     }
     const payload = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      navigate("/login");
+      setLoading(false);
+      purchase.askSignIn(currentOrder());
       return;
     }
     if (!response.ok) {
-      setCheckoutError({
-        message: payload.needsTopup
-          ? copy().insufficientCreditDirect.replace("{{months}}", String(s().months)).replace("{{plan}}", plan().name)
-          : payload.code === "host_full"
-            ? currentHostsCopy().fullForPlan
-            : payload.code === "host_unavailable"
-              ? currentHostsCopy().errHost
-              : payload.error || order().orderError,
-        needsTopup: Boolean(payload.needsTopup),
-      });
+      if (!(await purchase.refused(payload, currentOrder()))) {
+        setCheckoutError(
+          payload.code === "host_full" ? currentHostsCopy().fullForPlan : payload.code === "host_unavailable" ? currentHostsCopy().errHost : payload.error || order().orderError,
+        );
+      }
       setLoading(false);
       return;
     }
@@ -198,50 +230,48 @@ export default function Checkout() {
 
   const onSubmit: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (event) => {
     event.preventDefault();
-    if (accepted()) void submitOrder();
-  };
-
-  const payDirectly = () => {
-    if (!accepted()) return;
-    if (![billingName(), billingAddress(), billingCity(), billingZip(), billingCountry()].every((value) => value.trim())) {
-      setCheckoutError({ message: copy().billingRequiredDirect });
+    if (!accepted() || loading()) return;
+    if (!billingComplete(billing())) {
+      setCheckoutError(say("Fill in the billing details: full name, address, city, postal code and country."));
       return;
     }
-    const billing: Billing = {
-      fullName: billingName(),
-      addressLine1: billingAddress(),
-      city: billingCity(),
-      postalCode: billingZip(),
-      country: billingCountry(),
-    };
-    sessionStorage.setItem("kmerhosting.lxc.resume-checkout", JSON.stringify({ billing }));
-    const continueUrl = new URL(window.location.href);
-    continueUrl.searchParams.set("resume_checkout", "1");
-    const dashboardUrl = new URL(dash("/"));
-    dashboardUrl.searchParams.set("view", "credit");
-    dashboardUrl.searchParams.set("checkout_amount", total().toFixed(2));
-    dashboardUrl.searchParams.set("continue_url", continueUrl.toString());
-    window.location.assign(dashboardUrl.toString());
+    // Known to be signed out: the same pop-up without sending the order first.
+    if (purchase.account() === null) purchase.askSignIn(currentOrder());
+    else void submitOrder();
   };
 
-  onMount(() => {
-    if (!new URLSearchParams(window.location.search).has("resume_checkout")) return;
-    const raw = sessionStorage.getItem("kmerhosting.lxc.resume-checkout");
-    if (!raw) return;
-    try {
-      const resume = JSON.parse(raw);
-      if (!resume.billing) return;
-      // Saved by payDirectly only after the box was ticked for this order.
-      setAccepted(true);
-      setBillingName(resume.billing.fullName || "");
-      setBillingAddress(resume.billing.addressLine1 || "");
-      setBillingCity(resume.billing.city || "");
-      setBillingZip(resume.billing.postalCode || "");
-      setBillingCountry(resume.billing.country || "");
-      void submitOrder(resume.billing);
-    } catch {
-      sessionStorage.removeItem("kmerhosting.lxc.resume-checkout");
+  /** Fills the page in again, then finishes the order, or says why it waits for a click. */
+  async function resume(saved: PurchaseDraft<CheckoutDraft>) {
+    const { data } = saved;
+    setLoading(true);
+    if (!belongsTo(saved, saved.accountId ? await purchase.ready : null)) {
+      showSearch({ ...data.search, sshKey: "", hostname: "", promo: undefined });
+      setLoading(false);
+      return;
     }
+    billingRestored = true;
+    setBillingName(data.billing.fullName);
+    setBillingAddress(data.billing.addressLine1);
+    setBillingCity(data.billing.city);
+    setBillingZip(data.billing.postalCode);
+    setBillingCountry(data.billing.country);
+    setAccepted(data.consent === true);
+    setPromoInput(data.promo);
+    idempotencyKey = saved.idempotencyKey;
+    const accountId = await purchase.ready;
+    await grantsReady;
+    if (data.useGrant) setUseGrant(true);
+    // The price is worked out again before any order: the code may have expired or been used.
+    if (data.promo && !freeMode() && (data.promoApplied || saved.resume === "signin")) await applyPromo();
+    const balanceMicros = saved.resume === "signin" && accountId ? await readBalance() : null;
+    setLoading(false);
+    const step = nextStep(saved, { accountId, amountMicros: micros(total()), consent: accepted(), balanceMicros });
+    if (step === "finish") await submitOrder();
+    else if (step === "changed") setPriceChanged(true);
+    else if (step === "topup") purchase.askTopUp(currentOrder(), { amountMicros: micros(total()), balanceMicros: balanceMicros ?? 0 });
+  }
+  onMount(() => {
+    if (draft) void resume(draft);
   });
 
   const hostList = useHosts();
@@ -326,9 +356,12 @@ export default function Checkout() {
                     helper={
                       promo()
                         ? `${offer().promoApplied.replace("{{code}}", promo()!.code).replace("{{amount}}", promo()!.discountAmount.toFixed(2))} ${offer().promoHelp}`
-                        : undefined
+                        : promoLater()
+                          ? say("Your code is checked after you sign in.")
+                          : undefined
                     }
                     onValue={(value) => {
+                      setPromoLater(false);
                       setPromoInput(value.toUpperCase());
                       setPromoError("");
                     }}
@@ -359,7 +392,6 @@ export default function Checkout() {
                   </Show>
                 </div>
               </div>
-              <InlineNotification kind="info" lowContrast hideCloseButton title={copy().accountCredit} subtitle={copy().paymentChoiceHelp} />
             </Show>
           </Panel>
         </div>
@@ -407,46 +439,26 @@ export default function Checkout() {
               </div>
             </dl>
             <OrderConsent id="checkout-consent" checked={accepted()} onChange={setAccepted} />
+            <Show when={priceChanged()}>
+              <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />
+            </Show>
             <div class="kd-order-actions">
-              <Show
-                when={freeMode()}
-                fallback={
-                  <>
-                    <Button disabled={loading() || !accepted()} onClick={payDirectly}>
-                      {loading() ? copy().processing : copy().payDirectly.replace("{{amount}}", total().toFixed(2))}
-                    </Button>
-                    <Button type="submit" kind="tertiary" icon={Wallet16} disabled={loading() || !accepted()}>
-                      {loading() ? copy().processing : `${copy().useCreditDeploy} (${total().toFixed(2)} USD)`}
-                    </Button>
-                  </>
-                }
-              >
-                <Button type="submit" disabled={loading() || !accepted()}>
-                  {loading() ? copy().processing : offer().claimFree}
-                </Button>
-              </Show>
+              <Button type="submit" disabled={loading() || !accepted()}>
+                {loading() ? copy().processing : freeMode() ? offer().claimFree : say("Pay {{amount}} from balance", { amount: money(total()) })}
+              </Button>
             </div>
           </Panel>
         </aside>
       </form>
 
       <Show when={checkoutError()}>
-        {(error) => (
-          <Modal
-            heading={copy().paymentCannotContinue}
-            primaryText={error().needsTopup ? copy().payDirectly.replace("{{amount}}", total().toFixed(2)) : copy().close}
-            secondaryText={error().needsTopup ? copy().close : undefined}
-            onClose={() => setCheckoutError(null)}
-            onPrimary={() => {
-              if (error().needsTopup) payDirectly();
-              else setCheckoutError(null);
-            }}
-            size="sm"
-          >
-            <p>{error().message}</p>
+        {(message) => (
+          <Modal heading={copy().paymentCannotContinue} primaryText={copy().close} onClose={() => setCheckoutError(null)} onPrimary={() => setCheckoutError(null)} size="sm">
+            <p>{message()}</p>
           </Modal>
         )}
       </Show>
+      <purchase.Popups />
     </DashboardShell>
   );
 }
