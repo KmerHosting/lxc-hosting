@@ -295,13 +295,36 @@ with the previous release installed.
    The portal reloads hosts every 30 seconds; no restart needed. `GET /api/hosts` then lists it.
    `status` is what customers see: `recommended`, `high_demand` or `maintenance` (no new orders).
    `enabled=false` hides the host and refuses new orders on it; its servers keep running.
-5. **Check** with a test order on the new host: the server appears in `lxc list` there, its SSH port
+5. **Host rules.** Copy `ops/host/` to the machine and run `ops/host/setup-host.sh` as root (with
+   `--portal` on the portal machine). See "Host rules" below.
+6. **Check** with a test order on the new host: the server appears in `lxc list` there, its SSH port
    answers on the host's IPv4, a free address `*.host77.kmerhosting.com` gets its certificate.
 
 Database Hosting always runs on `kmerhosting-server-1` (its `db.kmerhosting.com` TLS endpoint,
 firewall and backups live on the portal machine). Reseller pool servers go to the default host
 (the dash gateway has no host choice yet). Each server keeps its host for life
 (`yts_instances.host_id`); there is no move between hosts.
+
+### Host rules (`ops/host/`)
+
+`ops/host/setup-host.sh` puts every rule of a VPS host in place. Run it on a new host, after a move
+to another machine, and after a change of these files. It can run again at any time and restarts no VPS.
+
+| Rule | Where |
+| --- | --- |
+| Paid VPS before Free VPS: more CPU weight and protected memory | `kh-vps-priority`, every minute |
+| Host services (portal, nginx, SSH) before the VPS | `systemctl set-property` |
+| Kernel limits for more than 60 VPS (inotify, keyring) | `/etc/sysctl.d/99-zz-lxc-inotify.conf`, `99-lxc-keyring.conf` |
+| No hourly cache clearing or full disk trim | removed from `/etc/cron.hourly` |
+| ClamAV runs only during an Instant Deploy scan, stopped 15 minutes later | `clamav-daemon.socket`, `kh-clamd-idle` |
+
+The priority is read from the memory limit of the container: 256 MiB is a Free VPS, more is a paid
+plan. A paid plan of 256 MiB (`DB Starter`) gets no priority.
+
+Check: `systemctl list-timers 'kh-*'` and
+`grep . /sys/fs/cgroup/lxc.payload.lxc-vps-hosting_*/cpu.weight | sort -t: -k2 -n | tail`.
+Undo the priority: `systemctl disable --now kh-vps-priority.timer`, then write `100` to `cpu.weight`
+and `0` to `memory.low` (or restart the VPS).
 
 ### Free VPS requests (#6)
 

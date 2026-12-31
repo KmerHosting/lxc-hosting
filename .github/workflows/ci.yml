@@ -139,6 +139,8 @@ jobs:
           mapfile -t scripts < <(git ls-files '*.sh' ':!:server/data/**' ':!:server/tests/golden/**' ':!:server/scripts/guest/**')
           shellcheck --version | head -2
           shellcheck --severity=warning "${scripts[@]}"
+      - name: Priority of paid VPS (fake cgroup tree)
+        run: ops/host/test-priority.sh
       - name: Check guest bootstrap fragments (ShellCheck, sh)
         run: shellcheck --severity=warning --shell=sh server/scripts/guest/*.sh
       - name: Scan files for secrets (gitleaks)
