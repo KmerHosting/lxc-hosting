@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.121.0...v1.121.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **order:** show a new server at once and ask before a second purchase ([#299](https://github.com/KmerHosting/lxc-hosting/issues/299)) ([1c26dae](https://github.com/KmerHosting/lxc-hosting/commit/1c26dae87365e473265ed931cba1b136124c6002))
+
 ## [1.121.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.120.1...v1.121.0) (2026-12-31)
 
 
