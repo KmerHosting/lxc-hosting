@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.120.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.119.0...v1.120.0) (2026-12-31)
+
+
+### Features
+
+* **banner:** countdown during the last 24 hours of an offer ([#290](https://github.com/KmerHosting/lxc-hosting/issues/290)) ([aeb8489](https://github.com/KmerHosting/lxc-hosting/commit/aeb84890a881e31c2166af24615378253b8e0cf4))
+
 ## [1.119.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.118.2...v1.119.0) (2026-12-31)
 
 
