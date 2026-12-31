@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.118.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.117.0...v1.118.0) (2026-12-31)
+
+
+### Features
+
+* **ops:** host rules, paid VPS before Free VPS ([#276](https://github.com/KmerHosting/lxc-hosting/issues/276)) ([8fa5fa4](https://github.com/KmerHosting/lxc-hosting/commit/8fa5fa4f8f625e5f90072d5977e4ec0cc7d7ff5a))
+
 ## [1.117.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.116.0...v1.117.0) (2026-12-30)
 
 
