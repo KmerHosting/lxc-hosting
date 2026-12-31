@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.120.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.120.0...v1.120.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ports:** check and repair the public ports of every server regularly ([#293](https://github.com/KmerHosting/lxc-hosting/issues/293)) ([98ca6af](https://github.com/KmerHosting/lxc-hosting/commit/98ca6af8f11ba00c857793a49ad95268f346de9b))
+
 ## [1.120.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.119.0...v1.120.0) (2026-12-31)
 
 
