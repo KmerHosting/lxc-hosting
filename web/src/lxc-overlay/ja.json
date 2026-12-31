@@ -1019,6 +1019,8 @@
 "The charge was returned to your balance.": "料金は残高に返金されました。",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "今、1 か月分として {{amount}} を支払います。その後、サーバーは毎月残高から自動更新されます。いつでもオフにできます。",
 "Your code is checked after you sign in.": "コードはサインイン後に確認されます。",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "コード {{code}} はこの期間には適用されません。割引を受けるには、より長い期間を選択してください。",
+"Code {{code}} is not valid or has ended.": "コード {{code}} は無効か、終了しています。",
 "Renewals are paid from your balance for the same period.": "更新料金は同じ期間分を残高から支払います。",
 "paid from your balance": "残高から支払い",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "リクエストを受け付けました。アカウント残高から {{amount}} を支払いました。このページは自動で更新されます。"

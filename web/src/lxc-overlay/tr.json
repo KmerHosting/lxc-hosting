@@ -1018,6 +1018,8 @@
 "The charge was returned to your balance.": "Tutar bakiyenize iade edildi.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Şimdi bir ay için {{amount}} ödersiniz. Ardından sunucu her ay bakiyenizden otomatik olarak yenilenir. Bunu istediğiniz zaman kapatabilirsiniz.",
 "Your code is checked after you sign in.": "Kodunuz giriş yaptıktan sonra kontrol edilir.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "{{code}} kodu bu süre için geçerli değil. İndirimi almak için daha uzun bir süre seçin.",
+"Code {{code}} is not valid or has ended.": "{{code}} kodu geçersiz veya süresi dolmuş.",
 "Renewals are paid from your balance for the same period.": "Yenilemeler aynı dönem için bakiyenizden ödenir.",
 "paid from your balance": "bakiyenizden ödenir",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "İstek kabul edildi. Hesap bakiyenizden {{amount}} ödendi. Bu sayfa kendiliğinden güncellenir."

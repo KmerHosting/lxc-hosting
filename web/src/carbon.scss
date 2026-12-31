@@ -2445,6 +2445,7 @@ html.kh-nav-hidden .kh-scroll-progress { inset-block-start: var(--kh-promo-offse
 .kd-dl.kd-dl--compact > div { padding-block: 0.5rem; grid-template-columns: minmax(6.5rem, 1fr) minmax(0, 1.6fr); gap: 0.75rem; }
 .kd-order-total { display: grid; gap: 0.125rem; padding-block-start: 0.75rem; border-block-start: 1px solid var(--cds-border-subtle-01, #e0e0e0); }
 .kd-order-total__value { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+.kd-order-total__before { color: var(--cds-text-secondary, #525252); font-size: 1rem; font-weight: 400; }
 .kd-order-cta, .kd-order-actions .cds--btn { inline-size: 100%; max-inline-size: none; }
 .kd-order-cta[aria-disabled='true'] { cursor: not-allowed; opacity: 0.55; }
 .kd-order-actions { display: grid; gap: 0.5rem; }

@@ -1019,6 +1019,8 @@
 "The charge was returned to your balance.": "शुल्क तुमच्या शिलकीत परत जमा झाले.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "तुम्ही आता एका महिन्यासाठी {{amount}} भरता. त्यानंतर सर्व्हरचे दर महिन्याला तुमच्या शिलकीतून आपोआप नूतनीकरण होते. तुम्ही हे कधीही बंद करू शकता.",
 "Your code is checked after you sign in.": "तुम्ही साइन इन केल्यानंतर तुमचा कोड तपासला जातो.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "कोड {{code}} या कालावधीसाठी लागू होत नाही. सवलत मिळवण्यासाठी मोठा कालावधी निवडा.",
+"Code {{code}} is not valid or has ended.": "कोड {{code}} वैध नाही किंवा संपला आहे.",
 "Renewals are paid from your balance for the same period.": "नूतनीकरणाचे पैसे त्याच कालावधीसाठी तुमच्या शिलकीतून दिले जातात.",
 "paid from your balance": "तुमच्या शिलकीतून भरले जाते",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "विनंती स्वीकारली. तुमच्या खात्यातील शिलकीतून {{amount}} भरले. हे पृष्ठ आपोआप अपडेट होईल."

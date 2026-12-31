@@ -1009,6 +1009,8 @@
 "The charge was returned to your balance.": "L’importo è stato restituito sul tuo saldo.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Paghi {{amount}} ora per un mese. Poi il server si rinnova automaticamente ogni mese con il tuo saldo. Puoi disattivarlo in qualsiasi momento.",
 "Your code is checked after you sign in.": "Il codice viene verificato dopo l’accesso.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Il codice {{code}} non si applica a questo periodo. Scelga un periodo più lungo per ottenere lo sconto.",
+"Code {{code}} is not valid or has ended.": "Il codice {{code}} non è valido o è scaduto.",
 "Renewals are paid from your balance for the same period.": "I rinnovi si pagano con il tuo saldo per lo stesso periodo.",
 "paid from your balance": "pagato con il tuo saldo",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Richiesta accettata. {{amount}} pagati con il saldo del tuo account. Questa pagina si aggiorna da sola."

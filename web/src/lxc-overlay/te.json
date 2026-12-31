@@ -1019,6 +1019,8 @@
 "The charge was returned to your balance.": "రుసుము మీ బ్యాలెన్స్‌కు తిరిగి జమ అయింది.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "ఇప్పుడు ఒక నెలకు {{amount}} చెల్లిస్తారు. ఆ తర్వాత సర్వర్ ప్రతి నెలా మీ బ్యాలెన్స్ నుండి ఆటోమేటిక్‌గా రెన్యువల్ అవుతుంది. దీన్ని ఎప్పుడైనా ఆఫ్ చేయవచ్చు.",
 "Your code is checked after you sign in.": "మీరు సైన్ ఇన్ చేసిన తర్వాత మీ కోడ్ తనిఖీ చేయబడుతుంది.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "{{code}} కోడ్ ఈ వ్యవధికి వర్తించదు. తగ్గింపు పొందడానికి ఎక్కువ వ్యవధిని ఎంచుకోండి.",
+"Code {{code}} is not valid or has ended.": "{{code}} కోడ్ చెల్లదు లేదా ముగిసింది.",
 "Renewals are paid from your balance for the same period.": "పునరుద్ధరణలు అదే వ్యవధికి మీ బ్యాలెన్స్ నుండి చెల్లించబడతాయి.",
 "paid from your balance": "మీ బ్యాలెన్స్ నుండి చెల్లింపు",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "అభ్యర్థన అంగీకరించబడింది. మీ ఖాతా బ్యాలెన్స్ నుండి {{amount}} చెల్లించబడింది. ఈ పేజీ దానంతట అదే అప్‌డేట్ అవుతుంది."

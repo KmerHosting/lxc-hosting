@@ -1009,6 +1009,8 @@
 "The charge was returned to your balance.": "Der Betrag wurde Ihrem Guthaben wieder gutgeschrieben.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Sie zahlen jetzt {{amount}} für einen Monat. Danach verlängert sich der Server jeden Monat automatisch mit Ihrem Guthaben. Sie können das jederzeit ausschalten.",
 "Your code is checked after you sign in.": "Ihr Code wird nach der Anmeldung geprüft.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Der Code {{code}} gilt nicht für diese Laufzeit. Wählen Sie eine längere, um den Rabatt zu erhalten.",
+"Code {{code}} is not valid or has ended.": "Der Code {{code}} ist ungültig oder abgelaufen.",
 "Renewals are paid from your balance for the same period.": "Verlängerungen werden für denselben Zeitraum mit Ihrem Guthaben bezahlt.",
 "paid from your balance": "mit Ihrem Guthaben bezahlt",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Anfrage angenommen. {{amount}} wurden aus Ihrem Guthaben bezahlt. Diese Seite aktualisiert sich von selbst."

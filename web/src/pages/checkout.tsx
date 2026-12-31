@@ -17,6 +17,7 @@ import { setHead } from "@/lib/head";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { useHosts } from "@/lib/hosts";
 import { portalFetch } from "@/lib/portal-fetch";
+import { quotePromo, type PromoQuote } from "@/lib/promo-quote";
 import { createPurchase, readBalance } from "@/lib/purchase";
 import { takeDraft, type PurchaseDraft } from "@/lib/purchase-draft";
 import { belongsTo, billingComplete, micros, nextStep, type Billing } from "@/lib/purchase-resume";
@@ -27,7 +28,6 @@ type FreeGrant = {
   claimDeadline: string;
   campaignTitle: string;
 };
-type PromoQuote = { code: string; fullAmount: number; discountAmount: number; total: number };
 /** Everything chosen for the order, kept while the customer signs in or tops up. */
 type CheckoutDraft = { search: CheckoutSearch; billing: Billing; promo: string; promoApplied: boolean; useGrant: boolean; consent: boolean };
 
@@ -67,7 +67,7 @@ export default function Checkout() {
   const [promo, setPromo] = createSignal<PromoQuote | null>(null);
   const [promoError, setPromoError] = createSignal("");
   const [promoBusy, setPromoBusy] = createSignal(false);
-  // Codes belong to an account: a visitor's code is checked once signed in.
+  // A visitor's code that could not be checked yet: it is checked once signed in.
   const [promoLater, setPromoLater] = createSignal(false);
   // A free offer covers the plan as is: its own number of months, self-managed.
   const freeMode = () => Boolean(grant() && useGrant());
@@ -105,24 +105,15 @@ export default function Checkout() {
     setPromoBusy(true);
     setPromoError("");
     setPromoLater(false);
-    const response = await portalFetch("/api/promo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan: plan().code, billingMonths: s().months, managed: s().managed, promoCode: code }),
-    }).catch(() => null);
-    const payload = response ? await response.json().catch(() => ({})) : {};
+    const answer = await quotePromo({ plan: plan().code, months: s().months, managed: s().managed, code });
     setPromoBusy(false);
-    // Signed out: the code stays in the field, the page asks to sign in when ordering.
-    if (response?.status === 401) {
+    // The code stays in the field, the page asks to sign in when ordering.
+    if (answer.later) {
       setPromoLater(true);
       return;
     }
-    if (!response?.ok) {
-      setPromo(null);
-      setPromoError(payload.error || order().codeError);
-      return;
-    }
-    setPromo(payload as PromoQuote);
+    setPromo(answer.quote ?? null);
+    setPromoError(answer.error ?? "");
   }
 
   // The code of a promo banner link is applied when the page opens.
