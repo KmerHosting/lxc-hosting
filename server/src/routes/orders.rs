@@ -52,6 +52,8 @@ pub struct OrderInput {
     pub app_domain: Option<String>,
     /// The host chosen by the customer (`hostId`); None: the default host.
     pub host_id: Option<String>,
+    /// The customer saw the "already ordered" pop-up and wants one more server.
+    pub confirm_duplicate: bool,
     /// Set only by the Free VPS approval worker (never parsed from a request body).
     pub approved_request: bool,
     /// Set only by the same worker: the account was invited, so the total limit does not apply.
@@ -115,6 +117,7 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
     };
     let promo_code = trimmed_opt("promoCode", 40)?;
     let free_grant = opt_bool(obj, "freeGrant")?;
+    let confirm_duplicate = opt_bool(obj, "confirmDuplicate")?;
     let app = trimmed_opt("app", 40)?.filter(|a| !a.is_empty() && a != "none");
     let app_domain = trimmed_opt("appDomain", 253)?.filter(|d| !d.is_empty());
     let host_id = trimmed_opt("hostId", 64)?.filter(|h| !h.is_empty());
@@ -133,6 +136,7 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
         app,
         app_domain,
         host_id,
+        confirm_duplicate,
         approved_request: false,
         invited: false,
     })
@@ -166,6 +170,26 @@ const PROMO_ERRORS: [(&str, u16, &str); 9] = [
 
 pub fn promo_error(message: &str) -> Option<(u16, Value)> {
     PROMO_ERRORS.iter().find(|(code, _, _)| message.contains(code)).map(|(code, status, text)| (*status, json!({ "error": text, "code": code })))
+}
+
+/// The paid server this customer ordered in the last 24 hours, if any: a second order is asked about
+/// before it is charged. The lock makes two orders sent together wait for each other.
+async fn recent_order(client: &Db, user_id: &str) -> Result<Option<Value>> {
+    client.query("select pg_advisory_xact_lock(hashtext($1))", params![format!("yts-order:{user_id}")]).await?;
+    let result = client
+        .query(
+            r#"select o.hostname, p.name as "planName"
+         from public.yts_orders o
+         join public.yts_plans p on p.code=o.plan_code
+         left join public.yts_instances i on i.order_id=o.id
+         where o.user_id=$1 and o.pool_id is null and o.plan_code<>'free' and o.plan_code not like 'db-%'
+           and o.status in ('paid','provisioning','active') and o.created_at > now() - interval '24 hours'
+           and coalesce(i.status,'') not in ('deleted','failed') and coalesce(i.billing_status,'')<>'cancelled'
+         order by o.created_at desc limit 1"#,
+            params![user_id],
+        )
+        .await?;
+    Ok(result.first().map(|r| json!({ "hostname": r.get("hostname"), "planName": r.get("planName") })))
 }
 
 pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
@@ -237,6 +261,20 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     }
     let client = state.db.connect_client().await?;
     client.begin().await?;
+    if !custom && !input.confirm_duplicate {
+        match recent_order(&client, &user.id).await {
+            Ok(None) => {}
+            Ok(Some(recent)) => {
+                client.rollback().await;
+                let message = "You already ordered a server in the last 24 hours. Reload this page to order another one.";
+                return Ok(respond(409, json!({ "error": message, "code": "recent_order", "recentOrder": recent })));
+            }
+            Err(e) => {
+                client.rollback().await;
+                return Err(e.into());
+            }
+        }
+    }
     match place_order(&state, &client, &user.id, &user.email, &input, app_domain.as_deref(), &host.id).await {
         Ok(order_id) => {
             client.commit().await?;
@@ -577,6 +615,20 @@ mod tests {
         assert!(duplicate < create.find("prepare_own_app_domain(&state").unwrap());
         // A refused order is rolled back: the same key works again after a top-up.
         assert!(create.find("client.rollback().await;").unwrap() < create.find("with_shortfall(&state").unwrap());
+    }
+
+    #[test]
+    fn a_second_server_is_asked_about_before_it_is_charged() {
+        assert!(!parse_order(&base()).unwrap().confirm_duplicate);
+        let mut b = base();
+        b["confirmDuplicate"] = json!(true);
+        assert!(parse_order(&b).unwrap().confirm_duplicate);
+        let src = include_str!("orders.rs");
+        let create = src.split("pub async fn create(").nth(1).and_then(|s| s.split("pub fn order_error(").next()).unwrap();
+        // The same order sent again is answered first, then the question, then the charge.
+        let same = create.find("where user_id=$1 and idempotency_key=$2 limit 1").unwrap();
+        let asked = create.find("recent_order(&client").unwrap();
+        assert!(same < asked && asked < create.find("match place_order(").unwrap());
     }
 
     #[test]
