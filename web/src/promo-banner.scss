@@ -139,6 +139,11 @@ html:root .cds--side-nav {
     padding-inline: 0.25rem;
   }
 
+  // During the countdown, the order button is enough: the code stays readable in the message.
+  .promo-banner:has(.promo-banner__countdown):has(a.promo-banner__action) button.promo-banner__action {
+    display: none;
+  }
+
   // The time alone, so the message keeps its room.
   .promo-banner__countdown-word {
     position: absolute;
