@@ -2,8 +2,7 @@
 Description=KmerHosting: stop ClamAV when no scan needs it, every 5 minutes
 
 [Timer]
-OnBootSec=10min
-OnUnitActiveSec=5min
+OnCalendar=*:0/5
 
 [Install]
 WantedBy=timers.target
