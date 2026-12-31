@@ -1,0 +1,6 @@
+[Unit]
+Description=KmerHosting: stop ClamAV when no scan needs it
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kh-clamd-idle

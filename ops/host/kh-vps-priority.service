@@ -1,0 +1,6 @@
+[Unit]
+Description=KmerHosting: priority of paid VPS over Free VPS
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kh-vps-priority

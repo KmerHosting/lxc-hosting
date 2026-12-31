@@ -49,8 +49,9 @@ if ! command -v clamdscan >/dev/null; then
   DEBIAN_FRONTEND=noninteractive apt-get install -y -q clamav-daemon clamav-freshclam
 fi
 systemctl enable --now clamav-freshclam >/dev/null 2>&1 || true
-systemctl enable clamav-daemon >/dev/null 2>&1 || true
 [ -s /var/lib/clamav/main.cvd ] || [ -s /var/lib/clamav/main.cld ] || freshclam --quiet || true
-systemctl start clamav-daemon || true
+# clamd itself starts only when a scan connects to its socket (ops/host/setup-host.sh).
+systemctl disable clamav-daemon.service >/dev/null 2>&1 || true
+systemctl enable --now clamav-daemon.socket
 mkdir -p /var/lib/kh-instant/work && chmod 700 /var/lib/kh-instant
-echo "instant-deploy host setup done"
+echo "instant-deploy host setup done; now run ops/host/setup-host.sh"
