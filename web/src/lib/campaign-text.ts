@@ -65,7 +65,7 @@ export function campaignAction(campaign: CampaignTexts, locale: string) {
   return own || bannerWords(used).action
 }
 
-/** Time left before the end of the offer, shown in its last 24 hours. */
+/** Time left before the end of the offer, shown in its last 48 hours. */
 const REMAINING: Record<string, string> = {
   en: "{time} remaining",
   fr: "{time} restantes",
@@ -95,11 +95,11 @@ const REMAINING: Record<string, string> = {
   "zh-Hant": "剩餘 {time}",
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000
+const COUNTDOWN_MS = 48 * 60 * 60 * 1000
 
-/** "07:52:23", or null when the offer has ended or ends in more than 24 hours. */
+/** "07:52:23", or null when the offer has ended or ends in more than 48 hours. */
 export function countdownTime(leftMs: number) {
-  if (!(leftMs > 0) || leftMs >= DAY_MS) return null
+  if (!(leftMs > 0) || leftMs >= COUNTDOWN_MS) return null
   const seconds = Math.floor(leftMs / 1000)
   return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map((part) => String(part).padStart(2, '0')).join(':')
 }

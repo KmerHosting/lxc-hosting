@@ -1,4 +1,4 @@
-// Countdown of the promotional banner: "07:52:23 remaining" during the last 24 hours of an offer.
+// Countdown of the promotional banner: "07:52:23 remaining" during the last 48 hours of an offer.
 // The same file is in the website, the dashboard and the VPS portal.
 import { Show, createEffect, createSignal, onCleanup, onMount } from 'solid-js'
 import { countdownTime, remainingWords, type CampaignTexts } from '@/lib/campaign-text'
