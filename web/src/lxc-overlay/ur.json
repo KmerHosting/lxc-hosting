@@ -1019,6 +1019,8 @@
 "The charge was returned to your balance.": "رقم آپ کے بیلنس میں واپس کر دی گئی۔",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "آپ ابھی ایک مہینے کے لیے {{amount}} ادا کرتے ہیں۔ اس کے بعد سرور ہر مہینے آپ کے بیلنس سے خودکار طور پر تجدید ہوتا ہے۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں۔",
 "Your code is checked after you sign in.": "سائن اِن کرنے کے بعد آپ کا کوڈ چیک کیا جاتا ہے۔",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "کوڈ {{code}} اس مدت پر لاگو نہیں ہوتا۔ رعایت حاصل کرنے کے لیے طویل مدت منتخب کریں۔",
+"Code {{code}} is not valid or has ended.": "کوڈ {{code}} درست نہیں ہے یا ختم ہو چکا ہے۔",
 "Renewals are paid from your balance for the same period.": "تجدید کی ادائیگی اسی مدت کے لیے آپ کے بیلنس سے ہوتی ہے۔",
 "paid from your balance": "آپ کے بیلنس سے ادا شدہ",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "درخواست قبول ہو گئی۔ آپ کے اکاؤنٹ بیلنس سے {{amount}} ادا ہوئے۔ یہ صفحہ خود اپ ڈیٹ ہوگا۔"

@@ -1020,6 +1020,8 @@
 "The charge was returned to your balance.": "أُعيد المبلغ إلى رصيدك.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "تدفع الآن {{amount}} لشهر واحد. بعد ذلك يتجدد الخادم تلقائيًا كل شهر من رصيدك. يمكنك إيقاف ذلك في أي وقت.",
 "Your code is checked after you sign in.": "يتم التحقق من رمزك بعد تسجيل الدخول.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "لا ينطبق الرمز {{code}} على هذه المدة. اختر مدة أطول للحصول على الخصم.",
+"Code {{code}} is not valid or has ended.": "الرمز {{code}} غير صالح أو انتهت مدته.",
 "Renewals are paid from your balance for the same period.": "تُدفع التجديدات من رصيدك للمدة نفسها.",
 "paid from your balance": "تُدفع من رصيدك",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "تم قبول الطلب. دُفع {{amount}} من رصيد حسابك. تتحدث هذه الصفحة تلقائيًا."

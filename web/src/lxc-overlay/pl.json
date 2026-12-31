@@ -1015,6 +1015,8 @@
 "The charge was returned to your balance.": "Kwota wróciła na Twoje saldo.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Płacisz teraz {{amount}} za jeden miesiąc. Potem serwer odnawia się automatycznie co miesiąc z Twojego salda. Możesz to wyłączyć w każdej chwili.",
 "Your code is checked after you sign in.": "Twój kod zostanie sprawdzony po zalogowaniu.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Kod {{code}} nie obejmuje tego okresu. Wybierz dłuższy okres, aby otrzymać rabat.",
+"Code {{code}} is not valid or has ended.": "Kod {{code}} jest nieprawidłowy lub wygasł.",
 "Renewals are paid from your balance for the same period.": "Odnowienia są opłacane z Twojego salda za ten sam okres.",
 "paid from your balance": "opłacane z Twojego salda",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Prośba przyjęta. {{amount}} zapłacono z salda konta. Ta strona odświeży się sama."

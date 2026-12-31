@@ -993,6 +993,8 @@
 "The charge was returned to your balance.": "费用已退回您的余额。",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "您现在支付一个月的费用 {{amount}}。之后服务器每月自动从您的余额续费，您可以随时关闭。",
 "Your code is checked after you sign in.": "登录后会验证您的优惠码。",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "优惠码 {{code}} 不适用于此周期。请选择更长的周期以享受折扣。",
+"Code {{code}} is not valid or has ended.": "优惠码 {{code}} 无效或已结束。",
 "Renewals are paid from your balance for the same period.": "续费按相同周期从您的余额中支付。",
 "paid from your balance": "从您的余额支付",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "请求已接受。已从账户余额支付 {{amount}}。此页面会自动更新。"

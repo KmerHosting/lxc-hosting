@@ -28,6 +28,7 @@ import ChevronLeft16 from "@carbon/icons/es/chevron--left/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import WarningFilled16 from "@carbon/icons/es/warning--filled/16";
 import { portalFetch } from "@/lib/portal-fetch";
+import { quotePromo, type PromoAnswer } from "@/lib/promo-quote";
 
 type PlanCode = (typeof plans)[number]["code"];
 
@@ -98,7 +99,31 @@ export default function Deploy() {
   const region = "FR";
   const hostname = makeHostname(selected(), hostnameTimestamp);
   const monthlyPrice = () => (freeMode() ? 0 : managedMonthlyPrice(plan().price, isManaged()));
-  const total = () => (freeMode() ? 0 : billingTotal(plan().price, months(), isManaged()));
+  const fullTotal = () => billingTotal(plan().price, months(), isManaged());
+
+  // The promo code of the link: its discount shows from the first step, for the plan and period chosen.
+  const [promoAnswer, setPromoAnswer] = createSignal<PromoAnswer & { key?: string }>({});
+  const promoKey = () => (search().promo && !freeMode() ? [selected(), months(), isManaged()].join(":") : "");
+  createEffect(() => {
+    const key = promoKey();
+    if (!key) return;
+    const request = { plan: selected(), months: months(), managed: isManaged(), code: search().promo! };
+    let current = true;
+    onCleanup(() => {
+      current = false;
+    });
+    void quotePromo(request).then((answer) => {
+      if (current) setPromoAnswer({ ...answer, key });
+    });
+  });
+  // An answer belongs to one plan and period: never show the discount of another one.
+  const promo = () => (promoKey() && promoAnswer().key === promoKey() ? (promoAnswer().quote ?? null) : null);
+  const promoNote = () => {
+    if (!promoKey() || promoAnswer().key !== promoKey()) return undefined;
+    if (promo()) return offer().promoHelp;
+    return promoAnswer().later ? say("Your code is checked after you sign in.") : promoAnswer().error;
+  };
+  const total = () => (freeMode() ? 0 : (promo()?.total ?? fullTotal()));
   const resources = () => PLAN_RESOURCES[plan().code];
   const chosenApp = () => findApp(appSlug());
   const ownDomainBlocked = () => Boolean(chosenApp() && !appDns.verified(appDomain()));
@@ -296,7 +321,7 @@ export default function Deploy() {
                   helper={freeMode() ? undefined : order().renewHelp}
                   options={billingPeriods.map((period) => ({
                     value: String(period.months),
-                    text: `${monthsLabel(copy(), period.months)} · $${billingTotal(plan().price, period.months, isManaged()).toFixed(2)}`,
+                    text: `${monthsLabel(copy(), period.months)} · ${money(promo() && period.months === months() ? promo()!.total : billingTotal(plan().price, period.months, isManaged()))}`,
                   }))}
                 />
               </Panel>
@@ -397,11 +422,34 @@ export default function Deploy() {
         <aside class="kd-order-aside">
           <Panel title={copy().orderSummary}>
             {summaryList()}
-            <div class="kd-order-total">
-              <span class="kd-order-total__value">{money(total())}</span>
+            <Show when={promo()}>
+              {(quote) => (
+                <dl class="kd-order-lines">
+                  <div>
+                    <dt>{currentCheckoutCopy().subtotal}</dt>
+                    <dd>{money(quote().fullAmount)}</dd>
+                  </div>
+                  <div>
+                    <dt>{offer().discount.replace("{{code}}", quote().code)}</dt>
+                    <dd class="kd-positive">-{money(quote().discountAmount)}</dd>
+                  </div>
+                </dl>
+              )}
+            </Show>
+            <div class="kd-order-total" aria-live="polite">
+              <span class="kd-order-total__value">
+                {money(total())}
+                <Show when={promo()}>
+                  {" "}
+                  <s class="kd-order-total__before">{money(fullTotal())}</s>
+                </Show>
+              </span>
               <span class="kd-muted">
                 {money(monthlyPrice())}/{copy().month} · {monthsLabel(copy(), months())}
               </span>
+              <Show when={promoNote()}>
+                <span class="kd-muted">{promoNote()}</span>
+              </Show>
             </div>
             {/* Wide screens: the summary stays on screen, so it carries the step buttons. The main
                 button keeps its place from step to step; Back sits under it. */}
@@ -467,6 +515,20 @@ export default function Deploy() {
                 <dt>{stripStep(copy().sshKey)}</dt>
                 <dd>{sshKey().trim() ? copy().provided : appsCopy().none}</dd>
               </div>
+              <Show when={promo()}>
+                {(quote) => (
+                  <>
+                    <div>
+                      <dt>{currentCheckoutCopy().subtotal}</dt>
+                      <dd>{money(quote().fullAmount)}</dd>
+                    </div>
+                    <div>
+                      <dt>{offer().discount.replace("{{code}}", quote().code)}</dt>
+                      <dd class="kd-positive">-{money(quote().discountAmount)}</dd>
+                    </div>
+                  </>
+                )}
+              </Show>
               <div>
                 <dt>{currentCheckoutCopy().total}</dt>
                 <dd>

@@ -1020,6 +1020,8 @@
 "The charge was returned to your balance.": "هزینه به موجودی شما بازگردانده شد.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "اکنون {{amount}} برای یک ماه می‌پردازید. سپس سرور هر ماه خودکار از موجودی شما تمدید می‌شود. هر زمان بخواهید می‌توانید آن را خاموش کنید.",
 "Your code is checked after you sign in.": "کد شما پس از ورود بررسی می‌شود.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "کد {{code}} برای این دوره اعمال نمی‌شود. برای دریافت تخفیف دورهٔ طولانی‌تری انتخاب کنید.",
+"Code {{code}} is not valid or has ended.": "کد {{code}} معتبر نیست یا به پایان رسیده است.",
 "Renewals are paid from your balance for the same period.": "تمدیدها برای همان دوره از موجودی شما پرداخت می‌شود.",
 "paid from your balance": "پرداخت از موجودی شما",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "درخواست پذیرفته شد. {{amount}} از موجودی حساب شما پرداخت شد. این صفحه خودکار به‌روز می‌شود."

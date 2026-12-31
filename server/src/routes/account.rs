@@ -2,6 +2,8 @@
 //! the sitemap (src/routes/api.{billing,billing.documents.$id.download,profile,profile.billing,
 //! profile.language,promo,history,custom-offers.$id}.ts and sitemap[.]xml.ts).
 
+use std::sync::LazyLock;
+
 use axum::body::Body;
 use axum::extract::{Path, State};
 use axum::http::{HeaderValue, StatusCode, header};
@@ -14,6 +16,7 @@ use crate::catalog::{billing_total, js_round};
 use crate::central_credit::get_central_credit_balance;
 use crate::config::env;
 use crate::db::P;
+use crate::domain_proxy::RateLimiter;
 use crate::http::{ApiResult, AppError, Req, error, json as respond, ok};
 use crate::routes::orders::promo_error;
 use crate::session::read_session;
@@ -21,6 +24,9 @@ use crate::state::AppState;
 use crate::util::{js_string, num_of, str_of, truthy};
 use crate::zod::{self, Check};
 use crate::{auth, params, same_origin};
+
+/// Promo code prices for visitors: 60 an hour per address.
+static VISITOR_QUOTES: LazyLock<RateLimiter> = LazyLock::new(|| RateLimiter::new(60 * 60_000, 60, 3_000, 5_000));
 
 pub const SITE_URL: &str = "https://lxc.kmerhosting.com";
 
@@ -267,9 +273,17 @@ fn parse_quote(body: &Value) -> Check<(String, i64, bool, String)> {
     Ok((plan.to_string(), months, managed, code))
 }
 
+/// Price of an order with a promo code. A visitor gets it too, so the order page shows the discount
+/// before the sign-in; the order itself needs an account and checks the code again.
 pub async fn promo_quote(State(state): State<AppState>, req: Req) -> ApiResult {
-    let user = auth!(state, req);
     same_origin!(state, req);
+    let user_id = match crate::session::require_session(&state, &req).await {
+        Ok(user) => Some(user.id),
+        Err(response) if response.status() != StatusCode::UNAUTHORIZED => return Ok(response),
+        // Limited, so that codes cannot be guessed: past it, the code waits for the sign-in.
+        Err(response) if VISITOR_QUOTES.limited(&crate::login_log::client_ip(&req.headers)) => return Ok(response),
+        Err(_) => None,
+    };
     let (plan, months, managed, code) = match parse_quote(&req.json_or_null()) {
         Ok(v) => v,
         Err(message) => return Ok(error(400, if message.is_empty() { "Invalid request" } else { &message })),
@@ -283,7 +297,7 @@ pub async fn promo_quote(State(state): State<AppState>, req: Req) -> ApiResult {
         .db
         .query(
             "select public.promo_discount_micros_for_order($1,'lxc',$2,$3,$4) as discount",
-            params![&code, js_round(full_amount * 1_000_000.0) as i64, &user.id, months as i32],
+            params![&code, js_round(full_amount * 1_000_000.0) as i64, user_id, months as i32],
         )
         .await;
     match result {

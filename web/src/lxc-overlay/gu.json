@@ -1019,6 +1019,8 @@
 "The charge was returned to your balance.": "રકમ તમારા બેલેન્સમાં પાછી જમા થઈ.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "તમે હમણાં એક મહિના માટે {{amount}} ચૂકવો છો. ત્યાર પછી સર્વર દર મહિને તમારા બેલેન્સમાંથી આપમેળે રિન્યૂ થાય છે. તમે આને ગમે ત્યારે બંધ કરી શકો છો.",
 "Your code is checked after you sign in.": "તમે સાઇન ઇન કરો પછી તમારો કોડ તપાસવામાં આવે છે.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "કોડ {{code}} આ સમયગાળા માટે લાગુ પડતો નથી. છૂટ મેળવવા માટે લાંબો સમયગાળો પસંદ કરો.",
+"Code {{code}} is not valid or has ended.": "કોડ {{code}} માન્ય નથી અથવા સમાપ્ત થઈ ગયો છે.",
 "Renewals are paid from your balance for the same period.": "નવીકરણ એ જ સમયગાળા માટે તમારા બેલેન્સમાંથી ચૂકવાય છે.",
 "paid from your balance": "તમારા બેલેન્સમાંથી ચૂકવાય છે",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "વિનંતી સ્વીકારાઈ. તમારા ખાતાના બેલેન્સમાંથી {{amount}} ચૂકવાયા. આ પેજ આપોઆપ અપડેટ થશે."

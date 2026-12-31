@@ -1019,6 +1019,8 @@
 "The charge was returned to your balance.": "টাকা আপনার ব্যালান্সে ফেরত দেওয়া হয়েছে।",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "আপনি এখন এক মাসের জন্য {{amount}} পরিশোধ করছেন। এরপর সার্ভার প্রতি মাসে আপনার ব্যালান্স থেকে স্বয়ংক্রিয়ভাবে নবায়ন হবে। আপনি যেকোনো সময় এটি বন্ধ করতে পারেন।",
 "Your code is checked after you sign in.": "সাইন ইন করার পর আপনার কোড যাচাই করা হয়।",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "{{code}} কোডটি এই মেয়াদের জন্য প্রযোজ্য নয়। ছাড় পেতে আরও দীর্ঘ মেয়াদ বেছে নিন।",
+"Code {{code}} is not valid or has ended.": "{{code}} কোডটি বৈধ নয় বা এর মেয়াদ শেষ হয়েছে।",
 "Renewals are paid from your balance for the same period.": "নবায়নের মূল্য একই মেয়াদের জন্য আপনার ব্যালান্স থেকে নেওয়া হয়।",
 "paid from your balance": "আপনার ব্যালান্স থেকে পরিশোধ",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "অনুরোধ গৃহীত হয়েছে। আপনার অ্যাকাউন্ট ব্যালান্স থেকে {{amount}} পরিশোধ হয়েছে। এই পৃষ্ঠা নিজে থেকেই আপডেট হবে।"

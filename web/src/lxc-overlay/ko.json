@@ -1019,6 +1019,8 @@
 "The charge was returned to your balance.": "요금이 잔액으로 환불되었습니다.",
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "지금 한 달 요금 {{amount}}을 결제합니다. 이후 서버는 매달 잔액에서 자동으로 갱신됩니다. 언제든지 끌 수 있습니다.",
 "Your code is checked after you sign in.": "코드는 로그인한 뒤 확인됩니다.",
+"Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "코드 {{code}}은(는) 이 기간에 적용되지 않습니다. 할인을 받으려면 더 긴 기간을 선택하세요.",
+"Code {{code}} is not valid or has ended.": "코드 {{code}}은(는) 유효하지 않거나 종료되었습니다.",
 "Renewals are paid from your balance for the same period.": "갱신 요금은 같은 기간으로 잔액에서 결제됩니다.",
 "paid from your balance": "잔액에서 결제",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "요청이 접수되었습니다. 계정 잔액에서 {{amount}}을 결제했습니다. 이 페이지는 자동으로 업데이트됩니다."
