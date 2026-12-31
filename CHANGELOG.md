@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.121.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.121.1...v1.121.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* clearer messages and automatic retries for server actions ([#302](https://github.com/KmerHosting/lxc-hosting/issues/302)) ([14cdebc](https://github.com/KmerHosting/lxc-hosting/commit/14cdebc6c77c997fb194edcf933c2c5884ecaa3b))
+* show the end time and time zone in the offer banner ([#304](https://github.com/KmerHosting/lxc-hosting/issues/304)) ([c637995](https://github.com/KmerHosting/lxc-hosting/commit/c6379950a68a9561d82df79930ff3e33b72ed12a)), closes [#303](https://github.com/KmerHosting/lxc-hosting/issues/303)
+
 ## [1.121.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.121.0...v1.121.1) (2026-12-31)
 
 
