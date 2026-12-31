@@ -48,7 +48,8 @@ pub async fn list(State(state): State<AppState>, req: Req) -> ApiResult {
         .query(
             &format!(
                 r#"select i.id, i.hostname, i.plan_code as "planCode", p.name as "planName",
-                  case when i.billing_status in ('suspended','cancelled') then 'suspended' else i.status end as status,
+                  -- A Free VPS stopped because it was not used is a stopped server, not a suspended one.
+                  case when i.billing_status='cancelled' or (i.billing_status='suspended' and i.plan_code<>'free') then 'suspended' else i.status end as status,
                   i.billing_status as "billingStatus", i.auto_renew as "autoRenew", i.cancel_at as "cancelAt",
                   i.billing_months as "billingMonths", i.managed,
                   i.storage_addon_blocks as "storageAddonBlocks",
@@ -227,12 +228,17 @@ pub async fn action(State(state): State<AppState>, Path(id): Path<String>, req: 
     };
     let instance = owned!(state, user, id);
     let host = instance.host(&state.db).await?;
-    if billing_blocked(&instance) {
+    // Start also works on a Free VPS stopped because it was not used.
+    let free_start = action == "start" && instance.plan_code() == "free";
+    if billing_blocked(&instance) && !free_start {
         return Ok(error(409, "Renew or reactivate billing before controlling this instance"));
     }
     let Some(_guard) = state.instance_operation(instance.id()) else {
         return Ok(error(409, "Another action is already in progress"));
     };
+    if free_start && crate::free_usage::renew_use(&state.db, instance.id()).await?.is_none() {
+        return Ok(error(409, crate::free_usage::TOO_LATE));
+    }
     let result: Result<axum::response::Response, Error> = async {
         let Some(runtime) = lxd::get_lxd_instance(&host, instance.lxd_name()).await? else {
             return Ok(error(503, "LXD instance is unavailable"));

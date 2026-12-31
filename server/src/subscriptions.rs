@@ -12,9 +12,8 @@ use crate::capacity::release_allocation;
 use crate::catalog::{billing_total, is_custom_plan, managed_monthly_price};
 use crate::db::{Db, P};
 use crate::domain_proxy::remove_instance_domain_proxies;
-use crate::email_outbox::{LifecycleEmail, queue_lifecycle_email};
 use crate::error::{Error, Result};
-use crate::free_usage::{DAY_MS, DELETE_AFTER_DAYS, INACTIVE_AFTER_DAYS, WARN_AFTER_DAYS, inactive};
+use crate::free_usage::DAY_MS;
 use crate::instance_access::free_server_sql;
 use crate::lxd::{
     apply_instance_plan_profile, delete_managed_instance, ensure_instance_extra_ports, get_lxd_instance, map_lxd_status, perform_instance_action,
@@ -75,7 +74,7 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
               i.ssh_port as "sshPort", i.status, i.billing_status as "billingStatus",
               i.auto_renew as "autoRenew", i.cancel_at as "cancelAt", i.renews_at as "renewsAt",
               i.grace_ends_at as "graceEndsAt", i.delete_at as "deleteAt",
-              i.renewal_attempts as "renewalAttempts", i.plan_code as "planCode", i.last_used_at as "lastUsedAt",
+              i.renewal_attempts as "renewalAttempts", i.plan_code as "planCode",
               p.name as "planName", p.price, u.credit_balance as "creditBalance",
               i.billing_months as "billingMonths", i.managed,
               i.storage_addon_blocks as "storageAddonBlocks"
@@ -129,37 +128,8 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
             .await?;
         return Ok(Some(action("delete", billing_status)));
     }
+    // A Free VPS nobody uses is stopped by crate::free_usage.
     if plan_code == "free" && billing_status == "active" {
-        let last_used = opt(&instance, "lastUsedAt");
-        if inactive(last_used.and_then(ms_of), now) {
-            // Not used for 30 days: stopped with its data, deleted later unless it is reactivated.
-            let removal = iso_ms(now + DELETE_AFTER_DAYS * DAY_MS);
-            client
-                .query(
-                    "update public.yts_instances
-         set billing_status='suspended', suspended_at=now(), delete_at=$1,
-             next_renewal_attempt_at=null, updated_at=now()
-         where id=$2",
-                    params![&removal, id],
-                )
-                .await?;
-            insert_event(
-                client,
-                event(
-                    "warning",
-                    "Free VPS inactive: not used for 30 days".into(),
-                    format!("free-inactive:{id}:{}", iso(last_used.unwrap_or(""))),
-                    json!({ "deleteAt": removal }),
-                    Some(Email {
-                        template: "free-inactive",
-                        subject: format!("Free VPS inactive - {hostname}"),
-                        payload: json!({ "hostname": hostname, "planName": plan_name, "deleteAt": removal }),
-                    }),
-                ),
-            )
-            .await?;
-            return Ok(Some(action("stop", "free-inactive")));
-        }
         if renews_at <= now {
             // Free indefinitely: the next traffic month starts by itself, without an email. The
             // metrics job counts it from zero and gives the network back to a blocked server.
@@ -438,43 +408,6 @@ async fn execute_lifecycle_action(state: &AppState, action: &LifecycleAction) {
     }
 }
 
-/// Free VPS: one warning, 3 days before an unused server becomes inactive.
-async fn create_free_vps_reminders(client: &Db, user_id: Option<&str>) -> Result<()> {
-    let inserted = client
-        .query(
-            r#"insert into public.yts_events (user_id, order_id, instance_id, level, message, metadata, event_key)
-     select i.user_id, i.order_id, i.id, 'info', 'Your Free VPS becomes inactive in 3 days',
-            jsonb_build_object('hostname', i.hostname, 'planName', p.name, 'inactiveAt', i.last_used_at + make_interval(days => $2::integer)),
-            'free-unused:' || i.id || ':' || i.last_used_at::text
-     from public.yts_instances i join public.yts_plans p on p.code=i.plan_code
-     where i.status <> 'deleted' and i.plan_code='free' and i.billing_status='active'
-       and ($1::uuid is null or i.user_id=$1)
-       and i.last_used_at <= now() - make_interval(days => $3::integer)
-       and i.last_used_at > now() - make_interval(days => $2::integer)
-     on conflict (event_key) where event_key is not null do nothing
-     returning user_id as "userId", instance_id as "instanceId", event_key as "eventKey", metadata"#,
-            params![user_id, INACTIVE_AFTER_DAYS, WARN_AFTER_DAYS],
-        )
-        .await?;
-    for row in &inserted.rows {
-        let meta = row.get("metadata").cloned().unwrap_or(Value::Null);
-        let hostname = crate::util::js_string(meta.get("hostname"));
-        let _ = queue_lifecycle_email(
-            client,
-            &LifecycleEmail {
-                user_id: str_of(row, "userId"),
-                instance_id: opt(row, "instanceId"),
-                event_key: str_of(row, "eventKey"),
-                template: "free-unused",
-                subject: &format!("Your Free VPS becomes inactive in 3 days - {hostname}"),
-                payload: json!({ "hostname": meta.get("hostname"), "inactiveAt": meta.get("inactiveAt") }),
-            },
-        )
-        .await;
-    }
-    Ok(())
-}
-
 // Renewal reminders are sent by the dash database job; only the deletion warnings of suspended
 // or cancelled servers are queued here.
 async fn create_renewal_reminders(client: &Db, user_id: Option<&str>) -> Result<()> {
@@ -529,7 +462,6 @@ pub async fn process_billing_cycle(state: &AppState, user_id: Option<&str>, forc
 
 async fn cycle(state: &AppState, control: &Db, user_id: Option<&str>, force_suspended: bool) -> Result<()> {
     create_renewal_reminders(control, user_id).await?;
-    create_free_vps_reminders(control, user_id).await?;
     let candidates = control
         .query(
             "select id from public.yts_instances
@@ -539,7 +471,7 @@ async fn cycle(state: &AppState, control: &Db, user_id: Option<&str>, force_susp
            or (pool_id is null and (
            (billing_status='cancellation_scheduled' and cancel_at <= now())
            or (plan_code='free' and billing_status='active'
-               and (renews_at <= now() or last_used_at <= now() - make_interval(days => $3::integer)))
+               and renews_at <= now())
            or (plan_code<>'free' and not auto_renew and billing_status='active' and renews_at <= now())
            or (auto_renew and billing_status in ('active','past_due') and renews_at <= now()
                and (next_renewal_attempt_at is null or next_renewal_attempt_at <= now()))
@@ -548,7 +480,7 @@ async fn cycle(state: &AppState, control: &Db, user_id: Option<&str>, force_susp
            ))
          )
        order by renews_at asc limit 100",
-            params![user_id, force_suspended, INACTIVE_AFTER_DAYS],
+            params![user_id, force_suspended],
         )
         .await?;
     for candidate in &candidates.rows {

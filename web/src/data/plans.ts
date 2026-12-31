@@ -524,7 +524,7 @@ export const distributions: Distribution[] = [
   },
 ];
 
-/** Free VPS: one per account, on request, free indefinitely (inactive after 30 days without use). */
+/** Free VPS: one per account, on request, free indefinitely (stopped after 7 days without use). */
 export const FREE_VPS_PLAN_CODE = "free";
 export const FREE_VPS = {
   code: FREE_VPS_PLAN_CODE,

@@ -345,7 +345,7 @@ pub fn request_refusal(s: &Standing) -> Option<Refusal> {
         return Some(refuse(
             409,
             "free_vps_already_used",
-            "You already have a Free VPS. One per account at a time: a new one can be created once the current one is deleted (30 days after it becomes inactive, or when you delete it).",
+            "You already have a Free VPS. One per account at a time: you can request a new one once the current one is deleted (when you delete it, or after 30 more days without use once it is stopped).",
         ));
     }
     if s.closed && s.invitation == Invitation::Expired {

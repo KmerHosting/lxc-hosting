@@ -95,7 +95,7 @@ const LABELS: [[&str; 3]; 13] = [
     ["Amount", "金额", "金額"],
     ["Account credit", "账户余额", "帳戶餘額"],
     ["Renewal date", "续费日期", "續費日期"],
-    ["Inactive on", "转为非活动状态的日期", "轉為非活動狀態的日期"],
+    ["Stopped on", "停止时间", "停止時間"],
     ["Next attempt", "下次尝试", "下次嘗試"],
     ["Grace period ends", "宽限期结束", "寬限期結束"],
     ["Cancellation date", "退订日期", "取消日期"],
@@ -199,27 +199,27 @@ const TEMPLATES: [(&str, Text, Text); 15] = [
     (
         "free-unused",
         Text {
-            subject: "您的 Free VPS 将在 3 天后变为非活动状态 - {hostname}",
-            title: "您的 Free VPS 未被使用",
-            message: "{hostname} 永久免费，但已有 27 天未使用。如需保持活动状态，请在控制台中打开它的页面，或通过 SSH 登录。如果仍不使用，它将在下方日期变为非活动状态。您可以一键重新启用。",
+            subject: "您的 Free VPS 将在 2 天后停止 - {hostname}",
+            title: "您的 Free VPS 即将停止",
+            message: "只要您在使用，{hostname} 就永久免费，但它已至少 5 天未使用。如需保持运行，请在控制台中打开它的页面，或通过 SSH 登录。否则，它将在下方日期停止。数据会保留，您可以随时免费重新启动。",
         },
         Text {
-            subject: "您的 Free VPS 將在 3 天後變為非活動狀態 - {hostname}",
-            title: "您的 Free VPS 未被使用",
-            message: "{hostname} 永久免費，但已有 27 天未使用。如需保持活動狀態，請在控制台中開啟它的頁面，或透過 SSH 登入。如果仍不使用，它將在下方日期變為非活動狀態。您可以一鍵重新啟用。",
+            subject: "您的 Free VPS 將在 2 天後停止 - {hostname}",
+            title: "您的 Free VPS 即將停止",
+            message: "只要您在使用，{hostname} 就永久免費，但它已至少 5 天未使用。如需保持運作，請在控制台中開啟它的頁面，或透過 SSH 登入。否則，它將在下方日期停止。資料會保留，您可以隨時免費重新啟動。",
         },
     ),
     (
         "free-inactive",
         Text {
-            subject: "Free VPS 已变为非活动状态 - {hostname}",
-            title: "您的 Free VPS 处于非活动状态",
-            message: "{hostname} 已有 30 天未使用，因此已停止运行。数据仍会保留。请在控制台中打开它的页面，一键免费重新启用。如果继续处于非活动状态 30 天，它将连同数据一起删除。",
+            subject: "Free VPS 已停止 - {hostname}",
+            title: "您的 Free VPS 已停止",
+            message: "{hostname} 已至少 7 天未使用，因此已停止。数据会保留，您可以随时在控制台中打开它的页面，一键免费重新启动。如果再有 30 天未使用，它将连同数据一起删除。之后您可以申请新的 Free VPS。",
         },
         Text {
-            subject: "Free VPS 已變為非活動狀態 - {hostname}",
-            title: "您的 Free VPS 處於非活動狀態",
-            message: "{hostname} 已有 30 天未使用，因此已停止運作。資料仍會保留。請在控制台中開啟它的頁面，一鍵免費重新啟用。如果繼續處於非活動狀態 30 天，它將連同資料一起刪除。",
+            subject: "Free VPS 已停止 - {hostname}",
+            title: "您的 Free VPS 已停止",
+            message: "{hostname} 已至少 7 天未使用，因此已停止。資料會保留，您可以隨時在控制台中開啟它的頁面，一鍵免費重新啟動。如果再有 30 天未使用，它將連同資料一起刪除。之後您可以申請新的 Free VPS。",
         },
     ),
     (
@@ -385,7 +385,7 @@ mod tests {
     #[test]
     fn every_queued_email_exists_in_the_three_versions() {
         // The templates named in the code that queues emails are all in the list above.
-        let sources = [include_str!("subscriptions.rs"), include_str!("free_vps.rs"), include_str!("routes/manage.rs")];
+        let sources = [include_str!("subscriptions.rs"), include_str!("free_vps.rs"), include_str!("free_usage.rs"), include_str!("routes/manage.rs")];
         for source in sources {
             for part in source.split("template: \"").skip(1) {
                 let name = part.split('"').next().unwrap();

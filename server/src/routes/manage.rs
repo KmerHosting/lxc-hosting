@@ -19,7 +19,6 @@ use crate::instance_apps::{
     list_instance_apps, read_app_credentials, request_app_domain_change, request_app_install, request_app_uninstall, retry_app_install,
 };
 use crate::instance_domains::{check_instance_domain, create_domain, delete_domain, list_domains, update_domain};
-use crate::lxd::perform_instance_action;
 use crate::session::record_impersonation_action;
 use crate::state::AppState;
 use crate::util::{now_ms, str_of};
@@ -83,45 +82,26 @@ pub async fn subscription(State(state): State<AppState>, Path(id): Path<String>,
 
 async fn subscription_locked(state: &AppState, instance: &Owned, action: SubscriptionAction, months: Option<i64>) -> ApiResult {
     let id = instance.id();
-    // Free VPS: free indefinitely. The only action is to reactivate one that became inactive.
+    // Free VPS: free indefinitely. The only action is to start again one that was stopped.
     if instance.plan_code() == "free" {
         match action {
             SubscriptionAction::ScheduleCancel => return Ok(error(409, "A Free VPS has no renewal to cancel: delete it from the server page.")),
             SubscriptionAction::ReactivateFree => {}
             _ => return Ok(error(409, "Billing periods do not apply to a Free VPS.")),
         }
-        let inactive = instance.billing_status() == "suspended" && instance.opt("deleteAt").and_then(ms_of).is_none_or(|d| d > now_ms());
-        if !inactive && instance.billing_status() != "active" {
-            return Ok(error(409, "This Free VPS can no longer be reactivated."));
-        }
-        // The traffic month goes on when it is not over; otherwise a new one starts now.
-        let reactivated = state
-            .db
-            .query(
-                r#"update public.yts_instances
-               set billing_status='active', suspended_at=null, delete_at=null, grace_ends_at=null, last_used_at=now(),
-                   billing_cycle_started_at=case when renews_at <= now() then now() else billing_cycle_started_at end,
-                   renews_at=case when renews_at <= now() then now() + interval '1 month' else renews_at end, updated_at=now()
-               where id=$1 returning renews_at as "renewsAt""#,
-                params![id],
-            )
-            .await?;
-        let renews_at = reactivated.first().and_then(|r| r.get("renewsAt")).cloned().unwrap_or(Value::Null);
-        if inactive {
-            let started = match instance.host(&state.db).await {
-                Ok(host) => perform_instance_action(&host, instance.lxd_name(), "start").await.map(|_| ()),
-                Err(e) => Err(e),
-            };
-            match started {
-                Ok(()) => {
-                    state.db.query("update public.yts_instances set status='running', updated_at=now() where id=$1 and status='stopped'", params![id]).await?;
-                }
+        let Some(renews_at) = crate::free_usage::renew_use(&state.db, id).await? else {
+            return Ok(error(409, crate::free_usage::TOO_LATE));
+        };
+        let mut started = true;
+        if instance.billing_status() == "suspended" {
+            if let Err(e) = crate::free_usage::start_if_stopped(state, instance).await {
                 // Active again: the page shows its Start button.
-                Err(e) => tracing::error!("Reactivated Free VPS {id} did not start: {}", e.message),
+                tracing::error!("Free VPS {id} did not start again: {}", e.message);
+                started = false;
             }
-            record_instance_event(&state.db, instance, "info", "Free VPS reactivated", json!({})).await?;
+            record_instance_event(&state.db, instance, "info", "Free VPS started again", json!({ "started": started })).await?;
         }
-        return Ok(ok(json!({ "ok": true, "billingStatus": "active", "renewsAt": renews_at })));
+        return Ok(ok(json!({ "ok": true, "billingStatus": "active", "renewsAt": renews_at, "started": started })));
     }
     match action {
         SubscriptionAction::ReactivateFree => Ok(error(409, "Only a Free VPS can be reactivated for free.")),

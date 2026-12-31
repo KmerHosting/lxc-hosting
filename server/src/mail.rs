@@ -236,16 +236,16 @@ fn template_content(template: &str, payload: &Map<String, Value>) -> (&'static s
         ),
         "cancellation-removed" => ("Cancellation removed", format!("Automatic renewal has been restored for {hostname}."), "#0e8420"),
         "free-unused" => (
-            "Your Free VPS is not used",
+            "Your Free VPS will be stopped",
             format!(
-                "{hostname} is free indefinitely, but it has not been used for 27 days. To keep it active, open its page in your dashboard or sign in to it over SSH. Without use, it becomes inactive on the date below. You can reactivate it with one click."
+                "{hostname} is free indefinitely while you use it, but it has not been used for at least 5 days. To keep it running, open its page in your dashboard or sign in to it over SSH. Otherwise, it is stopped on the date below. Its data is kept, and you can start it again at any time, free of charge."
             ),
             "#d67700",
         ),
         "free-inactive" => (
-            "Your Free VPS is inactive",
+            "Your Free VPS is stopped",
             format!(
-                "{hostname} was not used for 30 days, so it was stopped. Its data is kept. Reactivate it for free with one click from its page in your dashboard. If it stays inactive for 30 more days, it is deleted with its data."
+                "{hostname} was not used for at least 7 days, so it is stopped. Its data is kept, and you can start it again at any time, free of charge, with one click from its page in your dashboard. If it stays unused for 30 more days, it is deleted with its data. You can then request a new Free VPS."
             ),
             "#c7162b",
         ),
@@ -309,7 +309,7 @@ fn build_details(payload: &Map<String, Value>, lang: Lang) -> Vec<(&'static str,
         ("Amount", money(payload.get("amount"))),
         ("Account credit", money(payload.get("balance"))),
         ("Renewal date", format_date(payload.get("renewsAt"), lang)),
-        ("Inactive on", format_date(payload.get("inactiveAt"), lang)),
+        ("Stopped on", format_date(payload.get("inactiveAt"), lang)),
         ("Next attempt", format_date(payload.get("nextAttempt"), lang)),
         ("Grace period ends", format_date(payload.get("graceEndsAt"), lang)),
         ("Cancellation date", format_date(payload.get("cancelAt"), lang)),
@@ -501,9 +501,9 @@ mod tests {
         assert!(render_email("free-vps-received", &Map::new(), Lang::En).contains("Free VPS request received"));
         let dates = json!({ "hostname": "my-free", "inactiveAt": "2027-01-22T00:00:00.000Z", "deleteAt": "2027-02-21T00:00:00.000Z" });
         let unused = render_email("free-unused", dates.as_object().unwrap(), Lang::En);
-        assert!(unused.contains("free indefinitely") && unused.contains("Inactive on") && unused.contains("Jan 22, 2027"));
-        let inactive = render_email("free-inactive", dates.as_object().unwrap(), Lang::En);
-        assert!(inactive.contains("one click") && inactive.contains("Feb 21, 2027"));
+        assert!(unused.contains("free indefinitely") && unused.contains("Stopped on") && unused.contains("at least 5 days") && unused.contains("Jan 22, 2027"));
+        let stopped = render_email("free-inactive", dates.as_object().unwrap(), Lang::En);
+        assert!(stopped.contains("one click") && stopped.contains("30 more days") && stopped.contains("Feb 21, 2027"));
     }
 
     #[test]
