@@ -1,7 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { countdownTime, remainingWords } from "../src/lib/campaign-text";
+import { campaignText, countdownTime, remainingWords } from "../src/lib/campaign-text";
 
 const offer = { message: { en: "Offer", fr: "Offre" }, actionLabel: { en: null, fr: null }, translations: { ja: { message: "特典" } }, percent: 50, minTopupMicros: null, promoCode: "CODE", endsAt: "2027-01-01T00:00:00Z" };
+
+describe("end of the offer", () => {
+  test("the text gives one end for everyone, with its time and zone", () => {
+    const dated = { ...offer, message: { en: "Until {end}.", fr: "Jusqu’au {end}." }, translations: { ja: { message: "{end}まで。" } } };
+    expect(campaignText(dated, "en")).toBe("Until Dec 31, 11:59 PM UTC.");
+    expect(campaignText(dated, "fr")).toBe("Jusqu’au 31 décembre, 11:59 PM UTC.");
+    expect(campaignText(dated, "ja")).toBe("12月31日 11:59 PM UTCまで。");
+  });
+});
 
 describe("countdown of the banner", () => {
   test("it shows in the last 48 hours only", () => {

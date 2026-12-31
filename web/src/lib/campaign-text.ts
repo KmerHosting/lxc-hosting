@@ -112,18 +112,25 @@ export function remainingWords(campaign: CampaignTexts, visitor: string) {
 }
 
 function dayText(value: Date, locale: string) {
-  if (locale === 'en') return value.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Africa/Douala' })
+  if (locale === 'en') return value.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
   // "1er décembre" in French. Western calendar and digits everywhere, as in the prices.
-  const text = value.toLocaleDateString(`${locale}-u-ca-gregory-nu-latn`, { month: 'long', day: 'numeric', timeZone: 'Africa/Douala' })
+  const text = value.toLocaleDateString(`${locale}-u-ca-gregory-nu-latn`, { month: 'long', day: 'numeric', timeZone: 'UTC' })
   return locale === 'fr' ? text.replace(/^1 /, '1er ') : text
+}
+
+/** "11:59 PM UTC", written the same way in every language. */
+function timeText(value: Date) {
+  const text = value.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' })
+  return `${text.replace(/\s/g, ' ')} UTC`
 }
 
 /** Fills {percent}, {min}, {code} and {end} so the text follows the campaign settings. */
 export function campaignText(campaign: CampaignTexts, visitor: string) {
   const { text, locale } = messageOf(campaign, String(visitor || 'en'))
   const minimum = campaign.minTopupMicros ? Number((campaign.minTopupMicros / 1_000_000).toFixed(2)) : 0
-  // The end date is exclusive (00:00 the next day), so show the last full day.
-  const end = dayText(new Date(Date.parse(campaign.endsAt) - 1000), locale)
+  // One end for everyone, with its time and zone: "Dec 31, 11:59 PM UTC". The end is exclusive, so show the minute before.
+  const last = new Date(Date.parse(campaign.endsAt) - 1000)
+  const end = `${dayText(last, locale)}${/^(zh|ja|ko)/.test(locale) ? ' ' : /^(ar|fa|ur)/.test(locale) ? '، ' : ', '}${timeText(last)}`
   // Function replacers, so a "$" in a value is never read as a replacement pattern.
   return text
     .replaceAll('{percent}', () => String(campaign.percent ?? ''))
