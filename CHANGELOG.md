@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.119.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.118.2...v1.119.0) (2026-12-31)
+
+
+### Features
+
+* **free-vps:** stop an unused Free VPS after 7 days ([#282](https://github.com/KmerHosting/lxc-hosting/issues/282)) ([55bd2fe](https://github.com/KmerHosting/lxc-hosting/commit/55bd2fe358b7eb0211cca58bd44949a090cb6644))
+* **order:** show the promo code discount from the first step ([#286](https://github.com/KmerHosting/lxc-hosting/issues/286)) ([ae61f46](https://github.com/KmerHosting/lxc-hosting/commit/ae61f463de104799b020e8f3e4745b48237664db))
+
 ## [1.118.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.118.1...v1.118.2) (2026-12-31)
 
 
