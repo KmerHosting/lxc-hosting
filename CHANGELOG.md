@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.118.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.118.1...v1.118.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ops:** signature updates use less memory ([#284](https://github.com/KmerHosting/lxc-hosting/issues/284)) ([47d1cc7](https://github.com/KmerHosting/lxc-hosting/commit/47d1cc7e368fe91df7725145640e0a1fee12df1f))
+
 ## [1.118.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.118.0...v1.118.1) (2026-12-31)
 
 
