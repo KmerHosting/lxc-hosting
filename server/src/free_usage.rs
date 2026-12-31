@@ -427,7 +427,8 @@ async fn stop_unused(state: &AppState, server: &Value) -> Result<Outcome> {
         }
     }
     let Some(_guard) = state.instance_operation(id) else { return Ok(Outcome::Later) };
-    let unused = "select 1 as due from public.yts_instances where id=$1 and billing_status='active' and last_used_at <= now() - make_interval(days => $2::integer)";
+    let unused =
+        "select 1 as due from public.yts_instances where id=$1 and billing_status='active' and last_used_at <= now() - make_interval(days => $2::integer)";
     if state.db.query(unused, params![id, STOP_AFTER_DAYS]).await?.rows.is_empty() {
         return Ok(Outcome::Done);
     }

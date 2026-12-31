@@ -91,8 +91,14 @@ async fn unused_servers_are_warned_stopped_and_started_again() {
 
     // A new start: active, used now, no deletion date. Not once the deletion is due, nor for a paid server.
     assert!(renew_use(db, &off40).await.unwrap().is_some_and(|end| end.is_string()));
-    let row = one("select billing_status, delete_at, suspended_at, last_used_at > now() - interval '1 minute' as fresh from public.yts_instances where hostname='off40'").await;
-    assert_eq!((&row["billing_status"], &row["delete_at"], &row["suspended_at"], &row["fresh"]), (&"active".into(), &Value::Null, &Value::Null, &Value::from(true)));
+    let row = one(
+        "select billing_status, delete_at, suspended_at, last_used_at > now() - interval '1 minute' as fresh from public.yts_instances where hostname='off40'",
+    )
+    .await;
+    assert_eq!(
+        (&row["billing_status"], &row["delete_at"], &row["suspended_at"], &row["fresh"]),
+        (&"active".into(), &Value::Null, &Value::Null, &Value::from(true))
+    );
     one("update public.yts_instances set billing_status='suspended', delete_at=now() where hostname='off40'").await;
     assert_eq!(renew_use(db, &off40).await.unwrap(), None);
     let paid = one("select id from public.yts_instances where hostname='paid'").await;
