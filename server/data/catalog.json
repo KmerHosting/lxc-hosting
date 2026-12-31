@@ -99,10 +99,6 @@
       "alias": "images:alpine/3.22"
     },
     {
-      "name": "Alpine 3.21",
-      "alias": "images:alpine/3.21"
-    },
-    {
       "name": "Alpine Edge",
       "alias": "images:alpine/edge"
     },

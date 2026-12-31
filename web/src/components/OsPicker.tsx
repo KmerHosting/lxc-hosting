@@ -4,6 +4,7 @@ import { Select, TileGroup } from "@/components/ui/carbon";
 import { StatusDot } from "@/components/dashboard/ui";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { codename, distributions, withCodename } from "@/data/plans";
+import { useInstallable } from "@/lib/hosts";
 import { currentOrderCopy, stripStep } from "@/lxc-order-i18n";
 import { currentProvisionCopy } from "@/lxc-provision-i18n";
 
@@ -33,7 +34,6 @@ const familyPrefixes = [
 function osFamily(name: string) {
   return familyPrefixes.find((prefix) => name.startsWith(prefix)) ?? name;
 }
-const osFamilies = Array.from(new Set(distributions.map((item) => osFamily(item.name))));
 const osLogoFiles: Record<string, { file: string; mono?: boolean }> = {
   Ubuntu: { file: "ubuntu" },
   Debian: { file: "debian" },
@@ -61,6 +61,8 @@ function osLogo(family: string) {
 /** "System" step of the paid order and of the Free VPS: family tiles, version list and details. */
 export function OsPicker(props: { distro: string; onChange: (distro: string) => void; ramMb: number }) {
   const order = () => currentOrderCopy();
+  const installable = useInstallable();
+  const osFamilies = () => Array.from(new Set(installable(distributions).map((item) => osFamily(item.name))));
   const support = (level: string) => (level === "Recommended" ? order().popular : level === "Stable" ? order().stable : level === "Advanced" ? order().advanced : level);
   const selectedDistribution = () => distributions.find((distribution) => distribution.name === props.distro)!;
   return (
@@ -71,11 +73,11 @@ export function OsPicker(props: { distro: string; onChange: (distro: string) => 
         class="kd-os-grid"
         value={osFamily(props.distro)}
         onChange={(family) => {
-          const versions = distributions.filter((item) => osFamily(item.name) === family);
+          const versions = installable(distributions).filter((item) => osFamily(item.name) === family);
           const pick = versions.find((item) => item.support === "Recommended") ?? versions[0];
           if (pick) props.onChange(pick.name);
         }}
-        options={osFamilies.map((family) => ({
+        options={osFamilies().map((family) => ({
           value: family,
           class: "kd-os-tile",
           content: (
@@ -91,7 +93,7 @@ export function OsPicker(props: { distro: string; onChange: (distro: string) => 
         label={order().version}
         value={props.distro}
         onChange={props.onChange}
-        options={distributions
+        options={installable(distributions)
           .filter((distribution) => osFamily(distribution.name) === osFamily(props.distro))
           .map((distribution) => ({ value: distribution.name, text: `${withCodename(distribution.name)}${codename(distribution.name) ? "" : ` · ${distribution.release}`} · ${support(distribution.support)}` }))}
       />

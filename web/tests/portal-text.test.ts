@@ -34,6 +34,13 @@ describe("portal texts", () => {
     });
   }
 
+  test("every text the server sends about a problem is translated", () => {
+    const rust = readFileSync(new URL("../server/src/customer_text.rs", new URL("../", import.meta.url)), "utf8");
+    const sent = [...rust.matchAll(/pub const \w+: &str =\s*"([^"]+)";/g)].map((match) => match[1]);
+    expect(sent.length).toBeGreaterThan(10);
+    for (const code of codes) expect({ code, missing: sent.filter((key) => !overlay(code).text[key]) }).toEqual({ code, missing: [] });
+  });
+
   test("snapshot stays an English word", () => {
     const translated = /instantané|instantâneo|istantanea|migawk|anlık görüntü|снимок(?! экрана)|снимк|снапшот|快照|スナップショット|스냅샷/i;
     for (const code of codes) {

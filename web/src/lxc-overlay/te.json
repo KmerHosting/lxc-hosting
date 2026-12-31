@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "{{code}} కోడ్ చెల్లదు లేదా ముగిసింది.",
 "Renewals are paid from your balance for the same period.": "పునరుద్ధరణలు అదే వ్యవధికి మీ బ్యాలెన్స్ నుండి చెల్లించబడతాయి.",
 "paid from your balance": "మీ బ్యాలెన్స్ నుండి చెల్లింపు",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "అభ్యర్థన అంగీకరించబడింది. మీ ఖాతా బ్యాలెన్స్ నుండి {{amount}} చెల్లించబడింది. ఈ పేజీ దానంతట అదే అప్‌డేట్ అవుతుంది."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "అభ్యర్థన అంగీకరించబడింది. మీ ఖాతా బ్యాలెన్స్ నుండి {{amount}} చెల్లించబడింది. ఈ పేజీ దానంతట అదే అప్‌డేట్ అవుతుంది.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "మీ సర్వర్ ప్రస్తుతం స్పందించడం లేదు. ఏమీ మారలేదు. దయచేసి కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "ఈ సిస్టమ్ ప్రస్తుతం అందుబాటులో లేదు. ఏమీ మారలేదు. దయచేసి మరొకటి ఎంచుకోండి.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "రీఇన్‌స్టాల్ ప్రారంభం కాలేదు. ఏమీ మారలేదు. దయచేసి కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "కొత్త సిస్టమ్ ఇన్‌స్టాల్ కాలేదు. ఈ సర్వర్ snapshots తొలగించబడి ఉండవచ్చు. దయచేసి కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి లేదా మరో సిస్టమ్‌ను ఎంచుకోండి.",
+"The new system is installed. The final setup is in progress.": "కొత్త సిస్టమ్ ఇన్‌స్టాల్ అయింది. చివరి సెటప్ జరుగుతోంది.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "కొత్త సిస్టమ్ చివరి సెటప్‌కు సాధారణం కంటే ఎక్కువ సమయం పడుతోంది. ఇది ఆటోమేటిక్‌గా కొనసాగుతుంది, మీరు ఏమీ చేయనవసరం లేదు.",
+"Operating system reinstalled": "ఆపరేటింగ్ సిస్టమ్ మళ్లీ ఇన్‌స్టాల్ అయింది",
+"This attempt to create the server did not finish.": "సర్వర్‌ను సృష్టించే ఈ ప్రయత్నం పూర్తి కాలేదు.",
+"The domain could not be set up. Check that it points to your server, then try again.": "డొమైన్‌ను సెటప్ చేయలేకపోయాం. అది మీ సర్వర్‌ను సూచిస్తోందో లేదో చూసి, మళ్లీ ప్రయత్నించండి.",
+"The app could not be installed. Try again, or uninstall it.": "యాప్ ఇన్‌స్టాల్ కాలేదు. మళ్లీ ప్రయత్నించండి లేదా దాన్ని అన్‌ఇన్‌స్టాల్ చేయండి.",
+"The database could not be set up. Please try again in a few minutes.": "డేటాబేస్‌ను సెటప్ చేయలేకపోయాం. దయచేసి కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.",
+"The storage could not be added. Please try again in a few minutes.": "స్టోరేజ్‌ను జోడించలేకపోయాం. దయచేసి కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.",
+"Operating system reinstall started": "ఆపరేటింగ్ సిస్టమ్ రీఇన్‌స్టాల్ ప్రారంభమైంది"
 },
 "lxc": {
 "snapshots": "Snapshot",

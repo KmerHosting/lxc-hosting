@@ -238,7 +238,13 @@ pub async fn create_storage_addon(state: &AppState, user_id: &str, instance_id: 
     match str_of(&row, "status") {
         "completed" => Ok(StorageResult { change_id, amount, status: "completed".into() }),
         "paid" | "applying" => Ok(StorageResult { change_id, amount, status: "queued".into() }),
-        _ => Err(Error::msg(row.get("errorMessage").and_then(Value::as_str).filter(|s| !s.is_empty()).unwrap_or("Unable to apply storage add-on").to_string())),
+        _ => Err(Error::msg(
+            row.get("errorMessage")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .map(|s| crate::customer_text::public_error(s, crate::customer_text::STORAGE_FAILED))
+                .unwrap_or_else(|| "Unable to apply storage add-on".into()),
+        )),
     }
 }
 

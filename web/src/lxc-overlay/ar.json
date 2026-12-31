@@ -1030,7 +1030,20 @@
 "Code {{code}} is not valid or has ended.": "الرمز {{code}} غير صالح أو انتهت مدته.",
 "Renewals are paid from your balance for the same period.": "تُدفع التجديدات من رصيدك للمدة نفسها.",
 "paid from your balance": "تُدفع من رصيدك",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "تم قبول الطلب. دُفع {{amount}} من رصيد حسابك. تتحدث هذه الصفحة تلقائيًا."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "تم قبول الطلب. دُفع {{amount}} من رصيد حسابك. تتحدث هذه الصفحة تلقائيًا.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "خادمك لا يستجيب حاليًا. لم يتغير أي شيء. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "هذا النظام غير متاح حاليًا. لم يتغير أي شيء. يرجى اختيار نظام آخر.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "تعذر بدء إعادة التثبيت. لم يتغير أي شيء. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "تعذر تثبيت النظام الجديد. ربما حُذفت snapshots هذا الخادم. يرجى المحاولة مرة أخرى بعد بضع دقائق أو اختيار نظام آخر.",
+"The new system is installed. The final setup is in progress.": "تم تثبيت النظام الجديد. الإعداد النهائي جارٍ.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "يستغرق الإعداد النهائي للنظام الجديد وقتًا أطول من المعتاد. يستمر تلقائيًا، ولا يلزمك فعل أي شيء.",
+"Operating system reinstalled": "تمت إعادة تثبيت نظام التشغيل",
+"This attempt to create the server did not finish.": "لم تكتمل محاولة إنشاء الخادم هذه.",
+"The domain could not be set up. Check that it points to your server, then try again.": "تعذر إعداد النطاق. تحقق من أنه يشير إلى خادمك، ثم حاول مرة أخرى.",
+"The app could not be installed. Try again, or uninstall it.": "تعذر تثبيت التطبيق. حاول مرة أخرى أو ألغِ تثبيته.",
+"The database could not be set up. Please try again in a few minutes.": "تعذر إعداد قاعدة البيانات. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
+"The storage could not be added. Please try again in a few minutes.": "تعذرت إضافة مساحة التخزين. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
+"Operating system reinstall started": "بدأت إعادة تثبيت نظام التشغيل"
 },
 "lxc": {
 "newsletter": "النشرة البريدية",

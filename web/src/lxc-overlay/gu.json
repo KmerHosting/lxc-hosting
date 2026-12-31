@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "કોડ {{code}} માન્ય નથી અથવા સમાપ્ત થઈ ગયો છે.",
 "Renewals are paid from your balance for the same period.": "નવીકરણ એ જ સમયગાળા માટે તમારા બેલેન્સમાંથી ચૂકવાય છે.",
 "paid from your balance": "તમારા બેલેન્સમાંથી ચૂકવાય છે",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "વિનંતી સ્વીકારાઈ. તમારા ખાતાના બેલેન્સમાંથી {{amount}} ચૂકવાયા. આ પેજ આપોઆપ અપડેટ થશે."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "વિનંતી સ્વીકારાઈ. તમારા ખાતાના બેલેન્સમાંથી {{amount}} ચૂકવાયા. આ પેજ આપોઆપ અપડેટ થશે.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "તમારું સર્વર હાલમાં જવાબ આપતું નથી. કંઈ બદલાયું નથી. કૃપા કરીને થોડી મિનિટો પછી ફરી પ્રયાસ કરો.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "આ સિસ્ટમ હાલમાં ઉપલબ્ધ નથી. કંઈ બદલાયું નથી. કૃપા કરીને બીજી પસંદ કરો.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "ફરીથી ઇન્સ્ટોલ શરૂ થઈ શક્યું નહીં. કંઈ બદલાયું નથી. કૃપા કરીને થોડી મિનિટો પછી ફરી પ્રયાસ કરો.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "નવી સિસ્ટમ ઇન્સ્ટોલ થઈ શકી નહીં. આ સર્વરના snapshots દૂર થઈ ગયા હોઈ શકે છે. કૃપા કરીને થોડી મિનિટો પછી ફરી પ્રયાસ કરો અથવા બીજી સિસ્ટમ પસંદ કરો.",
+"The new system is installed. The final setup is in progress.": "નવી સિસ્ટમ ઇન્સ્ટોલ થઈ ગઈ છે. અંતિમ સેટઅપ ચાલુ છે.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "નવી સિસ્ટમના અંતિમ સેટઅપમાં સામાન્ય કરતાં વધુ સમય લાગી રહ્યો છે. તે આપમેળે ચાલુ રહે છે, તમારે કંઈ કરવાનું નથી.",
+"Operating system reinstalled": "ઓપરેટિંગ સિસ્ટમ ફરીથી ઇન્સ્ટોલ થઈ",
+"This attempt to create the server did not finish.": "સર્વર બનાવવાનો આ પ્રયાસ પૂરો થયો નથી.",
+"The domain could not be set up. Check that it points to your server, then try again.": "ડોમેન સેટ થઈ શક્યું નહીં. તે તમારા સર્વર તરફ નિર્દેશ કરે છે કે નહીં તે તપાસો, પછી ફરી પ્રયાસ કરો.",
+"The app could not be installed. Try again, or uninstall it.": "એપ ઇન્સ્ટોલ થઈ શકી નહીં. ફરી પ્રયાસ કરો અથવા તેને અનઇન્સ્ટોલ કરો.",
+"The database could not be set up. Please try again in a few minutes.": "ડેટાબેઝ સેટ થઈ શક્યો નહીં. કૃપા કરીને થોડી મિનિટો પછી ફરી પ્રયાસ કરો.",
+"The storage could not be added. Please try again in a few minutes.": "સ્ટોરેજ ઉમેરી શકાયું નહીં. કૃપા કરીને થોડી મિનિટો પછી ફરી પ્રયાસ કરો.",
+"Operating system reinstall started": "ઓપરેટિંગ સિસ્ટમ ફરીથી ઇન્સ્ટોલ કરવાનું શરૂ થયું"
 },
 "lxc": {
 "snapshots": "Snapshot",

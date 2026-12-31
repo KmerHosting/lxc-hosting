@@ -1024,7 +1024,20 @@
 "Code {{code}} is not valid or has ended.": "Kode {{code}} tidak valid atau sudah berakhir.",
 "Renewals are paid from your balance for the same period.": "Perpanjangan dibayar dari saldo Anda untuk periode yang sama.",
 "paid from your balance": "dibayar dari saldo Anda",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Permintaan diterima. {{amount}} dibayar dari saldo akun Anda. Halaman ini diperbarui sendiri."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Permintaan diterima. {{amount}} dibayar dari saldo akun Anda. Halaman ini diperbarui sendiri.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "Server Anda sedang tidak merespons. Tidak ada yang diubah. Coba lagi dalam beberapa menit.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "Sistem ini sedang tidak tersedia. Tidak ada yang diubah. Pilih sistem lain.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "Instalasi ulang tidak dapat dimulai. Tidak ada yang diubah. Coba lagi dalam beberapa menit.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "Sistem baru tidak dapat diinstal. Snapshot server ini mungkin sudah dihapus. Coba lagi dalam beberapa menit atau pilih sistem lain.",
+"The new system is installed. The final setup is in progress.": "Sistem baru sudah diinstal. Pengaturan akhir sedang berlangsung.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "Pengaturan akhir sistem baru memakan waktu lebih lama dari biasanya. Proses berlanjut otomatis, Anda tidak perlu melakukan apa pun.",
+"Operating system reinstalled": "Sistem operasi diinstal ulang",
+"This attempt to create the server did not finish.": "Percobaan membuat server ini tidak selesai.",
+"The domain could not be set up. Check that it points to your server, then try again.": "Domain tidak dapat disiapkan. Pastikan domain mengarah ke server Anda, lalu coba lagi.",
+"The app could not be installed. Try again, or uninstall it.": "Aplikasi tidak dapat diinstal. Coba lagi atau hapus instalasinya.",
+"The database could not be set up. Please try again in a few minutes.": "Database tidak dapat disiapkan. Coba lagi dalam beberapa menit.",
+"The storage could not be added. Please try again in a few minutes.": "Penyimpanan tidak dapat ditambahkan. Coba lagi dalam beberapa menit.",
+"Operating system reinstall started": "Instalasi ulang sistem operasi dimulai"
 },
 "lxc": {
 "snapshots": "Snapshot",

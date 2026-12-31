@@ -809,7 +809,20 @@
 "Code {{code}} is not valid or has ended.": "Le code {{code}} n’est pas valide ou a expiré.",
 "Renewals are paid from your balance for the same period.": "Les renouvellements sont payés avec votre solde pour la même période.",
 "paid from your balance": "payé avec votre solde",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Demande acceptée. {{amount}} ont été payés avec le solde de votre compte. Cette page se mettra à jour toute seule."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Demande acceptée. {{amount}} ont été payés avec le solde de votre compte. Cette page se mettra à jour toute seule.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "Votre serveur ne répond pas pour le moment. Rien n'a été modifié. Réessayez dans quelques minutes.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "Ce système n'est pas disponible pour le moment. Rien n'a été modifié. Choisissez-en un autre.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "La réinstallation n'a pas pu commencer. Rien n'a été modifié. Réessayez dans quelques minutes.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "Le nouveau système n'a pas pu être installé. Les snapshots de ce serveur ont peut-être été supprimés. Réessayez dans quelques minutes ou choisissez un autre système.",
+"The new system is installed. The final setup is in progress.": "Le nouveau système est installé. La configuration finale est en cours.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "La configuration finale du nouveau système prend plus de temps que d'habitude. Elle continue automatiquement, vous n'avez rien à faire.",
+"Operating system reinstalled": "Système d'exploitation réinstallé",
+"This attempt to create the server did not finish.": "Cette tentative de création du serveur n'a pas abouti.",
+"The domain could not be set up. Check that it points to your server, then try again.": "Le domaine n'a pas pu être configuré. Vérifiez qu'il pointe vers votre serveur, puis réessayez.",
+"The app could not be installed. Try again, or uninstall it.": "L'application n'a pas pu être installée. Réessayez ou désinstallez-la.",
+"The database could not be set up. Please try again in a few minutes.": "La base de données n'a pas pu être configurée. Réessayez dans quelques minutes.",
+"The storage could not be added. Please try again in a few minutes.": "Le stockage n'a pas pu être ajouté. Réessayez dans quelques minutes.",
+"Operating system reinstall started": "Réinstallation du système d'exploitation commencée"
 },
 "dashc": {
 "support": "Assistance",

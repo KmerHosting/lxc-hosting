@@ -10,13 +10,13 @@ use crate::capacity::reserve_allocation;
 use crate::central_credit::with_shortfall;
 use crate::error::Error;
 use crate::http::{ApiResult, Req, error, json as respond, ok};
-use crate::instance_access::{Owned, get_owned_instance, list_instance_events, parse_event_paging, record_instance_event};
+use crate::instance_access::{Owned, customer_instance_events, get_owned_instance, parse_event_paging, record_instance_event};
 use crate::lxd;
 use crate::network::instance_ipv4_sql;
 use crate::reconcile::reconcile_lxd_inventory;
 use crate::state::AppState;
 use crate::util::{num_of, str_of, truthy};
-use crate::{auth, params, same_origin};
+use crate::{auth, customer_text, params, same_origin, system_images};
 
 const PAGING_ERROR: &str = "limit must be 1-100 and before must be an event id";
 
@@ -152,7 +152,7 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
     }
     let lxd_name = instance.lxd_name().to_string();
     let snapshots = async { lxd::list_instance_snapshots(&host, &lxd_name).await.unwrap_or_default() };
-    let events = list_instance_events(&state.db, instance.id(), limit, before.as_deref());
+    let events = customer_instance_events(&state.db, instance.id(), limit, before.as_deref());
     let traffic = state.db.query(
         r#"select period_start as "periodStart",period_end as "periodEnd",rx_bytes as "rxBytes",
                     tx_bytes as "txBytes",quota_bytes as "quotaBytes",blocked_at as "blockedAt"
@@ -196,7 +196,9 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
             let flag = flags.get(&crate::util::js_string(d.get("id")));
             let generated = flag.and_then(|f| f.get("generated")).is_some_and(truthy);
             let app_owned = flag.and_then(|f| f.get("appOwned")).is_some_and(truthy);
-            super::spread(d, json!({ "generated": generated, "appOwned": app_owned }))
+            let mut d = super::spread(d, json!({ "generated": generated, "appOwned": app_owned }));
+            customer_text::hide_internal_error(&mut d, customer_text::DOMAIN_FAILED);
+            d
         })
         .collect();
     let traffic = traffic.into_first().unwrap_or_else(|| {
@@ -259,15 +261,16 @@ pub async fn action(State(state): State<AppState>, Path(id): Path<String>, req: 
         return Ok(error(409, crate::free_usage::TOO_LATE));
     }
     let result: Result<axum::response::Response, Error> = async {
-        let Some(runtime) = lxd::get_lxd_instance(&host, instance.lxd_name()).await? else {
-            return Ok(error(503, "LXD instance is unavailable"));
+        let Some(runtime) = lxd::reachable_instance(&host, instance.lxd_name()).await else {
+            return Ok(error(503, customer_text::NOT_RESPONDING));
         };
         let current = lxd::status_of(&runtime);
         if !allowed_states(action).contains(&current) {
             return Ok(error(409, &format!("Cannot {action} an instance that is {current}")));
         }
         lxd::perform_instance_action(&host, instance.lxd_name(), action).await?;
-        let next = lxd::get_lxd_instance(&host, instance.lxd_name()).await?;
+        // The action is done: a slow answer here is not a failure.
+        let next = lxd::reachable_instance(&host, instance.lxd_name()).await;
         let status = next.as_ref().map(lxd::status_of).unwrap_or(current);
         state.db.query("update public.yts_instances set status=$1, updated_at=now() where id=$2", params![status, instance.id()]).await?;
         record_instance_event(&state.db, &instance, "info", &format!("Instance {action} completed"), json!({ "action": action, "status": status })).await?;
@@ -346,7 +349,7 @@ pub async fn events(State(state): State<AppState>, Path(id): Path<String>, req: 
         return Ok(error(400, PAGING_ERROR));
     };
     let instance = owned!(state, user, id);
-    Ok(ok(list_instance_events(&state.db, instance.id(), limit, before.as_deref()).await?))
+    Ok(ok(customer_instance_events(&state.db, instance.id(), limit, before.as_deref()).await?))
 }
 
 pub async fn metrics(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
@@ -380,8 +383,11 @@ pub async fn reinstall(State(state): State<AppState>, Path(id): Path<String>, re
     let Some(guard) = state.instance_operation(instance.id()) else {
         return Ok(error(409, "Another action is already in progress"));
     };
-    if lxd::get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten().is_none() {
-        return Ok(error(503, "LXD instance is unavailable"));
+    if system_images::is_unavailable(&distribution) {
+        return Ok(error(409, customer_text::SYSTEM_UNAVAILABLE));
+    }
+    if lxd::reachable_instance(&host, instance.lxd_name()).await.is_none() {
+        return Ok(error(503, customer_text::NOT_RESPONDING));
     }
     let started: Result<Option<String>, Error> = async {
         let key = match instance.order_id() {
@@ -403,7 +409,7 @@ pub async fn reinstall(State(state): State<AppState>, Path(id): Path<String>, re
             &instance,
             "warning",
             "Operating system reinstall started",
-            json!({ "from": instance.v("distribution"), "to": distribution }),
+            json!({ "from": instance.v("distribution"), "to": distribution, "reinstall": "started" }),
         )
         .await?;
         Ok(key)

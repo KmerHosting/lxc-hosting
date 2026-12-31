@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "{{code}} குறியீடு செல்லாது அல்லது முடிந்துவிட்டது.",
 "Renewals are paid from your balance for the same period.": "புதுப்பித்தல்கள் அதே காலத்திற்கு உங்கள் இருப்பிலிருந்து செலுத்தப்படும்.",
 "paid from your balance": "உங்கள் இருப்பிலிருந்து செலுத்தப்படும்",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "கோரிக்கை ஏற்கப்பட்டது. உங்கள் கணக்கு இருப்பிலிருந்து {{amount}} செலுத்தப்பட்டது. இந்தப் பக்கம் தானாகவே புதுப்பிக்கப்படும்."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "கோரிக்கை ஏற்கப்பட்டது. உங்கள் கணக்கு இருப்பிலிருந்து {{amount}} செலுத்தப்பட்டது. இந்தப் பக்கம் தானாகவே புதுப்பிக்கப்படும்.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "உங்கள் சர்வர் தற்போது பதிலளிக்கவில்லை. எதுவும் மாற்றப்படவில்லை. சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "இந்த சிஸ்டம் தற்போது கிடைக்கவில்லை. எதுவும் மாற்றப்படவில்லை. வேறொன்றைத் தேர்ந்தெடுக்கவும்.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "மறு நிறுவலைத் தொடங்க முடியவில்லை. எதுவும் மாற்றப்படவில்லை. சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "புதிய சிஸ்டத்தை நிறுவ முடியவில்லை. இந்த சர்வரின் snapshots நீக்கப்பட்டிருக்கலாம். சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும் அல்லது வேறு சிஸ்டத்தைத் தேர்ந்தெடுக்கவும்.",
+"The new system is installed. The final setup is in progress.": "புதிய சிஸ்டம் நிறுவப்பட்டது. இறுதி அமைப்பு நடைபெறுகிறது.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "புதிய சிஸ்டத்தின் இறுதி அமைப்பு வழக்கத்தை விட அதிக நேரம் எடுக்கிறது. அது தானாகவே தொடர்கிறது, நீங்கள் எதுவும் செய்ய வேண்டியதில்லை.",
+"Operating system reinstalled": "இயங்குதளம் மீண்டும் நிறுவப்பட்டது",
+"This attempt to create the server did not finish.": "சர்வரை உருவாக்கும் இந்த முயற்சி முடிவடையவில்லை.",
+"The domain could not be set up. Check that it points to your server, then try again.": "டொமைனை அமைக்க முடியவில்லை. அது உங்கள் சர்வரைச் சுட்டுகிறதா எனச் சரிபார்த்து, மீண்டும் முயற்சிக்கவும்.",
+"The app could not be installed. Try again, or uninstall it.": "ஆப்பை நிறுவ முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது அதை நிறுவல் நீக்கவும்.",
+"The database could not be set up. Please try again in a few minutes.": "தரவுத்தளத்தை அமைக்க முடியவில்லை. சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.",
+"The storage could not be added. Please try again in a few minutes.": "சேமிப்பகத்தைச் சேர்க்க முடியவில்லை. சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.",
+"Operating system reinstall started": "இயங்குதள மறு நிறுவல் தொடங்கியது"
 },
 "lxc": {
 "snapshots": "Snapshot",

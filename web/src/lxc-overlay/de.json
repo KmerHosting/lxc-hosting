@@ -1019,7 +1019,20 @@
 "Code {{code}} is not valid or has ended.": "Der Code {{code}} ist ungültig oder abgelaufen.",
 "Renewals are paid from your balance for the same period.": "Verlängerungen werden für denselben Zeitraum mit Ihrem Guthaben bezahlt.",
 "paid from your balance": "mit Ihrem Guthaben bezahlt",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Anfrage angenommen. {{amount}} wurden aus Ihrem Guthaben bezahlt. Diese Seite aktualisiert sich von selbst."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Anfrage angenommen. {{amount}} wurden aus Ihrem Guthaben bezahlt. Diese Seite aktualisiert sich von selbst.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "Ihr Server antwortet gerade nicht. Es wurde nichts geändert. Bitte versuchen Sie es in ein paar Minuten erneut.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "Dieses System ist gerade nicht verfügbar. Es wurde nichts geändert. Bitte wählen Sie ein anderes.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "Die Neuinstallation konnte nicht beginnen. Es wurde nichts geändert. Bitte versuchen Sie es in ein paar Minuten erneut.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "Das neue System konnte nicht installiert werden. Die Snapshots dieses Servers wurden möglicherweise entfernt. Bitte versuchen Sie es in ein paar Minuten erneut oder wählen Sie ein anderes System.",
+"The new system is installed. The final setup is in progress.": "Das neue System ist installiert. Die abschließende Einrichtung läuft.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "Die abschließende Einrichtung des neuen Systems dauert länger als üblich. Sie läuft automatisch weiter, Sie müssen nichts tun.",
+"Operating system reinstalled": "Betriebssystem neu installiert",
+"This attempt to create the server did not finish.": "Dieser Versuch, den Server zu erstellen, wurde nicht abgeschlossen.",
+"The domain could not be set up. Check that it points to your server, then try again.": "Die Domain konnte nicht eingerichtet werden. Prüfen Sie, ob sie auf Ihren Server zeigt, und versuchen Sie es erneut.",
+"The app could not be installed. Try again, or uninstall it.": "Die App konnte nicht installiert werden. Versuchen Sie es erneut oder deinstallieren Sie sie.",
+"The database could not be set up. Please try again in a few minutes.": "Die Datenbank konnte nicht eingerichtet werden. Bitte versuchen Sie es in ein paar Minuten erneut.",
+"The storage could not be added. Please try again in a few minutes.": "Der Speicher konnte nicht hinzugefügt werden. Bitte versuchen Sie es in ein paar Minuten erneut.",
+"Operating system reinstall started": "Neuinstallation des Betriebssystems gestartet"
 },
 "lxc": {
 "emailAddress": "E-Mail-Adresse",

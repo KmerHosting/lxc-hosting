@@ -1,5 +1,6 @@
 import { locale } from "@/locale";
-import { say } from "@/portal-text";
+import { say, sayServer } from "@/portal-text";
+import { useInstallable } from "@/lib/hosts";
 import { currentProvisionCopy, monthsLabel } from "@/lxc-provision-i18n";
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, on, onCleanup, type JSX } from "solid-js";
 import { useParams } from "@solidjs/router";
@@ -144,6 +145,7 @@ export default function InstanceDetails() {
   const [pending, setPending] = createSignal<string | null>(null);
   const [snapshotName, setSnapshotName] = createSignal("");
   const [confirm, setConfirm] = createSignal<Confirm | null>(null);
+  const installable = useInstallable();
   const [reinstallOpen, setReinstallOpen] = createSignal(false);
   const [reinstallDistro, setReinstallDistro] = createSignal("");
   const [upgradeTarget, setUpgradeTarget] = createSignal("");
@@ -259,7 +261,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ action }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || detailCopy().serverNotCreated);
+      if (!response.ok) throw new Error(sayServer(result.error) || detailCopy().serverNotCreated);
       setMessage(say("Request accepted. This page will update automatically."));
       await load(true);
     } catch (err) {
@@ -285,7 +287,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ name }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Changes saved."));
       setSnapshotName("");
       await load(true);
@@ -306,7 +308,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ name }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Changes saved."));
       await load(true);
     } catch (err) {
@@ -328,7 +330,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ name }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Request accepted. This page will update automatically."));
       await load(true);
     } catch (err) {
@@ -352,7 +354,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ distribution }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Request accepted. This page will update automatically."));
       await load(true);
     } catch (err) {
@@ -374,7 +376,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ action }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(
         action === "schedule_cancel" ? say("Cancellation scheduled for {{date}}.", { date: new Date(result.cancelAt).toLocaleDateString(locale()) }) : say("The cancellation is removed. Automatic renewal is on."),
       );
@@ -399,7 +401,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ action: "set_billing_period", billingMonths: months }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Next renewals: {{period}}.", { period: monthsLabel(currentProvisionCopy(), months) }));
       await load(true);
     } catch (err) {
@@ -463,7 +465,7 @@ export default function InstanceDetails() {
       const response = await portalFetch(`/api/instances/${id()}/upgrade?plan=${encodeURIComponent(targetPlan)}`);
       if (signedOut(response)) return;
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setUpgradeTarget(targetPlan);
       setUpgradeQuote(result.quote);
       setUpgradeOpen(true);
@@ -486,7 +488,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ action: "reactivate_free" }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || misc().freeVpsReactivateFailed);
+      if (!response.ok) throw new Error(sayServer(result.error) || misc().freeVpsReactivateFailed);
       if (result.started === false) setError(misc().freeVpsReactivateFailed);
       else setMessage(misc().freeVpsReactivated);
       await load(true);
@@ -515,7 +517,7 @@ export default function InstanceDetails() {
         setUpgradeOpen(false);
         return;
       }
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Request accepted. {{amount}} was paid from your balance. This page will update automatically.", { amount: `$${Number(result.amount).toFixed(2)}` }));
       setUpgradeOpen(false);
       await load(true);
@@ -536,7 +538,7 @@ export default function InstanceDetails() {
       const response = await portalFetch(`/api/instances/${id()}/storage-addon?blocks=1`);
       if (signedOut(response)) return;
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setStorageQuote(result.quote);
     } catch (err) {
       setError(err instanceof Error ? err.message : say("Action failed"));
@@ -558,7 +560,7 @@ export default function InstanceDetails() {
       if (signedOut(response)) return;
       const result = await response.json();
       if (!response.ok && (await purchase.refused(result, serverOrder("vps-storage", storageQuote()?.amount, undefined, storageKey)))) return;
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(
         result.status === "queued"
           ? say("Request accepted. {{amount}} was paid from your balance. This page will update automatically.", { amount: `$${Number(result.amount).toFixed(2)}` })
@@ -582,7 +584,7 @@ export default function InstanceDetails() {
       if (signedOut(response)) return;
       const result = await response.json();
       if (!response.ok && (await purchase.refused(result, serverOrder("vps-retry", result.requiredUsd)))) return;
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Request accepted. This page will update automatically."));
       await load(true);
     } catch (err) {
@@ -611,7 +613,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ password: newRootPassword() }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Root password changed. KmerHosting does not store it."));
       setNewRootPassword("");
       setConfirmRootPassword("");
@@ -639,7 +641,7 @@ export default function InstanceDetails() {
         ),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(editing ? say("Changes saved.") : interpolateApps(appsCopy().freeSubdomainReady, { domain: result.domain.domain }));
       setDomainName("");
       setDomainPort(null);
@@ -690,7 +692,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ publicKey: sshKeyInput() }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Changes saved."));
       setSshKeyInput("");
       await Promise.all([loadSshKeys(), load(true)]);
@@ -712,7 +714,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ fingerprint }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Changes saved."));
       setConfirm(null);
       await Promise.all([loadSshKeys(), load(true)]);
@@ -733,7 +735,7 @@ export default function InstanceDetails() {
     try {
       const response = await portalFetch(`/api/instances/${id()}/events?limit=20&before=${cursor}`);
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setExtraEvents((current) => [...current, ...result.events]);
       setEventsCursor(result.nextBefore);
     } catch (err) {
@@ -754,7 +756,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ id: domainId, targetPort: inlinePort() }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Changes saved."));
       setInlinePortId(null);
       await load(true);
@@ -776,7 +778,7 @@ export default function InstanceDetails() {
         body: JSON.stringify({ id: domainId }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(say("Changes saved."));
       await load(true);
     } catch (err) {
@@ -798,7 +800,7 @@ export default function InstanceDetails() {
         body: JSON.stringify(body),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setMessage(success(findApp(result.app?.slug)?.name || ""));
       await load(true);
       return true;
@@ -858,7 +860,7 @@ export default function InstanceDetails() {
     try {
       const response = await portalFetch(`/api/instances/${id()}/apps?credentials=${encodeURIComponent(appId)}`);
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || say("Action failed"));
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
       setCredentials({ app: name, text: String(result.credentials || "").trim() || "-" });
     } catch (err) {
       setError(err instanceof Error ? err.message : say("Action failed"));
@@ -1369,7 +1371,7 @@ export default function InstanceDetails() {
                   </span>
                 </Show>
                 <Show when={domain.errorMessage}>
-                  <span class="kd-error-text">{domain.errorMessage}</span>
+                  <span class="kd-error-text">{sayServer(domain.errorMessage)}</span>
                 </Show>
               </div>
             ),
@@ -1577,7 +1579,7 @@ export default function InstanceDetails() {
                       <span>{appsCopy().waitingForServer}</span>
                     </Show>
                     <Show when={app.errorMessage}>
-                      <span class="kd-error-text kd-app-error">{app.errorMessage}</span>
+                      <span class="kd-error-text kd-app-error">{sayServer(app.errorMessage)}</span>
                     </Show>
                   </div>
                 ),
@@ -1889,7 +1891,7 @@ export default function InstanceDetails() {
         ]}
         rows={allEvents().map((event) => ({
           id: String(event.id),
-          cells: { time: new Date(event.createdAt).toLocaleString(), event: event.message, level: event.level },
+          cells: { time: new Date(event.createdAt).toLocaleString(), event: sayServer(event.message), level: event.level },
         }))}
         empty={detailCopy().noActivity}
       />
@@ -2346,7 +2348,7 @@ export default function InstanceDetails() {
                   value={reinstallDistro()}
                   onChange={setReinstallDistro}
                   disabled={busy()}
-                  options={distributions.map((distribution) => ({
+                  options={installable(distributions).map((distribution) => ({
                     value: distribution.name,
                     text: `${withCodename(distribution.name)} - ${distribution.release} - ${say(supportLabel(distribution.support))}`,
                   }))}

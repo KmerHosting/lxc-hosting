@@ -1027,7 +1027,20 @@
 "Code {{code}} is not valid or has ended.": "Mã {{code}} không hợp lệ hoặc đã hết hạn.",
 "Renewals are paid from your balance for the same period.": "Các lần gia hạn được trả từ số dư của bạn với cùng kỳ hạn.",
 "paid from your balance": "trả từ số dư của bạn",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Đã nhận yêu cầu. {{amount}} đã được trả từ số dư tài khoản. Trang này sẽ tự cập nhật."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Đã nhận yêu cầu. {{amount}} đã được trả từ số dư tài khoản. Trang này sẽ tự cập nhật.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "Máy chủ của bạn hiện không phản hồi. Không có gì bị thay đổi. Vui lòng thử lại sau vài phút.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "Hệ điều hành này hiện không có sẵn. Không có gì bị thay đổi. Vui lòng chọn hệ điều hành khác.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "Không thể bắt đầu cài đặt lại. Không có gì bị thay đổi. Vui lòng thử lại sau vài phút.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "Không thể cài đặt hệ điều hành mới. Các snapshot của máy chủ này có thể đã bị xóa. Vui lòng thử lại sau vài phút hoặc chọn hệ điều hành khác.",
+"The new system is installed. The final setup is in progress.": "Hệ điều hành mới đã được cài đặt. Đang thiết lập bước cuối.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "Bước thiết lập cuối của hệ điều hành mới mất nhiều thời gian hơn bình thường. Quá trình tự động tiếp tục, bạn không cần làm gì.",
+"Operating system reinstalled": "Đã cài đặt lại hệ điều hành",
+"This attempt to create the server did not finish.": "Lần thử tạo máy chủ này chưa hoàn tất.",
+"The domain could not be set up. Check that it points to your server, then try again.": "Không thể thiết lập tên miền. Hãy kiểm tra tên miền đã trỏ đến máy chủ của bạn, rồi thử lại.",
+"The app could not be installed. Try again, or uninstall it.": "Không thể cài đặt ứng dụng. Hãy thử lại hoặc gỡ cài đặt.",
+"The database could not be set up. Please try again in a few minutes.": "Không thể thiết lập cơ sở dữ liệu. Vui lòng thử lại sau vài phút.",
+"The storage could not be added. Please try again in a few minutes.": "Không thể thêm dung lượng lưu trữ. Vui lòng thử lại sau vài phút.",
+"Operating system reinstall started": "Đã bắt đầu cài đặt lại hệ điều hành"
 },
 "lxc": {
 "snapshots": "Snapshot",

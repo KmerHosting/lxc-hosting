@@ -164,7 +164,7 @@ pub fn public_database(row: &DatabaseRow, reveal_secret: bool) -> Value {
         "name": field("name"),
         "status": status,
         "runtimeStatus": field("instanceStatus"),
-        "errorMessage": if row.status() == "failed" { field("errorMessage") } else { Value::Null },
+        "errorMessage": if row.status() == "failed" { public_error(&field("errorMessage")) } else { Value::Null },
         "host": hostname(),
         "port": field("publicPort"),
         "database": field("name"),
@@ -922,6 +922,14 @@ pub fn start_database_worker(state: &AppState) {
             tick.tick().await;
         }
     });
+}
+
+/// A stored error as the customer may read it.
+fn public_error(stored: &Value) -> Value {
+    match stored.as_str() {
+        Some(text) => Value::String(crate::customer_text::public_error(text, crate::customer_text::DATABASE_FAILED)),
+        None => Value::Null,
+    }
 }
 
 #[cfg(test)]

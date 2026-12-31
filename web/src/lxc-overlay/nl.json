@@ -1015,7 +1015,20 @@
 "Code {{code}} is not valid or has ended.": "Code {{code}} is ongeldig of verlopen.",
 "Renewals are paid from your balance for the same period.": "Verlengingen worden voor dezelfde periode met je saldo betaald.",
 "paid from your balance": "betaald met je saldo",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Verzoek geaccepteerd. {{amount}} is betaald met je accountsaldo. Deze pagina wordt vanzelf bijgewerkt."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Verzoek geaccepteerd. {{amount}} is betaald met je accountsaldo. Deze pagina wordt vanzelf bijgewerkt.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "Je server reageert op dit moment niet. Er is niets gewijzigd. Probeer het over een paar minuten opnieuw.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "Dit systeem is op dit moment niet beschikbaar. Er is niets gewijzigd. Kies een ander systeem.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "De herinstallatie kon niet starten. Er is niets gewijzigd. Probeer het over een paar minuten opnieuw.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "Het nieuwe systeem kon niet worden geïnstalleerd. De snapshots van deze server zijn mogelijk verwijderd. Probeer het over een paar minuten opnieuw of kies een ander systeem.",
+"The new system is installed. The final setup is in progress.": "Het nieuwe systeem is geïnstalleerd. De laatste instellingen worden uitgevoerd.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "De laatste instellingen van het nieuwe systeem duren langer dan normaal. Ze gaan automatisch door, je hoeft niets te doen.",
+"Operating system reinstalled": "Besturingssysteem opnieuw geïnstalleerd",
+"This attempt to create the server did not finish.": "Deze poging om de server te maken is niet voltooid.",
+"The domain could not be set up. Check that it points to your server, then try again.": "Het domein kon niet worden ingesteld. Controleer of het naar je server verwijst en probeer het opnieuw.",
+"The app could not be installed. Try again, or uninstall it.": "De app kon niet worden geïnstalleerd. Probeer het opnieuw of verwijder de app.",
+"The database could not be set up. Please try again in a few minutes.": "De database kon niet worden ingesteld. Probeer het over een paar minuten opnieuw.",
+"The storage could not be added. Please try again in a few minutes.": "De opslag kon niet worden toegevoegd. Probeer het over een paar minuten opnieuw.",
+"Operating system reinstall started": "Herinstallatie van het besturingssysteem gestart"
 },
 "lxc": {
 "newsletter": "Nieuwsbrief",

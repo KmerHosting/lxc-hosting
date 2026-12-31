@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "{{code}} কোডটি বৈধ নয় বা এর মেয়াদ শেষ হয়েছে।",
 "Renewals are paid from your balance for the same period.": "নবায়নের মূল্য একই মেয়াদের জন্য আপনার ব্যালান্স থেকে নেওয়া হয়।",
 "paid from your balance": "আপনার ব্যালান্স থেকে পরিশোধ",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "অনুরোধ গৃহীত হয়েছে। আপনার অ্যাকাউন্ট ব্যালান্স থেকে {{amount}} পরিশোধ হয়েছে। এই পৃষ্ঠা নিজে থেকেই আপডেট হবে।"
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "অনুরোধ গৃহীত হয়েছে। আপনার অ্যাকাউন্ট ব্যালান্স থেকে {{amount}} পরিশোধ হয়েছে। এই পৃষ্ঠা নিজে থেকেই আপডেট হবে।",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "আপনার সার্ভার এই মুহূর্তে সাড়া দিচ্ছে না। কিছুই পরিবর্তন হয়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
+"This system is not available right now. Nothing was changed. Please choose another one.": "এই সিস্টেমটি এই মুহূর্তে পাওয়া যাচ্ছে না। কিছুই পরিবর্তন হয়নি। অন্য একটি বেছে নিন।",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "পুনরায় ইনস্টল শুরু করা যায়নি। কিছুই পরিবর্তন হয়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "নতুন সিস্টেম ইনস্টল করা যায়নি। এই সার্ভারের snapshot মুছে ফেলা হয়ে থাকতে পারে। কয়েক মিনিট পরে আবার চেষ্টা করুন বা অন্য সিস্টেম বেছে নিন।",
+"The new system is installed. The final setup is in progress.": "নতুন সিস্টেম ইনস্টল হয়েছে। চূড়ান্ত সেটআপ চলছে।",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "নতুন সিস্টেমের চূড়ান্ত সেটআপে স্বাভাবিকের চেয়ে বেশি সময় লাগছে। এটি নিজে থেকেই চলছে, আপনাকে কিছু করতে হবে না।",
+"Operating system reinstalled": "অপারেটিং সিস্টেম পুনরায় ইনস্টল হয়েছে",
+"This attempt to create the server did not finish.": "সার্ভার তৈরির এই চেষ্টাটি শেষ হয়নি।",
+"The domain could not be set up. Check that it points to your server, then try again.": "ডোমেইন সেটআপ করা যায়নি। এটি আপনার সার্ভারের দিকে নির্দেশ করছে কি না দেখে আবার চেষ্টা করুন।",
+"The app could not be installed. Try again, or uninstall it.": "অ্যাপ ইনস্টল করা যায়নি। আবার চেষ্টা করুন বা এটি আনইনস্টল করুন।",
+"The database could not be set up. Please try again in a few minutes.": "ডেটাবেস সেটআপ করা যায়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
+"The storage could not be added. Please try again in a few minutes.": "স্টোরেজ যোগ করা যায়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
+"Operating system reinstall started": "অপারেটিং সিস্টেম পুনরায় ইনস্টল শুরু হয়েছে"
 },
 "lxc": {
 "snapshots": "Snapshot",

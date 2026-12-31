@@ -192,7 +192,7 @@ pub async fn list_pools(state: &AppState, user_id: &str) -> Result<PoolResult> {
             r#"select o.pool_id as "poolId",i.id,o.id as "orderId",coalesce(i.hostname,o.hostname) as hostname,
             coalesce(i.status,case when o.status in ('paid','provisioning') then 'deploying' else 'failed' end) as status,
             coalesce(i.distribution,o.distribution) as distribution,o.vcpu,o.ram_mb as "ramMb",o.disk_gb as "diskGb",
-            i.ssh_host as "sshHost",i.ssh_port as "sshPort",i.ipv6,o.provisioning_error as "provisioningError",o.created_at as "createdAt"
+            i.ssh_host as "sshHost",i.ssh_port as "sshPort",i.ipv6,case when o.provisioning_error is not null then 'The server could not be created.' end as "provisioningError",o.created_at as "createdAt"
      from public.yts_orders o
      join public.reseller_pools p on p.id=o.pool_id
      left join public.yts_instances i on i.order_id=o.id
@@ -229,6 +229,9 @@ pub async fn create_pool_instance(state: &AppState, user_id: &str, pool_id: &str
     }
     if !crate::catalog::is_supported_distribution(&distro) {
         return Ok(fail(400, "unsupported_distribution", "Unsupported Linux distribution."));
+    }
+    if crate::system_images::is_unavailable(&distro) {
+        return Ok(fail(409, "distribution_unavailable", crate::customer_text::SYSTEM_UNAVAILABLE));
     }
     let (Some(ram_mb), Some(vcpu), Some(disk_gb)) = (ram_mb, vcpu, disk_gb) else {
         return Ok(fail(400, "invalid_size", "ramMb (>= 512), vcpu (>= 1) and diskGb (>= 5) must be whole numbers."));

@@ -233,16 +233,6 @@ export const distributions: Distribution[] = [
     useCases: ["APIs", "Reverse proxy", "Small services"],
   },
   {
-    name: "Alpine 3.21",
-    release: "3.21",
-    alias: "images:alpine/3.21",
-    variant: "default",
-    source: "LXD Images",
-    support: "Stable",
-    description: "Very small system for light services.",
-    useCases: ["APIs", "Reverse proxy", "Small services"],
-  },
-  {
     name: "Alpine Edge",
     release: "edge",
     alias: "images:alpine/edge",

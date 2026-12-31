@@ -74,7 +74,10 @@ pub async fn list_instance_apps(state: &AppState, instance_id: &str) -> Result<V
         .query(&format!("select {COLUMNS},{PENDING_COLUMNS} from public.yts_instance_apps where instance_id=$1 order by created_at asc"), params![instance_id])
         .await
     {
-        Ok(r) => Ok(r.rows),
+        Ok(mut r) => {
+            r.rows.iter_mut().for_each(|row| crate::customer_text::hide_internal_error(row, crate::customer_text::APP_FAILED));
+            Ok(r.rows)
+        }
         Err(e) => {
             let e = Error::from(e);
             if is_missing_apps_table(&e) { Ok(vec![]) } else { Err(e) }

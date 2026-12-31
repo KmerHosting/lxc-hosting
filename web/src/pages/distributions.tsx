@@ -9,6 +9,7 @@ import { publicSeo } from "@/lib/seo";
 import { currentPublicCopy } from "@/lxc-public-i18n";
 import Add16 from "@carbon/icons/es/add/16";
 import { say } from "@/portal-text";
+import { useInstallable } from "@/lib/hosts";
 import { setHead } from "@/lib/head";
 export default function DistributionsPage() {
   setHead(() => publicSeo({
@@ -16,6 +17,7 @@ export default function DistributionsPage() {
       description: locale() === "en" ? "Linux container images available on KmerHosting with release details, LXD aliases and common use cases." : currentPublicCopy().copy.distributions.lead,
       path: "/distributions",
     }));
+  const installable = useInstallable();
   const copy = () => currentPublicCopy().copy;
   const c = () => copy().distributions;
   return (
@@ -31,7 +33,7 @@ export default function DistributionsPage() {
         </PageHero>
         <PageSection>
           <div class="kh-card-grid">
-            <For each={distributions}>{(distribution) => (
+            <For each={installable(distributions)}>{(distribution) => (
               <Tile class="kh-card">
                 <div class="kh-card__header">
                   <h3>{distribution.name}</h3>

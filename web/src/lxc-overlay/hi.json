@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "कोड {{code}} मान्य नहीं है या समाप्त हो चुका है।",
 "Renewals are paid from your balance for the same period.": "नवीनीकरण का भुगतान उसी अवधि के लिए आपके बैलेंस से होता है।",
 "paid from your balance": "आपके बैलेंस से भुगतान",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "अनुरोध स्वीकार हुआ। आपके खाता बैलेंस से {{amount}} चुकाए गए। यह पेज अपने आप अपडेट होगा।"
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "अनुरोध स्वीकार हुआ। आपके खाता बैलेंस से {{amount}} चुकाए गए। यह पेज अपने आप अपडेट होगा।",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "आपका सर्वर अभी जवाब नहीं दे रहा है। कुछ भी नहीं बदला गया। कृपया कुछ मिनट बाद फिर कोशिश करें।",
+"This system is not available right now. Nothing was changed. Please choose another one.": "यह सिस्टम अभी उपलब्ध नहीं है। कुछ भी नहीं बदला गया। कृपया कोई दूसरा चुनें।",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "दोबारा इंस्टॉल शुरू नहीं हो सका। कुछ भी नहीं बदला गया। कृपया कुछ मिनट बाद फिर कोशिश करें।",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "नया सिस्टम इंस्टॉल नहीं हो सका। इस सर्वर के snapshots हटाए जा चुके हो सकते हैं। कृपया कुछ मिनट बाद फिर कोशिश करें या कोई दूसरा सिस्टम चुनें।",
+"The new system is installed. The final setup is in progress.": "नया सिस्टम इंस्टॉल हो गया है। अंतिम सेटअप चल रहा है।",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "नए सिस्टम के अंतिम सेटअप में सामान्य से अधिक समय लग रहा है। यह अपने आप जारी है, आपको कुछ नहीं करना है।",
+"Operating system reinstalled": "ऑपरेटिंग सिस्टम दोबारा इंस्टॉल किया गया",
+"This attempt to create the server did not finish.": "सर्वर बनाने की यह कोशिश पूरी नहीं हुई।",
+"The domain could not be set up. Check that it points to your server, then try again.": "डोमेन सेट नहीं हो सका। जाँचें कि वह आपके सर्वर की ओर इंगित करता है, फिर दोबारा कोशिश करें।",
+"The app could not be installed. Try again, or uninstall it.": "ऐप इंस्टॉल नहीं हो सका। फिर कोशिश करें या उसे अनइंस्टॉल करें।",
+"The database could not be set up. Please try again in a few minutes.": "डेटाबेस सेट नहीं हो सका। कृपया कुछ मिनट बाद फिर कोशिश करें।",
+"The storage could not be added. Please try again in a few minutes.": "स्टोरेज नहीं जोड़ा जा सका। कृपया कुछ मिनट बाद फिर कोशिश करें।",
+"Operating system reinstall started": "ऑपरेटिंग सिस्टम का दोबारा इंस्टॉल शुरू हुआ"
 },
 "lxc": {
 "snapshots": "Snapshot",
