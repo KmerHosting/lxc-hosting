@@ -346,8 +346,12 @@ sent: it goes back to pending, `provision_error` tells the admin why, and an adm
 
 A Free VPS is free indefinitely (`server/src/free_usage.rs`): its traffic month rolls over by itself.
 `yts_instances.last_used_at` is the last time its owner opened the server page, acted on it or signed
-in over SSH (read from `/var/log/wtmp` inside the server, every 6 hours). Not used for 27 days: one
-email. 30 days: stopped, data kept, one click to reactivate. 30 more days: deleted.
+in over SSH (read inside the server: every 6 hours, and again just before the email and the stop).
+Not used for 5 days: one email. 7 days, and never before the date given in that email: stopped, data
+kept, started again with one click. 30 days after the stop: deleted. A server that is already stopped
+gets no warning; its 30 days start with the email that says it is stopped. At most 5 servers are
+handled every 5 minutes, the longest unused first. A sign-in that cannot be read puts the stop off,
+by 7 days at most.
 **Apply `db/migrations/20261223230000_free_vps_last_used.sql` before installing the release that uses it.**
 
 ## Instant Deploy: own domains and 1 GB

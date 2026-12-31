@@ -75,7 +75,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
       { label: c.tlReview, state: r.status === "pending" ? "current" : "done" },
     ];
     if (r.status === "rejected") out.push({ label: c.tlRejected, state: "failed", when: r.reviewedAt });
-    else if (state() === "suspended") out.push({ label: currentMiscCopy().filterSuspended, state: "failed" });
+    else if (state() === "suspended") out.push({ label: currentMiscCopy().filterStopped, state: "failed" });
     else out.push({ label: c.tlReady, state: state() === "ready" ? "done" : r.status === "approved" ? "current" : "todo" });
     return out;
   };

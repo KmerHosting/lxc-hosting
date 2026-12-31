@@ -474,7 +474,7 @@ export default function InstanceDetails() {
     }
   };
 
-  // Free VPS stopped after 30 days without use: active and started again with one click.
+  // Free VPS stopped after 7 days without use: started again with one click.
   const reactivate = async () => {
     setPending("reactivate");
     setError(null);
@@ -487,7 +487,8 @@ export default function InstanceDetails() {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || misc().freeVpsReactivateFailed);
-      setMessage(misc().freeVpsReactivated);
+      if (result.started === false) setError(misc().freeVpsReactivateFailed);
+      else setMessage(misc().freeVpsReactivated);
       await load(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : misc().freeVpsReactivateFailed);
@@ -916,6 +917,7 @@ export default function InstanceDetails() {
       </div>
     </div>
   );
+  const freeStopped = () => instance()?.planCode === "free" && instance()?.billingStatus === "suspended";
   const billingBlocked = () => instance()?.billingStatus === "suspended" || instance()?.billingStatus === "cancelled";
   const domainLimitReached = () => (payload()?.domains?.length || 0) >= 10;
   const storageAddonBlocks = () => Number(instance()?.storageAddonBlocks || 0);
@@ -1949,7 +1951,7 @@ export default function InstanceDetails() {
             actions={
               <div class="kd-toolbar" aria-label={detailCopy().controls} role="group">
                 <Show when={status() === "stopped" || status() === "frozen"}>
-                  <Button size="md" icon={Play16} disabled={busy() || billingBlocked()} onClick={() => void runAction("start")}>
+                  <Button size="md" icon={Play16} disabled={busy() || (billingBlocked() && !freeStopped())} onClick={() => void (freeStopped() ? reactivate() : runAction("start"))}>
                     {status() === "frozen" ? detailCopy().unfreeze : detailCopy().start}
                   </Button>
                 </Show>
@@ -1998,7 +2000,7 @@ export default function InstanceDetails() {
               title={interpolateInstance(detailCopy().pastDue, { date: new Date(instance().graceEndsAt).toLocaleString() })}
             />
           </Show>
-          <Show when={instance().planCode === "free" && instance().billingStatus === "suspended"}>
+          <Show when={freeStopped()}>
             <ActionableNotification
               kind="warning"
               role="status"
@@ -2389,7 +2391,7 @@ export default function InstanceDetails() {
   );
 }
 
-// Free VPS: free indefinitely; stopped after 30 days without use, reactivated with one click.
+// Free VPS: free indefinitely; stopped after 7 days without use, started again with one click.
 function FreeVpsPanel(props: { inactiveSince: string | null; lastUsedAt: string | null; deleteAt: string | null; busy: boolean; reactivating: boolean; onReactivate: () => void }) {
   const misc = () => currentMiscCopy();
   const inactive = () => Boolean(props.inactiveSince);
