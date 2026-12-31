@@ -53,7 +53,12 @@ if systemctl cat clamav-daemon.socket >/dev/null 2>&1; then
   install -m 0755 "$HERE/kh-clamd-idle.sh" /usr/local/sbin/kh-clamd-idle
   install -m 0644 "$HERE/kh-clamd-idle.service" "$HERE/kh-clamd-idle.timer" /etc/systemd/system/
   # A signature update must not start it: it reads the new signatures at its next start.
-  if [ -f /etc/clamav/freshclam.conf ]; then sed -i 's/^NotifyClamd/#NotifyClamd/' /etc/clamav/freshclam.conf; fi
+  # The test of new signatures loads the whole database (600 MB): off, the files are signed anyway.
+  if [ -f /etc/clamav/freshclam.conf ]; then
+    sed -i -e 's/^NotifyClamd/#NotifyClamd/' -e '/^TestDatabases/d' /etc/clamav/freshclam.conf
+    echo "TestDatabases no" >>/etc/clamav/freshclam.conf
+    systemctl try-restart clamav-freshclam.service
+  fi
 fi
 systemctl daemon-reload
 systemctl enable --now kh-vps-priority.timer

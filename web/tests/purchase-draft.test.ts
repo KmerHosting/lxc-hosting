@@ -10,7 +10,7 @@ beforeEach(() => {
     ownKeys: () => [...store.keys()],
     getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
   });
-  (globalThis as Record<string, unknown>).window = { localStorage, location: { get href() { return href; } }, history: { state: null, replaceState: (_s: unknown, _t: string, path: string) => { href = new URL(path, href).toString(); } } };
+  (globalThis as Record<string, unknown>).window = { addEventListener() {}, removeEventListener() {}, localStorage, location: { get href() { return href; } }, history: { state: null, replaceState: (_s: unknown, _t: string, path: string) => { href = new URL(path, href).toString(); } } };
 });
 
 const base = { kind: "vps", data: { plan: "t512" }, amountMicros: 1_000_000, idempotencyKey: "k".repeat(36), resume: "topup" as const, accountId: "a" };
