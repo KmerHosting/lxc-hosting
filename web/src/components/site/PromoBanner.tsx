@@ -9,6 +9,7 @@ import Checkmark16 from '@carbon/icons/es/checkmark/16'
 import ChevronRight16 from '@carbon/icons/es/chevron--right/16'
 import Close16 from '@carbon/icons/es/close/16'
 import Copy16 from '@carbon/icons/es/copy/16'
+import { CampaignCountdown } from '@/components/site/CampaignCountdown'
 import { bannerWords, campaignAction, campaignText } from '@/lib/campaign-text'
 
 type Surface = 'dash' | 'website' | 'lxc'
@@ -104,6 +105,8 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
     }
     const observer = new ResizeObserver(update)
     observer.observe(node)
+    // The countdown takes room from the text when it appears.
+    if (viewportRef) observer.observe(viewportRef)
     onCleanup(() => {
       observer.disconnect()
       root.style.removeProperty('--kh-promo-offset')
@@ -145,6 +148,7 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
                 <Show when={scrolling()}><span class="promo-banner__text" aria-hidden="true">{label()}</span></Show>
               </div>
             </div>
+            <CampaignCountdown campaign={current()} locale={locale()} onEnd={() => setCampaign(null)} />
             <Show when={code()}>
               {(value) => (
                 <Button size="sm" kind="ghost" class="promo-banner__action" icon={copied() ? Checkmark16 : Copy16} aria-label={`${words().copy}: ${value()}`} onClick={() => void copyCode()}>
