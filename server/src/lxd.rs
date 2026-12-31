@@ -961,12 +961,15 @@ pub async fn provision_order(state: &AppState, order_id: &str) -> Result<String>
             )
             .await?;
             let _ = host.exec("ufw", &args!["allow", format!("{ssh_port}/tcp")], 30_000).await;
-            // Never fail a deployment over the UDP port: the startup sweep tries again.
-            if let Err(e) = ensure_instance_udp_port(state, host, &lxd_name).await {
-                tracing::warn!("Unable to open the UDP port of {lxd_name}: {e}");
-            }
-            if let Err(e) = ensure_instance_extra_ports(state, host, &lxd_name).await {
-                tracing::warn!("Unable to open the extra ports of {lxd_name}: {e}");
+            // Never fail a deployment over these ports: after a second try, the port check repairs them.
+            for last in [false, true] {
+                let udp = ensure_instance_udp_port(state, host, &lxd_name).await.err();
+                let extra = ensure_instance_extra_ports(state, host, &lxd_name).await.err();
+                let Some(e) = udp.or(extra) else { break };
+                tracing::warn!("Unable to open the public ports of {lxd_name}: {e}");
+                if !last {
+                    tokio::time::sleep(Duration::from_secs(5)).await;
+                }
             }
         }
         let list = lxc(host, args!["list", &lxd_name, "--project", LXD_PROJECT, "--format", "json"]).await?;

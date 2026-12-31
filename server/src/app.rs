@@ -345,7 +345,7 @@ pub fn start_workers(state: &AppState) {
     crate::domain_proxy::start_domain_proxy_collector(state);
     crate::instance_apps::start_app_install_worker(state);
     crate::reconcile::start_network_isolation_sweep(state);
-    crate::reconcile::start_udp_port_sweep(state);
+    crate::reconcile::start_port_check(state);
     crate::databases::start_database_worker(state);
     crate::instant::worker::start(state);
 }

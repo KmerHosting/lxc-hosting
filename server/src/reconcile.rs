@@ -1,7 +1,8 @@
-//! Background sync of LXD state into the database, isolation and UDP sweeps
+//! Background sync of LXD state into the database, isolation sweep and port check
 //! (lxd-reconcile.ts, network-isolation.ts, udp-port-sweep.ts, instance-name.ts).
 
 use std::collections::HashMap;
+use std::time::Duration;
 
 use serde_json::Value;
 
@@ -201,53 +202,159 @@ pub fn start_network_isolation_sweep(state: &AppState) {
     });
 }
 
-/// Opens the UDP port and the plan's extra ports of every existing server, once, at startup.
-pub fn start_udp_port_sweep(state: &AppState) {
-    if !state.start_once("udp-port-sweep") {
+/// How often the public ports of every server are compared with its plan.
+const PORT_CHECK_EVERY: Duration = Duration::from_secs(600);
+/// Failed passes in a row before the Admin Console is told: one server, or a whole host.
+const PORT_ALERT_AFTER: u32 = 2;
+const PORT_HOST_ALERT_AFTER: u32 = 3;
+
+/// Opens the UDP port and the plan's extra ports of every server that misses them: at startup,
+/// then every ten minutes. A busy host can fail while a server is created; the next pass repairs it.
+pub fn start_port_check(state: &AppState) {
+    if !state.start_once("port-check") {
         return;
     }
     let state = state.clone();
     tokio::spawn(async move {
-        if let Err(e) = udp_sweep(&state).await {
-            tracing::error!("UDP port sweep failed: {e}");
+        let mut failures = FailureCount::default();
+        let mut interval = tokio::time::interval(PORT_CHECK_EVERY);
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        loop {
+            interval.tick().await;
+            if let Err(e) = port_check(&state, &mut failures).await {
+                tracing::error!("Port check failed: {e}");
+            }
         }
     });
 }
 
-async fn udp_sweep(state: &AppState) -> Result<()> {
+/// Failed passes in a row, by server or host.
+#[derive(Default)]
+struct FailureCount(HashMap<String, u32>);
+
+impl FailureCount {
+    /// True only when the alert is due, so one problem gives one alert.
+    fn failed(&mut self, key: &str, alert_after: u32) -> bool {
+        let count = self.0.entry(key.to_string()).or_default();
+        *count += 1;
+        *count == alert_after
+    }
+
+    /// True when an alert was sent for this problem, which is now over.
+    fn succeeded(&mut self, key: &str, alert_after: u32) -> bool {
+        self.0.remove(key).is_some_and(|count| count >= alert_after)
+    }
+}
+
+/// Why the ports of a server cannot be left as they are, from its last known devices.
+#[derive(Debug, PartialEq)]
+enum PortState {
+    Ready,
+    Repair,
+    Impossible(String),
+}
+
+fn port_state(instance: &Value, row: &Value) -> PortState {
+    let empty = Value::Object(Default::default());
+    let devices = instance.get("expanded_devices").unwrap_or(&empty);
+    let ssh_host = row.get("sshHost").and_then(Value::as_str);
+    let range = crate::catalog::extra_port_range(
+        row.get("planCode").and_then(Value::as_str),
+        row.get("sshPort").and_then(Value::as_i64),
+        row.get("sshPortStart").and_then(Value::as_i64),
+    );
+    let extra = network::plan_extra_ports(devices, ssh_host, range.map(|r| (r.start, r.end)));
+    let udp = network::plan_udp_port(devices, ssh_host);
+    if let network::ExtraPortsPlan::Skip(reason) = extra {
+        return PortState::Impossible(reason);
+    }
+    if matches!(extra, network::ExtraPortsPlan::Apply { .. }) || matches!(udp, network::UdpPortPlan::Apply { .. }) {
+        return PortState::Repair;
+    }
+    PortState::Ready
+}
+
+async fn repair_ports(state: &AppState, host_id: &str, name: &str) -> Result<()> {
+    let host = crate::hosts::get(&state.db, host_id).await?;
+    // Both are tried, so a problem with one never leaves the other closed.
+    let udp = lxd::ensure_instance_udp_port(state, &host, name).await;
+    let extra = lxd::ensure_instance_extra_ports(state, &host, name).await;
+    udp?;
+    extra?;
+    Ok(())
+}
+
+async fn report_ports(state: &AppState, key: &str, user_id: Option<&str>, message: &str, attempts: u32, status: &str) {
+    let attempts = attempts.to_string();
+    let written = state
+        .db
+        .query(
+            "select public.ops_failure_record($1::text,'portal','Open the public ports of a VPS',($2::text)::uuid,null,'ports_closed',$3::text,($4::text)::integer,$5::text)::text as id",
+            params![key, user_id, message, &attempts, status],
+        )
+        .await;
+    if let Err(e) = written {
+        tracing::error!("Unable to report the ports of {key}: {e}");
+    }
+}
+
+async fn port_check(state: &AppState, failures: &mut FailureCount) -> Result<()> {
     let rows = state
         .db
         .query(
             &format!(
-                r#"select i.id, i.lxd_name as "lxdName", {INSTANCE_HOST_SQL} as "hostId"
+                r#"select i.id, i.user_id as "userId", i.lxd_name as "lxdName", {INSTANCE_HOST_SQL} as "hostId",
+            i.ssh_host as "sshHost", i.ssh_port as "sshPort", i.plan_code as "planCode",
+            (select min(h.ssh_port_start) from public.yts_hosts h where host(h.public_ipv4) = i.ssh_host) as "sshPortStart"
      from public.yts_instances i left join public.yts_orders o on o.id=i.order_id
      where i.status not in ('deleted','deploying') order by i.created_at asc"#
             ),
             params![],
         )
         .await?;
-    for row in &rows.rows {
-        if state.is_instance_operation_active(str_of(row, "id")) {
-            continue;
+    let host_ids: Vec<String> = rows.rows.iter().map(|r| str_of(r, "hostId").to_string()).collect();
+    let inventory = inventory_by_host(&state.db, &host_ids).await;
+    for host_id in host_ids.iter().collect::<std::collections::BTreeSet<_>>() {
+        let key = format!("ports:host:{host_id}");
+        if inventory.keys().any(|(id, _)| id == host_id) {
+            if failures.succeeded(&key, PORT_HOST_ALERT_AFTER) {
+                report_ports(state, &key, None, &format!("{host_id} answers again, its ports are checked"), PORT_HOST_ALERT_AFTER, "recovered").await;
+            }
+        } else if failures.failed(&key, PORT_HOST_ALERT_AFTER) {
+            report_ports(state, &key, None, &format!("{host_id} does not answer, its ports cannot be checked"), PORT_HOST_ALERT_AFTER, "failed").await;
         }
-        let name = str_of(row, "lxdName");
-        let host = match crate::hosts::get(&state.db, str_of(row, "hostId")).await {
-            Ok(h) => h,
-            Err(e) => {
-                tracing::error!("UDP port skipped for {name}: {e}");
-                continue;
+    }
+    for row in &rows.rows {
+        let (name, host_id) = (str_of(row, "lxdName"), str_of(row, "hostId"));
+        let Some(instance) = inventory.get(&(host_id.to_string(), name.to_string())) else { continue };
+        let key = format!("ports:{name}");
+        let problem = match port_state(instance, row) {
+            PortState::Ready => None,
+            PortState::Impossible(reason) => Some(reason),
+            PortState::Repair => {
+                // A restart, a restore or a plan change in progress: the next pass looks again.
+                let Some(_lock) = state.instance_operation(str_of(row, "id")) else { continue };
+                match repair_ports(state, host_id, name).await {
+                    Ok(()) => {
+                        tracing::info!("Ports repaired on {name}");
+                        None
+                    }
+                    Err(e) => {
+                        tracing::error!("Ports still closed on {name}: {e}");
+                        Some("the server did not accept the change".to_string())
+                    }
+                }
             }
         };
-        match lxd::ensure_instance_udp_port(state, &host, name).await {
-            Ok(network::UdpPortPlan::Apply { .. }) => tracing::info!("UDP port opened on {name}"),
-            Ok(network::UdpPortPlan::Skip(reason)) => tracing::info!("UDP port skipped for {name}: {reason}"),
-            Ok(_) => {}
-            Err(e) => tracing::error!("UDP port failed for {name}: {e}"),
-        }
-        match lxd::ensure_instance_extra_ports(state, &host, name).await {
-            Ok(network::ExtraPortsPlan::Apply { .. }) => tracing::info!("Extra ports updated on {name}"),
-            Ok(_) => {}
-            Err(e) => tracing::error!("Extra ports failed for {name}: {e}"),
+        let user_id = row.get("userId").and_then(Value::as_str);
+        match problem {
+            None if failures.succeeded(&key, PORT_ALERT_AFTER) => {
+                report_ports(state, &key, user_id, &format!("Ports of {name} are open again"), PORT_ALERT_AFTER, "recovered").await;
+            }
+            Some(reason) if failures.failed(&key, PORT_ALERT_AFTER) => {
+                report_ports(state, &key, user_id, &format!("Ports of {name} are closed: {reason}"), PORT_ALERT_AFTER, "failed").await;
+            }
+            _ => {}
         }
     }
     Ok(())
@@ -301,6 +408,7 @@ pub async fn allocate_short_instance_name(client: &Db, preferred: Option<&str>) 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     // tests/instance-name.test.ts
     #[test]
@@ -319,5 +427,52 @@ mod tests {
         for _ in 0..200 {
             assert!(is_valid_short_instance_name(&random_short_name()));
         }
+    }
+
+    fn paid_row() -> Value {
+        json!({ "planCode": "t512", "sshHost": "203.0.113.5", "sshPort": 2345, "sshPortStart": 2200 })
+    }
+
+    fn devices(extra: Value) -> Value {
+        let mut all = json!({
+            "eth0": { "type": "nic", "ipv4.address": "10.241.35.104" },
+            "ssh2345": { "type": "proxy", "listen": "tcp:0.0.0.0:2345", "connect": "tcp:127.0.0.1:22" },
+            "udp2345": { "type": "proxy", "nat": "true", "listen": "udp:203.0.113.5:2345", "connect": "udp:10.241.35.104:2345" },
+        });
+        all.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        json!({ "expanded_devices": all })
+    }
+
+    #[test]
+    fn a_paid_server_without_its_ports_is_repaired() {
+        let row = paid_row();
+        assert_eq!(port_state(&devices(json!({})), &row), PortState::Repair);
+        let range = crate::catalog::extra_port_range(Some("t512"), Some(2345), Some(2200)).unwrap();
+        let ports = |proto: &str| {
+            json!({ "type": "proxy", "nat": "true",
+                "listen": format!("{proto}:203.0.113.5:{}-{}", range.start, range.end),
+                "connect": format!("{proto}:10.241.35.104:{}-{}", range.start, range.end) })
+        };
+        assert_eq!(port_state(&devices(json!({ "ports-tcp": ports("tcp") })), &row), PortState::Repair);
+        assert_eq!(port_state(&devices(json!({ "ports-tcp": ports("tcp"), "ports-udp": ports("udp") })), &row), PortState::Ready);
+    }
+
+    #[test]
+    fn a_free_server_needs_no_extra_ports() {
+        let mut row = paid_row();
+        row["planCode"] = json!("free");
+        assert_eq!(port_state(&devices(json!({})), &row), PortState::Ready);
+    }
+
+    #[test]
+    fn a_problem_gives_one_alert_and_one_end() {
+        let mut failures = FailureCount::default();
+        assert!(!failures.failed("ports:a", 2));
+        assert!(failures.failed("ports:a", 2));
+        assert!(!failures.failed("ports:a", 2));
+        assert!(failures.succeeded("ports:a", 2));
+        assert!(!failures.succeeded("ports:a", 2));
+        assert!(!failures.failed("ports:a", 2));
+        assert!(!failures.succeeded("ports:a", 2));
     }
 }
