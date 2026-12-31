@@ -53,6 +53,15 @@
   to { transform: translateX(calc(-50% - 1.5rem)); }
 }
 
+.promo-banner__countdown {
+  display: inline-flex;
+  flex: none;
+  gap: 0.25rem;
+  padding-inline: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
 .promo-banner .promo-banner__action.cds--btn {
   flex: none;
   min-block-size: 1.75rem;
@@ -124,6 +133,24 @@ html:root .cds--side-nav {
 @media (max-width: 42rem) {
   .promo-banner {
     padding-inline-start: 0.5rem;
+  }
+
+  .promo-banner__countdown {
+    padding-inline: 0.25rem;
+  }
+
+  // During the countdown, the order button is enough: the code stays readable in the message.
+  .promo-banner:has(.promo-banner__countdown):has(a.promo-banner__action) button.promo-banner__action {
+    display: none;
+  }
+
+  // The time alone, so the message keeps its room.
+  .promo-banner__countdown-word {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .promo-banner .promo-banner__action.cds--btn {

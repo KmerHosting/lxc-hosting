@@ -65,6 +65,52 @@ export function campaignAction(campaign: CampaignTexts, locale: string) {
   return own || bannerWords(used).action
 }
 
+/** Time left before the end of the offer, shown in its last 24 hours. */
+const REMAINING: Record<string, string> = {
+  en: "{time} remaining",
+  fr: "{time} restantes",
+  es: "Quedan {time}",
+  pt: "Faltam {time}",
+  de: "Noch {time}",
+  it: "Mancano {time}",
+  nl: "Nog {time}",
+  pl: "Pozostało {time}",
+  ru: "Осталось {time}",
+  tr: "{time} kaldı",
+  ar: "متبقٍّ {time}",
+  fa: "{time} باقی مانده",
+  ur: "{time} باقی ہیں",
+  hi: "{time} बाकी",
+  bn: "{time} বাকি",
+  mr: "{time} बाकी",
+  gu: "{time} બાકી",
+  pa: "{time} ਬਾਕੀ",
+  ta: "{time} மீதமுள்ளது",
+  te: "{time} మిగిలి ఉంది",
+  id: "Sisa {time}",
+  vi: "Còn lại {time}",
+  ja: "残り {time}",
+  ko: "{time} 남음",
+  "zh-Hans": "剩余 {time}",
+  "zh-Hant": "剩餘 {time}",
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** "07:52:23", or null when the offer has ended or ends in more than 24 hours. */
+export function countdownTime(leftMs: number) {
+  if (!(leftMs > 0) || leftMs >= DAY_MS) return null
+  const seconds = Math.floor(leftMs / 1000)
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map((part) => String(part).padStart(2, '0')).join(':')
+}
+
+/** The words before and after the time, in the language of the message. */
+export function remainingWords(campaign: CampaignTexts, visitor: string) {
+  const { locale } = messageOf(campaign, String(visitor || 'en'))
+  const [before, after] = (pick(REMAINING, locale) ?? REMAINING.en).split('{time}')
+  return { before: before.trim(), after: after.trim() }
+}
+
 function dayText(value: Date, locale: string) {
   if (locale === 'en') return value.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Africa/Douala' })
   // "1er décembre" in French. Western calendar and digits everywhere, as in the prices.
