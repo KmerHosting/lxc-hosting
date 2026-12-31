@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.118.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.118.0...v1.118.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ops:** host timers always have a next run ([#279](https://github.com/KmerHosting/lxc-hosting/issues/279)) ([67b28f7](https://github.com/KmerHosting/lxc-hosting/commit/67b28f7846da5280af1843eb71e19578021e2a34))
+
 ## [1.118.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.117.0...v1.118.0) (2026-12-31)
 
 
