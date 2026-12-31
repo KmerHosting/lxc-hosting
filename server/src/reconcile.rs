@@ -230,18 +230,18 @@ pub fn start_port_check(state: &AppState) {
 
 /// Failed passes in a row, by server or host.
 #[derive(Default)]
-struct FailureCount(HashMap<String, u32>);
+pub(crate) struct FailureCount(HashMap<String, u32>);
 
 impl FailureCount {
     /// True only when the alert is due, so one problem gives one alert.
-    fn failed(&mut self, key: &str, alert_after: u32) -> bool {
+    pub(crate) fn failed(&mut self, key: &str, alert_after: u32) -> bool {
         let count = self.0.entry(key.to_string()).or_default();
         *count += 1;
         *count == alert_after
     }
 
     /// True when an alert was sent for this problem, which is now over.
-    fn succeeded(&mut self, key: &str, alert_after: u32) -> bool {
+    pub(crate) fn succeeded(&mut self, key: &str, alert_after: u32) -> bool {
         self.0.remove(key).is_some_and(|count| count >= alert_after)
     }
 }
@@ -285,16 +285,22 @@ async fn repair_ports(state: &AppState, host_id: &str, name: &str) -> Result<()>
 }
 
 async fn report_ports(state: &AppState, key: &str, user_id: Option<&str>, message: &str, attempts: u32, status: &str) {
+    ops_alert(state, key, "Open the public ports of a VPS", user_id, "ports_closed", message, attempts, status).await;
+}
+
+/// Writes a problem (or its end) in the private log of the Admin Console.
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn ops_alert(state: &AppState, key: &str, action: &str, user_id: Option<&str>, code: &str, message: &str, attempts: u32, status: &str) {
     let attempts = attempts.to_string();
     let written = state
         .db
         .query(
-            "select public.ops_failure_record($1::text,'portal','Open the public ports of a VPS',($2::text)::uuid,null,'ports_closed',$3::text,($4::text)::integer,$5::text)::text as id",
-            params![key, user_id, message, &attempts, status],
+            "select public.ops_failure_record($1::text,'portal',$2::text,($3::text)::uuid,null,$4::text,$5::text,($6::text)::integer,$7::text)::text as id",
+            params![key, action, user_id, code, message, &attempts, status],
         )
         .await;
     if let Err(e) = written {
-        tracing::error!("Unable to report the ports of {key}: {e}");
+        tracing::error!("Unable to report {key}: {e}");
     }
 }
 

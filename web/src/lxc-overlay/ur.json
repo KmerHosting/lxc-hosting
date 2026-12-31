@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "کوڈ {{code}} درست نہیں ہے یا ختم ہو چکا ہے۔",
 "Renewals are paid from your balance for the same period.": "تجدید کی ادائیگی اسی مدت کے لیے آپ کے بیلنس سے ہوتی ہے۔",
 "paid from your balance": "آپ کے بیلنس سے ادا شدہ",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "درخواست قبول ہو گئی۔ آپ کے اکاؤنٹ بیلنس سے {{amount}} ادا ہوئے۔ یہ صفحہ خود اپ ڈیٹ ہوگا۔"
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "درخواست قبول ہو گئی۔ آپ کے اکاؤنٹ بیلنس سے {{amount}} ادا ہوئے۔ یہ صفحہ خود اپ ڈیٹ ہوگا۔",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "آپ کا سرور اس وقت جواب نہیں دے رہا۔ کچھ تبدیل نہیں ہوا۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں۔",
+"This system is not available right now. Nothing was changed. Please choose another one.": "یہ سسٹم اس وقت دستیاب نہیں ہے۔ کچھ تبدیل نہیں ہوا۔ براہ کرم کوئی دوسرا منتخب کریں۔",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "دوبارہ انسٹالیشن شروع نہیں ہو سکی۔ کچھ تبدیل نہیں ہوا۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں۔",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "نیا سسٹم انسٹال نہیں ہو سکا۔ ممکن ہے اس سرور کے snapshots ہٹا دیے گئے ہوں۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں یا کوئی دوسرا سسٹم منتخب کریں۔",
+"The new system is installed. The final setup is in progress.": "نیا سسٹم انسٹال ہو گیا ہے۔ آخری سیٹ اپ جاری ہے۔",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "نئے سسٹم کے آخری سیٹ اپ میں معمول سے زیادہ وقت لگ رہا ہے۔ یہ خودکار طور پر جاری ہے، آپ کو کچھ کرنے کی ضرورت نہیں۔",
+"Operating system reinstalled": "آپریٹنگ سسٹم دوبارہ انسٹال ہو گیا",
+"This attempt to create the server did not finish.": "سرور بنانے کی یہ کوشش مکمل نہیں ہوئی۔",
+"The domain could not be set up. Check that it points to your server, then try again.": "ڈومین سیٹ اپ نہیں ہو سکا۔ دیکھیں کہ وہ آپ کے سرور کی طرف اشارہ کرتا ہے، پھر دوبارہ کوشش کریں۔",
+"The app could not be installed. Try again, or uninstall it.": "ایپ انسٹال نہیں ہو سکی۔ دوبارہ کوشش کریں یا اسے اَن انسٹال کریں۔",
+"The database could not be set up. Please try again in a few minutes.": "ڈیٹابیس سیٹ اپ نہیں ہو سکا۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں۔",
+"The storage could not be added. Please try again in a few minutes.": "اسٹوریج شامل نہیں ہو سکی۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں۔",
+"Operating system reinstall started": "آپریٹنگ سسٹم کی دوبارہ انسٹالیشن شروع ہو گئی"
 },
 "lxc": {
 "newsletter": "نیوز لیٹر",

@@ -1031,7 +1031,20 @@
 "Code {{code}} is not valid or has ended.": "Код {{code}} недействителен или его срок истёк.",
 "Renewals are paid from your balance for the same period.": "Продление оплачивается с баланса за тот же период.",
 "paid from your balance": "оплата с вашего баланса",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Запрос принят. С баланса аккаунта оплачено {{amount}}. Страница обновится сама."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Запрос принят. С баланса аккаунта оплачено {{amount}}. Страница обновится сама.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "Ваш сервер сейчас не отвечает. Ничего не изменено. Повторите попытку через несколько минут.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "Эта система сейчас недоступна. Ничего не изменено. Выберите другую.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "Не удалось начать переустановку. Ничего не изменено. Повторите попытку через несколько минут.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "Не удалось установить новую систему. Snapshots этого сервера могли быть удалены. Повторите попытку через несколько минут или выберите другую систему.",
+"The new system is installed. The final setup is in progress.": "Новая система установлена. Идёт завершающая настройка.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "Завершающая настройка новой системы занимает больше времени, чем обычно. Она продолжается автоматически, от вас ничего не требуется.",
+"Operating system reinstalled": "Операционная система переустановлена",
+"This attempt to create the server did not finish.": "Эта попытка создать сервер не была завершена.",
+"The domain could not be set up. Check that it points to your server, then try again.": "Не удалось настроить домен. Проверьте, что он указывает на ваш сервер, и повторите попытку.",
+"The app could not be installed. Try again, or uninstall it.": "Не удалось установить приложение. Повторите попытку или удалите его.",
+"The database could not be set up. Please try again in a few minutes.": "Не удалось настроить базу данных. Повторите попытку через несколько минут.",
+"The storage could not be added. Please try again in a few minutes.": "Не удалось добавить хранилище. Повторите попытку через несколько минут.",
+"Operating system reinstall started": "Переустановка операционной системы начата"
 },
 "lxc": {
 "snapshots": "Snapshot",

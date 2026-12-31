@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "コード {{code}} は無効か、終了しています。",
 "Renewals are paid from your balance for the same period.": "更新料金は同じ期間分を残高から支払います。",
 "paid from your balance": "残高から支払い",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "リクエストを受け付けました。アカウント残高から {{amount}} を支払いました。このページは自動で更新されます。"
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "リクエストを受け付けました。アカウント残高から {{amount}} を支払いました。このページは自動で更新されます。",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "サーバーは現在応答していません。変更は行われていません。数分後にもう一度お試しください。",
+"This system is not available right now. Nothing was changed. Please choose another one.": "このシステムは現在利用できません。変更は行われていません。別のシステムを選択してください。",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "再インストールを開始できませんでした。変更は行われていません。数分後にもう一度お試しください。",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "新しいシステムをインストールできませんでした。このサーバーの snapshot は削除されている可能性があります。数分後にもう一度お試しいただくか、別のシステムを選択してください。",
+"The new system is installed. The final setup is in progress.": "新しいシステムがインストールされました。最終設定を行っています。",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "新しいシステムの最終設定に通常より時間がかかっています。自動的に続行されるため、操作は不要です。",
+"Operating system reinstalled": "オペレーティングシステムを再インストールしました",
+"This attempt to create the server did not finish.": "今回のサーバー作成は完了しませんでした。",
+"The domain could not be set up. Check that it points to your server, then try again.": "ドメインを設定できませんでした。ドメインがサーバーを指していることを確認してから、もう一度お試しください。",
+"The app could not be installed. Try again, or uninstall it.": "アプリをインストールできませんでした。もう一度試すか、アンインストールしてください。",
+"The database could not be set up. Please try again in a few minutes.": "データベースを設定できませんでした。数分後にもう一度お試しください。",
+"The storage could not be added. Please try again in a few minutes.": "ストレージを追加できませんでした。数分後にもう一度お試しください。",
+"Operating system reinstall started": "オペレーティングシステムの再インストールを開始しました"
 },
 "lxc": {
 "snapshots": "snapshot",

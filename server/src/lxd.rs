@@ -315,8 +315,40 @@ pub async fn shared_lxd_instances(host: &Host) -> Result<Arc<Vec<Value>>> {
     listing.await.map_err(|e| Error::msg(e.to_string()))?.map_err(Error::msg)
 }
 
+/// One server, read alone: listing a host reads the state of all its servers and takes many times
+/// longer. None only when it does not exist; a host that does not answer is an error.
 pub async fn get_lxd_instance(host: &Host, name: &str) -> Result<Option<Value>> {
-    Ok(list_lxd_instances(host).await?.into_iter().find(|i| i.get("name").and_then(Value::as_str) == Some(name)))
+    if name.is_empty() {
+        return Ok(None);
+    }
+    let endpoint = format!("/1.0/instances/{name}?project={LXD_PROJECT}&recursion=1");
+    let mut retried = false;
+    loop {
+        match lxc_t(host, args!["query", &endpoint], 20_000).await {
+            Ok(out) => return serde_json::from_str(&out.stdout).map(Some).map_err(|e| Error::msg(e.to_string())),
+            Err(e) if e.detail().contains("Instance not found") => return Ok(None),
+            Err(e) if retried => return Err(e),
+            Err(e) => tracing::warn!("Reading {name} again: {e}"),
+        }
+        retried = true;
+        tokio::time::sleep(Duration::from_secs(2)).await;
+    }
+}
+
+/// The server before a customer's action. None when it cannot be reached now, for any reason: the
+/// action is then refused with `customer_text::NOT_RESPONDING` and nothing is changed.
+pub async fn reachable_instance(host: &Host, name: &str) -> Option<Value> {
+    match get_lxd_instance(host, name).await {
+        Ok(Some(instance)) => Some(instance),
+        Ok(None) => {
+            tracing::error!("{name} does not exist on {}", host.id);
+            None
+        }
+        Err(e) => {
+            tracing::warn!("{name} cannot be reached: {e}");
+            None
+        }
+    }
 }
 
 // Interfaces created inside the server by Docker, bridges or VPNs (`VIRTUAL_INTERFACE`).
@@ -451,7 +483,7 @@ pub async fn ensure_instance_extra_ports(state: &AppState, host: &Host, name: &s
 }
 
 pub async fn restore_instance_snapshot(state: &AppState, host: &Host, name: &str, snapshot: &str) -> Result<&'static str> {
-    let before = get_lxd_instance(host, name).await?.ok_or_else(|| Error::msg("LXD instance is unavailable"))?;
+    let before = get_lxd_instance(host, name).await?.ok_or_else(|| Error::msg(crate::customer_text::NOT_RESPONDING))?;
     let previous = status_of(&before);
     if previous == "running" || previous == "frozen" {
         lxc_t(host, args!["stop", name, "--project", LXD_PROJECT, "--force"], 75_000).await?;
@@ -491,29 +523,115 @@ pub struct ReinstallResult {
 }
 
 const SSH_RESTART: &str = "systemctl restart ssh >/dev/null 2>&1 || systemctl restart sshd >/dev/null 2>&1 || service ssh restart >/dev/null 2>&1 || service sshd restart >/dev/null 2>&1 || rc-service sshd restart >/dev/null 2>&1 || /usr/sbin/sshd >/dev/null 2>&1 || true";
-const SSH_VERIFY: &str = "/usr/sbin/sshd -T | grep -qx 'permitrootlogin yes' && /usr/sbin/sshd -T | grep -qx 'passwordauthentication yes' && /usr/sbin/sshd -T | grep -qx 'kbdinteractiveauthentication no' && ip -4 route get 1.1.1.1 >/dev/null && (pgrep -x sshd >/dev/null || systemctl is-active --quiet ssh || systemctl is-active --quiet sshd)";
+const SSH_VERIFY: &str = "/usr/sbin/sshd -T | grep -qix 'permitrootlogin yes' && /usr/sbin/sshd -T | grep -qix 'passwordauthentication yes' && /usr/sbin/sshd -T | grep -qix 'kbdinteractiveauthentication no' && ip -4 route get 1.1.1.1 >/dev/null && (pgrep -x sshd >/dev/null || systemctl is-active --quiet ssh || systemctl is-active --quiet sshd)";
+
+const SETUP_ATTEMPTS: u32 = 2;
+const SETUP_PAUSE: Duration = Duration::from_secs(10);
+
+/// Runs a setup script inside the server, twice at most: just after its first start a new system can
+/// be too busy to answer in time. The scripts are safe to run again.
+async fn setup_step(host: &Host, name: &str, what: &str, script: &str, timeout_ms: u64) -> Result<()> {
+    let mut attempt = 1;
+    loop {
+        match lxc_t(host, exec_sh(name, script), timeout_ms).await {
+            Ok(_) => return Ok(()),
+            Err(e) if attempt >= SETUP_ATTEMPTS => return Err(e),
+            Err(e) => tracing::warn!("{what} setup of {name} failed, trying again: {e}"),
+        }
+        attempt += 1;
+        tokio::time::sleep(SETUP_PAUSE).await;
+    }
+}
+
+/// Network, SSH, welcome message, root password and key of a system that just started, then a check
+/// that SSH accepts connections. Safe to run again; without `password` the current one is kept.
+async fn set_up_system(host: &Host, name: &str, ipv4: &str, password: Option<&str>, ssh_public_key: Option<&str>) -> Result<()> {
+    // The network script itself waits up to 180 s for a slow system.
+    setup_step(host, name, "Network", &guest::network_bootstrap(ipv4), 210_000).await?;
+    setup_step(host, name, "SSH", guest::SSH_BOOTSTRAP, 240_000).await?;
+    apply_default_motd(host, name).await;
+    if let Some(password) = password
+        && let Err(e) = set_root_password(host, name, password, true, 120_000).await
+    {
+        tracing::warn!("Password setup of {name} failed, trying again: {e}");
+        tokio::time::sleep(SETUP_PAUSE).await;
+        set_root_password(host, name, password, true, 120_000).await?;
+    }
+    if let Some(key) = ssh_public_key.filter(|k| !k.is_empty()) {
+        let key = shell_quote(key);
+        let script = format!(
+            "mkdir -p /root/.ssh && touch {AUTHORIZED_KEYS} && {{ grep -qxF -- {key} {AUTHORIZED_KEYS} || printf '%s\\n' {key} >> {AUTHORIZED_KEYS}; }} && chmod 700 /root/.ssh && chmod 600 {AUTHORIZED_KEYS}"
+        );
+        setup_step(host, name, "Key", &script, 60_000).await?;
+    }
+    setup_step(host, name, "SSH service", &format!("{{ {SSH_RESTART}; }}; sleep 1; {SSH_VERIFY}"), 120_000).await
+}
+
+/// Whether SSH already accepts connections with the settings of a new server.
+pub async fn is_ssh_ready(host: &Host, name: &str) -> bool {
+    lxc_t(host, exec_sh(name, SSH_VERIFY), 60_000).await.is_ok()
+}
+
+/// The kind of an error raised before anything was erased.
+pub const NOTHING_CHANGED: &str = "NothingChanged";
+/// Its code when the image of the system does not exist any more.
+pub const IMAGE_MISSING: &str = "image_missing";
+
+/// The image must answer from the host before the old system is erased.
+async fn require_image(host: &Host, image: &str) -> Result<()> {
+    let mut retried = false;
+    loop {
+        match lxc_t(host, args!["image", "info", image], 60_000).await {
+            Ok(_) => return Ok(()),
+            Err(e) if e.detail().contains("couldn't be found") => return Err(Error::coded(NOTHING_CHANGED, IMAGE_MISSING, e.message)),
+            Err(e) if retried => return Err(Error::coded(NOTHING_CHANGED, "image_unreachable", e.message)),
+            Err(e) => tracing::warn!("Looking for the image {image} again: {e}"),
+        }
+        retried = true;
+        tokio::time::sleep(SETUP_PAUSE).await;
+    }
+}
+
+fn reinstall_ipv4(options: &ReinstallOptions<'_>) -> Result<String> {
+    match (options.ipv4.filter(|s| !s.is_empty()), options.ssh_port) {
+        (Some(ip), _) => Ok(ip.to_string()),
+        (None, Some(port)) if port != 0 => private_ipv4_for_port(port),
+        _ => Err(Error::msg("The instance network configuration is unavailable")),
+    }
+}
 
 /// Erases the server and installs `distribution`. `on_rebuilt` runs as soon as the new system is on
-/// the disk, before network and SSH setup.
+/// the disk, before network and SSH setup (`finish_reinstall`, which can run again later).
 pub async fn reinstall_instance<F, Fut>(host: &Host, options: ReinstallOptions<'_>, on_rebuilt: F) -> Result<ReinstallResult>
 where
     F: FnOnce() -> Fut,
     Fut: std::future::Future<Output = ()>,
 {
-    let image = catalog::distro_alias(options.distribution).ok_or_else(|| Error::msg("Unsupported Linux distribution"))?;
-    let ipv4 = match (options.ipv4.filter(|s| !s.is_empty()), options.ssh_port) {
-        (Some(ip), _) => ip.to_string(),
-        (None, Some(port)) if port != 0 => private_ipv4_for_port(port)?,
-        _ => return Err(Error::msg("The instance network configuration is unavailable")),
-    };
     let name = options.name;
-    let password = random_password();
-    let snapshots = list_instance_snapshots(host, name).await?;
+    let before_erasing = |e: Error| Error::coded(NOTHING_CHANGED, "", e.message);
+    let image = catalog::distro_alias(options.distribution).ok_or_else(|| before_erasing(Error::msg("Unsupported Linux distribution")))?;
+    reinstall_ipv4(&options).map_err(before_erasing)?;
+    require_image(host, image).await?;
+    let snapshots = list_instance_snapshots(host, name).await.map_err(before_erasing)?;
     for snapshot in &snapshots {
         delete_instance_snapshot(host, name, snapshot.get("name").and_then(Value::as_str).unwrap_or("")).await?;
     }
-    lxc_t(host, args!["rebuild", image, name, "--project", LXD_PROJECT, "--force"], 360_000).await?;
+    let rebuild = || lxc_t(host, args!["rebuild", image, name, "--project", LXD_PROJECT, "--force"], 360_000);
+    if let Err(e) = rebuild().await {
+        tracing::warn!("Reinstall of {name} failed, trying again: {e}");
+        tokio::time::sleep(SETUP_PAUSE).await;
+        rebuild().await?;
+    }
     on_rebuilt().await;
+    let password = random_password();
+    let result = finish_reinstall(host, &options, Some(&password)).await?;
+    Ok(ReinstallResult { snapshots_deleted: snapshots.len(), ..result })
+}
+
+/// Everything after the new system is on the disk: size, network, start, SSH. Safe to run again.
+pub async fn finish_reinstall(host: &Host, options: &ReinstallOptions<'_>, password: Option<&str>) -> Result<ReinstallResult> {
+    let name = options.name;
+    let ipv4 = reinstall_ipv4(options)?;
     if let Some(gb) = options.storage_gb.filter(|g| *g != 0) {
         resize_instance_root_disk(host, name, gb).await?;
     }
@@ -523,25 +641,7 @@ where
     if rebuilt.as_ref().map(status_of) != Some("running") {
         lxc_t(host, args!["start", name, "--project", LXD_PROJECT], 120_000).await?;
     }
-    lxc_t(host, exec_sh(name, &guest::network_bootstrap(&ipv4)), 60_000).await?;
-    lxc_t(host, exec_sh(name, guest::SSH_BOOTSTRAP), 240_000).await?;
-    apply_default_motd(host, name).await;
-    set_root_password(host, name, &password, true, 120_000).await?;
-    if let Some(key) = options.ssh_public_key.filter(|k| !k.is_empty()) {
-        lxc(
-            host,
-            exec_sh(
-                name,
-                &format!(
-                    "mkdir -p /root/.ssh && printf '%s\\n' {} > /root/.ssh/authorized_keys && chmod 700 /root/.ssh && chmod 600 /root/.ssh/authorized_keys",
-                    shell_quote(key)
-                ),
-            ),
-        )
-        .await?;
-    }
-    lxc(host, exec_sh(name, SSH_RESTART)).await?;
-    lxc(host, exec_sh(name, SSH_VERIFY)).await?;
+    set_up_system(host, name, &ipv4, password, options.ssh_public_key).await?;
     let runtime = get_lxd_instance(host, name).await?.ok_or_else(|| Error::msg("Reinstalled instance is unavailable"))?;
     let (_, ipv6) = get_lxd_addresses(Some(&runtime));
     Ok(ReinstallResult {
@@ -549,7 +649,7 @@ where
         // The configured address, never the one the reinstalled system reports.
         ipv4,
         ipv6,
-        snapshots_deleted: snapshots.len(),
+        snapshots_deleted: 0,
     })
 }
 
@@ -924,25 +1024,7 @@ pub async fn provision_order(state: &AppState, order_id: &str) -> Result<String>
         lxc(host, args!["config", "set", &lxd_name, "user.network-config", guest::cloud_init_network_config(&private_ipv4), "--project", LXD_PROJECT]).await?;
         ensure_instance_network_isolation(host, &lxd_name, &private_ipv4).await?;
         lxc_t(host, args!["start", &lxd_name, "--project", LXD_PROJECT], 120_000).await?;
-        lxc_t(host, exec_sh(&lxd_name, &guest::network_bootstrap(&private_ipv4)), 60_000).await?;
-        lxc_t(host, exec_sh(&lxd_name, guest::SSH_BOOTSTRAP), 240_000).await?;
-        apply_default_motd(host, &lxd_name).await;
-        set_root_password(host, &lxd_name, &password, true, 120_000).await?;
-        if let Some(key) = order.get("ssh_public_key").and_then(Value::as_str).filter(|k| !k.is_empty()) {
-            lxc(
-                host,
-                exec_sh(
-                    &lxd_name,
-                    &format!(
-                        "mkdir -p /root/.ssh && printf '%s\n' {} >> /root/.ssh/authorized_keys && chmod 700 /root/.ssh && chmod 600 /root/.ssh/authorized_keys",
-                        shell_quote(key)
-                    ),
-                ),
-            )
-            .await?;
-        }
-        lxc(host, exec_sh(&lxd_name, SSH_RESTART)).await?;
-        lxc(host, exec_sh(&lxd_name, SSH_VERIFY)).await?;
+        set_up_system(host, &lxd_name, &private_ipv4, Some(&password), order.get("ssh_public_key").and_then(Value::as_str)).await?;
         if !database_plan {
             lxc(
                 host,
@@ -1001,7 +1083,13 @@ pub async fn provision_order(state: &AppState, order_id: &str) -> Result<String>
                 .db
                 .query(
                     "insert into public.yts_events (user_id, order_id, instance_id, level, message, metadata) values ($1, $2, $3, 'error', $4, $5)",
-                    params![s(&order, "user_id"), s(&order, "id"), &instance_id, "LXD provisioning failed", json!({ "error": error.message })],
+                    params![
+                        s(&order, "user_id"),
+                        s(&order, "id"),
+                        &instance_id,
+                        crate::customer_text::CREATION_ATTEMPT_FAILED,
+                        json!({ "error": error.message })
+                    ],
                 )
                 .await;
             Err(error)

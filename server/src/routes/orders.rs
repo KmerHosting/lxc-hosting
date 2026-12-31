@@ -85,6 +85,9 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
     if !crate::catalog::is_supported_distribution(distro) {
         return Err("Unsupported Linux distribution".into());
     }
+    if crate::system_images::is_unavailable(distro) {
+        return Err(crate::customer_text::SYSTEM_UNAVAILABLE.into());
+    }
     let hostname = zod::string(obj.get("hostname"))?;
     zod::pattern(is_order_hostname(hostname), "/^[a-z0-9][a-z0-9-]{1,47}$/")?;
     let ssh_key = zod::opt_string(obj.get("sshKey"))?;

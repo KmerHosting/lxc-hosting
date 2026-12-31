@@ -33,7 +33,7 @@ pub async fn hosts_payload(state: &AppState) -> crate::error::Result<Value> {
             entry
         })
         .collect();
-    let value = json!({ "hosts": list });
+    let value = json!({ "hosts": list, "unavailableSystems": crate::system_images::unavailable() });
     state.caches.lock().unwrap_or_else(|p| p.into_inner()).insert(CACHE_KEY.into(), (value.clone(), Instant::now() + CACHE_TTL));
     Ok(value)
 }

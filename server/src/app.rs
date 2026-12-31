@@ -346,6 +346,8 @@ pub fn start_workers(state: &AppState) {
     crate::instance_apps::start_app_install_worker(state);
     crate::reconcile::start_network_isolation_sweep(state);
     crate::reconcile::start_port_check(state);
+    crate::system_images::start_image_check(state);
+    crate::instance_reinstall::start_setup_repair(state);
     crate::databases::start_database_worker(state);
     crate::instant::worker::start(state);
 }

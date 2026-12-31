@@ -1025,7 +1025,20 @@
 "Code {{code}} is not valid or has ended.": "Kod {{code}} jest nieprawidłowy lub wygasł.",
 "Renewals are paid from your balance for the same period.": "Odnowienia są opłacane z Twojego salda za ten sam okres.",
 "paid from your balance": "opłacane z Twojego salda",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Prośba przyjęta. {{amount}} zapłacono z salda konta. Ta strona odświeży się sama."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Prośba przyjęta. {{amount}} zapłacono z salda konta. Ta strona odświeży się sama.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "Twój serwer w tej chwili nie odpowiada. Nic nie zostało zmienione. Spróbuj ponownie za kilka minut.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "Ten system jest w tej chwili niedostępny. Nic nie zostało zmienione. Wybierz inny.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "Nie udało się rozpocząć ponownej instalacji. Nic nie zostało zmienione. Spróbuj ponownie za kilka minut.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "Nie udało się zainstalować nowego systemu. Snapshoty tego serwera mogły zostać usunięte. Spróbuj ponownie za kilka minut lub wybierz inny system.",
+"The new system is installed. The final setup is in progress.": "Nowy system jest zainstalowany. Trwa końcowa konfiguracja.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "Końcowa konfiguracja nowego systemu trwa dłużej niż zwykle. Jest kontynuowana automatycznie, nie musisz nic robić.",
+"Operating system reinstalled": "System operacyjny zainstalowany ponownie",
+"This attempt to create the server did not finish.": "Ta próba utworzenia serwera nie została ukończona.",
+"The domain could not be set up. Check that it points to your server, then try again.": "Nie udało się skonfigurować domeny. Sprawdź, czy wskazuje na Twój serwer, i spróbuj ponownie.",
+"The app could not be installed. Try again, or uninstall it.": "Nie udało się zainstalować aplikacji. Spróbuj ponownie lub ją odinstaluj.",
+"The database could not be set up. Please try again in a few minutes.": "Nie udało się skonfigurować bazy danych. Spróbuj ponownie za kilka minut.",
+"The storage could not be added. Please try again in a few minutes.": "Nie udało się dodać przestrzeni dyskowej. Spróbuj ponownie za kilka minut.",
+"Operating system reinstall started": "Rozpoczęto ponowną instalację systemu operacyjnego"
 },
 "lxc": {
 "snapshots": "Snapshoty",

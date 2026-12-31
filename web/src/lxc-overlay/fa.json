@@ -1030,7 +1030,20 @@
 "Code {{code}} is not valid or has ended.": "کد {{code}} معتبر نیست یا به پایان رسیده است.",
 "Renewals are paid from your balance for the same period.": "تمدیدها برای همان دوره از موجودی شما پرداخت می‌شود.",
 "paid from your balance": "پرداخت از موجودی شما",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "درخواست پذیرفته شد. {{amount}} از موجودی حساب شما پرداخت شد. این صفحه خودکار به‌روز می‌شود."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "درخواست پذیرفته شد. {{amount}} از موجودی حساب شما پرداخت شد. این صفحه خودکار به‌روز می‌شود.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "سرور شما در حال حاضر پاسخ نمی‌دهد. چیزی تغییر نکرده است. لطفاً چند دقیقهٔ دیگر دوباره امتحان کنید.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "این سیستم در حال حاضر در دسترس نیست. چیزی تغییر نکرده است. لطفاً سیستم دیگری انتخاب کنید.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "نصب مجدد آغاز نشد. چیزی تغییر نکرده است. لطفاً چند دقیقهٔ دیگر دوباره امتحان کنید.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "سیستم جدید نصب نشد. ممکن است snapshotهای این سرور حذف شده باشند. لطفاً چند دقیقهٔ دیگر دوباره امتحان کنید یا سیستم دیگری انتخاب کنید.",
+"The new system is installed. The final setup is in progress.": "سیستم جدید نصب شد. تنظیمات نهایی در حال انجام است.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "تنظیمات نهایی سیستم جدید بیش از حد معمول طول می‌کشد. این کار خودکار ادامه می‌یابد و لازم نیست کاری انجام دهید.",
+"Operating system reinstalled": "سیستم‌عامل دوباره نصب شد",
+"This attempt to create the server did not finish.": "این تلاش برای ساخت سرور کامل نشد.",
+"The domain could not be set up. Check that it points to your server, then try again.": "دامنه تنظیم نشد. بررسی کنید که به سرور شما اشاره می‌کند، سپس دوباره امتحان کنید.",
+"The app could not be installed. Try again, or uninstall it.": "برنامه نصب نشد. دوباره امتحان کنید یا آن را حذف کنید.",
+"The database could not be set up. Please try again in a few minutes.": "پایگاه داده تنظیم نشد. لطفاً چند دقیقهٔ دیگر دوباره امتحان کنید.",
+"The storage could not be added. Please try again in a few minutes.": "فضای ذخیره‌سازی اضافه نشد. لطفاً چند دقیقهٔ دیگر دوباره امتحان کنید.",
+"Operating system reinstall started": "نصب مجدد سیستم‌عامل آغاز شد"
 },
 "lxc": {
 "snapshots": "Snapshot",

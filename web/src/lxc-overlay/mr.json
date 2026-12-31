@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "कोड {{code}} वैध नाही किंवा संपला आहे.",
 "Renewals are paid from your balance for the same period.": "नूतनीकरणाचे पैसे त्याच कालावधीसाठी तुमच्या शिलकीतून दिले जातात.",
 "paid from your balance": "तुमच्या शिलकीतून भरले जाते",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "विनंती स्वीकारली. तुमच्या खात्यातील शिलकीतून {{amount}} भरले. हे पृष्ठ आपोआप अपडेट होईल."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "विनंती स्वीकारली. तुमच्या खात्यातील शिलकीतून {{amount}} भरले. हे पृष्ठ आपोआप अपडेट होईल.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "तुमचा सर्व्हर सध्या प्रतिसाद देत नाही. काहीही बदललेले नाही. कृपया काही मिनिटांनी पुन्हा प्रयत्न करा.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "ही सिस्टम सध्या उपलब्ध नाही. काहीही बदललेले नाही. कृपया दुसरी निवडा.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "पुन्हा इंस्टॉल करणे सुरू होऊ शकले नाही. काहीही बदललेले नाही. कृपया काही मिनिटांनी पुन्हा प्रयत्न करा.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "नवीन सिस्टम इंस्टॉल होऊ शकली नाही. या सर्व्हरचे snapshots काढले गेले असू शकतात. कृपया काही मिनिटांनी पुन्हा प्रयत्न करा किंवा दुसरी सिस्टम निवडा.",
+"The new system is installed. The final setup is in progress.": "नवीन सिस्टम इंस्टॉल झाली आहे. अंतिम सेटअप सुरू आहे.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "नवीन सिस्टमच्या अंतिम सेटअपला नेहमीपेक्षा जास्त वेळ लागत आहे. ते आपोआप सुरू आहे, तुम्हाला काहीही करायचे नाही.",
+"Operating system reinstalled": "ऑपरेटिंग सिस्टम पुन्हा इंस्टॉल झाली",
+"This attempt to create the server did not finish.": "सर्व्हर तयार करण्याचा हा प्रयत्न पूर्ण झाला नाही.",
+"The domain could not be set up. Check that it points to your server, then try again.": "डोमेन सेट होऊ शकले नाही. ते तुमच्या सर्व्हरकडे निर्देश करते का ते तपासा आणि पुन्हा प्रयत्न करा.",
+"The app could not be installed. Try again, or uninstall it.": "अॅप इंस्टॉल होऊ शकले नाही. पुन्हा प्रयत्न करा किंवा ते अनइंस्टॉल करा.",
+"The database could not be set up. Please try again in a few minutes.": "डेटाबेस सेट होऊ शकला नाही. कृपया काही मिनिटांनी पुन्हा प्रयत्न करा.",
+"The storage could not be added. Please try again in a few minutes.": "स्टोरेज जोडता आले नाही. कृपया काही मिनिटांनी पुन्हा प्रयत्न करा.",
+"Operating system reinstall started": "ऑपरेटिंग सिस्टम पुन्हा इंस्टॉल करणे सुरू झाले"
 },
 "lxc": {
 "snapshots": "Snapshot",

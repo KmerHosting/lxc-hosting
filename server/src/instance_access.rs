@@ -99,7 +99,7 @@ pub fn owned_instance_sql() -> String {
             i.suspended_at as "suspendedAt", i.delete_at as "deleteAt",
             i.renewal_attempts as "renewalAttempts",
             i.created_at as "createdAt", i.renews_at as "renewsAt", i.last_used_at as "lastUsedAt",
-            o.status as "orderStatus",o.provisioning_error as "provisioningError",
+            o.status as "orderStatus",case when o.provisioning_error is not null then 'The server could not be created.' end as "provisioningError",
             o.compensated_at as "compensatedAt",i.traffic_status as "trafficStatus",i.pool_id as "poolId",
             coalesce(i.host_id, o.host_id) as "hostId",
             (select h.name from public.yts_hosts h where h.id=coalesce(i.host_id, o.host_id)) as "hostName",
@@ -164,7 +164,19 @@ pub fn parse_event_paging(query: &[(String, String)]) -> Option<(i64, Option<Str
     Some((limit as i64, before))
 }
 
-/// Newest-first page of events, keyed by id so equal timestamps never skip rows.
+/// The activity history as its owner reads it (`list_instance_events` without private details).
+pub async fn customer_instance_events(db: &Database, instance_id: &str, limit: i64, before: Option<&str>) -> Result<Value> {
+    let mut page = list_instance_events(db, instance_id, limit, before).await?;
+    if let Some(events) = page.get_mut("events").and_then(Value::as_array_mut) {
+        for event in events.iter_mut() {
+            *event = crate::customer_text::public_event(event.take());
+        }
+    }
+    Ok(page)
+}
+
+/// Newest-first page of events, keyed by id so equal timestamps never skip rows. With the details
+/// kept for administrators: customers get `customer_instance_events`.
 pub async fn list_instance_events(db: &Database, instance_id: &str, limit: i64, before: Option<&str>) -> Result<Value> {
     // The first page is what an open server page asks for at every refresh.
     let rows = match before {

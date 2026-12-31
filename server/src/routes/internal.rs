@@ -20,11 +20,11 @@ use crate::http::{ApiResult, AppError, Req, json as respond};
 use crate::instance_access::{Owned, get_owned_instance, record_instance_event};
 use crate::instance_domains::{MAX_FREE_SUBDOMAINS, check_instance_domain, create_domain, delete_domain, list_domains, update_domain};
 use crate::lxd;
-use crate::params;
 use crate::reseller_pools;
 use crate::ssh_keys::{MAX_SSH_KEYS, add_ssh_key, list_ssh_keys, remove_ssh_key};
 use crate::state::AppState;
 use crate::util::{js_string, truthy};
+use crate::{customer_text, params, system_images};
 
 /// API-key scope required by each internal gateway path (internal-scopes.ts). The gateway (dash)
 /// enforces scopes before it signs a request to /api/internal; this map is the contract the dash
@@ -330,11 +330,12 @@ async fn actions(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
         return Ok(api_error(409, "billing_blocked", "Renew or reactivate billing before controlling this instance."));
     }
     let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
-    let Some(runtime) = lxd::get_lxd_instance(&host, instance.lxd_name()).await? else {
-        return Ok(api_error(503, "runtime_unavailable", "LXD instance is unavailable."));
+    let Some(runtime) = lxd::reachable_instance(&host, instance.lxd_name()).await else {
+        return Ok(api_error(503, "runtime_unavailable", customer_text::NOT_RESPONDING));
     };
     lxd::perform_instance_action(&host, instance.lxd_name(), action).await?;
-    let next = lxd::get_lxd_instance(&host, instance.lxd_name()).await?;
+    // The action is done: a slow answer here is not a failure.
+    let next = lxd::reachable_instance(&host, instance.lxd_name()).await;
     let status = lxd::map_lxd_status(next.as_ref().unwrap_or(&runtime).get("status").and_then(Value::as_str));
     state.db.query("update public.yts_instances set status=$1, updated_at=now() where id=$2", params![status, instance.id()]).await?;
     record_instance_event(&state.db, instance, "info", &format!("Instance {action} completed"), json!({ "action": action, "status": status })).await?;
@@ -443,8 +444,11 @@ async fn reinstall(state: &AppState, instance: Owned, raw: &str) -> ApiResult {
         return Ok(api_error(409, "billing_blocked", "Renew the instance before reinstalling its operating system."));
     }
     let Some(guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
-    if lxd::get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten().is_none() {
-        return Ok(api_error(503, "runtime_unavailable", "LXD instance is unavailable."));
+    if system_images::is_unavailable(&distribution) {
+        return Ok(api_error(409, "distribution_unavailable", customer_text::SYSTEM_UNAVAILABLE));
+    }
+    if lxd::reachable_instance(&host, instance.lxd_name()).await.is_none() {
+        return Ok(api_error(503, "runtime_unavailable", customer_text::NOT_RESPONDING));
     }
     let ssh_key = match instance.order_id() {
         Some(order_id) => state
@@ -464,7 +468,7 @@ async fn reinstall(state: &AppState, instance: Owned, raw: &str) -> ApiResult {
         &instance,
         "warning",
         "Operating system reinstall started through the public API",
-        json!({ "from": instance.v("distribution"), "to": distribution }),
+        json!({ "from": instance.v("distribution"), "to": distribution, "reinstall": "started" }),
     )
     .await?;
     let worker = state.clone();

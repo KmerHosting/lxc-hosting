@@ -158,6 +158,9 @@ pub fn parse_request(parts: &[Part]) -> std::result::Result<RequestInput, Refusa
     if !crate::catalog::is_supported_distribution(&distribution) {
         return Err(invalid("Unsupported Linux distribution"));
     }
+    if crate::system_images::is_unavailable(&distribution) {
+        return Err(refuse(409, "distribution_unavailable", crate::customer_text::SYSTEM_UNAVAILABLE));
+    }
     let hostname = text("hostname").unwrap_or_default();
     if !crate::routes::orders::is_order_hostname(&hostname) {
         return Err(invalid("Invalid string: must match pattern /^[a-z0-9][a-z0-9-]{1,47}$/"));

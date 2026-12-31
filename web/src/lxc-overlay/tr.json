@@ -1028,7 +1028,20 @@
 "Code {{code}} is not valid or has ended.": "{{code}} kodu geçersiz veya süresi dolmuş.",
 "Renewals are paid from your balance for the same period.": "Yenilemeler aynı dönem için bakiyenizden ödenir.",
 "paid from your balance": "bakiyenizden ödenir",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "İstek kabul edildi. Hesap bakiyenizden {{amount}} ödendi. Bu sayfa kendiliğinden güncellenir."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "İstek kabul edildi. Hesap bakiyenizden {{amount}} ödendi. Bu sayfa kendiliğinden güncellenir.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "Sunucunuz şu anda yanıt vermiyor. Hiçbir şey değiştirilmedi. Lütfen birkaç dakika sonra tekrar deneyin.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "Bu sistem şu anda kullanılamıyor. Hiçbir şey değiştirilmedi. Lütfen başka bir sistem seçin.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "Yeniden kurulum başlatılamadı. Hiçbir şey değiştirilmedi. Lütfen birkaç dakika sonra tekrar deneyin.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "Yeni sistem kurulamadı. Bu sunucunun snapshot'ları kaldırılmış olabilir. Lütfen birkaç dakika sonra tekrar deneyin veya başka bir sistem seçin.",
+"The new system is installed. The final setup is in progress.": "Yeni sistem kuruldu. Son yapılandırma sürüyor.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "Yeni sistemin son yapılandırması her zamankinden uzun sürüyor. Otomatik olarak devam ediyor, bir şey yapmanız gerekmiyor.",
+"Operating system reinstalled": "İşletim sistemi yeniden kuruldu",
+"This attempt to create the server did not finish.": "Sunucuyu oluşturma denemesi tamamlanamadı.",
+"The domain could not be set up. Check that it points to your server, then try again.": "Alan adı yapılandırılamadı. Sunucunuza yönlendirildiğini kontrol edip tekrar deneyin.",
+"The app could not be installed. Try again, or uninstall it.": "Uygulama kurulamadı. Tekrar deneyin veya kaldırın.",
+"The database could not be set up. Please try again in a few minutes.": "Veritabanı yapılandırılamadı. Lütfen birkaç dakika sonra tekrar deneyin.",
+"The storage could not be added. Please try again in a few minutes.": "Depolama alanı eklenemedi. Lütfen birkaç dakika sonra tekrar deneyin.",
+"Operating system reinstall started": "İşletim sisteminin yeniden kurulumu başladı"
 },
 "lxc": {
 "snapshots": "Snapshot'lar",

@@ -13,7 +13,7 @@ use crate::instance_access::{Owned, record_instance_event};
 use crate::params;
 use crate::state::AppState;
 use crate::util::{js_slice, num_of, str_of};
-use crate::zod;
+use crate::{customer_text, zod};
 
 /// Free KmerHosting subdomains per server (Domains tab; catalog apps have their own limit).
 /// New generated subdomains are closed: customers use their own domain. Existing ones keep working.
@@ -34,7 +34,7 @@ fn err(status: u16, text: impl Into<String>) -> DomainResult {
 }
 
 fn error_message(e: &Error) -> String {
-    if e.message.is_empty() { "Domain routing failed".into() } else { e.message.clone() }
+    if e.message.is_empty() { "Domain routing failed".into() } else { customer_text::public_error(&e.message, customer_text::DOMAIN_FAILED) }
 }
 
 async fn belongs_to_app(state: &AppState, domain_id: &str) -> Result<bool> {
@@ -77,7 +77,7 @@ async fn domain_used_by_app(client: &Db, domain: &str) -> Result<bool> {
 }
 
 pub async fn list_domains(state: &AppState, user_id: &str, instance_id: &str) -> Result<Vec<Value>> {
-    Ok(state
+    let mut rows = state
         .db
         .query(
             &format!(
@@ -88,7 +88,9 @@ pub async fn list_domains(state: &AppState, user_id: &str, instance_id: &str) ->
             params![instance_id, user_id],
         )
         .await?
-        .rows)
+        .rows;
+    rows.iter_mut().for_each(|row| customer_text::hide_internal_error(row, customer_text::DOMAIN_FAILED));
+    Ok(rows)
 }
 
 fn suspended(instance: &Owned) -> bool {

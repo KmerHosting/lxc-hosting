@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "코드 {{code}}은(는) 유효하지 않거나 종료되었습니다.",
 "Renewals are paid from your balance for the same period.": "갱신 요금은 같은 기간으로 잔액에서 결제됩니다.",
 "paid from your balance": "잔액에서 결제",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "요청이 접수되었습니다. 계정 잔액에서 {{amount}}을 결제했습니다. 이 페이지는 자동으로 업데이트됩니다."
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "요청이 접수되었습니다. 계정 잔액에서 {{amount}}을 결제했습니다. 이 페이지는 자동으로 업데이트됩니다.",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "서버가 현재 응답하지 않습니다. 변경된 내용은 없습니다. 몇 분 후 다시 시도해 주세요.",
+"This system is not available right now. Nothing was changed. Please choose another one.": "이 시스템은 현재 사용할 수 없습니다. 변경된 내용은 없습니다. 다른 시스템을 선택해 주세요.",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "재설치를 시작할 수 없었습니다. 변경된 내용은 없습니다. 몇 분 후 다시 시도해 주세요.",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "새 시스템을 설치할 수 없었습니다. 이 서버의 snapshot이 삭제되었을 수 있습니다. 몇 분 후 다시 시도하거나 다른 시스템을 선택해 주세요.",
+"The new system is installed. The final setup is in progress.": "새 시스템이 설치되었습니다. 마지막 설정을 진행하고 있습니다.",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "새 시스템의 마지막 설정이 평소보다 오래 걸리고 있습니다. 자동으로 계속되므로 아무것도 하지 않으셔도 됩니다.",
+"Operating system reinstalled": "운영 체제가 재설치되었습니다",
+"This attempt to create the server did not finish.": "이번 서버 생성 시도는 완료되지 않았습니다.",
+"The domain could not be set up. Check that it points to your server, then try again.": "도메인을 설정할 수 없었습니다. 도메인이 서버를 가리키는지 확인한 후 다시 시도해 주세요.",
+"The app could not be installed. Try again, or uninstall it.": "앱을 설치할 수 없었습니다. 다시 시도하거나 제거해 주세요.",
+"The database could not be set up. Please try again in a few minutes.": "데이터베이스를 설정할 수 없었습니다. 몇 분 후 다시 시도해 주세요.",
+"The storage could not be added. Please try again in a few minutes.": "스토리지를 추가할 수 없었습니다. 몇 분 후 다시 시도해 주세요.",
+"Operating system reinstall started": "운영 체제 재설치가 시작되었습니다"
 },
 "lxc": {
 "snapshots": "snapshot",

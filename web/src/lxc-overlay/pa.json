@@ -1029,7 +1029,20 @@
 "Code {{code}} is not valid or has ended.": "ਕੋਡ {{code}} ਵੈਧ ਨਹੀਂ ਹੈ ਜਾਂ ਖਤਮ ਹੋ ਚੁੱਕਾ ਹੈ।",
 "Renewals are paid from your balance for the same period.": "ਨਵੀਨੀਕਰਨ ਦਾ ਭੁਗਤਾਨ ਉਸੇ ਮਿਆਦ ਲਈ ਤੁਹਾਡੇ ਬੈਲੰਸ ਤੋਂ ਹੁੰਦਾ ਹੈ।",
 "paid from your balance": "ਤੁਹਾਡੇ ਬੈਲੰਸ ਤੋਂ ਭੁਗਤਾਨ",
-"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "ਬੇਨਤੀ ਮਨਜ਼ੂਰ ਹੋਈ। ਤੁਹਾਡੇ ਖਾਤਾ ਬੈਲੰਸ ਤੋਂ {{amount}} ਭੁਗਤਾਨ ਹੋਏ। ਇਹ ਪੰਨਾ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋਵੇਗਾ।"
+"Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "ਬੇਨਤੀ ਮਨਜ਼ੂਰ ਹੋਈ। ਤੁਹਾਡੇ ਖਾਤਾ ਬੈਲੰਸ ਤੋਂ {{amount}} ਭੁਗਤਾਨ ਹੋਏ। ਇਹ ਪੰਨਾ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋਵੇਗਾ।",
+"Your server is not responding right now. Nothing was changed. Please try again in a few minutes.": "ਤੁਹਾਡਾ ਸਰਵਰ ਇਸ ਵੇਲੇ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਿਹਾ। ਕੁਝ ਵੀ ਨਹੀਂ ਬਦਲਿਆ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+"This system is not available right now. Nothing was changed. Please choose another one.": "ਇਹ ਸਿਸਟਮ ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕੁਝ ਵੀ ਨਹੀਂ ਬਦਲਿਆ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਚੁਣੋ।",
+"The reinstall could not start. Nothing was changed. Please try again in a few minutes.": "ਮੁੜ ਇੰਸਟਾਲ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕੁਝ ਵੀ ਨਹੀਂ ਬਦਲਿਆ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+"The new system could not be installed. Snapshots of this server may have been removed. Please try again in a few minutes, or choose another system.": "ਨਵਾਂ ਸਿਸਟਮ ਇੰਸਟਾਲ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਹੋ ਸਕਦਾ ਹੈ ਇਸ ਸਰਵਰ ਦੇ snapshots ਹਟਾ ਦਿੱਤੇ ਗਏ ਹੋਣ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਕੋਈ ਹੋਰ ਸਿਸਟਮ ਚੁਣੋ।",
+"The new system is installed. The final setup is in progress.": "ਨਵਾਂ ਸਿਸਟਮ ਇੰਸਟਾਲ ਹੋ ਗਿਆ ਹੈ। ਅੰਤਿਮ ਸੈੱਟਅੱਪ ਚੱਲ ਰਿਹਾ ਹੈ।",
+"The final setup of the new system takes longer than usual. It continues automatically, you have nothing to do.": "ਨਵੇਂ ਸਿਸਟਮ ਦੇ ਅੰਤਿਮ ਸੈੱਟਅੱਪ ਵਿੱਚ ਆਮ ਨਾਲੋਂ ਵੱਧ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ। ਇਹ ਆਪਣੇ ਆਪ ਜਾਰੀ ਹੈ, ਤੁਹਾਨੂੰ ਕੁਝ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ।",
+"Operating system reinstalled": "ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ ਮੁੜ ਇੰਸਟਾਲ ਹੋਇਆ",
+"This attempt to create the server did not finish.": "ਸਰਵਰ ਬਣਾਉਣ ਦੀ ਇਹ ਕੋਸ਼ਿਸ਼ ਪੂਰੀ ਨਹੀਂ ਹੋਈ।",
+"The domain could not be set up. Check that it points to your server, then try again.": "ਡੋਮੇਨ ਸੈੱਟ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਜਾਂਚੋ ਕਿ ਇਹ ਤੁਹਾਡੇ ਸਰਵਰ ਵੱਲ ਇਸ਼ਾਰਾ ਕਰਦਾ ਹੈ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+"The app could not be installed. Try again, or uninstall it.": "ਐਪ ਇੰਸਟਾਲ ਨਹੀਂ ਹੋ ਸਕੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਇਸਨੂੰ ਅਣਇੰਸਟਾਲ ਕਰੋ।",
+"The database could not be set up. Please try again in a few minutes.": "ਡਾਟਾਬੇਸ ਸੈੱਟ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+"The storage could not be added. Please try again in a few minutes.": "ਸਟੋਰੇਜ ਨਹੀਂ ਜੋੜੀ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+"Operating system reinstall started": "ਓਪਰੇਟਿੰਗ ਸਿਸਟਮ ਦਾ ਮੁੜ ਇੰਸਟਾਲ ਸ਼ੁਰੂ ਹੋਇਆ"
 },
 "lxc": {
 "snapshots": "Snapshot",
