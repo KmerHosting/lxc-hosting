@@ -126,6 +126,8 @@ export default function Checkout() {
   const [loading, setLoading] = createSignal(false);
   const [accepted, setAccepted] = createSignal(false);
   const [checkoutError, setCheckoutError] = createSignal<string | null>(null);
+  // The server ordered less than 24 hours ago, when this order would be a second one.
+  const [recentOrder, setRecentOrder] = createSignal<{ hostname: string; planName: string } | null>(null);
   const [priceChanged, setPriceChanged] = createSignal(false);
   const [billingName, setBillingName] = createSignal("");
   const [billingAddress, setBillingAddress] = createSignal("");
@@ -164,7 +166,7 @@ export default function Checkout() {
     return { kind: "vps", data, amountMicros: micros(total()), idempotencyKey, path: checkoutPath(search, true) };
   };
 
-  async function submitOrder() {
+  async function submitOrder(confirmDuplicate = false) {
     setLoading(true);
     setCheckoutError(null);
     setPriceChanged(false);
@@ -186,6 +188,7 @@ export default function Checkout() {
         app: app?.slug,
         appDomain: app && s().appDomain ? s().appDomain : undefined,
         idempotencyKey,
+        confirmDuplicate,
         freeGrant: freeNow,
         promoCode: !freeNow && quote ? quote.code : undefined,
         billing: billing(),
@@ -201,6 +204,11 @@ export default function Checkout() {
     if (response.status === 401) {
       setLoading(false);
       purchase.askSignIn(currentOrder());
+      return;
+    }
+    if (response.status === 409 && payload.code === "recent_order" && payload.recentOrder) {
+      setLoading(false);
+      setRecentOrder(payload.recentOrder);
       return;
     }
     if (!response.ok) {
@@ -449,6 +457,25 @@ export default function Checkout() {
         {(message) => (
           <Modal heading={copy().paymentCannotContinue} primaryText={copy().close} onClose={() => setCheckoutError(null)} onPrimary={() => setCheckoutError(null)} size="sm">
             <p>{message()}</p>
+          </Modal>
+        )}
+      </Show>
+      <Show when={recentOrder()}>
+        {(recent) => (
+          <Modal
+            heading={say("You already ordered a server")}
+            size="xs"
+            primaryText={say("See my servers")}
+            secondaryText={say("Order another one")}
+            onPrimary={() => navigate("/dashboard/instances")}
+            onSecondary={() => {
+              setRecentOrder(null);
+              void submitOrder(true);
+            }}
+            onClose={() => setRecentOrder(null)}
+          >
+            <p>{say("You ordered {{plan}} ({{name}}) in the last 24 hours. A new server can take a few minutes to be ready.", { plan: recent().planName, name: recent().hostname })}</p>
+            <p>{say("If you order another one, it is a separate server and you pay {{amount}} now.", { amount: money(total()) })}</p>
           </Modal>
         )}
       </Show>

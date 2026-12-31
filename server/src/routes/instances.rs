@@ -76,7 +76,26 @@ pub async fn list(State(state): State<AppState>, req: Req) -> ApiResult {
             params![&user.id],
         )
         .await?;
-    Ok(ok(json!({ "instances": result.rows })))
+    // Paid orders whose server does not exist yet: without them the list looks empty right after a
+    // purchase, and customers order again.
+    let pending = state
+        .db
+        .query(
+            r#"select o.id, o.hostname, o.plan_code as "planCode", p.name as "planName", 'deploying' as status,
+                  o.region, o.distribution, o.created_at as "createdAt", o.managed,
+                  round(p.price * case when o.managed then 1.20 else 1 end, 2) as price,
+                  (select to_jsonb(h)->>'country_code' from public.yts_hosts h where h.id=o.host_id) as "hostCountry",
+                  (select to_jsonb(h)->>'continent_code' from public.yts_hosts h where h.id=o.host_id) as "hostContinent"
+           from public.yts_orders o
+           join public.yts_plans p on p.code=o.plan_code
+           where o.user_id=$1 and o.pool_id is null and o.plan_code not like 'db-%'
+             and o.status in ('paid','provisioning') and o.created_at > now() - interval '24 hours'
+             and not exists (select 1 from public.yts_instances i where i.order_id=o.id)
+           order by o.created_at desc"#,
+            params![&user.id],
+        )
+        .await?;
+    Ok(ok(json!({ "instances": result.rows, "pending": pending.rows })))
 }
 
 /// The status of the container, or the stored one when there is no container to read.

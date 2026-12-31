@@ -804,6 +804,7 @@ async fn place_free_order(state: &AppState, client: &Db, row: &Value) -> Result<
         app,
         app_domain: app_domain.clone(),
         host_id: Some(host_id.to_string()),
+        confirm_duplicate: false,
         approved_request: true,
         invited: row.get("invited").and_then(Value::as_bool).unwrap_or(false),
     };

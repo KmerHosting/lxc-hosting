@@ -1,6 +1,6 @@
 import { say } from "@/portal-text";
 import { dash } from "@/lib/app-urls";
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { ActionableNotification, Button, CarbonLink } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
@@ -34,6 +34,8 @@ import VirtualMachine20 from "@carbon/icons/es/virtual-machine/20";
 import Wallet16 from "@carbon/icons/es/wallet/16";
 import Wallet20 from "@carbon/icons/es/wallet/20";
 import { portalFetch } from "@/lib/portal-fetch";
+import { DEPLOYING_REFRESH_MS, isDeploying, serverList } from "@/lib/server-list";
+import { repeatWhileVisible } from "@/lib/visible-refresh";
 
 const CENTRAL_CREDIT_URL = dash("/?view=credit");
 
@@ -100,11 +102,17 @@ export default function Overview() {
   ])
     .then(([mePayload, instancesPayload, billingPayload]) => {
       setUser(mePayload.user || null);
-      setInstances(instancesPayload.instances || []);
+      setInstances(serverList(instancesPayload));
       setBilling({ balance: Number(billingPayload.balance || 0), ledger: billingPayload.ledger || [], documents: billingPayload.documents || [] });
     })
     .catch((err) => setError(err instanceof Error ? err.message : say("Action failed")))
     .finally(() => setLoading(false));
+
+  onCleanup(repeatWhileVisible(async () => {
+    if (!isDeploying(instances())) return;
+    const response = await portalFetch("/api/instances");
+    if (response.ok) setInstances(serverList(await response.json()));
+  }, () => DEPLOYING_REFRESH_MS));
 
   const stats = createMemo(() => {
     const running = instances().filter((i) => String(i.status).toLowerCase() === "running").length;
@@ -200,7 +208,7 @@ export default function Overview() {
                 .map((i) => ({
                   id: i.id,
                   cells: {
-                    host: <CarbonLink href={`/dashboard/instances/${i.id}`}>{i.hostname}</CarbonLink>,
+                    host: i.pending ? i.hostname : <CarbonLink href={`/dashboard/instances/${i.id}`}>{i.hostname}</CarbonLink>,
                     plan: i.planName,
                     status: <StatusTag status={i.status} />,
                     ssh: <code>{i.sshPort ? `${i.sshHost}:${i.sshPort}` : "Pending"}</code>,

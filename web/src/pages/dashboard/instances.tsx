@@ -1,6 +1,6 @@
 import { say } from "@/portal-text";
-import { Show, createSignal } from "solid-js";
-import { Button, CarbonLink, ContentSwitcher } from "@/components/ui/carbon";
+import { Show, createSignal, onCleanup } from "solid-js";
+import { Button, CarbonLink, ContentSwitcher, InlineNotification } from "@/components/ui/carbon";
 import { FeedbackToasts, PageHeader, Panel, SimpleTable, StatusTag, TableSkeleton, money } from "@/components/dashboard/ui";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
@@ -11,6 +11,8 @@ import { regionLabel } from "@/lib/region";
 import AddLarge16 from "@carbon/icons/es/add--large/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
 import { portalFetch } from "@/lib/portal-fetch";
+import { DEPLOYING_REFRESH_MS, isDeploying, serverList, type ListedServer } from "@/lib/server-list";
+import { repeatWhileVisible } from "@/lib/visible-refresh";
 
 const filters = [
   { value: "all", label: "All" },
@@ -43,23 +45,27 @@ export default function InstancesList() {
   const t = () => currentMiscCopy();
   const ui = () => currentDashboardUiCopy();
   const [filter, setFilter] = createSignal<InstanceFilter>("all");
-  const [instances, setInstances] = createSignal<any[]>([]);
+  const [instances, setInstances] = createSignal<ListedServer[]>([]);
   const [loading, setLoading] = createSignal(true);
   const [error, setError] = createSignal<string | null>(null);
   const shown = () => (filter() === "all" ? instances() : instances().filter((i) => normalizedStatus(i.status) === filter()));
 
-  portalFetch("/api/instances")
-    .then(async (response) => {
-      if (response.status === 401) {
-        window.location.href = "/login";
-        return { instances: [] };
-      }
-      if (!response.ok) throw new Error(say("Unable to load instances"));
-      return response.json();
-    })
-    .then((payload) => setInstances(payload.instances || []))
+  const read = async () => {
+    const response = await portalFetch("/api/instances");
+    if (response.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+    if (!response.ok) throw new Error(say("Unable to load instances"));
+    setInstances(serverList(await response.json()));
+  };
+  void read()
     .catch((err) => setError(err instanceof Error ? err.message : say("Unable to load instances")))
     .finally(() => setLoading(false));
+  // A server that was just ordered shows its progress without a reload. Nothing is asked otherwise.
+  onCleanup(repeatWhileVisible(async () => {
+    if (isDeploying(instances())) await read();
+  }, () => DEPLOYING_REFRESH_MS));
 
   const count = (value: InstanceFilter) =>
     value === "all" ? instances().length : instances().filter((instance) => normalizedStatus(instance.status) === value).length;
@@ -78,6 +84,15 @@ export default function InstancesList() {
       />
 
       <FeedbackToasts error={error()} onClearError={() => setError(null)} />
+
+      <Show when={instances().some((i) => i.pending)}>
+        <InlineNotification
+          kind="info"
+          lowContrast
+          hideCloseButton
+          title={say("Your server is being created. It takes a few minutes, and this page updates by itself.")}
+        />
+      </Show>
 
       <div class="kd-filter">
         <ContentSwitcher
@@ -109,8 +124,10 @@ export default function InstancesList() {
               cells: {
                 host: (
                   <div class="kd-cell-stack">
-                    <CarbonLink href={`/dashboard/instances/${i.id}`}>{i.hostname}</CarbonLink>
-                    <code class="kd-muted">{i.id}</code>
+                    <Show when={!i.pending} fallback={<span>{i.hostname}</span>}>
+                      <CarbonLink href={`/dashboard/instances/${i.id}`}>{i.hostname}</CarbonLink>
+                      <code class="kd-muted">{i.id}</code>
+                    </Show>
                   </div>
                 ),
                 plan: i.planName,
@@ -130,9 +147,11 @@ export default function InstancesList() {
                 status: <StatusTag status={i.status} />,
                 price: `${money(i.price)}/mo`,
                 manage: (
-                  <Button kind="ghost" size="sm" href={`/dashboard/instances/${i.id}`} icon={ChevronRight16}>
-                    {copy().manage}
-                  </Button>
+                  <Show when={!i.pending}>
+                    <Button kind="ghost" size="sm" href={`/dashboard/instances/${i.id}`} icon={ChevronRight16}>
+                      {copy().manage}
+                    </Button>
+                  </Show>
                 ),
               },
             }))}
