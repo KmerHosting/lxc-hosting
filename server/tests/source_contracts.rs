@@ -171,7 +171,7 @@ fn every_worker_of_the_typescript_server_is_started() {
         "start_domain_proxy_collector",
         "start_app_install_worker",
         "start_network_isolation_sweep",
-        "start_udp_port_sweep",
+        "start_port_check",
         "start_database_worker",
     ] {
         has(&app, &format!("{worker}(state)"), "app.rs");
