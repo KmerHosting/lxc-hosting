@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.121.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.121.2...v1.121.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* show one payment once in the billing list ([#307](https://github.com/KmerHosting/lxc-hosting/issues/307)) ([f3b8410](https://github.com/KmerHosting/lxc-hosting/commit/f3b8410d676ca9c7cddbc038d773ab4c47c3ccc8))
+
 ## [1.121.2](https://github.com/KmerHosting/lxc-hosting/compare/v1.121.1...v1.121.2) (2026-12-31)
 
 
