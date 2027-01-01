@@ -202,7 +202,7 @@ export default function CustomPlanOrder() {
                       <>
                         <InlineNotification kind="info" lowContrast hideCloseButton title={say("You already ordered this plan")} />
                         <div>
-                          <Button href="/dashboard/instances" icon={ChevronRight16}>
+                          <Button data-kh-track="custom_plan_order.open_servers" href="/dashboard/instances" icon={ChevronRight16}>
                             {say("Open my servers")}
                           </Button>
                         </div>
@@ -211,7 +211,7 @@ export default function CustomPlanOrder() {
                   >
                     <Panel title={say("Your server")}>
                       <div class="kd-stack">
-                        <Select
+                        <Select data-kh-track="custom_plan_order.operating_system"
                           id="custom-distro"
                           label={say("Operating system")}
                           value={distro()}
@@ -219,7 +219,7 @@ export default function CustomPlanOrder() {
                           options={distributions.map((item) => ({ value: item.name, text: withCodename(item.name) }))}
                         />
                         <OsHeavyNotice distro={distro()} ramMb={current().ramMb} />
-                        <Select
+                        <Select data-kh-track="custom_plan_order.billing_period"
                           id="custom-period"
                           label={say("Billing period")}
                           value={String(months())}
@@ -243,7 +243,7 @@ export default function CustomPlanOrder() {
                             <TextInput id={`custom-${key}`} label={say(label)} value={billing()[key]} onValue={(value) => setBilling((prev) => ({ ...prev, [key]: value }))} />
                           )}
                         </For>
-                        <Checkbox
+                        <Checkbox data-kh-track="custom_plan_order.i_will_not_use"
                           id="custom-rules"
                           label={say("I will not use this server for mining, spam, attacks, phishing or anything illegal. Abuse ends the server without notice.")}
                           checked={accepted()}
@@ -255,7 +255,7 @@ export default function CustomPlanOrder() {
                         </Show>
                         <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
                         <div>
-                          <Button icon={ChevronRight16} disabled={submitting() || !accepted() || !agreed() || !billingComplete(billing())} onClick={() => void order()}>
+                          <Button data-kh-track="custom_plan_order.pay_balance" icon={ChevronRight16} disabled={submitting() || !accepted() || !agreed() || !billingComplete(billing())} onClick={() => void order()}>
                             {submitting() ? say("Ordering...") : say("Pay {{amount}} from balance", { amount: `$${total().toFixed(2)}` })}
                           </Button>
                         </div>

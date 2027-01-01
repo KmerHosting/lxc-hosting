@@ -179,12 +179,12 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
     <Show
       when={lastStep()}
       fallback={
-        <Button class={`${className ?? ""}${nextLocked() ? " kd-order-cta--locked" : ""}`} icon={ChevronRight16} disabled={nextLocked()} onClick={() => goToStep(step() + 1)}>
+        <Button data-kh-track="free_vps_steps.replace" class={`${className ?? ""}${nextLocked() ? " kd-order-cta--locked" : ""}`} icon={ChevronRight16} disabled={nextLocked()} onClick={() => goToStep(step() + 1)}>
           {order().next.replace("{{step}}", steps()[step() + 1] ?? "")}
         </Button>
       }
     >
-      <Button class={`${className ?? ""}${canSend() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} aria-disabled={!canSend() || undefined} onClick={() => void send()}>
+      <Button data-kh-track="free_vps_steps.send" class={`${className ?? ""}${canSend() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} aria-disabled={!canSend() || undefined} onClick={() => void send()}>
         {submitting() ? currentHostsCopy().sendingRequest : free().send}
       </Button>
     </Show>
@@ -196,7 +196,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
   return (
     <div class="kd-split kd-order kd-order--summary-steps">
       <div class="kd-stack" ref={stepsRef}>
-        <ProgressIndicator class="kd-steps" steps={steps()} current={step()} spaceEqually canSelect={(index) => index <= reached() && !submitting()} onSelect={goToStep} />
+        <ProgressIndicator data-kh-track="free_vps_steps.go_to_step" class="kd-steps" steps={steps()} current={step()} spaceEqually canSelect={(index) => index <= reached() && !submitting()} onSelect={goToStep} />
 
         <Switch>
           <Match when={step() === FREE_VPS_STEPS.server}>
@@ -249,7 +249,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
 
           <Match when={lastStep()}>
             <Panel title={free().stepSend}>
-              <Checkbox
+              <Checkbox data-kh-track="free_vps_steps.set_accepted"
                 id="free-accept-use"
                 checked={accepted()}
                 onChange={setAccepted}
@@ -258,7 +258,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
                   <For each={consentParts()}>
                     {(part) =>
                       part === "{{terms}}" ? (
-                        <a class="cds--link cds--link--inline" href="https://kmerhosting.com/terms" target="_blank" rel="noopener noreferrer">
+                        <a data-kh-track="free_vps_steps.terms_link" class="cds--link cds--link--inline" href="https://kmerhosting.com/terms" target="_blank" rel="noopener noreferrer">
                           {order().termsOfService}
                         </a>
                       ) : (
@@ -280,7 +280,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
 
         <div class="kd-steps-nav">
           <Show when={step() > 0} fallback={<span />}>
-            <Button kind="secondary" icon={ChevronLeft16} disabled={submitting()} onClick={() => goToStep(step() - 1)}>
+            <Button data-kh-track="free_vps_steps.back" kind="secondary" icon={ChevronLeft16} disabled={submitting()} onClick={() => goToStep(step() - 1)}>
               {copy().back}
             </Button>
           </Show>
@@ -307,7 +307,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
           {/* Wide screens: the summary carries the step buttons, as on the paid order. */}
           <div class="kd-order-actions kd-order-steps">
             {mainButton("kd-order-cta")}
-            <Button
+            <Button data-kh-track="free_vps_steps.back_2"
               kind="secondary"
               icon={ChevronLeft16}
               onClick={() => goToStep(step() - 1)}

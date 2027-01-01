@@ -52,7 +52,7 @@ function ToolButton(props: { label: string; icon: IconDescriptor; onClick: () =>
   return (
     <IconTooltip label={props.label} align="bottom">
       {(id) => (
-        <button
+        <button data-kh-notrack
           type="button"
           class={buttonClass("ghost", "sm", props.off ? "kd-terminal-tool--off" : undefined, true)}
           aria-labelledby={id}
@@ -419,7 +419,7 @@ export default function WebTerminal() {
             }
             actions={
               <div class="kd-terminal-tools">
-                <OverflowMenu
+                <OverflowMenu data-kh-notrack
                   size="sm"
                   class="kd-terminal-user"
                   label={ui().switchUser}
@@ -447,13 +447,13 @@ export default function WebTerminal() {
                     { text: ui().newUser, divider: true, onSelect: () => setNewUser("") },
                   ]}
                 />
-                <ToolButton label={light() ? ui().darkTerminal : ui().lightTerminal} icon={light() ? Asleep16 : Light16} onClick={toggleLight} />
-                <ToolButton label={hasSelection() ? ui().copySelection : ui().selectionEmpty} icon={TextSelection16} off={!hasSelection()} onClick={copySelection} />
-                <ToolButton label={ui().copyOutput} icon={Copy16} onClick={copyAll} />
-                <ToolButton label={ui().paste} icon={Paste16} onClick={() => void askPaste()} />
-                <ToolButton label={ui().screenshot} icon={Camera16} onClick={() => void screenshot()} />
-                <ToolButton label={full() ? ui().exitFullScreen : ui().fullScreen} icon={full() ? Minimize16 : Maximize16} onClick={toggleFull} />
-                <OverflowMenu
+                <ToolButton data-kh-notrack label={light() ? ui().darkTerminal : ui().lightTerminal} icon={light() ? Asleep16 : Light16} onClick={toggleLight} />
+                <ToolButton data-kh-notrack label={hasSelection() ? ui().copySelection : ui().selectionEmpty} icon={TextSelection16} off={!hasSelection()} onClick={copySelection} />
+                <ToolButton data-kh-notrack label={ui().copyOutput} icon={Copy16} onClick={copyAll} />
+                <ToolButton data-kh-notrack label={ui().paste} icon={Paste16} onClick={() => void askPaste()} />
+                <ToolButton data-kh-notrack label={ui().screenshot} icon={Camera16} onClick={() => void screenshot()} />
+                <ToolButton data-kh-notrack label={full() ? ui().exitFullScreen : ui().fullScreen} icon={full() ? Minimize16 : Maximize16} onClick={toggleFull} />
+                <OverflowMenu data-kh-notrack
                   size="sm"
                   label={ui().more}
                   trigger={<Icon icon={OverflowMenuVertical16} class="cds--overflow-menu__icon" />}
@@ -465,7 +465,7 @@ export default function WebTerminal() {
                     { text: ui().downloadOutput, onSelect: download },
                   ]}
                 />
-                <Button kind="tertiary" size="sm" icon={Renew16} onClick={reconnect} title={ui().reconnectHint}>
+                <Button data-kh-notrack kind="tertiary" size="sm" icon={Renew16} onClick={reconnect} title={ui().reconnectHint}>
                   {ui().reconnect}
                 </Button>
               </div>
@@ -476,7 +476,7 @@ export default function WebTerminal() {
             <div ref={hostRef} style={{ display: "contents" }} />
           </div>
           <Show when={newUser() !== null}>
-            <Modal
+            <Modal data-kh-notrack
               size="xs"
               heading={ui().newUserTitle}
               primaryText={ui().createUser}
@@ -511,7 +511,7 @@ export default function WebTerminal() {
             </Modal>
           </Show>
           <Show when={pasteText() !== null}>
-            <Modal heading={ui().pasteTitle} primaryText={ui().paste} secondaryText={ui().cancel} onClose={() => setPasteText(null)} onPrimary={confirmPaste}>
+            <Modal data-kh-notrack heading={ui().pasteTitle} primaryText={ui().paste} secondaryText={ui().cancel} onClose={() => setPasteText(null)} onPrimary={confirmPaste}>
               <p>{ui().pasteWarning}</p>
               <Show when={pasteLines() > 1}>
                 <p class="kd-terminal-paste-lines">{ui().pasteLines.replace("{count}", String(pasteLines()))}</p>

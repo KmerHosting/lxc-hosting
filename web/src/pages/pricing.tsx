@@ -88,7 +88,7 @@ export default function Pricing() {
                 <li>{copy().noPlatformServices}</li>
                 <li>{copy().mitLicensed}</li>
               </ul>
-              <Button
+              <Button data-kh-track="pricing.view_github"
                 kind="tertiary"
                 icon={LogoGithub16}
                 href="https://github.com/toscani-tenekeu/boukarou"
@@ -137,7 +137,7 @@ export default function Pricing() {
                     {p.snapshots} snapshot{p.snapshots > 1 ? "s" : ""}
                   </li>
                 </ul>
-                <Button href="/deploy"
+                <Button data-kh-track="pricing.deploy_server" href="/deploy"
                   // Carbon's polymorphic typing does not know TanStack's search prop.
                   {...({ search: { plan: p.code } } as object)}
                   icon={Add16}

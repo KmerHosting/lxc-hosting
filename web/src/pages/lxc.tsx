@@ -42,7 +42,7 @@ export default function LxcExplained() {
             </ul>
           </Prose>
           <div class="kh-actions">
-            <Button href="/lxc-vs-kvm" kind="tertiary" icon={ChevronRight16}>
+            <Button data-kh-track="lxc_explained.comparison" href="/lxc-vs-kvm" kind="tertiary" icon={ChevronRight16}>
               {c().comparison}
             </Button>
           </div>

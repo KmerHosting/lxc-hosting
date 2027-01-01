@@ -67,7 +67,7 @@ export function OsPicker(props: { distro: string; onChange: (distro: string) => 
   const selectedDistribution = () => distributions.find((distribution) => distribution.name === props.distro)!;
   return (
     <>
-      <TileGroup
+      <TileGroup data-kh-track="os_picker.filter"
         name="os-family"
         legend={stripStep(currentProvisionCopy().operatingSystem)}
         class="kd-os-grid"
@@ -88,7 +88,7 @@ export function OsPicker(props: { distro: string; onChange: (distro: string) => 
           ),
         }))}
       />
-      <Select
+      <Select data-kh-track="os_picker.version"
         id="linux-distribution"
         label={order().version}
         value={props.distro}

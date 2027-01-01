@@ -263,12 +263,12 @@ export default function NewDatabase() {
       <PageHeader title={say("Create a database")} lead={say("One container per database, TLS on every connection and daily backups kept 7 days.")} />
       <div class="kd-split kd-order kd-order--summary-steps">
         <div class="kd-stack" ref={stepsRef}>
-          <ProgressIndicator class="kd-steps" steps={steps()} current={step()} spaceEqually canSelect={(index) => index <= reached()} onSelect={goTo} />
+          <ProgressIndicator data-kh-track="new_database.go_to" class="kd-steps" steps={steps()} current={step()} spaceEqually canSelect={(index) => index <= reached()} onSelect={goTo} />
 
           <Switch>
             <Match when={step() === 0}>
               <Panel title={say("Engine")}>
-                <TileGroup
+                <TileGroup data-kh-track="new_database.set_engine"
                   name="db-engine"
                   legend={say("Engine")}
                   class="kd-os-grid kd-db-engines"
@@ -288,7 +288,7 @@ export default function NewDatabase() {
                   }))}
                 />
                 <Show when={versions().length > 1}>
-                  <Select
+                  <Select data-kh-track="new_database.version"
                     id="db-version"
                     label={say("{{name}} version", { name: engineInfo().name })}
                     value={engineVersion()}
@@ -306,7 +306,7 @@ export default function NewDatabase() {
 
             <Match when={step() === 1}>
               <Panel title={say("Plan")} description={say("Same prices for every engine.")}>
-                <TileGroup
+                <TileGroup data-kh-track="new_database.set_plan_code"
                   name="db-plan"
                   legend={say("Plan")}
                   class="kd-plan-grid"
@@ -336,7 +336,7 @@ export default function NewDatabase() {
                 />
               </Panel>
               <Panel title={say("Billing period")}>
-                <Select
+                <Select data-kh-track="new_database.period"
                   id="db-period"
                   label={say("Period")}
                   value={String(months())}
@@ -365,7 +365,7 @@ export default function NewDatabase() {
                 />
               </Panel>
               <Panel title={say("Who can connect")} description={say("Every connection uses TLS and a password. Limit it to your servers' IP addresses for more safety.")}>
-                <RadioButtonGroup
+                <RadioButtonGroup data-kh-notrack
                   legend={<span class="cds--visually-hidden">{say("Who can connect")}</span>}
                   name="db-access"
                   orientation="vertical"
@@ -413,24 +413,24 @@ export default function NewDatabase() {
             <Show
               when={step() > 0}
               fallback={
-                <Button kind="ghost" href="/dashboard/databases">
+                <Button data-kh-track="new_database.cancel" kind="ghost" href="/dashboard/databases">
                   {say("Cancel")}
                 </Button>
               }
             >
-              <Button class="kd-order-checkout" kind="secondary" icon={ChevronLeft16} onClick={() => goTo(step() - 1)}>
+              <Button data-kh-track="new_database.back" class="kd-order-checkout" kind="secondary" icon={ChevronLeft16} onClick={() => goTo(step() - 1)}>
                 {say("Back")}
               </Button>
             </Show>
             <Show
               when={step() < steps().length - 1}
               fallback={
-                <Button class="kd-order-checkout" icon={ChevronRight16} onClick={openReview} aria-disabled={!ready() || undefined}>
+                <Button data-kh-track="new_database.review_pay" class="kd-order-checkout" icon={ChevronRight16} onClick={openReview} aria-disabled={!ready() || undefined}>
                   {say("Review and pay")}
                 </Button>
               }
             >
-              <Button class="kd-order-checkout" icon={ChevronRight16} onClick={next}>
+              <Button data-kh-track="new_database.next" class="kd-order-checkout" icon={ChevronRight16} onClick={next}>
                 {fillHosts(currentOrderCopy().next, { step: steps()[step() + 1] })}
               </Button>
             </Show>
@@ -452,17 +452,17 @@ export default function NewDatabase() {
               <Show
                 when={step() < steps().length - 1}
                 fallback={
-                  <Button class={`kd-order-cta${ready() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} onClick={openReview} aria-disabled={!ready() || undefined}>
+                  <Button data-kh-track="new_database.review_pay_2" class={`kd-order-cta${ready() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} onClick={openReview} aria-disabled={!ready() || undefined}>
                     {say("Review and pay")}
                   </Button>
                 }
               >
-                <Button icon={ChevronRight16} onClick={next}>
+                <Button data-kh-track="new_database.next_2" icon={ChevronRight16} onClick={next}>
                   {fillHosts(currentOrderCopy().next, { step: steps()[step() + 1] })}
                 </Button>
               </Show>
               {/* On the first step Back keeps its place, hidden, so the main button does not move. */}
-              <Button
+              <Button data-kh-track="new_database.back_2"
                 kind="secondary"
                 icon={ChevronLeft16}
                 onClick={() => goTo(step() - 1)}
@@ -476,7 +476,7 @@ export default function NewDatabase() {
             </div>
             {/* Narrow screens (steps are under the form): looks disabled until every step is done,
                 but stays clickable to explain why. */}
-            <Button class={`kd-order-cta kd-order-checkout${ready() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} onClick={openReview} aria-disabled={!ready() || undefined}>
+            <Button data-kh-track="new_database.review_pay_3" class={`kd-order-cta kd-order-checkout${ready() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} onClick={openReview} aria-disabled={!ready() || undefined}>
               {say("Review and pay")}
             </Button>
           </Panel>
@@ -485,7 +485,7 @@ export default function NewDatabase() {
 
       {/* One pop-up at a time: the review comes back when the sign-in or balance pop-up is closed. */}
       <Show when={review() && !purchase.open()}>
-        <Modal
+        <Modal data-kh-track="new_database.confirm_database"
           heading={say("Confirm your database")}
           primaryText={submitting() ? say("Creating...") : say("Pay {{amount}} from balance", { amount: money(total()) })}
           secondaryText={say("Back")}

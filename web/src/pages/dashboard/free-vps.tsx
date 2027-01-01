@@ -108,7 +108,7 @@ export default function FreeVps() {
               {/* The invitation email leads here. Signed out, the page cannot know who is invited: the
                   Dashboard signs the customer in and leads back to this page. */}
               <Show when={waitlist() && signedOut()}>
-                <ActionableNotification
+                <ActionableNotification data-kh-track="free_vps.notice"
                   class="kd-free-vps__notice"
                   kind="info"
                   lowContrast
@@ -120,7 +120,7 @@ export default function FreeVps() {
                 />
               </Show>
               <Show when={canRequest() && invitation() === "failed"}>
-                <ActionableNotification
+                <ActionableNotification data-kh-track="free_vps.notice_2"
                   class="kd-free-vps__notice"
                   kind="error"
                   lowContrast
@@ -139,7 +139,7 @@ export default function FreeVps() {
                     {(current) => (
                       <>
                         <p class="kd-muted">{fillHosts(misc().freeVpsAlreadyText, { hostname: current().hostname })}</p>
-                        <Button
+                        <Button data-kh-track="free_vps.open_vps"
                           href={`/dashboard/instances/${current().id}`}
                           onClick={(event) => {
                             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;

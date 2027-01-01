@@ -26,7 +26,7 @@ export function openTopUp(amountMicros: number, balanceMicros: number, path: str
 export function BalanceDialog(props: { amountMicros: number; balanceMicros: number; onTopUp: () => void; onClose: () => void }) {
   const sums = () => topUpFor(props.amountMicros, props.balanceMicros);
   return (
-    <Modal
+    <Modal data-kh-track="balance_dialog.not_enough_balance"
       heading={say("Not enough balance")}
       size="xs"
       primaryText={say("Top up {{amount}}", { amount: usd(sums().topUp) })}
@@ -53,7 +53,7 @@ export const signInUrl = (path: string, page: "login" | "register" = "login") =>
 /** Shown at the pay button when nobody is signed in. Nothing is charged by signing in. */
 export function SignInDialog(props: { path: string; onClose: () => void }) {
   return (
-    <Modal
+    <Modal data-kh-track="sign_in_dialog.sign_pay"
       heading={say("Sign in to pay")}
       size="xs"
       primaryText={say("Sign in")}

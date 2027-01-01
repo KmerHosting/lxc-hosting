@@ -24,7 +24,7 @@ export function AdminViewBanner() {
   return (
     <Show when={email()}>
       {(value) => (
-        <ActionableNotification
+        <ActionableNotification data-kh-notrack
           class="kd-admin-view"
           kind="warning"
           lowContrast

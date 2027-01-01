@@ -15,7 +15,7 @@ export function MemberBanner(props: { account?: { email?: string | null; fullNam
   return (
     <Show when={member() && props.account?.email}>
       {(email) => (
-        <ActionableNotification
+        <ActionableNotification data-kh-track="member_banner.you_working_account"
           class="kd-admin-view"
           kind="info"
           lowContrast

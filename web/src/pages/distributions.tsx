@@ -26,7 +26,7 @@ export default function DistributionsPage() {
       <CarbonPage>
         <PageHero title={c().title} lead={c().lead}>
           <div class="kh-actions">
-            <Button href="/deploy" icon={Add16}>
+            <Button data-kh-track="distributions_page.deploy" href="/deploy" icon={Add16}>
               {c().deploy}
             </Button>
           </div>

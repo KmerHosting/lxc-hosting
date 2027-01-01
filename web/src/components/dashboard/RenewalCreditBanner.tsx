@@ -148,7 +148,7 @@ export function RenewalCreditBanner() {
 
   return (
     <Show when={data() && shortfall() && !hidden()}>
-      <ActionableNotification
+      <ActionableNotification data-kh-track="renewal_credit_banner.renewal_credit_title"
         class="kd-renewal-banner"
         kind="warning"
         role="status"

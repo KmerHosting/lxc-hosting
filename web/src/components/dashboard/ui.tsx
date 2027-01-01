@@ -55,7 +55,7 @@ export function PageBreadcrumb(props: { trail: Array<{ label: string; to?: strin
             return (
               <li class={`cds--breadcrumb-item${last() ? " cds--breadcrumb-item--current" : ""}`}>
                 <Show when={!last() && crumb.to} fallback={<span>{crumb.label}</span>}>
-                  <A href={crumb.to!} class="cds--link">
+                  <A data-kh-track="breadcrumb.open" href={crumb.to!} class="cds--link">
                     {crumb.label}
                   </A>
                 </Show>
@@ -202,7 +202,7 @@ function Toast(props: { kind: "error" | "success"; title: string; timeout: numbe
       <div class="cds--toast-notification__details">
         <div class="cds--toast-notification__title">{props.title}</div>
       </div>
-      <button type="button" class="cds--toast-notification__close-button" aria-label={say("Close notification")} onClick={() => props.onClose()}>
+      <button data-kh-track="toast.close_notification" type="button" class="cds--toast-notification__close-button" aria-label={say("Close notification")} onClick={() => props.onClose()}>
         <Icon icon={Close16} class="cds--toast-notification__close-icon" />
       </button>
     </div>
@@ -248,7 +248,7 @@ export function DownloadButton(props: { href: string; label: string }) {
   return (
     <IconTooltip label={props.label} align="left">
       {(id) => (
-        <a href={props.href} download="" class={buttonClass("ghost", "sm", undefined, true)} aria-labelledby={id}>
+        <a data-kh-track="download_button.a" href={props.href} download="" class={buttonClass("ghost", "sm", undefined, true)} aria-labelledby={id}>
           <Icon icon={Download16} class="cds--btn__icon" />
         </a>
       )}

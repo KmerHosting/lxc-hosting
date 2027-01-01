@@ -47,6 +47,17 @@ export function Column(props: ParentProps<{ sm?: Span; md?: Span; lg?: Span; cla
   return <div class={cls()}>{props.children}</div>;
 }
 
+/** Usage key of a control (docs/tracking-registry.json): a fixed word, or a deliberate exclusion. */
+export type Tracked = { "data-kh-track"?: string; "data-kh-notrack"?: boolean | "" };
+/** The usage attributes passed on to the interactive element; `part` names one button of several. */
+export function tracked(props: Tracked, part?: string): Tracked {
+  if (props["data-kh-notrack"] !== undefined && props["data-kh-notrack"] !== false) return { "data-kh-notrack": "" };
+  const key = props["data-kh-track"];
+  return key ? { "data-kh-track": part ? `${key}.${part}` : key } : {};
+}
+/** Closing a message counts under one key for the whole app, except in excluded ones. */
+const closeKey = (props: Tracked): Tracked => ("data-kh-notrack" in props ? tracked(props) : { "data-kh-track": "notification.close" });
+
 export type ButtonKind = "primary" | "secondary" | "tertiary" | "ghost" | "danger" | "danger--ghost" | "danger--tertiary";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -55,7 +66,7 @@ export function buttonClass(kind: ButtonKind = "primary", size: ButtonSize = "lg
   return ["cds--btn", kindClass, size !== "lg" && `cds--btn--${size}`, `cds--layout--size-${size}`, iconOnly && "cds--btn--icon-only", extra].filter(Boolean).join(" ");
 }
 
-type ButtonProps = {
+type ButtonProps = Tracked & {
   kind?: ButtonKind;
   size?: ButtonSize;
   href?: string;
@@ -96,6 +107,7 @@ export function Button(props: ButtonProps) {
       fallback={
         <button
           type={props.type ?? "button"}
+          {...tracked(props)}
           class={cls()}
           disabled={props.disabled}
           onClick={(event) => props.onClick?.(event)}
@@ -114,7 +126,7 @@ export function Button(props: ButtonProps) {
         </button>
       }
     >
-      <a href={props.href} class={cls()} target={props.target} rel={props.rel} title={props.title} aria-label={props["aria-label"]} aria-labelledby={tooltipId} onClick={(event) => props.onClick?.(event)}>
+      <a href={props.href} {...tracked(props)} class={cls()} target={props.target} rel={props.rel} title={props.title} aria-label={props["aria-label"]} aria-labelledby={tooltipId} onClick={(event) => props.onClick?.(event)}>
         {props.iconOnly ? null : props.children}
         {icon()}
       </a>
@@ -162,10 +174,10 @@ export function IconTooltip(props: { label: string; align?: PopoverAlign; disabl
   );
 }
 
-export function Tile(props: ParentProps<{ class?: string; href?: string }>) {
+export function Tile(props: ParentProps<Tracked & { class?: string; href?: string }>) {
   return (
     <Show when={props.href} fallback={<div class={`cds--tile${props.class ? ` ${props.class}` : ""}`}>{props.children}</div>}>
-      <a href={props.href} class={`cds--tile cds--tile--clickable cds--link${props.class ? ` ${props.class}` : ""}`}>
+      <a href={props.href} {...tracked(props)} class={`cds--tile cds--tile--clickable cds--link${props.class ? ` ${props.class}` : ""}`}>
         {props.children}
       </a>
     </Show>
@@ -181,10 +193,11 @@ export function Tag(props: ParentProps<{ type?: TagType; size?: "sm" | "md" | "l
   );
 }
 
-export function CarbonLink(props: ParentProps<{ href: string; class?: string; target?: string; rel?: string; title?: string; "aria-label"?: string; inline?: boolean; size?: "sm" | "md" | "lg"; icon?: IconDescriptor; onClick?: (e: MouseEvent) => void }>) {
+export function CarbonLink(props: ParentProps<Tracked & { href: string; class?: string; target?: string; rel?: string; title?: string; "aria-label"?: string; inline?: boolean; size?: "sm" | "md" | "lg"; icon?: IconDescriptor; onClick?: (e: MouseEvent) => void }>) {
   return (
     <a
       href={props.href}
+      {...tracked(props)}
       class={`cds--link${props.size && props.size !== "md" ? ` cds--link--${props.size}` : ""}${props.inline ? " cds--link--inline" : ""}${props.icon ? " cds--link--icon" : ""}${props.class ? ` ${props.class}` : ""}`}
       target={props.target}
       rel={props.rel}
@@ -273,7 +286,7 @@ export function TextArea(props: FieldProps & Omit<JSX.TextareaHTMLAttributes<HTM
 }
 
 export function Select(
-  props: FieldProps & {
+  props: FieldProps & Tracked & {
     value: string;
     onChange: (value: string) => void;
     options: { value: string; text: string; disabled?: boolean }[];
@@ -293,6 +306,7 @@ export function Select(
           <select
             id={id}
             name={props.name}
+            {...tracked(props)}
             class={`cds--select-input cds--select-input--${props.size ?? "md"} cds--layout--size-${props.size ?? "md"}`}
             value={props.value}
             disabled={props.disabled}
@@ -319,7 +333,7 @@ export function Select(
   );
 }
 
-export function Checkbox(props: { id?: string; label: JSX.Element; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean; class?: string; name?: string }) {
+export function Checkbox(props: Tracked & { id?: string; label: JSX.Element; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean; class?: string; name?: string }) {
   const id = props.id ?? createUniqueId();
   return (
     <div class={`cds--form-item cds--checkbox-wrapper${props.class ? ` ${props.class}` : ""}`}>
@@ -327,6 +341,7 @@ export function Checkbox(props: { id?: string; label: JSX.Element; checked: bool
         type="checkbox"
         id={id}
         name={props.name}
+        {...tracked(props)}
         class="cds--checkbox"
         checked={props.checked}
         disabled={props.disabled}
@@ -340,13 +355,14 @@ export function Checkbox(props: { id?: string; label: JSX.Element; checked: bool
 }
 
 /** Carbon Toggle (the `Switch` of @carbon/react's toggle). */
-export function Toggle(props: { id?: string; label: JSX.Element; hideLabel?: boolean; on: boolean; onToggle: (on: boolean) => void; disabled?: boolean; size?: "sm" | "md"; labelA?: string; labelB?: string }) {
+export function Toggle(props: Tracked & { id?: string; label: JSX.Element; hideLabel?: boolean; on: boolean; onToggle: (on: boolean) => void; disabled?: boolean; size?: "sm" | "md"; labelA?: string; labelB?: string }) {
   const id = props.id ?? createUniqueId();
   return (
     <div class="cds--toggle">
       <button
         type="button"
         role="switch"
+        {...tracked(props)}
         id={id}
         class="cds--toggle__button"
         aria-checked={props.on}
@@ -381,7 +397,7 @@ const NOTIFICATION_ICONS: Record<string, IconDescriptor> = {
 };
 export type NotificationKind = "error" | "warning" | "success" | "info";
 
-export function InlineNotification(props: {
+export function InlineNotification(props: Tracked & {
   kind: NotificationKind;
   title?: JSX.Element;
   subtitle?: JSX.Element;
@@ -410,7 +426,7 @@ export function InlineNotification(props: {
         </div>
       </div>
       <Show when={props.onClose && !props.hideCloseButton}>
-        <button type="button" class="cds--inline-notification__close-button" aria-label={say("Close notification")} onClick={() => props.onClose?.()}>
+        <button type="button" {...closeKey(props)} class="cds--inline-notification__close-button" aria-label={say("Close notification")} onClick={() => props.onClose?.()}>
           <Icon icon={Close16} class="cds--inline-notification__close-icon" />
         </button>
       </Show>
@@ -418,7 +434,7 @@ export function InlineNotification(props: {
   );
 }
 
-export function ActionableNotification(props: {
+export function ActionableNotification(props: Tracked & {
   kind: NotificationKind;
   title?: JSX.Element;
   subtitle?: JSX.Element;
@@ -455,12 +471,12 @@ export function ActionableNotification(props: {
       </div>
       <div class="cds--actionable-notification__button-wrapper">
         <Show when={props.actionLabel}>
-          <Button kind={props.inline ? "ghost" : "tertiary"} size="sm" class="cds--actionable-notification__action-button" onClick={() => props.onAction?.()}>
+          <Button kind={props.inline ? "ghost" : "tertiary"} size="sm" {...tracked(props)} class="cds--actionable-notification__action-button" onClick={() => props.onAction?.()}>
             {props.actionLabel}
           </Button>
         </Show>
         <Show when={props.onClose && !props.hideCloseButton}>
-          <button type="button" class="cds--actionable-notification__close-button" aria-label={say("Close notification")} onClick={() => props.onClose?.()}>
+          <button type="button" {...closeKey(props)} class="cds--actionable-notification__close-button" aria-label={say("Close notification")} onClick={() => props.onClose?.()}>
             <Icon icon={Close16} class="cds--actionable-notification__close-icon" />
           </button>
         </Show>
@@ -495,7 +511,7 @@ export function InlineLoading(props: { description?: JSX.Element; status?: "acti
 }
 
 /** Carbon ContentSwitcher: buttons with the selected one marked; SwitcherThumbs animates it. */
-export function ContentSwitcher(props: {
+export function ContentSwitcher(props: Tracked & {
   items: { name: string; text: JSX.Element; disabled?: boolean }[];
   selected: string;
   onChange: (name: string) => void;
@@ -515,6 +531,7 @@ export function ContentSwitcher(props: {
           <button
             type="button"
             role="tab"
+            {...tracked(props)}
             class={`cds--content-switcher-btn${item.name === props.selected ? " cds--content-switcher--selected" : ""}`}
             aria-selected={item.name === props.selected}
             tabIndex={item.name === props.selected ? 0 : -1}
@@ -532,7 +549,7 @@ export function ContentSwitcher(props: {
 }
 
 /** Icon button that copies a text and shows a check mark for two seconds. */
-export function CopyButton(props: { text: string; label?: string; feedback?: string; class?: string }) {
+export function CopyButton(props: Tracked & { text: string; label?: string; feedback?: string; class?: string }) {
   const [copied, setCopied] = createSignal(false);
   const copy = async () => {
     try {
@@ -544,7 +561,7 @@ export function CopyButton(props: { text: string; label?: string; feedback?: str
     }
   };
   return (
-    <button type="button" class={`cds--copy-btn${props.class ? ` ${props.class}` : ""}`} onClick={() => void copy()} aria-label={props.label ?? say("Copy to clipboard")}>
+    <button type="button" {...tracked(props)} class={`cds--copy-btn${props.class ? ` ${props.class}` : ""}`} onClick={() => void copy()} aria-label={props.label ?? say("Copy to clipboard")}>
       <Show when={copied()} fallback={<Icon icon={Copy16} class="cds--snippet__icon" />}>
         <Icon icon={Checkmark16} class="cds--snippet__icon" />
       </Show>
@@ -553,7 +570,7 @@ export function CopyButton(props: { text: string; label?: string; feedback?: str
   );
 }
 
-export function CodeSnippet(props: { code: string; type?: "single" | "inline" | "multi"; copyLabel?: string; feedback?: string; class?: string; hideCopyButton?: boolean }) {
+export function CodeSnippet(props: Tracked & { code: string; type?: "single" | "inline" | "multi"; copyLabel?: string; feedback?: string; class?: string; hideCopyButton?: boolean }) {
   const [copied, setCopied] = createSignal(false);
   const copy = async () => {
     try {
@@ -568,7 +585,7 @@ export function CodeSnippet(props: { code: string; type?: "single" | "inline" | 
     <Show
       when={props.type !== "inline"}
       fallback={
-        <button type="button" class={`cds--snippet cds--snippet--inline${props.class ? ` ${props.class}` : ""}`} onClick={() => void copy()} aria-label={props.copyLabel ?? say("Copy to clipboard")}>
+        <button type="button" {...tracked(props)} class={`cds--snippet cds--snippet--inline${props.class ? ` ${props.class}` : ""}`} onClick={() => void copy()} aria-label={props.copyLabel ?? say("Copy to clipboard")}>
           <code>{props.code}</code>
         </button>
       }
@@ -580,7 +597,7 @@ export function CodeSnippet(props: { code: string; type?: "single" | "inline" | 
           </pre>
         </div>
         <Show when={!props.hideCopyButton}>
-          <CopyButton class="cds--snippet-button" text={props.code} label={props.copyLabel} feedback={props.feedback} />
+          <CopyButton {...tracked(props)} class="cds--snippet-button" text={props.code} label={props.copyLabel} feedback={props.feedback} />
         </Show>
       </div>
     </Show>
@@ -610,6 +627,7 @@ export function Search(props: { id?: string; label: string; placeholder?: string
       <button
         type="button"
         class={`cds--search-close${props.value ? "" : " cds--search-close--hidden"}`}
+        data-kh-notrack=""
         aria-label={say("Clear search input")}
         onClick={() => props.onValue("")}
       >
@@ -620,7 +638,7 @@ export function Search(props: { id?: string; label: string; placeholder?: string
 }
 
 /** Carbon modal on a Kobalte dialog (focus trap, Escape, scroll lock). Render it inside <Show>. */
-export function Modal(props: {
+export function Modal(props: Tracked & {
   heading: JSX.Element;
   label?: JSX.Element;
   onClose: () => void;
@@ -642,7 +660,7 @@ export function Modal(props: {
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()} modal>
       <Dialog.Portal>
-        <div class={`cds--modal is-visible${props.danger ? " cds--modal--danger" : ""}${themeClass()}${props.class ? ` ${props.class}` : ""}`}>
+        <div data-kh-zone="dialog" data-kh-notrack={tracked(props)["data-kh-notrack"]} class={`cds--modal is-visible${props.danger ? " cds--modal--danger" : ""}${themeClass()}${props.class ? ` ${props.class}` : ""}`}>
           <Dialog.Content class={`cds--modal-container${props.size && props.size !== "md" ? ` cds--modal-container--${props.size}` : ""}`}>
             <div class="cds--modal-header">
               <Show when={props.label}>
@@ -652,7 +670,7 @@ export function Modal(props: {
                 {props.heading}
               </Dialog.Title>
               <div class="cds--modal-close-button">
-                <Dialog.CloseButton class="cds--modal-close" aria-label={props.closeLabel ?? say("Close")}>
+                <Dialog.CloseButton {...tracked(props, "close")} class="cds--modal-close" aria-label={props.closeLabel ?? say("Close")}>
                   <Icon icon={Close16} size={20} class="cds--modal-close__icon" />
                 </Dialog.CloseButton>
               </div>
@@ -661,11 +679,11 @@ export function Modal(props: {
             <Show when={!props.passive}>
               <div class="cds--modal-footer cds--btn-set">
                 <Show when={props.secondaryText}>
-                  <Button kind="secondary" onClick={() => (props.onSecondary ? props.onSecondary() : props.onClose())}>
+                  <Button kind="secondary" {...tracked(props, "cancel")} onClick={() => (props.onSecondary ? props.onSecondary() : props.onClose())}>
                     {props.secondaryText}
                   </Button>
                 </Show>
-                <Button kind={props.danger ? "danger" : "primary"} disabled={props.primaryDisabled} onClick={() => props.onPrimary?.()}>
+                <Button {...tracked(props, "confirm")} kind={props.danger ? "danger" : "primary"} disabled={props.primaryDisabled} onClick={() => props.onPrimary?.()}>
                   {props.primaryText}
                 </Button>
               </div>
@@ -678,7 +696,7 @@ export function Modal(props: {
 }
 
 /** Carbon accordion with native <details>, which keeps it keyboard accessible without script. */
-export function Accordion(props: { items: { title: JSX.Element; content: JSX.Element; open?: boolean }[]; class?: string; size?: "sm" | "md" | "lg" }) {
+export function Accordion(props: Tracked & { items: { title: JSX.Element; content: JSX.Element; open?: boolean }[]; class?: string; size?: "sm" | "md" | "lg" }) {
   return (
     <ul class={`cds--accordion cds--accordion--start cds--accordion--${props.size ?? "md"} cds--layout--size-${props.size ?? "md"}${props.class ? ` ${props.class}` : ""}`}>
       <For each={props.items}>
@@ -687,7 +705,7 @@ export function Accordion(props: { items: { title: JSX.Element; content: JSX.Ele
           const id = createUniqueId();
           return (
             <li class={`cds--accordion__item${open() ? " cds--accordion__item--active" : ""}`}>
-              <button type="button" class="cds--accordion__heading" aria-expanded={open()} aria-controls={id} onClick={() => setOpen(!open())}>
+              <button type="button" {...tracked(props)} class="cds--accordion__heading" aria-expanded={open()} aria-controls={id} onClick={() => setOpen(!open())}>
                 <Icon icon={ChevronDown16} class="cds--accordion__arrow" />
                 <div class="cds--accordion__title">{item.title}</div>
               </button>
@@ -740,7 +758,7 @@ export function TableCell(props: ParentProps<{ class?: string; colSpan?: number 
 }
 
 /** Carbon progress indicator; a step is clickable when `canSelect` allows it. */
-export function ProgressIndicator(props: { steps: readonly string[]; current: number; onSelect?: (index: number) => void; canSelect?: (index: number) => boolean; class?: string; spaceEqually?: boolean }) {
+export function ProgressIndicator(props: Tracked & { steps: readonly string[]; current: number; onSelect?: (index: number) => void; canSelect?: (index: number) => boolean; class?: string; spaceEqually?: boolean }) {
   return (
     <ul class={`cds--progress${props.spaceEqually ? " cds--progress--space-equal" : ""}${props.class ? ` ${props.class}` : ""}`}>
       <For each={props.steps}>
@@ -751,6 +769,7 @@ export function ProgressIndicator(props: { steps: readonly string[]; current: nu
             <li class={`cds--progress-step cds--progress-step--${state()}`}>
               <button
                 type="button"
+                {...tracked(props)}
                 class={`cds--progress-step-button${clickable() ? "" : " cds--progress-step-button--unclickable"}`}
                 aria-disabled={false}
                 tabIndex={clickable() ? 0 : -1}
@@ -783,7 +802,7 @@ export function ProgressIndicator(props: { steps: readonly string[]; current: nu
 }
 
 /** Group of selectable Carbon tiles backed by radio inputs (Carbon's TileGroup + RadioTile). */
-export function TileGroup<T extends string>(props: {
+export function TileGroup<T extends string>(props: Tracked & {
   name: string;
   legend: JSX.Element;
   value: T;
@@ -803,6 +822,7 @@ export function TileGroup<T extends string>(props: {
               <>
                 <input
                   type="radio"
+                  {...tracked(props)}
                   class="cds--tile-input"
                   id={id}
                   name={props.name}
@@ -831,7 +851,7 @@ export function TileGroup<T extends string>(props: {
 }
 
 /** Carbon radio button group. */
-export function RadioButtonGroup(props: {
+export function RadioButtonGroup(props: Tracked & {
   name: string;
   legend: JSX.Element;
   value: string;
@@ -850,6 +870,7 @@ export function RadioButtonGroup(props: {
             <div class="cds--radio-button-wrapper">
               <input
                 type="radio"
+                {...tracked(props)}
                 class="cds--radio-button"
                 id={id}
                 name={props.name}
@@ -874,14 +895,14 @@ export type OverflowItem = { text: JSX.Element; onSelect: () => void; disabled?:
 
 /** Carbon overflow menu on Kobalte's dropdown menu. Rendered in place (no portal) so the menu keeps
  * the Carbon theme of the page around it. */
-export function OverflowMenu(props: { label: string; trigger: JSX.Element; items: OverflowItem[]; size?: "sm" | "md" | "lg"; class?: string; menuClass?: string; onOpen?: () => void }) {
+export function OverflowMenu(props: Tracked & { label: string; trigger: JSX.Element; items: OverflowItem[]; size?: "sm" | "md" | "lg"; class?: string; menuClass?: string; onOpen?: () => void }) {
   const size = () => props.size ?? "md";
   return (
     <DropdownMenu placement="bottom-end" gutter={0} onOpenChange={(open) => open && props.onOpen?.()}>
       {/* As Carbon's OverflowMenu: the trigger is an icon button with its label as tooltip. */}
       <IconTooltip label={props.label}>
         {(id) => (
-          <DropdownMenu.Trigger class={`cds--overflow-menu cds--overflow-menu--${size()}${props.class ? ` ${props.class}` : ""}`} aria-labelledby={id}>
+          <DropdownMenu.Trigger {...tracked(props)} class={`cds--overflow-menu cds--overflow-menu--${size()}${props.class ? ` ${props.class}` : ""}`} aria-labelledby={id}>
             {props.trigger}
           </DropdownMenu.Trigger>
         )}
@@ -893,6 +914,7 @@ export function OverflowMenu(props: { label: string; trigger: JSX.Element; items
           {(item) => (
             <DropdownMenu.Item
               as="li"
+              {...tracked(props)}
               class={`cds--overflow-menu-options__option${item.disabled ? " cds--overflow-menu-options__option--disabled" : ""}${item.divider ? " cds--overflow-menu--divider" : ""}${item.danger ? " cds--overflow-menu-options__option--danger" : ""}`}
               disabled={item.disabled}
               aria-current={item.current ? "true" : undefined}
@@ -916,7 +938,7 @@ export function SkeletonText(props: { width?: string; heading?: boolean }) {
 
 /** Carbon Tabs (line style, automatic activation): the tab list, then every panel with the
  * inactive ones hidden, as @carbon/react renders them. Arrow keys, Home and End move between tabs. */
-export function Tabs(props: { tabs: JSX.Element[]; panels: JSX.Element[]; label: string; class?: string; panelClass?: string; selected?: number; onChange?: (index: number) => void }) {
+export function Tabs(props: Tracked & { tabs: JSX.Element[]; panels: JSX.Element[]; label: string; class?: string; panelClass?: string; selected?: number; onChange?: (index: number) => void }) {
   const base = createUniqueId();
   const [own, setOwn] = createSignal(0);
   const selected = () => props.selected ?? own();
@@ -940,12 +962,13 @@ export function Tabs(props: { tabs: JSX.Element[]; panels: JSX.Element[]; label:
   return (
     <>
       <div class={`cds--tabs${props.class ? ` ${props.class}` : ""}`}>
-        <div class="cds--tab--list" role="tablist" aria-label={props.label} ref={list} onKeyDown={onKeyDown}>
+        <div class="cds--tab--list" role="tablist" data-kh-zone="tabs" aria-label={props.label} ref={list} onKeyDown={onKeyDown}>
           <Index each={props.tabs}>
             {(tab, index) => (
               <button
                 type="button"
                 role="tab"
+                {...tracked(props)}
                 id={`${base}-tab-${index}`}
                 aria-controls={`${base}-panel-${index}`}
                 aria-selected={selected() === index}
@@ -1055,7 +1078,7 @@ export function NumberInput(props: {
 }
 
 /** Carbon PasswordInput: a text input with a show / hide button. */
-export function PasswordInput(props: {
+export function PasswordInput(props: Tracked & {
   id?: string;
   label: JSX.Element;
   value: string;
@@ -1096,6 +1119,7 @@ export function PasswordInput(props: {
           />
           <button
             type="button"
+            data-kh-notrack=""
             class="cds--text-input--password__visibility__toggle cds--btn cds--tooltip__trigger cds--tooltip--a11y"
             aria-label={shown() ? say("Hide password") : say("Show password")}
             title={shown() ? say("Hide password") : say("Show password")}

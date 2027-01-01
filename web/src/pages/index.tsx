@@ -1,3 +1,4 @@
+import { PrivacyCard } from "@/components/privacy-choices";
 import { locale } from "@/locale";
 import { Button, CarbonLink, Column, Grid, InlineNotification, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Theme, Tile } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
@@ -76,10 +77,10 @@ export default function Home() {
                 <span class="kh-hero__price">{copy().startingAt}</span>
               </div>
               <div class="kh-actions">
-                <Button href="/deploy" icon={Add16}>
+                <Button data-kh-track="home.deploy_server" href="/deploy" icon={Add16}>
                   {copy().deployServer}
                 </Button>
-                <Button href="/pricing" kind="tertiary" icon={ChevronRight16}>
+                <Button data-kh-track="home.view_plans" href="/pricing" kind="tertiary" icon={ChevronRight16}>
                   {copy().viewPlans}
                 </Button>
               </div>
@@ -108,7 +109,7 @@ export default function Home() {
                   subtitle={copy().notKvm}
                 />
                 {/* InlineNotification has a status role and must not contain links. */}
-                <CarbonLink href="/lxc-vs-kvm" icon={ChevronRight16}>
+                <CarbonLink data-kh-track="home.not_kvm_link" href="/lxc-vs-kvm" icon={ChevronRight16}>
                   {copy().notKvmLink}
                 </CarbonLink>
               </Column>
@@ -174,7 +175,7 @@ export default function Home() {
                       <li>{portsLabel()(plan.ports)}</li>
                       <li>{portSpeed()}</li>
                     </ul>
-                    <Button
+                    <Button data-kh-track="home.deploy_server_2"
                       href={`/deploy?plan=${plan.code}`}
                       icon={Add16}
                       aria-label={`${copy().deployServer}: ${plan.name}`}
@@ -186,7 +187,7 @@ export default function Home() {
               )}</For>
               <Column sm={4} md={8} lg={16}>
                 <div class="kh-actions">
-                  <Button href="/pricing" kind="tertiary" icon={ChevronRight16}>
+                  <Button data-kh-track="home.see_all_plans" href="/pricing" kind="tertiary" icon={ChevronRight16}>
                     {copy().seeAllPlans}
                   </Button>
                 </div>
@@ -205,7 +206,7 @@ export default function Home() {
                   <h3>{copy().supportedLinux}</h3>
                   <p>{copy().distrosBody}</p>
                   <div class="kh-actions">
-                    <CarbonLink href="/distributions" icon={ChevronRight16}>
+                    <CarbonLink data-kh-track="home.browse_distros" href="/distributions" icon={ChevronRight16}>
                       {copy().browseDistros}
                     </CarbonLink>
                   </div>
@@ -252,7 +253,7 @@ export default function Home() {
                     </For>
                   </TableBody>
                 </Table>
-                <CarbonLink href="/lxc-vs-kvm" icon={ChevronRight16}>
+                <CarbonLink data-kh-track="home.read_comparison" href="/lxc-vs-kvm" icon={ChevronRight16}>
                   {copy().readComparison}
                 </CarbonLink>
               </Column>
@@ -269,7 +270,7 @@ export default function Home() {
                 <p class="kh-body-long">{copy().selfHostLead}</p>
                 <p class="kh-body-long">{copy().selfHostBody}</p>
                 <div class="kh-actions">
-                  <Button
+                  <Button data-kh-track="home.view_github"
                     kind="tertiary"
                     icon={LogoGithub16}
                     href="https://github.com/toscani-tenekeu/boukarou"
@@ -291,10 +292,10 @@ export default function Home() {
                   <h2 id="cta-title">{copy().readyInMinute}</h2>
                   <p>{copy().readyLead}</p>
                   <div class="kh-actions">
-                    <Button href="/deploy" icon={Add16}>
+                    <Button data-kh-track="home.deploy_server_3" href="/deploy" icon={Add16}>
                       {copy().deployServer}
                     </Button>
-                    <Button href="/pricing" kind="tertiary" icon={ChevronRight16}>
+                    <Button data-kh-track="home.view_plans_2" href="/pricing" kind="tertiary" icon={ChevronRight16}>
                       {copy().viewPlans}
                     </Button>
                   </div>
@@ -303,6 +304,7 @@ export default function Home() {
             </section>
           </Theme>
         </main>
+        <PrivacyCard />
       </Theme>
       <SiteFooter />
     </>

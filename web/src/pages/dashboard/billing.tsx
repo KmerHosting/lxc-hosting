@@ -149,7 +149,7 @@ export default function Billing() {
             {say("Add credit from the KmerHosting dashboard. The same credit pays for your servers and their renewals.")}
           </p>
           <div>
-            <Button size="md" href={CENTRAL_CREDIT_URL} icon={Launch16}>
+            <Button data-kh-track="billing.add_credit" size="md" href={CENTRAL_CREDIT_URL} icon={Launch16}>
               {copy().addCredit}
             </Button>
           </div>
@@ -185,10 +185,10 @@ export default function Billing() {
         aside={
           documents().length ? (
             <div class="kd-panel__actions">
-              <Button kind="ghost" size="sm" icon={Download16} disabled={!shown().length} onClick={exportCsv}>
+              <Button data-kh-track="billing.billing_export_csv" kind="ghost" size="sm" icon={Download16} disabled={!shown().length} onClick={exportCsv}>
                 {ui().billingExportCsv}
               </Button>
-              <Button kind="ghost" size="sm" icon={Download16} disabled={!shown().length || Boolean(zipProgress())} onClick={() => void downloadZip()}>
+              <Button data-kh-track="billing.billing_download_zip" kind="ghost" size="sm" icon={Download16} disabled={!shown().length || Boolean(zipProgress())} onClick={() => void downloadZip()}>
                 {zipProgress()
                   ? ui()
                       .billingZipProgress.replace("{done}", String(zipProgress()!.done))
@@ -201,8 +201,8 @@ export default function Billing() {
       >
         <Show when={documents().length}>
           <div class="kd-list-filters">
-            <Select id="lxc-billing-kind" size="sm" label={copy().type} hideLabel value={kind()} onChange={setKind} options={kindItems()} />
-            <Select id="lxc-billing-year" size="sm" label={copy().date} hideLabel value={year()} onChange={setYear} options={yearItems()} />
+            <Select data-kh-track="billing.type" id="lxc-billing-kind" size="sm" label={copy().type} hideLabel value={kind()} onChange={setKind} options={kindItems()} />
+            <Select data-kh-track="billing.date" id="lxc-billing-year" size="sm" label={copy().date} hideLabel value={year()} onChange={setYear} options={yearItems()} />
             <Search size="sm" label={ui().billingSearch} placeholder={ui().billingSearch} value={query()} onValue={setQuery} />
           </div>
         </Show>
@@ -230,7 +230,7 @@ export default function Billing() {
                 description: doc.description,
                 amount: money(doc.amount),
                 status: <DocumentStatusTag status={doc.status} />,
-                download: <>{group.map((item) => <DownloadButton href={`/api/billing/documents/${item.id}/download`} label={`Download ${item.kind} PDF`} />)}</>,
+                download: <>{group.map((item) => <DownloadButton data-kh-track="billing.download_pdf" href={`/api/billing/documents/${item.id}/download`} label={`Download ${item.kind} PDF`} />)}</>,
               },
             }))}
             empty={copy().noDocuments}
@@ -245,7 +245,7 @@ export default function Billing() {
       </Panel>
 
       <Panel title={copy().faq}>
-        <Accordion
+        <Accordion data-kh-track="billing.faq"
           items={[
             { title: t().faqBillingQ, content: t().faqBillingA },
             { title: t().faqCreditQ, content: t().faqCreditA },

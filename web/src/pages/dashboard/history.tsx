@@ -140,7 +140,7 @@ export default function HistoryPage() {
 
   const subject = (item: HistoryItem) => {
     if (item.instanceId) {
-      return <A href={`/dashboard/instances/${encodeURIComponent(item.instanceId)}`}>{item.serverName || copy().historyServer}</A>;
+      return <A data-kh-track="history_page.open_server" href={`/dashboard/instances/${encodeURIComponent(item.instanceId)}`}>{item.serverName || copy().historyServer}</A>;
     }
     return item.kind === "billing_address" ? copy().historyAccount : copy().historyBilling;
   };
@@ -158,7 +158,7 @@ export default function HistoryPage() {
       <FeedbackToasts error={error()} onClearError={() => setError(null)} />
       <Panel aside={loading() ? null : `${items().length} / ${total()}`}>
         <div class="kd-history-filter">
-          <ContentSwitcher
+          <ContentSwitcher data-kh-track="history_page.history_filter"
             size="md"
             selected={filter()}
             onChange={(name) => setFilter(name as Filter)}
@@ -193,7 +193,7 @@ export default function HistoryPage() {
         </Show>
         <Show when={!loading() && items().length < total()}>
           <div class="kd-history-more">
-            <Button kind="tertiary" size="md" onClick={() => void more()} disabled={loadingMore()}>
+            <Button data-kh-track="history_page.history_load_more" kind="tertiary" size="md" onClick={() => void more()} disabled={loadingMore()}>
               {copy().historyLoadMore}
             </Button>
           </div>

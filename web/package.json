@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests",
+    "audit:tracking": "bun scripts/audit-tracking.ts",
     "catalog": "bun scripts/export-catalog.ts",
     "i18n:build": "cd node_modules/@kmerhosting/i18n && bun run build"
   },

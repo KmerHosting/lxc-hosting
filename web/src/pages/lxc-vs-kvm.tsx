@@ -75,7 +75,7 @@ export default function LxcVsKvm() {
             </Tile>
           </div>
           <div class="kh-actions">
-            <Button href="/pricing" icon={ChevronRight16}>
+            <Button data-kh-track="lxc_vs_kvm.plans" href="/pricing" icon={ChevronRight16}>
               {c().plans}
             </Button>
           </div>

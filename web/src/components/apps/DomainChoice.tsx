@@ -85,7 +85,7 @@ export function OwnDomainSteps(props: { copy: LxcAppsCopy; ip: string; lastStep:
             <dt>{props.copy.recordValue}</dt>
             <dd>
               <Show when={props.ip} fallback={<span>-</span>}>
-                <CodeSnippet type="inline" feedback={props.copy.copied} code={props.ip} />
+                <CodeSnippet data-kh-notrack type="inline" feedback={props.copy.copied} code={props.ip} />
               </Show>
             </dd>
           </dl>
@@ -180,7 +180,7 @@ export function DomainDnsField(props: {
           aria-describedby={statusId()}
           aria-invalid={Boolean(result().error || (result().check && !result().check!.points)) || undefined}
         />
-        <Button kind={verified() ? "ghost" : "tertiary"} size="md" icon={Renew16} disabled={props.disabled || props.dns.checking() || !props.domain.trim()} onClick={run}>
+        <Button data-kh-track="domain_dns_field.check_dns" kind={verified() ? "ghost" : "tertiary"} size="md" icon={Renew16} disabled={props.disabled || props.dns.checking() || !props.domain.trim()} onClick={run}>
           {props.dns.checking() ? props.copy.checkingDns : props.copy.checkDns}
         </Button>
       </div>

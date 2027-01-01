@@ -88,7 +88,7 @@ export function FreeVpsWaitlist(props: { onRefused: () => void }) {
             <Show when={leaveFailed()}>
               <InlineNotification kind="error" lowContrast hideCloseButton title={copy().waitLeaveFailed} />
             </Show>
-            <Button kind="tertiary" onClick={() => setAskLeave(true)}>
+            <Button data-kh-track="free_vps_waitlist.wait_leave" kind="tertiary" onClick={() => setAskLeave(true)}>
               {copy().waitLeave}
             </Button>
           </>
@@ -102,13 +102,13 @@ export function FreeVpsWaitlist(props: { onRefused: () => void }) {
           <Show when={signedOut()}>
             <p class="kd-muted">{currentMiscCopy().signInLead}</p>
           </Show>
-          <Button disabled={busy() || checking()} onClick={() => (signedOut() ? signIn() : void join())}>
+          <Button data-kh-track="free_vps_waitlist.continue_kmer" disabled={busy() || checking()} onClick={() => (signedOut() ? signIn() : void join())}>
             {signedOut() ? currentMiscCopy().continueWithKmer : copy().waitJoin}
           </Button>
         </Show>
       </Show>
       <Show when={askLeave()}>
-        <Modal
+        <Modal data-kh-track="free_vps_waitlist.wait_leave_title"
           size="sm"
           danger
           heading={copy().waitLeaveTitle}

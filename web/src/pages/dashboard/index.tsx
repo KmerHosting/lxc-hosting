@@ -1,3 +1,4 @@
+import { PrivacyCard } from "@/components/privacy-choices";
 import { say } from "@/portal-text";
 import { dash } from "@/lib/app-urls";
 import { For, Show, createMemo, createSignal, onCleanup } from "solid-js";
@@ -49,7 +50,7 @@ function FreeOfferBanner() {
       {(current) => {
         const plan = () => plans.find((p) => p.code === current().planCode)!;
         return (
-          <ActionableNotification
+          <ActionableNotification data-kh-track="free_offer_banner.free_months"
             kind="success"
             lowContrast
             inline
@@ -132,12 +133,12 @@ export default function Overview() {
         actions={
           <>
             <Show when={may("billing.spend")}>
-              <Button href="/deploy" icon={AddLarge16}>
+              <Button data-kh-track="overview.deploy" href="/deploy" icon={AddLarge16}>
                 {currentDeployInstanceLabel()}
               </Button>
             </Show>
             <Show when={may("billing.view")}>
-              <Button kind="tertiary" href={CENTRAL_CREDIT_URL} icon={Wallet16}>
+              <Button data-kh-track="overview.add_credit" kind="tertiary" href={CENTRAL_CREDIT_URL} icon={Wallet16}>
                 {copy().addCredit}
               </Button>
             </Show>
@@ -170,7 +171,7 @@ export default function Overview() {
               label={copy().creditBalance}
               value={money(billing().balance)}
               meta={
-                <CarbonLink href={CENTRAL_CREDIT_URL} size="sm">
+                <CarbonLink data-kh-track="overview.request_topup" href={CENTRAL_CREDIT_URL} size="sm">
                   {copy().requestTopup}
                 </CarbonLink>
               }
@@ -181,7 +182,7 @@ export default function Overview() {
             label={copy().instances}
             value={instances().length}
             meta={
-              <CarbonLink href="/dashboard/instances" size="sm">
+              <CarbonLink data-kh-track="overview.manage" href="/dashboard/instances" size="sm">
                 {copy().manage}
               </CarbonLink>
             }
@@ -193,7 +194,7 @@ export default function Overview() {
         </div>
 
         <div class="kd-split">
-          <Panel title={copy().liveInstances} aside={<CarbonLink href="/dashboard/instances">{copy().viewAll}</CarbonLink>}>
+          <Panel title={copy().liveInstances} aside={<CarbonLink data-kh-track="overview.view_all" href="/dashboard/instances">{copy().viewAll}</CarbonLink>}>
             <SimpleTable
               label={copy().liveInstances}
               columns={[
@@ -208,7 +209,7 @@ export default function Overview() {
                 .map((i) => ({
                   id: i.id,
                   cells: {
-                    host: i.pending ? i.hostname : <CarbonLink href={`/dashboard/instances/${i.id}`}>{i.hostname}</CarbonLink>,
+                    host: i.pending ? i.hostname : <CarbonLink data-kh-track="overview.open_server" href={`/dashboard/instances/${i.id}`}>{i.hostname}</CarbonLink>,
                     plan: i.planName,
                     status: <StatusTag status={i.status} />,
                     ssh: <code>{i.sshPort ? `${i.sshHost}:${i.sshPort}` : "Pending"}</code>,
@@ -241,7 +242,7 @@ export default function Overview() {
         </div>
 
         <Show when={may("billing.view")}>
-          <Panel title={copy().latestInvoices} aside={<CarbonLink href="/dashboard/billing">{copy().openBilling}</CarbonLink>}>
+          <Panel title={copy().latestInvoices} aside={<CarbonLink data-kh-track="overview.open_billing" href="/dashboard/billing">{copy().openBilling}</CarbonLink>}>
             <SimpleTable
               label={copy().latestInvoices}
               columns={[
@@ -262,7 +263,7 @@ export default function Overview() {
                     description: doc.description,
                     amount: money(doc.amount),
                     status: <DocumentStatusTag status={doc.status} />,
-                    download: <DownloadButton href={`/api/billing/documents/${doc.id}/download`} label={copy().downloadPdf} />,
+                    download: <DownloadButton data-kh-track="overview.download_pdf" href={`/api/billing/documents/${doc.id}/download`} label={copy().downloadPdf} />,
                   },
                 }))}
               empty={copy().latestInvoices}
@@ -270,6 +271,7 @@ export default function Overview() {
           </Panel>
         </Show>
       </Show>
+      <PrivacyCard />
     </>
   );
 }

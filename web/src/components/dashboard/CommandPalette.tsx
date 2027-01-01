@@ -143,7 +143,7 @@ export function CommandPalette(props: { open: boolean; items: PaletteItem[]; onC
                             {(item) => {
                               const position = () => positions().get(item.id) ?? 0;
                               return (
-                                <li
+                                <li data-kh-track="command_palette.choose"
                                   id={`command-palette-item-${position()}`}
                                   data-index={position()}
                                   role="option"
