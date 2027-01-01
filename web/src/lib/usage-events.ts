@@ -14,6 +14,9 @@ export type UsageFields = Partial<Record<
   'route_key' | 'control_key' | 'placement' | 'plan_code' | 'article_key' | 'step' | 'outcome' | 'code' | 'bucket', string
 >>
 
+/** The data-kh-* values of a control. */
+export type ControlUse = { khTrack?: string; khEvent?: string; khPlan?: string; khPeriod?: string }
+
 export type UsageOptions = {
   surface: UsageSurface
   /** '' on kmerhosting.com, 'https://kmerhosting.com' elsewhere. */
@@ -25,6 +28,8 @@ export type UsageOptions = {
   article?: () => string | null
   /** True only on public reading pages. Leave it out in the apps: no zone is then ever measured. */
   interactions?: () => boolean
+  /** Meaning of a link without data-kh-track, from its address (a closed table), or null: not counted. */
+  link?: (link: HTMLAnchorElement) => ControlUse | null
   /** Version of the page layout ('v1' when left out), so that two designs are not mixed in the zone figures. */
   layout?: string
 }
@@ -182,22 +187,23 @@ function placementOf(control: HTMLElement): string {
 function onActivate(event: MouseEvent) {
   if (event.type === 'auxclick' && event.button !== 1) return
   if (event.detail > 1 || !(event.target instanceof Element)) return
-  const control = event.target.closest<HTMLElement>(CONTROL)
+  const control = event.target.closest<HTMLElement>(options?.link ? `${CONTROL},a[href]` : CONTROL)
   if (!control || control.hasAttribute('data-kh-notrack') || control.closest('[data-kh-notrack]')) return
-  const name = key(control.dataset.khTrack)
-  if (!name) return
+  const use: ControlUse | null | undefined = control.dataset.khTrack ? control.dataset : options?.link?.(control as HTMLAnchorElement)
+  const name = key(use?.khTrack)
+  if (!use || !name) return
   const now = Date.now()
   if (lastControl.key === name && now - lastControl.at < 500) return
   lastControl = { key: name, at: now }
   // data-kh-event gives a control its own event (plan_select...), instead of control_activate.
-  const own = control.dataset.khEvent as AudienceEvent | undefined
+  const own = use.khEvent as AudienceEvent | undefined
   track(own && AUDIENCE_EVENTS.includes(own) ? own : 'control_activate', {
     // Only these two name their control; for the others the event says enough.
     control_key: !own || own === 'article_cta' ? name : '',
     placement: placementOf(control),
-    plan_code: control.dataset.khPlan,
+    plan_code: use.khPlan,
     article_key: control.closest<HTMLElement>('[data-kh-article]')?.dataset.khArticle,
-    bucket: PERIODS.includes(control.dataset.khPeriod ?? '') ? `m${control.dataset.khPeriod}` : '',
+    bucket: PERIODS.includes(use.khPeriod ?? '') ? `m${use.khPeriod}` : '',
   })
 }
 
