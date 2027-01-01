@@ -1,3 +1,4 @@
+import { ManageCookiesButton } from "@/components/privacy-choices";
 import { websiteUrl } from "@/lib/website-url";
 import { say } from "@/portal-text";
 import { DASH_ORIGIN } from "@/lib/app-urls";
@@ -87,7 +88,7 @@ function LanguageSelect(props: { id: string; menu?: boolean }) {
     <Show
       when={props.menu}
       fallback={
-        <Select
+        <Select data-kh-track="language_select.language"
           id={props.id}
           label={copy().language}
           hideLabel
@@ -113,7 +114,7 @@ function LanguageSelect(props: { id: string; menu?: boolean }) {
           <DropdownMenu.Content class="cds--overflow-menu-options cds--overflow-menu-options--open cds--overflow-menu--flip cds--overflow-menu-options--lg kh-language-menu-options">
             <For each={LOCALES}>
               {(item) => (
-                <DropdownMenu.Item
+                <DropdownMenu.Item data-kh-track="language_select.native_label"
                   as="li"
                   class={`cds--overflow-menu-options__option${item.code === chosenLocale() ? " cds--overflow-menu-options__option--disabled" : ""}`}
                   disabled={item.code === chosenLocale()}
@@ -142,10 +143,10 @@ function AccountActions() {
         when={user()}
         fallback={
           <>
-            <A href="/login" class={buttonClass("ghost", "sm")}>
+            <A data-kh-track="account_actions.sign" href="/login" class={buttonClass("ghost", "sm")}>
               {copy().signIn}
             </A>
-            <A href="/register" class={buttonClass("primary", "sm")}>
+            <A data-kh-track="account_actions.get_started" href="/register" class={buttonClass("primary", "sm")}>
               {copy().getStarted}
             </A>
           </>
@@ -193,7 +194,7 @@ function ProfileMenu(props: { user: { fullName?: string | null; email?: string |
 
   return (
     <div class="kh-profile" ref={root}>
-      <button
+      <button data-kh-track="profile_menu.account"
         type="button"
         class="kh-profile__button"
         aria-haspopup="menu"
@@ -212,16 +213,16 @@ function ProfileMenu(props: { user: { fullName?: string | null; email?: string |
               <span>{props.user.email}</span>
             </Show>
           </div>
-          <button type="button" role="menuitem" onClick={choose(() => props.go("/dashboard"))}>
+          <button data-kh-track="profile_menu.dashboard" type="button" role="menuitem" onClick={choose(() => props.go("/dashboard"))}>
             {copy().dashboard}
           </button>
-          <button type="button" role="menuitem" onClick={choose(() => props.go("/dashboard/billing"))}>
+          <button data-kh-track="profile_menu.billing" type="button" role="menuitem" onClick={choose(() => props.go("/dashboard/billing"))}>
             {copy().billing}
           </button>
-          <button type="button" role="menuitem" onClick={choose(() => props.go("/dashboard/profile"))}>
+          <button data-kh-track="profile_menu.profile_settings" type="button" role="menuitem" onClick={choose(() => props.go("/dashboard/profile"))}>
             {copy().profileSettings}
           </button>
-          <button type="button" role="menuitem" class="kh-profile__signout" onClick={choose(() => void props.logout())}>
+          <button data-kh-track="profile_menu.sign_out" type="button" role="menuitem" class="kh-profile__signout" onClick={choose(() => void props.logout())}>
             {copy().signOut}
           </button>
         </div>
@@ -236,7 +237,7 @@ function HeaderMenuItems(props: { onNavigate?: () => void }) {
     <For each={NAV}>
       {([to, key]) => (
         <li>
-          <A href={to} class="cds--header__menu-item" activeClass="cds--header__menu-item--current" onClick={() => props.onNavigate?.()}>
+          <A data-kh-track="site_header.menu_link" href={to} class="cds--header__menu-item" activeClass="cds--header__menu-item--current" onClick={() => props.onNavigate?.()}>
             <span class="cds--text-truncate--end">{copy()[key]}</span>
           </A>
         </li>
@@ -251,10 +252,10 @@ export function SiteHeader() {
   return (
     <Theme theme="g100">
       <header aria-label="VPS Hosting (LXC)" class="cds--header kh-header kh-carbon">
-        <a class="cds--skip-to-content" href={`#${MAIN_CONTENT_ID}`} tabIndex={0}>
+        <a data-kh-track="site_header.skip_main" class="cds--skip-to-content" href={`#${MAIN_CONTENT_ID}`} tabIndex={0}>
           {copy().skipToMain}
         </a>
-        <button
+        <button data-kh-track="site_header.menu_toggle"
           type="button"
           class={`cds--header__action cds--header__menu-trigger cds--header__menu-toggle cds--header__menu-toggle__hidden${expanded() ? " cds--header__action--active" : ""}`}
           aria-label={expanded() ? copy().close : copy().menu}
@@ -264,7 +265,7 @@ export function SiteHeader() {
         >
           <Icon icon={expanded() ? Close20 : Menu20} size={20} />
         </button>
-        <A href="/" class="cds--header__name kh-header__logo" aria-label="VPS Hosting (LXC)">
+        <A data-kh-track="site_header.vps_hosting_lxc" href="/" class="cds--header__name kh-header__logo" aria-label="VPS Hosting (LXC)">
           <img src="/brand/logo-white-transparent.png" alt="" width={28} height={28} />
         </A>
         <nav class="cds--header__nav" aria-label={copy().mainNavigation}>
@@ -280,7 +281,7 @@ export function SiteHeader() {
             <AccountActions />
           </div>
         </div>
-        <div class={`cds--side-nav__overlay${expanded() ? " cds--side-nav__overlay-active" : ""}`} onClick={() => setExpanded(false)} />
+        <div data-kh-track="site_header.menu_close" class={`cds--side-nav__overlay${expanded() ? " cds--side-nav__overlay-active" : ""}`} onClick={() => setExpanded(false)} />
         <nav
           class={`cds--side-nav__navigation cds--side-nav cds--side-nav--ux${expanded() ? " cds--side-nav--expanded" : " cds--side-nav--collapsed"}`}
           aria-label={copy().mainNavigation}
@@ -427,7 +428,7 @@ function FooterLinks(props: { group: FooterGroupData; statusLabel: string }) {
         <For each={props.group.links}>
           {(link) => (
             <li>
-              <CarbonLink
+              <CarbonLink data-kh-track="site_footer.link"
                 href={link.href}
                 target={link.external ? "_blank" : undefined}
                 rel={link.external ? "noreferrer" : undefined}
@@ -455,7 +456,7 @@ function FooterGroup(props: { group: FooterGroupData; statusLabel: string }) {
         <h2 class="kh-footer__heading">{props.group.title}</h2>
         <FooterLinks group={props.group} statusLabel={props.statusLabel} />
       </div>
-      <Accordion class="kh-footer__group-mobile" size="lg" items={[{ title: props.group.title, content: <FooterLinks group={props.group} statusLabel={props.statusLabel} /> }]} />
+      <Accordion data-kh-track="site_footer.group" class="kh-footer__group-mobile" size="lg" items={[{ title: props.group.title, content: <FooterLinks group={props.group} statusLabel={props.statusLabel} /> }]} />
     </div>
   );
 }
@@ -493,7 +494,7 @@ export function SiteFooter() {
         <div class="kh-footer__groups">
           <Grid>
             <Column sm={4} md={8} lg={4} class="kh-footer__brand">
-              <CarbonLink href={websiteUrl("/", locale())} class="kh-footer__logo" aria-label={`KmerHosting ${copy().home}`}>
+              <CarbonLink data-kh-track="site_footer.kmerhosting" href={websiteUrl("/", locale())} class="kh-footer__logo" aria-label={`KmerHosting ${copy().home}`}>
                 <img src="/brand/logo-white-transparent.png" alt="" width={36} height={36} />
               </CarbonLink>
               <div class="kh-footer__newsletter">
@@ -511,7 +512,7 @@ export function SiteFooter() {
                     invalid={emailError()}
                     invalidText={copy().invalidEmail}
                   />
-                  <Button type="submit" size="sm" icon={Email16}>
+                  <Button data-kh-track="site_footer.subscribe" type="submit" size="sm" icon={Email16}>
                     {copy().subscribe}
                   </Button>
                 </form>
@@ -521,12 +522,13 @@ export function SiteFooter() {
                 <div class="kh-footer__socials" aria-label={copy().socialLinks} role="group">
                   <For each={SOCIAL_LINKS}>
                     {([label, href, icon]) => (
-                      <CarbonLink href={href} target="_blank" rel="noreferrer" aria-label={`KmerHosting — ${label}`} title={`${copy().followKmerHosting} — ${label}`}>
+                      <CarbonLink data-kh-track="site_footer.follow_kmer_hosting" href={href} target="_blank" rel="noreferrer" aria-label={`KmerHosting — ${label}`} title={`${copy().followKmerHosting} — ${label}`}>
                         <Icon icon={icon} size={20} />
                       </CarbonLink>
                     )}
                   </For>
                 </div>
+                <ManageCookiesButton class="kh-footer__cookies" />
                 <p class="kh-footer__copyright">
                   © {new Date().getFullYear()} KmerHosting. {copy().allRightsReserved}
                 </p>

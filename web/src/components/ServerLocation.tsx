@@ -55,7 +55,7 @@ export function ServerLocation(props: { plan: string; hostId: string | undefined
         <Show when={!hosts()!.some((h) => hostFits(h, props.plan))}>
           <InlineNotification kind="warning" lowContrast hideCloseButton title={copy().noHostFits} />
         </Show>
-        <TileGroup
+        <TileGroup data-kh-track="server_location.choose"
           name={props.name ?? "server-location"}
           legend={copy().serverLocation}
           class="kd-host-grid"

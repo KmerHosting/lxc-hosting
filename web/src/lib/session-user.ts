@@ -1,4 +1,5 @@
 import { noteMember } from "@/lib/member-access";
+import { noteSession } from "@/lib/usage";
 
 type Fetch = (url: string) => Promise<Pick<Response, "ok" | "json">>;
 
@@ -12,8 +13,9 @@ export async function readSessionUser<T>(request: Fetch = (url) => fetch(url), r
     try {
       const response = await request("/api/auth/me");
       if (response.ok) {
-        const payload = (await response.json()) as { user?: T | null };
+        const payload = (await response.json()) as { user?: T | null; impersonation?: unknown };
         noteMember(payload);
+        noteSession(Boolean(payload.impersonation));
         return payload.user || null;
       }
     } catch {

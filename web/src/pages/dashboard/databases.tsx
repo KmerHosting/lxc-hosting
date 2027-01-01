@@ -44,7 +44,7 @@ export default function DatabasesList() {
         lead={say("Managed PostgreSQL, MariaDB (MySQL compatible), MongoDB, Redis and SQLite. Each database runs in its own container, with TLS, an IP allowlist and daily backups.")}
         actions={
           <Show when={may("billing.spend")}>
-            <Button href="/dashboard/databases/new" icon={AddLarge16}>
+            <Button data-kh-track="databases_list.create_database" href="/dashboard/databases/new" icon={AddLarge16}>
               {say("Create a database")}
             </Button>
           </Show>
@@ -60,7 +60,7 @@ export default function DatabasesList() {
                 <h3>{say("No databases yet")}</h3>
                 <p class="kd-muted">{say("From {{price}}/month. Ready in a few minutes, reachable over TLS from your apps.", { price: money(DATABASE_PLANS[0].price) })}</p>
                 <Show when={may("billing.spend")}>
-                  <Button href="/dashboard/databases/new" icon={AddLarge16}>
+                  <Button data-kh-track="databases_list.create_database_2" href="/dashboard/databases/new" icon={AddLarge16}>
                     {say("Create a database")}
                   </Button>
                 </Show>
@@ -81,7 +81,7 @@ export default function DatabasesList() {
               rows={databases().map((db) => ({
                 id: db.id,
                 cells: {
-                  name: <CarbonLink href={`/dashboard/databases/${db.id}`}>{db.name}</CarbonLink>,
+                  name: <CarbonLink data-kh-track="databases_list.open" href={`/dashboard/databases/${db.id}`}>{db.name}</CarbonLink>,
                   engine: <EngineName engine={db.engine} version={db.engineVersion} />,
                   plan: DATABASE_PLANS.find((plan) => plan.code === db.planCode)?.name || db.planCode,
                   endpoint: db.port ? <code>{`${db.host}:${db.port}`}</code> : <span class="kd-muted">-</span>,

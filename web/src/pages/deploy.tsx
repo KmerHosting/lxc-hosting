@@ -1,3 +1,4 @@
+import { planSelect } from "@/lib/usage";
 import { say } from "@/portal-text";
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, onCleanup, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
@@ -219,7 +220,7 @@ export default function Deploy() {
   );
 
   const nextButton = () => (
-    <Button icon={ChevronRight16} onClick={() => goToStep(step() + 1)}>
+    <Button data-kh-track="deploy.change_offer" icon={ChevronRight16} onClick={() => goToStep(step() + 1)}>
       {order().next.replace("{{step}}", orderSteps()[step() + 1])}
     </Button>
   );
@@ -229,7 +230,7 @@ export default function Deploy() {
       <PageHeader title={copy().deploy} />
       <div class="kd-split kd-order kd-order--summary-steps">
         <div class="kd-stack" ref={stepsRef}>
-          <ProgressIndicator
+          <ProgressIndicator data-kh-track="deploy.go_to_step"
             class="kd-steps"
             steps={orderSteps()}
             current={step()}
@@ -249,7 +250,7 @@ export default function Deploy() {
             />
           </Show>
           <Show when={grant() && !freeMode()}>
-            <ActionableNotification
+            <ActionableNotification data-kh-track="deploy.notice"
               kind="success"
               lowContrast
               inline
@@ -261,7 +262,7 @@ export default function Deploy() {
           </Show>
           <Show when={otherGrant()}>
             {(other) => (
-              <ActionableNotification
+              <ActionableNotification data-kh-track="deploy.code"
                 kind="success"
                 lowContrast
                 inline
@@ -284,12 +285,12 @@ export default function Deploy() {
           <Switch>
             <Match when={step() === 0}>
               <Panel title={stripStep(copy().choosePlan)}>
-                <TileGroup
+                <TileGroup data-kh-track="deploy.plan"
                   name="instance-plan"
                   legend={stripStep(copy().choosePlan)}
                   class="kd-plan-grid"
                   value={selected()}
-                  onChange={setSelected}
+                  onChange={(code) => { setSelected(code); planSelect(code); }}
                   options={plans.map((option) => ({
                     value: option.code,
                     class: "kd-plan-tile",
@@ -312,7 +313,7 @@ export default function Deploy() {
                 />
               </Panel>
               <Panel title={stripStep(copy().billingPeriod)}>
-                <Select
+                <Select data-kh-track="deploy.period_label"
                   id="billing-period"
                   label={copy().periodLabel}
                   value={String(months())}
@@ -326,7 +327,7 @@ export default function Deploy() {
                 />
               </Panel>
               <Panel title={stripStep(copy().management)} description={order().managedHelp}>
-                <RadioButtonGroup
+                <RadioButtonGroup data-kh-track="deploy.set_managed"
                   legend={<span class="cds--visually-hidden">{stripStep(copy().management)}</span>}
                   name="management"
                   orientation="vertical"
@@ -402,14 +403,14 @@ export default function Deploy() {
 
           <div class="kd-steps-nav">
             <Show when={step() > 0} fallback={<span />}>
-              <Button kind="secondary" icon={ChevronLeft16} onClick={() => goToStep(step() - 1)}>
+              <Button data-kh-track="deploy.back" kind="secondary" icon={ChevronLeft16} onClick={() => goToStep(step() - 1)}>
                 {copy().back}
               </Button>
             </Show>
             <Show
               when={step() < ORDER_STEP_COUNT - 1}
               fallback={
-                <Button icon={ChevronRight16} onClick={openReview} aria-disabled={!checkoutReady() || undefined}>
+                <Button data-kh-track="deploy.continue_checkout" icon={ChevronRight16} onClick={openReview} aria-disabled={!checkoutReady() || undefined}>
                   {copy().continueCheckout}
                 </Button>
               }
@@ -457,7 +458,7 @@ export default function Deploy() {
               <Show
                 when={step() < ORDER_STEP_COUNT - 1}
                 fallback={
-                  <Button class={`kd-order-cta${checkoutReady() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} onClick={openReview} aria-disabled={!checkoutReady() || undefined}>
+                  <Button data-kh-track="deploy.continue_checkout_2" class={`kd-order-cta${checkoutReady() ? "" : " kd-order-cta--locked"}`} icon={ChevronRight16} onClick={openReview} aria-disabled={!checkoutReady() || undefined}>
                     {copy().continueCheckout}
                   </Button>
                 }
@@ -465,7 +466,7 @@ export default function Deploy() {
                 {nextButton()}
               </Show>
               {/* On the first step Back keeps its place, hidden, so the main button does not move. */}
-              <Button
+              <Button data-kh-track="deploy.back_2"
                 kind="secondary"
                 icon={ChevronLeft16}
                 onClick={() => goToStep(step() - 1)}
@@ -479,7 +480,7 @@ export default function Deploy() {
             </div>
             {/* Narrow screens (steps are under the form): looks disabled until every step is done,
                 but stays clickable to explain why. */}
-            <Button
+            <Button data-kh-track="deploy.continue_checkout_3"
               class={`kd-order-cta kd-order-checkout${checkoutReady() ? "" : " kd-order-cta--locked"}`}
               icon={ChevronRight16}
               onClick={openReview}
@@ -508,7 +509,7 @@ export default function Deploy() {
       </div>
 
       <Show when={summaryOpen()}>
-        <Modal heading={copy().review} label={copy().confirm} primaryText={copy().continueCheckout} secondaryText={copy().back} onClose={() => setSummaryOpen(false)} onPrimary={proceed} size="sm">
+        <Modal data-kh-track="deploy.confirm" heading={copy().review} label={copy().confirm} primaryText={copy().continueCheckout} secondaryText={copy().back} onClose={() => setSummaryOpen(false)} onPrimary={proceed} size="sm">
           {summaryList(
             <>
               <div>

@@ -122,7 +122,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
   const actions = () => (
     <div class="kd-button-row">
       <Show when={req().instanceId}>
-        <Button
+        <Button data-kh-track="free_vps_request_panel.open_vps"
           icon={ChevronRight16}
           href={`/dashboard/instances/${req().instanceId}`}
           onClick={(event) => {
@@ -135,12 +135,12 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
         </Button>
       </Show>
       <Show when={req().status === "pending"}>
-        <Button kind="tertiary" disabled={busy()} onClick={() => setAskCancel(true)}>
+        <Button data-kh-track="free_vps_request_panel.cancel_request" kind="tertiary" disabled={busy()} onClick={() => setAskCancel(true)}>
           {busy() ? copy().cancelling : copy().cancelRequest}
         </Button>
       </Show>
       <Show when={req().status === "rejected" && props.onNewRequest}>
-        <Button kind="tertiary" onClick={() => props.onNewRequest?.()}>
+        <Button data-kh-track="free_vps_request_panel.new_request" kind="tertiary" onClick={() => props.onNewRequest?.()}>
           {copy().newRequest}
         </Button>
       </Show>
@@ -182,7 +182,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
         </dl>
       </Show>
       <Show when={askCancel()}>
-        <Modal
+        <Modal data-kh-track="free_vps_request_panel.cancel_dialog_title"
           size="sm"
           danger
           heading={copy().cancelDialogTitle}
@@ -198,7 +198,7 @@ export function FreeVpsRequestPanel(props: { request: FreeVpsRequest; onChanged:
             <div class="kd-button-row" role="group" aria-label={copy().cancelReasonLabel}>
               <For each={chips()}>
                 {(chip) => (
-                  <button
+                  <button data-kh-track="free_vps_request_panel.pick"
                     type="button"
                     class={`cds--tag cds--tag--selectable${picked().includes(chip) ? " cds--tag--selectable-selected cds--tag--blue" : " cds--tag--gray"}`}
                     aria-pressed={picked().includes(chip)}

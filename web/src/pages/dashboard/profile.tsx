@@ -1,3 +1,5 @@
+import { allowedList } from "@/components/privacy-choices";
+import { openPreferences } from "@/lib/privacy";
 import { say } from "@/portal-text";
 import { currentHomeCopy } from "@/lxc-home-i18n";
 import { dash } from "@/lib/app-urls";
@@ -132,7 +134,7 @@ export default function ProfileSettings() {
         title={currentHomeCopy().profileSettings}
         lead={copy().profileLead}
         actions={
-          <Button href={dash("/?view=account")} target="_blank" rel="noreferrer" icon={Launch16}>
+          <Button data-kh-track="profile_settings.manage_central_account" href={dash("/?view=account")} target="_blank" rel="noreferrer" icon={Launch16}>
             {copy().manageCentralAccount}
           </Button>
         }
@@ -191,12 +193,12 @@ export default function ProfileSettings() {
           }
           description={
             <>
-              {copy().billingAddressHelp} <A href="/dashboard/history">{copy().billingSeeHistory}</A>
+              {copy().billingAddressHelp} <A data-kh-track="profile_settings.billing_see_history" href="/dashboard/history">{copy().billingSeeHistory}</A>
             </>
           }
           aside={
             !editing() ? (
-              <Button kind="ghost" size="sm" icon={Edit16} onClick={startEditing}>
+              <Button data-kh-notrack kind="ghost" size="sm" icon={Edit16} onClick={startEditing}>
                 {copy().editBillingAddress}
               </Button>
             ) : null
@@ -233,10 +235,10 @@ export default function ProfileSettings() {
                 {input("country", copy().country, false, 80)}
               </div>
               <div class="kd-billing-actions">
-                <Button type="submit" disabled={saving() || !formValid()}>
+                <Button data-kh-notrack type="submit" disabled={saving() || !formValid()}>
                   {copy().saveBillingAddress}
                 </Button>
-                <Button kind="secondary" onClick={() => setEditing(false)} disabled={saving()}>
+                <Button data-kh-notrack kind="secondary" onClick={() => setEditing(false)} disabled={saving()}>
                   {copy().cancel}
                 </Button>
               </div>
@@ -244,6 +246,12 @@ export default function ProfileSettings() {
           </Show>
         </Panel>
       </Show>
+      <Panel title={say("Your privacy choices")}>
+        <p>{allowedList()}</p>
+        <div class="kd-billing-actions">
+          <Button data-kh-notrack kind="tertiary" size="md" onClick={openPreferences}>{say("Manage preferences")}</Button>
+        </div>
+      </Panel>
     </>
   );
 }

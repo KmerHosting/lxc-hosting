@@ -77,7 +77,7 @@ export function FreeVpsPlans(props: { children?: JSX.Element; quiet?: boolean })
             `${paid.snapshots} snapshot${paid.snapshots > 1 ? "s" : ""}`,
           ]}
         >
-          <Button
+          <Button data-kh-track="free_vps_plans.paid_action"
             kind={props.quiet ? "tertiary" : "primary"}
             icon={ChevronRight16}
             href={link}

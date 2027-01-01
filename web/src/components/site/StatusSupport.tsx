@@ -37,7 +37,7 @@ export function StatusSupport(props: { label: string; locale: string }) {
   );
   return (
     <>
-      <Button
+      <Button data-kh-track="status_support.open"
         kind="tertiary"
         icon={Headset16}
         onClick={() => {
@@ -53,15 +53,15 @@ export function StatusSupport(props: { label: string; locale: string }) {
         </p>
       </Show>
       <Show when={open()}>
-        <Modal heading={props.label} size="xs" passive class={`kh-support-dialog kh-carbon ${isDark() ? "cds--g100" : "cds--white"}`} closeLabel={copy().close} onClose={close}>
+        <Modal data-kh-track="status_support.dialog" heading={props.label} size="xs" passive class={`kh-support-dialog kh-carbon ${isDark() ? "cds--g100" : "cds--white"}`} closeLabel={copy().close} onClose={close}>
           <ul class="kh-support-list">
             <li>
-              <a class="kh-support-row" href={`mailto:${STATUS_SUPPORT_EMAIL}`} onClick={close}>
+              <a data-kh-track="status_support.email" class="kh-support-row" href={`mailto:${STATUS_SUPPORT_EMAIL}`} onClick={close}>
                 {row(Email20, "Email", STATUS_SUPPORT_EMAIL, Launch16)}
               </a>
             </li>
             <li>
-              <button
+              <button data-kh-track="status_support.live_chat"
                 type="button"
                 class="kh-support-row"
                 onClick={() => {
@@ -73,7 +73,7 @@ export function StatusSupport(props: { label: string; locale: string }) {
               </button>
             </li>
             <li>
-              <a class="kh-support-row" href={STATUS_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" onClick={close}>
+              <a data-kh-track="status_support.whatsapp" class="kh-support-row" href={STATUS_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" onClick={close}>
                 {row(Phone20, "WhatsApp", STATUS_WHATSAPP_NUMBER, Launch16)}
               </a>
             </li>
@@ -90,8 +90,8 @@ export function StatusTools(props: { locale: string; homeLabel: string }) {
   const copy = () => statusSupportCopy(props.locale);
   return (
     <>
-      <Button kind="ghost" iconOnly icon={Home20} href={STATUS_HOME_URL} label={props.homeLabel} align="bottom" />
-      <Button kind="ghost" iconOnly icon={theme.isDark() ? Light20 : Asleep20} label={theme.isDark() ? copy().lightTheme : copy().darkTheme} align="bottom" onClick={theme.toggle} />
+      <Button data-kh-track="status_tools.home" kind="ghost" iconOnly icon={Home20} href={STATUS_HOME_URL} label={props.homeLabel} align="bottom" />
+      <Button data-kh-track="status_tools.light_theme" kind="ghost" iconOnly icon={theme.isDark() ? Light20 : Asleep20} label={theme.isDark() ? copy().lightTheme : copy().darkTheme} align="bottom" onClick={theme.toggle} />
     </>
   );
 }
@@ -99,7 +99,7 @@ export function StatusTools(props: { locale: string; homeLabel: string }) {
 /** Link to the public status page, in the other top corner. */
 export function StatusPageLink(props: { locale: string }) {
   return (
-    <a class="kh-status__status-link" href={STATUS_PAGE_URL} target="_blank" rel="noopener noreferrer">
+    <a data-kh-track="status_tools.status_page" class="kh-status__status-link" href={STATUS_PAGE_URL} target="_blank" rel="noopener noreferrer">
       {statusSupportCopy(props.locale).status}
       <Icon icon={Launch16} />
     </a>

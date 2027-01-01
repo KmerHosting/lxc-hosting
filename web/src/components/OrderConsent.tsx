@@ -9,12 +9,12 @@ export function OrderConsent(props: { id: string; checked: boolean; onChange: (c
   const parts = () => copy().agreeTerms.split(/(\{\{terms\}\}|\{\{refund\}\})/);
   // The name is read inside the link, so it follows the translation file when it arrives.
   const link = (href: string, name: "termsOfService" | "refundPolicy") => (
-    <a class="cds--link cds--link--inline" href={href} target="_blank" rel="noopener noreferrer">
+    <a data-kh-track="order_consent.terms_link" class="cds--link cds--link--inline" href={href} target="_blank" rel="noopener noreferrer">
       {copy()[name]}
     </a>
   );
   return (
-    <Checkbox
+    <Checkbox data-kh-track="order_consent.accept"
       id={props.id}
       checked={props.checked}
       onChange={props.onChange}

@@ -1,3 +1,4 @@
+import { ManageCookiesButton } from "@/components/privacy-choices";
 import { For, Show, type JSX } from "solid-js";
 import { Button, InlineLoading, Theme } from "@/components/ui/carbon";
 import { Icon } from "@/components/ui/icon";
@@ -41,7 +42,7 @@ export function AuthHandoff(props: { title: string; lead: JSX.Element; action?: 
       </aside>
       <main id="main-content" class="kh-auth__main">
         <div class="kh-auth__card">
-          <a class="kh-auth__mobile-logo" href="/" aria-label="VPS Hosting (LXC)">
+          <a data-kh-track="auth_handoff.vps_hosting_lxc" class="kh-auth__mobile-logo" href="/" aria-label="VPS Hosting (LXC)">
             <img src={isDark() ? "/brand/logo-white-transparent.png" : "/brand/logo-blue-transparent.png"} alt="" />
           </a>
           <div class="kh-auth__heading">
@@ -54,12 +55,12 @@ export function AuthHandoff(props: { title: string; lead: JSX.Element; action?: 
           <Show when={props.action}>
             {(action) => (
               <div class="kh-auth__actions">
-                <Button href={action().href} icon={Login16}>
+                <Button data-kh-track="auth_handoff.continue" href={action().href} icon={Login16}>
                   {action().label}
                 </Button>
                 <Show when={props.secondary}>
                   {(secondary) => (
-                    <Button kind="tertiary" href={secondary().href} icon={UserFollow16}>
+                    <Button data-kh-track="auth_handoff.other" kind="tertiary" href={secondary().href} icon={UserFollow16}>
                       {secondary().label}
                     </Button>
                   )}
@@ -69,14 +70,15 @@ export function AuthHandoff(props: { title: string; lead: JSX.Element; action?: 
           </Show>
           {props.children}
           <nav class="kh-auth__foot">
-            <a href="/">
+            <a data-kh-track="auth_handoff.back_lxc" href="/">
               <Icon icon={ArrowLeft16} />
               {currentMiscCopy().backToLxc}
             </a>
-            <a href="mailto:support@kmerhosting.com">
+            <a data-kh-track="auth_handoff.support" href="mailto:support@kmerhosting.com">
               <Icon icon={Headset16} />
               {currentDashboardCopy().support}
             </a>
+            <ManageCookiesButton />
           </nav>
         </div>
       </main>

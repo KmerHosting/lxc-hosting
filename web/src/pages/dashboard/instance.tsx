@@ -899,7 +899,7 @@ export default function InstanceDetails() {
         <p>{instance().freeUpgrade ? detailCopy().freeUpgradeHelp : detailCopy().upgradeHelp}</p>
       </div>
       <div class="kd-action-row__controls">
-        <Select
+        <Select data-kh-track="instance_details.choose_larger"
           id="upgrade-plan"
           label={detailCopy().chooseLarger}
           hideLabel
@@ -913,7 +913,7 @@ export default function InstanceDetails() {
             })),
           ]}
         />
-        <Button icon={Upgrade16} disabled={busy() || !upgradeTarget()} onClick={() => void reviewUpgrade(upgradeTarget())}>
+        <Button data-kh-track="instance_details.review_upgrade" icon={Upgrade16} disabled={busy() || !upgradeTarget()} onClick={() => void reviewUpgrade(upgradeTarget())}>
           {pending() === "upgrade-quote" ? detailCopy().calculating : detailCopy().reviewUpgrade}
         </Button>
       </div>
@@ -1018,7 +1018,7 @@ export default function InstanceDetails() {
         <Panel
           title={misc().cpuMemoryChart}
           aside={
-            <Select
+            <Select data-kh-track="instance_details.time_range"
               id="metrics-range"
               label={misc().timeRange}
               hideLabel
@@ -1114,7 +1114,7 @@ export default function InstanceDetails() {
       <div class={ports().length ? "kd-halves kd-access" : "kd-access"}>
         <Panel title={detailCopy().sshConnect} description={instance().sshPort ? detailCopy().sshConnectHelp : ssh()}>
           <Show when={instance().sshPort}>
-            <CodeSnippet type="single" copyLabel={detailCopy().sshCommand} feedback={say("Copied")} class="kd-snippet" code={ssh()} />
+            <CodeSnippet data-kh-notrack type="single" copyLabel={detailCopy().sshCommand} feedback={say("Copied")} class="kd-snippet" code={ssh()} />
           </Show>
           <ul class="kd-copy-rows">
             <For each={loginDetails()}>
@@ -1122,14 +1122,14 @@ export default function InstanceDetails() {
                 <li>
                   <span class="kd-copy-rows__label">{item.label}</span>
                   <code dir="ltr">{item.value}</code>
-                  <CopyButton text={item.value} label={`${say("Copy")}: ${item.label}`} feedback={say("Copied")} />
+                  <CopyButton data-kh-notrack text={item.value} label={`${say("Copy")}: ${item.label}`} feedback={say("Copied")} />
                 </li>
               )}
             </For>
           </ul>
           <Show when={status() === "running" && !billingBlocked()}>
             <div>
-              <Button kind="tertiary" size="md" icon={Password16} disabled={busy()} onClick={() => setRootPasswordOpen(true)}>
+              <Button data-kh-notrack kind="tertiary" size="md" icon={Password16} disabled={busy()} onClick={() => setRootPasswordOpen(true)}>
                 {detailCopy().changeRoot}
               </Button>
             </div>
@@ -1154,7 +1154,7 @@ export default function InstanceDetails() {
                         )}
                       </For>
                     </span>
-                    <CopyButton text={port.number} label={`${say("Copy")}: ${port.protocols.join(" + ")} ${port.number}`} feedback={say("Copied")} />
+                    <CopyButton data-kh-notrack text={port.number} label={`${say("Copy")}: ${port.protocols.join(" + ")} ${port.number}`} feedback={say("Copied")} />
                   </li>
                 )}
               </For>
@@ -1191,7 +1191,7 @@ export default function InstanceDetails() {
               onValue={setSshKeyInput}
               disabled={busy() || billingBlocked()}
             />
-            <Button type="submit" kind="primary" size="md" disabled={busy() || billingBlocked() || !sshKeyInput().trim()}>
+            <Button data-kh-track="instance_details.add_ssh_key" type="submit" kind="primary" size="md" disabled={busy() || billingBlocked() || !sshKeyInput().trim()}>
               {pending() === "ssh-key-add" ? detailCopy().working : misc().addSshKey}
             </Button>
           </form>
@@ -1210,7 +1210,7 @@ export default function InstanceDetails() {
                 fingerprint: <code>{key.fingerprint}</code>,
                 comment: key.comment,
                 actions: (
-                  <Button
+                  <Button data-kh-notrack
                     kind="ghost"
                     size="sm"
                     iconOnly
@@ -1313,7 +1313,7 @@ export default function InstanceDetails() {
             disabled={busy() || billingBlocked()}
             required
           />
-          <Button
+          <Button data-kh-track="instance_details.save_domain"
             type="submit"
             icon={Earth16}
             disabled={
@@ -1323,7 +1323,7 @@ export default function InstanceDetails() {
             {domainSubmitLabel()}
           </Button>
           <Show when={editingDomainId()}>
-            <Button
+            <Button data-kh-track="instance_details.cancel_button"
               type="button"
               kind="secondary"
               onClick={() => {
@@ -1357,7 +1357,7 @@ export default function InstanceDetails() {
           cells: {
             domain: (
               <div class="kd-cell-stack">
-                <CarbonLink href={`https://${domain.domain}`} target="_blank" rel="noreferrer" icon={Launch16}>
+                <CarbonLink data-kh-notrack href={`https://${domain.domain}`} target="_blank" rel="noreferrer" icon={Launch16}>
                   {domain.domain}
                 </CarbonLink>
                 <Show when={domain.appOwned || domain.generated}>
@@ -1389,7 +1389,7 @@ export default function InstanceDetails() {
                     onValue={(value) => setInlinePort(Number(value))}
                     disabled={busy()}
                   />
-                  <Button
+                  <Button data-kh-track="instance_details.save_port"
                     kind="ghost"
                     size="sm"
                     iconOnly
@@ -1399,7 +1399,7 @@ export default function InstanceDetails() {
                     disabled={busy() || !Number.isInteger(inlinePort()) || inlinePort() < 1 || inlinePort() > 65535}
                     onClick={() => void saveDomainPort(domain.id)}
                   />
-                  <Button kind="ghost" size="sm" iconOnly align="left" icon={Close16} label={detailCopy().cancelButton} disabled={busy()} onClick={() => setInlinePortId(null)} />
+                  <Button data-kh-track="instance_details.cancel_button_2" kind="ghost" size="sm" iconOnly align="left" icon={Close16} label={detailCopy().cancelButton} disabled={busy()} onClick={() => setInlinePortId(null)} />
                 </div>
               </Show>
             ),
@@ -1420,12 +1420,12 @@ export default function InstanceDetails() {
             actions: domain.appOwned ? null : (
               <div class="kd-row-actions">
                 <Show when={domain.status === "failed"}>
-                  <Button kind="ghost" size="sm" icon={Renew16} disabled={busy()} onClick={() => retryDomain(domain)}>
+                  <Button data-kh-track="instance_details.retry" kind="ghost" size="sm" icon={Renew16} disabled={busy()} onClick={() => retryDomain(domain)}>
                     {detailCopy().retry}
                   </Button>
                 </Show>
                 <Show when={domain.status === "active"}>
-                  <Button
+                  <Button data-kh-track="instance_details.edit_port"
                     kind="ghost"
                     size="sm"
                     icon={Edit16}
@@ -1438,7 +1438,7 @@ export default function InstanceDetails() {
                     {misc().editPort}
                   </Button>
                 </Show>
-                <Button
+                <Button data-kh-track="instance_details.remove_domain"
                   kind="ghost"
                   size="sm"
                   iconOnly
@@ -1487,7 +1487,7 @@ export default function InstanceDetails() {
       }
       description={appsCopy().panelDescriptionOwn}
       aside={
-        <Button
+        <Button data-kh-track="instance_details.install_app"
           size="sm"
           icon={Application16}
           disabled={busy() || billingBlocked() || status() !== "running" || apps().length >= 5}
@@ -1545,7 +1545,7 @@ export default function InstanceDetails() {
                 address: (
                   <div class="kd-cell-stack">
                     <Show when={live} fallback={<span>{app.domain}</span>}>
-                      <CarbonLink href={`https://${app.domain}`} target="_blank" rel="noreferrer" icon={Launch16}>
+                      <CarbonLink data-kh-track="instance_details.domain" href={`https://${app.domain}`} target="_blank" rel="noreferrer" icon={Launch16}>
                         {app.domain}
                       </CarbonLink>
                     </Show>
@@ -1559,7 +1559,7 @@ export default function InstanceDetails() {
                       {detailCopy().internalPort}: {app.port}
                     </span>
                     <Show when={live}>
-                      <Button
+                      <Button data-kh-track="instance_details.change_address"
                         kind="ghost"
                         size="sm"
                         icon={Edit16}
@@ -1586,19 +1586,19 @@ export default function InstanceDetails() {
                 actions: (
                   <div class="kh-app-row-actions">
                     <Show when={live}>
-                      <Button kind="ghost" size="sm" icon={Launch16} href={`https://${app.domain}`} target="_blank" rel="noreferrer">
+                      <Button data-kh-notrack kind="ghost" size="sm" icon={Launch16} href={`https://${app.domain}`} target="_blank" rel="noreferrer">
                         {appsCopy().openApp}
                       </Button>
-                      <Button kind="ghost" size="sm" icon={Login16} disabled={busy() || working || status() !== "running"} onClick={() => void showCredentials(app.id, name)}>
+                      <Button data-kh-notrack kind="ghost" size="sm" icon={Login16} disabled={busy() || working || status() !== "running"} onClick={() => void showCredentials(app.id, name)}>
                         {appsCopy().signIn}
                       </Button>
                     </Show>
                     <Show when={app.status === "failed"}>
-                      <Button kind="ghost" size="sm" icon={Renew16} disabled={busy() || billingBlocked()} onClick={() => void retryApp(app.id)}>
+                      <Button data-kh-track="instance_details.retry_2" kind="ghost" size="sm" icon={Renew16} disabled={busy() || billingBlocked()} onClick={() => void retryApp(app.id)}>
                         {appsCopy().retry}
                       </Button>
                     </Show>
-                    <Button
+                    <Button data-kh-track="instance_details.uninstall"
                       kind="ghost"
                       size="sm"
                       iconOnly
@@ -1648,7 +1648,7 @@ export default function InstanceDetails() {
           disabled={busy() || snapshotsFull()}
           required
         />
-        <Button type="submit" size="md" icon={Camera16} disabled={busy() || snapshotsFull()}>
+        <Button data-kh-track="instance_details.create_snapshot" type="submit" size="md" icon={Camera16} disabled={busy() || snapshotsFull()}>
           {pending() === "snapshot-create" ? detailCopy().working : detailCopy().createSnapshot}
         </Button>
       </form>
@@ -1667,7 +1667,7 @@ export default function InstanceDetails() {
             created: snapshot.createdAt ? new Date(snapshot.createdAt).toLocaleString() : "Unknown",
             actions: (
               <div class="kd-row-actions">
-                <Button
+                <Button data-kh-track="instance_details.restore"
                   kind="ghost"
                   size="sm"
                   icon={Restart16}
@@ -1683,7 +1683,7 @@ export default function InstanceDetails() {
                 >
                   {detailCopy().restore}
                 </Button>
-                <Button
+                <Button data-kh-track="instance_details.delete"
                   kind="ghost"
                   size="sm"
                   iconOnly
@@ -1756,7 +1756,7 @@ export default function InstanceDetails() {
               <p>{detailCopy().renewalChangeHelp}</p>
             </div>
             <div class="kd-action-row__controls">
-              <Select
+              <Select data-kh-track="instance_details.renewal_period"
                 id="renewal-period"
                 label={detailCopy().renewalPeriod}
                 hideLabel
@@ -1764,7 +1764,7 @@ export default function InstanceDetails() {
                 onChange={(value) => setRenewalMonths(Number(value) as BillingMonths)}
                 options={billingPeriods.map((period) => ({ value: String(period.months), text: `${monthsLabel(currentProvisionCopy(), period.months)} - $${periodTotal(period.months).toFixed(2)}` }))}
               />
-              <Button icon={Calendar16} disabled={busy() || renewalMonths() === instance().billingMonths} onClick={() => void updateBillingPeriod()}>
+              <Button data-kh-track="instance_details.save" icon={Calendar16} disabled={busy() || renewalMonths() === instance().billingMonths} onClick={() => void updateBillingPeriod()}>
                 {pending() === "billing-period" ? detailCopy().saving : detailCopy().save}
               </Button>
             </div>
@@ -1795,13 +1795,13 @@ export default function InstanceDetails() {
               <Show
                 when={storageQuote()}
                 fallback={
-                  <Button kind="tertiary" icon={DataBase16} disabled={busy()} onClick={() => void reviewStorageAddon()}>
+                  <Button data-kh-track="instance_details.review_30_gb" kind="tertiary" icon={DataBase16} disabled={busy()} onClick={() => void reviewStorageAddon()}>
                     {pending() === "storage-quote" ? detailCopy().calculating : say("Review +30 GB")}
                   </Button>
                 }
               >
                 {(quote) => (
-                  <Button icon={DataBase16} disabled={busy()} onClick={() => void purchaseStorageAddon()}>
+                  <Button data-kh-track="instance_details.pay_balance" icon={DataBase16} disabled={busy()} onClick={() => void purchaseStorageAddon()}>
                     {pending() === "storage-addon" ? detailCopy().working : say("Pay {{amount}} from balance", { amount: `$${Number(quote().amount).toFixed(2)}` })}
                   </Button>
                 )}
@@ -1826,7 +1826,7 @@ export default function InstanceDetails() {
               when={instance().billingStatus === "cancellation_scheduled"}
               fallback={
                 <Show when={!billingBlocked()}>
-                  <Button
+                  <Button data-kh-track="instance_details.schedule_cancellation"
                     kind="danger--tertiary"
                     disabled={busy()}
                     onClick={() =>
@@ -1843,7 +1843,7 @@ export default function InstanceDetails() {
                 </Show>
               }
             >
-              <Button kind="tertiary" icon={Calendar16} disabled={busy()} onClick={() => void updateSubscription("resume")}>
+              <Button data-kh-track="instance_details.keep_server" kind="tertiary" icon={Calendar16} disabled={busy()} onClick={() => void updateSubscription("resume")}>
                 {detailCopy().keepServer}
               </Button>
             </Show>
@@ -1861,7 +1861,7 @@ export default function InstanceDetails() {
           <p>{detailCopy().reinstallHelp}</p>
         </div>
         <div class="kd-action-row__controls">
-          <Button
+          <Button data-kh-track="instance_details.reinstall_os"
             kind="danger"
             icon={Reset16}
             disabled={busy() || status() === "deploying" || billingBlocked()}
@@ -1896,7 +1896,7 @@ export default function InstanceDetails() {
         empty={detailCopy().noActivity}
       />
       <Show when={nextEventsCursor()}>
-        <Button kind="tertiary" size="sm" disabled={pending() === "events-more"} onClick={() => void loadMoreEvents()}>
+        <Button data-kh-track="instance_details.load_more" kind="tertiary" size="sm" disabled={pending() === "events-more"} onClick={() => void loadMoreEvents()}>
           {pending() === "events-more" ? detailCopy().working : misc().loadMore}
         </Button>
       </Show>
@@ -1953,17 +1953,17 @@ export default function InstanceDetails() {
             actions={
               <div class="kd-toolbar" aria-label={detailCopy().controls} role="group">
                 <Show when={status() === "stopped" || status() === "frozen"}>
-                  <Button size="md" icon={Play16} disabled={busy() || (billingBlocked() && !freeStopped())} onClick={() => void (freeStopped() ? reactivate() : runAction("start"))}>
+                  <Button data-kh-track="instance_details.unfreeze" size="md" icon={Play16} disabled={busy() || (billingBlocked() && !freeStopped())} onClick={() => void (freeStopped() ? reactivate() : runAction("start"))}>
                     {status() === "frozen" ? detailCopy().unfreeze : detailCopy().start}
                   </Button>
                 </Show>
                 <Show when={status() === "running" && !billingBlocked()}>
-                  <Button size="md" href={`/dashboard/instances/${id()}/terminal`} icon={Terminal16}>
+                  <Button data-kh-track="instance_details.terminal" size="md" href={`/dashboard/instances/${id()}/terminal`} icon={Terminal16}>
                     {detailCopy().terminal}
                   </Button>
                 </Show>
                 <Show when={status() === "running"}>
-                  <Button
+                  <Button data-kh-track="instance_details.restart"
                     size="md"
                     kind="tertiary"
                     icon={Restart16}
@@ -1972,12 +1972,12 @@ export default function InstanceDetails() {
                   >
                     {detailCopy().restart}
                   </Button>
-                  <Button size="md" kind="tertiary" icon={Pause16} disabled={busy() || billingBlocked()} onClick={() => void runAction("freeze")}>
+                  <Button data-kh-track="instance_details.freeze" size="md" kind="tertiary" icon={Pause16} disabled={busy() || billingBlocked()} onClick={() => void runAction("freeze")}>
                     {detailCopy().freeze}
                   </Button>
                 </Show>
                 <Show when={status() === "running" || status() === "frozen"}>
-                  <Button
+                  <Button data-kh-track="instance_details.stop"
                     size="md"
                     kind="danger--tertiary"
                     icon={Power16}
@@ -1987,7 +1987,7 @@ export default function InstanceDetails() {
                     {detailCopy().stop}
                   </Button>
                 </Show>
-                <Button size="md" kind="ghost" iconOnly align="bottom" icon={Renew16} label={detailCopy().refresh} disabled={busy()} onClick={() => void Promise.all([load(), loadMetrics()])} />
+                <Button data-kh-track="instance_details.refresh" size="md" kind="ghost" iconOnly align="bottom" icon={Renew16} label={detailCopy().refresh} disabled={busy()} onClick={() => void Promise.all([load(), loadMetrics()])} />
               </div>
             }
           />
@@ -2003,7 +2003,7 @@ export default function InstanceDetails() {
             />
           </Show>
           <Show when={freeStopped()}>
-            <ActionableNotification
+            <ActionableNotification data-kh-track="instance_details.free_vps_inactive_help"
               kind="warning"
               role="status"
               lowContrast
@@ -2031,7 +2031,7 @@ export default function InstanceDetails() {
           <Show when={retryable()}>
             {/* Not a dialog: Carbon's default "alertdialog" role moved focus to the button on every
                 render and trapped it, so the page could not be used with the keyboard. */}
-            <ActionableNotification
+            <ActionableNotification data-kh-track="instance_details.provisioning_failed"
               kind="error"
               role="status"
               lowContrast
@@ -2046,7 +2046,7 @@ export default function InstanceDetails() {
             />
           </Show>
           <Show when={showLimitNotice()}>
-            <ActionableNotification
+            <ActionableNotification data-kh-track="instance_details.traffic_notice"
               kind={trafficBlocked() ? "error" : "warning"}
               role="status"
               lowContrast
@@ -2076,7 +2076,7 @@ export default function InstanceDetails() {
             </Panel>
           </Show>
           <Show when={!settingUp() && !retryable()}>
-            <Tabs
+            <Tabs data-kh-track="instance_details.set_tab"
               label={instance().hostname}
               selected={tab()}
               onChange={setTab}
@@ -2088,7 +2088,7 @@ export default function InstanceDetails() {
           </Show>
 
           <Show when={rootPasswordOpen()}>
-            <Modal
+            <Modal data-kh-notrack
               heading={detailCopy().changePassword}
               primaryText={pending() === "root-password" ? detailCopy().working : detailCopy().changePassword}
               secondaryText={detailCopy().cancelButton}
@@ -2130,7 +2130,7 @@ export default function InstanceDetails() {
           </Show>
 
           <Show when={appPickerOpen()}>
-            <Modal
+            <Modal data-kh-track="instance_details.install_title"
               heading={appsCopy().installTitle}
               primaryText={
                 appStep() === 1
@@ -2156,7 +2156,7 @@ export default function InstanceDetails() {
               size="lg"
               class="kd-app-picker-modal"
             >
-              <ProgressIndicator
+              <ProgressIndicator data-kh-track="instance_details.install_step"
                 class="kd-app-steps"
                 steps={[appsCopy().stepChooseApp, appsCopy().stepChooseAddress]}
                 current={appStep() - 1}
@@ -2201,7 +2201,7 @@ export default function InstanceDetails() {
                           <strong>{app().name}</strong>
                           <span>{interpolateApps(appsCopy().byProvider, { provider: app().provider })}</span>
                         </div>
-                        <Button kind="ghost" size="sm" onClick={() => setAppStep(1)} disabled={busy()}>
+                        <Button data-kh-track="instance_details.change_app" kind="ghost" size="sm" onClick={() => setAppStep(1)} disabled={busy()}>
                           {appsCopy().changeApp}
                         </Button>
                       </div>
@@ -2228,7 +2228,7 @@ export default function InstanceDetails() {
 
           <Show when={moveTarget()}>
             {(target) => (
-              <Modal
+              <Modal data-kh-track="instance_details.move_title"
                 heading={interpolateApps(appsCopy().moveTitle, { app: target().name })}
                 primaryText={pending()?.startsWith("app-move-") ? detailCopy().working : appsCopy().changeAddress}
                 secondaryText={detailCopy().cancelButton}
@@ -2267,7 +2267,7 @@ export default function InstanceDetails() {
 
           <Show when={credentials()}>
             {(details) => (
-              <Modal passive heading={interpolateApps(appsCopy().signInTitle, { app: details().app })} onClose={() => setCredentials(null)} size="md">
+              <Modal data-kh-notrack passive heading={interpolateApps(appsCopy().signInTitle, { app: details().app })} onClose={() => setCredentials(null)} size="md">
                 <p class="kd-modal-lead">{appsCopy().signInHelp}</p>
                 <pre class="kh-app-credentials">{details().text}</pre>
               </Modal>
@@ -2276,7 +2276,7 @@ export default function InstanceDetails() {
 
           <Show when={confirm()}>
             {(current) => (
-              <Modal
+              <Modal data-kh-track="instance_details.description"
                 heading={current().title}
                 danger={current().kind !== "action" || current().value === "stop"}
                 primaryText={confirmPrimaryText()}
@@ -2296,7 +2296,7 @@ export default function InstanceDetails() {
           <purchase.Popups />
 
           <Show when={upgradeOpen()}>
-            <Modal
+            <Modal data-kh-track="instance_details.review_upgrade_2"
               heading={detailCopy().reviewUpgrade}
               primaryText={pending() === "upgrade" ? detailCopy().starting : say("Pay {{amount}} from balance", { amount: `$${Number(upgradeQuote()?.amount || 0).toFixed(2)}` })}
               secondaryText={detailCopy().cancelButton}
@@ -2329,7 +2329,7 @@ export default function InstanceDetails() {
           </Show>
 
           <Show when={reinstallOpen()}>
-            <Modal
+            <Modal data-kh-track="instance_details.reinstall"
               danger
               heading={`${detailCopy().reinstall}?`}
               primaryText={pending() === "reinstall" ? detailCopy().starting : detailCopy().eraseAndReinstall}
@@ -2342,7 +2342,7 @@ export default function InstanceDetails() {
             >
               <p>{detailCopy().eraseDataHelp}</p>
               <div class="kd-modal-fields">
-                <Select
+                <Select data-kh-track="instance_details.new_distribution"
                   id="reinstall-distribution"
                   label={detailCopy().newDistribution}
                   value={reinstallDistro()}
@@ -2381,7 +2381,7 @@ export default function InstanceDetails() {
       <Match when={!instance()}>
         <PageHeader
           back={
-            <CarbonLink href="/dashboard/instances" size="sm">
+            <CarbonLink data-kh-track="instance_details.instances" href="/dashboard/instances" size="sm">
               {copy().instances}
             </CarbonLink>
           }
@@ -2431,7 +2431,7 @@ function FreeVpsPanel(props: { inactiveSince: string | null; lastUsedAt: string 
             <p>{misc().freeVpsInactiveHelp}</p>
           </div>
           <div class="kd-action-row__controls">
-            <Button icon={Renew16} disabled={props.busy} onClick={() => props.onReactivate()}>
+            <Button data-kh-track="free_vps_panel.free_vps_reactivating" icon={Renew16} disabled={props.busy} onClick={() => props.onReactivate()}>
               {props.reactivating ? misc().freeVpsReactivating : misc().freeVpsReactivate}
             </Button>
           </div>

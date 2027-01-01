@@ -151,20 +151,20 @@ export function PromoBanner(props: { locale: string; surface: Surface; onTopUp?:
             <CampaignCountdown campaign={current()} locale={locale()} onEnd={() => setCampaign(null)} />
             <Show when={code()}>
               {(value) => (
-                <Button size="sm" kind="ghost" class="promo-banner__action" icon={copied() ? Checkmark16 : Copy16} aria-label={`${words().copy}: ${value()}`} onClick={() => void copyCode()}>
+                <Button data-kh-track="promo_banner.copy" size="sm" kind="ghost" class="promo-banner__action" icon={copied() ? Checkmark16 : Copy16} aria-label={`${words().copy}: ${value()}`} onClick={() => void copyCode()}>
                   {copied() ? words().copied : words().copy}
                 </Button>
               )}
             </Show>
             <Show when={topUpHere()} fallback={
               <Show when={link()}>
-                {(href) => <Button size="sm" kind="ghost" class="promo-banner__action" href={href()} icon={ChevronRight16}>{actionLabel()}</Button>}
+                {(href) => <Button data-kh-track="promo_banner.open" size="sm" kind="ghost" class="promo-banner__action" href={href()} icon={ChevronRight16}>{actionLabel()}</Button>}
               </Show>
             }>
-              <Button size="sm" kind="ghost" class="promo-banner__action" icon={ChevronRight16} onClick={() => props.onTopUp?.()}>{actionLabel()}</Button>
+              <Button data-kh-track="promo_banner.top_up" size="sm" kind="ghost" class="promo-banner__action" icon={ChevronRight16} onClick={() => props.onTopUp?.()}>{actionLabel()}</Button>
             </Show>
             <span class="promo-banner__close">
-              <Button size="sm" kind="ghost" iconOnly bareIcon align="bottom-end" label={`${words().close}: ${current().label}`} icon={Close16} onClick={hide} />
+              <Button data-kh-track="promo_banner.close" size="sm" kind="ghost" iconOnly bareIcon align="bottom-end" label={`${words().close}: ${current().label}`} icon={Close16} onClick={hide} />
             </span>
           </div>
         )

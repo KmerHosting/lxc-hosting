@@ -159,7 +159,9 @@ pub fn host_unavailable() -> axum::response::Response {
 }
 
 /// Errors raised by the promo / grant SQL functions, shown to the customer as is.
-const PROMO_ERRORS: [(&str, u16, &str); 9] = [
+const PROMO_ERRORS: [(&str, u16, &str); 10] = [
+    // Before "invalid": its message holds both words.
+    ("promo_code_wrong_product", 409, "This promo code is not for this product."),
     ("promo_code_invalid", 400, "This promo code is invalid."),
     ("promo_code_expired", 409, "This promo code has expired."),
     ("promo_code_not_started", 409, "This promo code is not active yet."),
@@ -638,6 +640,7 @@ mod tests {
     fn promo_errors() {
         assert_eq!(promo_error("ERROR: promo_code_expired").unwrap().0, 409);
         assert_eq!(promo_error("ERROR: promo_code_yearly_only").unwrap().0, 409);
+        assert_eq!(promo_error("ERROR: promo_code_invalid promo_code_wrong_product").unwrap().1["code"], "promo_code_wrong_product");
         assert!(promo_error("other").is_none());
         assert!(is_custom_plan_code("custom-deadbeef"));
         assert!(!is_custom_plan_code("custom-DEADBEEF"));

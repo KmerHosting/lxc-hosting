@@ -1,6 +1,6 @@
 import { render } from "solid-js/web";
-import { ErrorBoundary, lazy, onCleanup, onMount, type JSX } from "solid-js";
-import { Router, type RouteDefinition } from "@solidjs/router";
+import { createEffect, ErrorBoundary, lazy, on, onCleanup, onMount, type JSX } from "solid-js";
+import { Router, useLocation, type RouteDefinition } from "@solidjs/router";
 import { i18n, initI18n, savedLocale } from "./i18n";
 import { isRtl } from "./lib/locales";
 import { locale } from "./locale";
@@ -9,10 +9,12 @@ import { SwitcherThumbs } from "./components/site/SwitcherThumbs";
 import { LxcStatusScreen, PlatformGate } from "./components/site/PlatformGate";
 import { errorStatus } from "./lib/http-status";
 import { installStaleReload } from "./lib/stale-reload";
-import { recordVisit } from "./lib/visits";
+import { installUsageStatistics } from "./lib/usage";
+import { trackPage } from "./lib/usage-events";
+import { PrivacyCenter } from "./components/privacy-choices";
 
 installStaleReload();
-recordVisit();
+installUsageStatistics();
 
 // The page routes of the TanStack app (src/routes there), same paths. The dashboard pages render
 // inside DashboardShell, the layout of /dashboard.
@@ -55,6 +57,8 @@ const routes: RouteDefinition[] = [
 ];
 
 function Root(props: { children?: JSX.Element }) {
+  const location = useLocation();
+  createEffect(on(() => location.pathname, () => trackPage()));
   onMount(() => {
     void initI18n();
     const sync = (event: Event) => {
@@ -75,6 +79,7 @@ function Root(props: { children?: JSX.Element }) {
     <>
       <PromoBanner locale={locale()} surface="lxc" />
       <SwitcherThumbs />
+      <PrivacyCenter />
       <PlatformGate>
         <ErrorBoundary
           fallback={(error, reset) => {

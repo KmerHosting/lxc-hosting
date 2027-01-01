@@ -64,7 +64,7 @@ export function StatusScreen(props: {
           <div class="kh-status__actions">
             <For each={props.actions}>
               {(action) => (
-                <Button kind={action.kind ?? "primary"} href={action.href} onClick={action.onClick} icon={action.icon}>
+                <Button data-kh-track="status.action" kind={action.kind ?? "primary"} href={action.href} onClick={action.onClick} icon={action.icon}>
                   {action.label}
                 </Button>
               )}

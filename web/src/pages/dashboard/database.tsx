@@ -205,15 +205,15 @@ export default function DatabaseDetail() {
                       <Show
                         when={running()}
                         fallback={
-                          <Button size="md" icon={Play16} disabled={Boolean(busy())} onClick={() => void act("start", {}, say("Database started"))}>
+                          <Button data-kh-track="database_detail.start" size="md" icon={Play16} disabled={Boolean(busy())} onClick={() => void act("start", {}, say("Database started"))}>
                             {say("Start")}
                           </Button>
                         }
                       >
-                        <Button kind="tertiary" size="md" icon={Restart16} disabled={Boolean(busy())} onClick={() => void act("restart", {}, say("Database restarted"))}>
+                        <Button data-kh-track="database_detail.restart" kind="tertiary" size="md" icon={Restart16} disabled={Boolean(busy())} onClick={() => void act("restart", {}, say("Database restarted"))}>
                           {say("Restart")}
                         </Button>
-                        <Button kind="danger--tertiary" size="md" icon={Stop16} disabled={Boolean(busy())} onClick={() => setConfirm({ kind: "stop" })}>
+                        <Button data-kh-track="database_detail.stop" kind="danger--tertiary" size="md" icon={Stop16} disabled={Boolean(busy())} onClick={() => setConfirm({ kind: "stop" })}>
                           {say("Stop")}
                         </Button>
                       </Show>
@@ -296,7 +296,7 @@ export default function DatabaseDetail() {
                         >
                           <span class="kd-secret">
                             <code>{showSecret() ? current().password : "•".repeat(16)}</code>
-                            <Button
+                            <Button data-kh-notrack
                               kind="ghost"
                               size="sm"
                               iconOnly
@@ -311,19 +311,19 @@ export default function DatabaseDetail() {
                   </dl>
                   <Show when={current().connectionString}>
                     <h4 class="kd-subtitle">{say("Connection string")}</h4>
-                    <CodeSnippet type="single" feedback={say("Copied")} class="kd-snippet" code={current().connectionString!} />
+                    <CodeSnippet data-kh-notrack type="single" feedback={say("Copied")} class="kd-snippet" code={current().connectionString!} />
                     <h4 class="kd-subtitle">{say("From a terminal")}</h4>
-                    <CodeSnippet type="single" feedback={say("Copied")} class="kd-snippet" code={clientCommand(current())} />
+                    <CodeSnippet data-kh-notrack type="single" feedback={say("Copied")} class="kd-snippet" code={clientCommand(current())} />
                   </Show>
                   <Show when={ready()}>
-                    <Button kind="tertiary" size="sm" icon={Password16} disabled={Boolean(busy())} onClick={() => setConfirm({ kind: "reset" })}>
+                    <Button data-kh-track="database_detail.new_token" kind="tertiary" size="sm" icon={Password16} disabled={Boolean(busy())} onClick={() => setConfirm({ kind: "reset" })}>
                       {current().engine === "sqlite" ? say("New token") : say("Reset password")}
                     </Button>
                   </Show>
                 </Panel>
 
                 <Panel title={say("Who can connect")} description={say("Connections from other addresses are refused before they reach the database.")}>
-                  <RadioButtonGroup
+                  <RadioButtonGroup data-kh-notrack
                     legend={<span class="cds--visually-hidden">{say("Who can connect")}</span>}
                     name="db-access"
                     orientation="vertical"
@@ -345,7 +345,7 @@ export default function DatabaseDetail() {
                       helper={say("One per line. IPv4 or IPv6, with an optional /range.")}
                     />
                   </Show>
-                  <Button
+                  <Button data-kh-notrack
                     size="sm"
                     icon={Save16}
                     disabled={!accessChanged() || Boolean(busy())}
@@ -361,7 +361,7 @@ export default function DatabaseDetail() {
                 description={say("A backup is taken every day and the last {{count}} are kept. Restoring replaces the current data.", { count: DAILY_BACKUPS_KEPT })}
                 aside={
                   ready() && running() ? (
-                    <Button kind="tertiary" size="sm" icon={Renew16} disabled={Boolean(busy())} onClick={() => void act("backup", {}, say("Backup taken"))}>
+                    <Button data-kh-track="database_detail.back_up_now" kind="tertiary" size="sm" icon={Renew16} disabled={Boolean(busy())} onClick={() => void act("backup", {}, say("Backup taken"))}>
                       {busy() === "backup" ? say("Backing up...") : say("Back up now")}
                     </Button>
                   ) : null
@@ -388,10 +388,10 @@ export default function DatabaseDetail() {
                         size: size(backup.sizeBytes),
                         actions: (
                           <div class="kd-actions kd-actions--end">
-                            <Button kind="ghost" size="sm" icon={Download16} href={`/api/databases/${current().id}/backups/${backup.id}`}>
+                            <Button data-kh-track="database_detail.download" kind="ghost" size="sm" icon={Download16} href={`/api/databases/${current().id}/backups/${backup.id}`}>
                               {say("Download")}
                             </Button>
-                            <Button kind="ghost" size="sm" disabled={Boolean(busy()) || !running()} onClick={() => setConfirm({ kind: "restore", backup })}>
+                            <Button data-kh-track="database_detail.restore" kind="ghost" size="sm" disabled={Boolean(busy()) || !running()} onClick={() => setConfirm({ kind: "restore", backup })}>
                               {say("Restore")}
                             </Button>
                           </div>
@@ -425,7 +425,7 @@ export default function DatabaseDetail() {
                   {(instanceId) => (
                     <p class="kd-muted">
                       {say("Renewal, billing period and cancellation are managed like your servers:")}{" "}
-                      <A href={`/dashboard/instances/${encodeURIComponent(instanceId())}#billing`}>{say("open billing settings")}</A>.
+                      <A data-kh-track="database_detail.open_billing_settings" href={`/dashboard/instances/${encodeURIComponent(instanceId())}#billing`}>{say("open billing settings")}</A>.
                     </p>
                   )}
                 </Show>
@@ -433,7 +433,7 @@ export default function DatabaseDetail() {
 
               <Show when={confirm()}>
                 {(pending) => (
-                  <Modal
+                  <Modal data-kh-track="database_detail.create_new_token"
                     danger={pending().kind !== "reset"}
                     heading={
                       pending().kind === "reset"

@@ -1,3 +1,5 @@
+import { OrderDue } from "@/components/OrderDue";
+import { checkoutError as countRefusal, checkoutStep } from "@/lib/usage";
 import { say } from "@/portal-text";
 import { Show, For, createEffect, createMemo, createSignal, on, onMount, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
@@ -166,6 +168,8 @@ export default function Checkout() {
     return { kind: "vps", data, amountMicros: micros(total()), idempotencyKey, path: checkoutPath(search, true) };
   };
 
+  onMount(() => checkoutStep("open", "started", s().plan));
+
   async function submitOrder(confirmDuplicate = false) {
     setLoading(true);
     setCheckoutError(null);
@@ -196,12 +200,14 @@ export default function Checkout() {
     }).catch(() => null);
     // No answer, even after the automatic retry: say so instead of waiting forever.
     if (!response) {
+      countRefusal("confirm", null, s().plan);
       setCheckoutError(order().orderError);
       setLoading(false);
       return;
     }
     const payload = await response.json().catch(() => ({}));
     if (response.status === 401) {
+      checkoutStep("account", "started", s().plan);
       setLoading(false);
       purchase.askSignIn(currentOrder());
       return;
@@ -212,6 +218,7 @@ export default function Checkout() {
       return;
     }
     if (!response.ok) {
+      countRefusal("confirm", payload, s().plan);
       if (!(await purchase.refused(payload, currentOrder()))) {
         setCheckoutError(
           payload.code === "host_full" ? currentHostsCopy().fullForPlan : payload.code === "host_unavailable" ? currentHostsCopy().errHost : payload.error || order().orderError,
@@ -220,6 +227,7 @@ export default function Checkout() {
       setLoading(false);
       return;
     }
+    checkoutStep("confirm", payload.redirectUrl ? "pending" : "ok", s().plan);
     if (payload.redirectUrl) {
       window.location.href = payload.redirectUrl;
       return;
@@ -235,8 +243,10 @@ export default function Checkout() {
       return;
     }
     // Known to be signed out: the same pop-up without sending the order first.
-    if (purchase.account() === null) purchase.askSignIn(currentOrder());
-    else void submitOrder();
+    if (purchase.account() === null) {
+      checkoutStep("account", "started", s().plan);
+      purchase.askSignIn(currentOrder());
+    } else void submitOrder();
   };
 
   /** Fills the page in again, then finishes the order, or says why it waits for a click. */
@@ -329,7 +339,7 @@ export default function Checkout() {
               />
             </Show>
             <Show when={grant() && !freeMode()}>
-              <ActionableNotification
+              <ActionableNotification data-kh-track="checkout.notice"
                 kind="success"
                 lowContrast
                 inline
@@ -377,12 +387,12 @@ export default function Checkout() {
                   <Show
                     when={promo()}
                     fallback={
-                      <Button kind="tertiary" disabled={promoBusy() || !promoInput().trim()} onClick={() => void applyPromo()}>
+                      <Button data-kh-track="checkout.apply_promo" kind="tertiary" disabled={promoBusy() || !promoInput().trim()} onClick={() => void applyPromo()}>
                         {offer().apply}
                       </Button>
                     }
                   >
-                    <Button
+                    <Button data-kh-track="checkout.remove_promo"
                       kind="tertiary"
                       onClick={() => {
                         setPromo(null);
@@ -436,16 +446,17 @@ export default function Checkout() {
                 <dd>$0.00</dd>
               </div>
               <div class="kd-order-lines__total">
-                <dt>{copy().total}</dt>
+                <dt>{say("Due now")}</dt>
                 <dd>{money(total())}</dd>
               </div>
             </dl>
+            <OrderDue account={purchase.account()} dueMicros={micros(total())} renewalMicros={micros(fullTotal())} months={months()} />
             <OrderConsent id="checkout-consent" checked={accepted()} onChange={setAccepted} />
             <Show when={priceChanged()}>
               <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />
             </Show>
             <div class="kd-order-actions">
-              <Button type="submit" disabled={loading() || !accepted()}>
+              <Button data-kh-track="checkout.pay_balance" type="submit" disabled={loading() || !accepted()}>
                 {loading() ? copy().processing : freeMode() ? offer().claimFree : say("Pay {{amount}} from balance", { amount: money(total()) })}
               </Button>
             </div>
@@ -455,14 +466,14 @@ export default function Checkout() {
 
       <Show when={checkoutError()}>
         {(message) => (
-          <Modal heading={copy().paymentCannotContinue} primaryText={copy().close} onClose={() => setCheckoutError(null)} onPrimary={() => setCheckoutError(null)} size="sm">
+          <Modal data-kh-track="checkout.payment_cannot_continue" heading={copy().paymentCannotContinue} primaryText={copy().close} onClose={() => setCheckoutError(null)} onPrimary={() => setCheckoutError(null)} size="sm">
             <p>{message()}</p>
           </Modal>
         )}
       </Show>
       <Show when={recentOrder()}>
         {(recent) => (
-          <Modal
+          <Modal data-kh-track="checkout.you_already_ordered_server"
             heading={say("You already ordered a server")}
             size="xs"
             primaryText={say("See my servers")}

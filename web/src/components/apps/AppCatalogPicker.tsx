@@ -150,7 +150,7 @@ export function AppCatalogPicker(props: {
         <div class="kh-app-chips" role="group" aria-label={props.copy.categoriesLabel}>
           <For each={["all", ...categories()] as const}>
             {(item) => (
-              <button type="button" class="kh-app-chip" aria-pressed={category() === item} onClick={() => setCategory(item)}>
+              <button data-kh-track="app_catalog_picker.all_categories" type="button" class="kh-app-chip" aria-pressed={category() === item} onClick={() => setCategory(item)}>
                 {item === "all" ? props.copy.allCategories : props.copy[CATEGORY_LABEL[item]]}
               </button>
             )}
@@ -160,7 +160,7 @@ export function AppCatalogPicker(props: {
 
       <div class="kh-app-grid" role="radiogroup" aria-label={props.copy.sectionTitle}>
         <Show when={(props.showNone ?? true) && category() === "all" && !term().trim()}>
-          <button type="button" role="radio" aria-checked={props.value === null} class="kh-app-card kh-app-card--none" onClick={() => props.onChange(null)}>
+          <button data-kh-track="app_catalog_picker.category" type="button" role="radio" aria-checked={props.value === null} class="kh-app-card kh-app-card--none" onClick={() => props.onChange(null)}>
             <span class="kh-app-card__head">
               <span class="kh-app-card__icon" aria-hidden="true">
                 <CircleSlash size={18} />
@@ -180,7 +180,7 @@ export function AppCatalogPicker(props: {
             const selected = () => props.value === entry.app.slug;
             const suggestion = entry.fit === "blocked" ? planName(smallestSafePlan(entry.app)) : "";
             return (
-              <button
+              <button data-kh-track="app_catalog_picker.slug"
                 type="button"
                 role="radio"
                 aria-checked={selected()}

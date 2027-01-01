@@ -1,3 +1,4 @@
+import { menuKey } from "@/lib/usage";
 import { say } from "@/portal-text";
 import { currentHomeCopy } from "@/lxc-home-i18n";
 import { currentOrderCopy } from "@/lxc-order-i18n";
@@ -268,10 +269,10 @@ export function DashboardShell(props: { children?: JSX.Element }) {
   return (
     <Theme theme={theme.theme()} class="kh-carbon kd-root">
       <header aria-label="KmerHosting" class="cds--header kd-header">
-        <a class="cds--skip-to-content" href={`#${DASH_MAIN_ID}`} tabIndex={0}>
+        <a data-kh-track="dashboard_shell.skip_main_content" class="cds--skip-to-content" href={`#${DASH_MAIN_ID}`} tabIndex={0}>
           {say("Skip to main content")}
         </a>
-        <button
+        <button data-kh-track="menu.toggle"
           type="button"
           class={`cds--header__action cds--header__menu-trigger cds--header__menu-toggle cds--header__menu-toggle__hidden${sideNavExpanded() ? " cds--header__action--active" : ""}`}
           aria-label={sideNavExpanded() ? ui().closeMenu : ui().openMenu}
@@ -281,13 +282,13 @@ export function DashboardShell(props: { children?: JSX.Element }) {
         >
           <Icon icon={sideNavExpanded() ? Close20 : Menu20} size={20} />
         </button>
-        <A href="/" class="cds--header__name kd-logo" aria-label={ui().home}>
+        <A data-kh-track="dashboard_shell.home" href="/" class="cds--header__name kd-logo" aria-label={ui().home}>
           <img class="kd-logo__full" src={theme.isDark() ? "/brand/logo-inline-white.png" : "/brand/logo-inline-blue.png"} alt="" width={539} height={100} />
           {/* Phones: the K cloud mark only (carbon.scss). */}
           <img class="kd-logo__mark" src={theme.isDark() ? "/brand/logo-mark-white.png" : "/brand/logo-mark-blue.png"} alt="" width={246} height={230} />
         </A>
         <div class="cds--header__global">
-          <button
+          <button data-kh-track="header.search"
             type="button"
             class="cds--header__action kd-header-icon kd-search-action"
             aria-label={`${ui().searchDashboard} (${shortcutLabel()})`}
@@ -296,11 +297,11 @@ export function DashboardShell(props: { children?: JSX.Element }) {
           >
             <Icon icon={Search20} size={20} />
           </button>
-          <a class="cds--header__action kd-header-link" href={dash("/")} title={copy().customerDashboard}>
+          <a data-kh-track="dashboard_shell.customer_dashboard" class="cds--header__action kd-header-link" href={dash("/")} title={copy().customerDashboard}>
             <Icon icon={Launch20} size={20} />
             <span>{copy().customerDashboard}</span>
           </a>
-          <button
+          <button data-kh-track="header.theme"
             type="button"
             class="cds--header__action kd-header-icon"
             aria-label={theme.isDark() ? ui().lightTheme : ui().darkTheme}
@@ -309,10 +310,10 @@ export function DashboardShell(props: { children?: JSX.Element }) {
           >
             <Icon icon={theme.isDark() ? Light20 : Asleep20} size={20} />
           </button>
-          <a class="cds--header__action kd-header-icon" href="mailto:support@kmerhosting.com" aria-label={copy().support} title={copy().support}>
+          <a data-kh-track="dashboard_shell.support" class="cds--header__action kd-header-icon" href="mailto:support@kmerhosting.com" aria-label={copy().support} title={copy().support}>
             <Icon icon={Headset20} size={20} />
           </a>
-          <button
+          <button data-kh-track="header.account"
             type="button"
             class={`cds--header__action kd-header-icon${accountOpen() ? " cds--header__action--active" : ""}`}
             aria-label={ui().accountMenu}
@@ -342,18 +343,18 @@ export function DashboardShell(props: { children?: JSX.Element }) {
             {/* Profile and billing need an account. */}
             <Show when={user() !== null}>
               <li class="cds--switcher__item">
-                <a class="cds--switcher__item-link" href="/dashboard/profile" aria-label={ui().profile} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/profile")}>
+                <a data-kh-track="account_menu.profile" class="cds--switcher__item-link" href="/dashboard/profile" aria-label={ui().profile} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/profile")}>
                   <Icon icon={UserAvatar16} /> {ui().profile}
                 </a>
               </li>
               <li class="cds--switcher__item">
-                <a class="cds--switcher__item-link" href="/dashboard/billing" aria-label={billingCopy().title} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/billing")}>
+                <a data-kh-track="account_menu.billing" class="cds--switcher__item-link" href="/dashboard/billing" aria-label={billingCopy().title} tabIndex={accountOpen() ? 0 : -1} onClick={(event) => goTo(event, "/dashboard/billing")}>
                   <Icon icon={Wallet16} /> {billingCopy().title}
                 </a>
               </li>
             </Show>
             <li class="cds--switcher__item">
-              <a class="cds--switcher__item-link" href={dash("/")} aria-label={copy().customerDashboard ?? ""} tabIndex={accountOpen() ? 0 : -1}>
+              <a data-kh-track="dashboard_shell.customer_dashboard_2" class="cds--switcher__item-link" href={dash("/")} aria-label={copy().customerDashboard ?? ""} tabIndex={accountOpen() ? 0 : -1}>
                 <Icon icon={Launch16} /> {copy().customerDashboard}
               </a>
             </li>
@@ -364,12 +365,12 @@ export function DashboardShell(props: { children?: JSX.Element }) {
               <Show
                 when={user() !== null}
                 fallback={
-                  <a class="cds--switcher__item-link" href="/login" aria-label={currentHomeCopy().signIn} tabIndex={accountOpen() ? 0 : -1}>
+                  <a data-kh-track="account_menu.sign_in" class="cds--switcher__item-link" href="/login" aria-label={currentHomeCopy().signIn} tabIndex={accountOpen() ? 0 : -1}>
                     <Icon icon={Login16} /> {currentHomeCopy().signIn}
                   </a>
                 }
               >
-                <button type="button" class="cds--switcher__item-link" aria-label={ui().signOut} tabIndex={accountOpen() ? 0 : -1} onClick={() => void signOut()}>
+                <button data-kh-track="account_menu.sign_out" type="button" class="cds--switcher__item-link" aria-label={ui().signOut} tabIndex={accountOpen() ? 0 : -1} onClick={() => void signOut()}>
                   <Icon icon={Logout16} /> {ui().signOut}
                 </button>
               </Show>
@@ -377,7 +378,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
           </ul>
         </div>
         <Show when={compact()}>
-          <div class={`cds--side-nav__overlay${sideNavExpanded() ? " cds--side-nav__overlay-active" : ""}`} onClick={() => sideNavExpanded() && toggleSideNav()} />
+          <div data-kh-track="menu.close" class={`cds--side-nav__overlay${sideNavExpanded() ? " cds--side-nav__overlay-active" : ""}`} onClick={() => sideNavExpanded() && toggleSideNav()} />
         </Show>
         <nav
           ref={sideNavRef}
@@ -392,7 +393,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
           <Show when={!compact()}>
             {/* Open / close button at the top left of the sidebar. The rail does not open on hover. */}
             <div class="kd-sidenav-toggle">
-              <button
+              <button data-kh-track="menu.pin"
                 type="button"
                 class="kd-sidenav-toggle__btn"
                 aria-expanded={pinned()}
@@ -422,7 +423,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
                       fallback={
                         // Collapsed rail: the group icon is a link to the group's first page.
                         <li class="cds--side-nav__item cds--side-nav__item--icon">
-                          <A
+                          <A data-kh-track="dashboard_shell.title_2"
                             href={group.items[0].to}
                             end
                             activeClass=""
@@ -440,7 +441,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
                       }
                     >
                       <li class={`cds--side-nav__item cds--side-nav__item--icon${groupActive() && !open() ? " cds--side-nav__item--active" : ""}`}>
-                        <button type="button" class="cds--side-nav__submenu" aria-expanded={open()} onClick={() => toggleGroup(index())}>
+                        <button data-kh-track="dashboard_shell.title_3" type="button" class="cds--side-nav__submenu" aria-expanded={open()} onClick={() => toggleGroup(index())}>
                           <div class="cds--side-nav__icon">
                             <Icon icon={group.icon} />
                           </div>
@@ -455,7 +456,7 @@ export function DashboardShell(props: { children?: JSX.Element }) {
                               const active = () => isActive(location.pathname, item);
                               return (
                                 <li class="cds--side-nav__menu-item">
-                                  <A
+                                  <A data-kh-track={menuKey(item.to)}
                                     href={item.to}
                                     end={Boolean(item.exact)}
                                     activeClass=""

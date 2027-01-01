@@ -76,7 +76,7 @@ export default function InstancesList() {
         title={copy().instances}
         actions={
           <Show when={may("billing.spend")}>
-            <Button href="/deploy" icon={AddLarge16}>
+            <Button data-kh-track="instances_list.deploy" href="/deploy" icon={AddLarge16}>
               {currentDeployInstanceLabel()}
             </Button>
           </Show>
@@ -95,7 +95,7 @@ export default function InstancesList() {
       </Show>
 
       <div class="kd-filter">
-        <ContentSwitcher
+        <ContentSwitcher data-kh-track="instances_list.filter_status"
           label={ui().filterStatus}
           size="md"
           selected={filter()}
@@ -125,7 +125,7 @@ export default function InstancesList() {
                 host: (
                   <div class="kd-cell-stack">
                     <Show when={!i.pending} fallback={<span>{i.hostname}</span>}>
-                      <CarbonLink href={`/dashboard/instances/${i.id}`}>{i.hostname}</CarbonLink>
+                      <CarbonLink data-kh-track="instances_list.open" href={`/dashboard/instances/${i.id}`}>{i.hostname}</CarbonLink>
                       <code class="kd-muted">{i.id}</code>
                     </Show>
                   </div>
@@ -148,7 +148,7 @@ export default function InstancesList() {
                 price: `${money(i.price)}/mo`,
                 manage: (
                   <Show when={!i.pending}>
-                    <Button kind="ghost" size="sm" href={`/dashboard/instances/${i.id}`} icon={ChevronRight16}>
+                    <Button data-kh-track="instances_list.manage" kind="ghost" size="sm" href={`/dashboard/instances/${i.id}`} icon={ChevronRight16}>
                       {copy().manage}
                     </Button>
                   </Show>
