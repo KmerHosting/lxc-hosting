@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.122.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.121.3...v1.122.0) (2027-01-01)
+
+
+### Features
+
+* privacy choices and clearer order amounts ([#310](https://github.com/KmerHosting/lxc-hosting/issues/310)) ([3ee512b](https://github.com/KmerHosting/lxc-hosting/commit/3ee512b57f9297ec4fab6c8c2d21bbffab8518f4))
+
 ## [1.121.3](https://github.com/KmerHosting/lxc-hosting/compare/v1.121.2...v1.121.3) (2027-01-01)
 
 
