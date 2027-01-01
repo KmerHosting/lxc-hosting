@@ -1042,7 +1042,10 @@
 "The app could not be installed. Try again, or uninstall it.": "ஆப்பை நிறுவ முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது அதை நிறுவல் நீக்கவும்.",
 "The database could not be set up. Please try again in a few minutes.": "தரவுத்தளத்தை அமைக்க முடியவில்லை. சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.",
 "The storage could not be added. Please try again in a few minutes.": "சேமிப்பகத்தைச் சேர்க்க முடியவில்லை. சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.",
-"Operating system reinstall started": "இயங்குதள மறு நிறுவல் தொடங்கியது"
+"Operating system reinstall started": "இயங்குதள மறு நிறுவல் தொடங்கியது",
+"Invoice and receipt": "விலைப்பட்டியல் மற்றும் ரசீது",
+"Purchases and renewals: {{amount}}": "கொள்முதல்கள் மற்றும் புதுப்பித்தல்கள்: {{amount}}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "டாப்-அப் உங்கள் இருப்பில் பணத்தைச் சேர்க்கிறது; பின்னர் உங்கள் கொள்முதல்கள் அதைப் பயன்படுத்துகின்றன. இது அதே பணம், இரண்டாவது கட்டணம் அல்ல."
 },
 "lxc": {
 "snapshots": "Snapshot",

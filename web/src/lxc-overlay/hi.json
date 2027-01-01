@@ -1042,7 +1042,10 @@
 "The app could not be installed. Try again, or uninstall it.": "ऐप इंस्टॉल नहीं हो सका। फिर कोशिश करें या उसे अनइंस्टॉल करें।",
 "The database could not be set up. Please try again in a few minutes.": "डेटाबेस सेट नहीं हो सका। कृपया कुछ मिनट बाद फिर कोशिश करें।",
 "The storage could not be added. Please try again in a few minutes.": "स्टोरेज नहीं जोड़ा जा सका। कृपया कुछ मिनट बाद फिर कोशिश करें।",
-"Operating system reinstall started": "ऑपरेटिंग सिस्टम का दोबारा इंस्टॉल शुरू हुआ"
+"Operating system reinstall started": "ऑपरेटिंग सिस्टम का दोबारा इंस्टॉल शुरू हुआ",
+"Invoice and receipt": "इनवॉइस और रसीद",
+"Purchases and renewals: {{amount}}": "खरीदारी और नवीनीकरण: {{amount}}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "टॉप-अप आपके बैलेंस में पैसे जोड़ता है, और फिर आपकी खरीदारी उसी का उपयोग करती है। यह वही पैसा है, दूसरा भुगतान नहीं।"
 },
 "lxc": {
 "snapshots": "Snapshot",

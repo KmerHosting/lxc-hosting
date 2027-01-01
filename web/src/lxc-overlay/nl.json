@@ -1028,7 +1028,10 @@
 "The app could not be installed. Try again, or uninstall it.": "De app kon niet worden geïnstalleerd. Probeer het opnieuw of verwijder de app.",
 "The database could not be set up. Please try again in a few minutes.": "De database kon niet worden ingesteld. Probeer het over een paar minuten opnieuw.",
 "The storage could not be added. Please try again in a few minutes.": "De opslag kon niet worden toegevoegd. Probeer het over een paar minuten opnieuw.",
-"Operating system reinstall started": "Herinstallatie van het besturingssysteem gestart"
+"Operating system reinstall started": "Herinstallatie van het besturingssysteem gestart",
+"Invoice and receipt": "Factuur en ontvangstbewijs",
+"Purchases and renewals: {{amount}}": "Aankopen en verlengingen: {{amount}}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "Een opwaardering voegt geld toe aan je saldo, dat je daarna voor je aankopen gebruikt. Het is hetzelfde geld, geen tweede betaling."
 },
 "lxc": {
 "newsletter": "Nieuwsbrief",

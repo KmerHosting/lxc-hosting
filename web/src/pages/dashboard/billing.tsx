@@ -16,6 +16,26 @@ import { portalFetch } from "@/lib/portal-fetch";
 const CENTRAL_CREDIT_URL = dash("/?view=credit");
 const ZIP_MAX = 100;
 
+/** One entry per order: its invoice and its receipt go together. */
+export function groupDocuments(documents: any[]): any[][] {
+  const open = new Map<string, any[]>();
+  const groups: any[][] = [];
+  for (const doc of documents) {
+    const key = [doc.issuedAt, doc.amount, doc.description].join("|");
+    const group = open.get(key);
+    if (group && [group[0].kind, doc.kind].sort().join() === "invoice,receipt") {
+      group.push(doc);
+      group.sort((left, right) => left.kind.localeCompare(right.kind));
+      open.delete(key);
+    } else {
+      const entry = [doc];
+      open.set(key, entry);
+      groups.push(entry);
+    }
+  }
+  return groups;
+}
+
 function csvCell(value: string) {
   return /[",\n;]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
@@ -62,6 +82,8 @@ export default function Billing() {
       return !needle || `${doc.number} ${doc.description}`.toLowerCase().includes(needle);
     });
   });
+  const groups = createMemo(() => groupDocuments(shown()));
+  const purchases = () => groups().reduce((sum, [doc]) => (doc.kind === "credit_note" ? sum : sum + Number(doc.amount || 0)), 0);
   const suffix = () => [year(), kind()].filter(Boolean).join("-") || "all";
 
   const exportCsv = () => {
@@ -199,16 +221,16 @@ export default function Billing() {
               { key: "status", header: copy().status },
               { key: "download", header: <span class="cds--visually-hidden">{say("Download")}</span>, align: "end" },
             ]}
-            rows={shown().map((doc) => ({
+            rows={groups().map((group) => ({ group, doc: group[0] })).map(({ group, doc }) => ({
               id: doc.id,
               cells: {
                 number: <code>{doc.number}</code>,
-                type: doc.kind,
+                type: group.length > 1 ? say("Invoice and receipt") : doc.kind,
                 date: new Date(doc.issuedAt).toLocaleDateString(),
                 description: doc.description,
                 amount: money(doc.amount),
                 status: <DocumentStatusTag status={doc.status} />,
-                download: <DownloadButton href={`/api/billing/documents/${doc.id}/download`} label={`Download ${doc.kind} PDF`} />,
+                download: <>{group.map((item) => <DownloadButton href={`/api/billing/documents/${item.id}/download`} label={`Download ${item.kind} PDF`} />)}</>,
               },
             }))}
             empty={copy().noDocuments}
@@ -216,10 +238,9 @@ export default function Billing() {
         </Show>
         <Show when={shown().length && documents().length}>
           <p class="kd-list-total">
-            {ui()
-              .billingTotal.replace("{count}", String(shown().length))
-              .replace("{amount}", money(shown().reduce((sum, doc) => sum + Number(doc.amount || 0), 0)))}
+            {say("Purchases and renewals: {{amount}}", { amount: money(purchases()) })}
           </p>
+          <p class="kd-muted-body">{say("A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.")}</p>
         </Show>
       </Panel>
 

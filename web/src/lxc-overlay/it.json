@@ -1032,7 +1032,10 @@
 "The app could not be installed. Try again, or uninstall it.": "Non è stato possibile installare l'applicazione. Riprova o disinstallala.",
 "The database could not be set up. Please try again in a few minutes.": "Non è stato possibile configurare il database. Riprova tra qualche minuto.",
 "The storage could not be added. Please try again in a few minutes.": "Non è stato possibile aggiungere lo spazio di archiviazione. Riprova tra qualche minuto.",
-"Operating system reinstall started": "Reinstallazione del sistema operativo avviata"
+"Operating system reinstall started": "Reinstallazione del sistema operativo avviata",
+"Invoice and receipt": "Fattura e ricevuta",
+"Purchases and renewals: {{amount}}": "Acquisti e rinnovi: {{amount}}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "Una ricarica aggiunge denaro al tuo saldo, che i tuoi acquisti poi utilizzano. È lo stesso denaro, non un secondo pagamento."
 },
 "lxc": {
 "snapshots": "Snapshot",

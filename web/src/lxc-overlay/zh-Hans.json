@@ -1016,6 +1016,9 @@
 "The app could not be installed. Try again, or uninstall it.": "无法安装该应用。请重试或将其卸载。",
 "The database could not be set up. Please try again in a few minutes.": "无法设置数据库。请几分钟后重试。",
 "The storage could not be added. Please try again in a few minutes.": "无法添加存储空间。请几分钟后重试。",
-"Operating system reinstall started": "操作系统重装已开始"
+"Operating system reinstall started": "操作系统重装已开始",
+"Invoice and receipt": "发票和收据",
+"Purchases and renewals: {{amount}}": "购买和续订：{{amount}}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "充值会将款项计入您的余额，之后的购买会从余额中扣款。这是同一笔钱，不是第二次付款。"
 }
 }
