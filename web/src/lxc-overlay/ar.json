@@ -1027,7 +1027,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "تدفع الآن {{amount}} لشهر واحد. بعد ذلك يتجدد الخادم تلقائيًا كل شهر من رصيدك. يمكنك إيقاف ذلك في أي وقت.",
 "Your code is checked after you sign in.": "يتم التحقق من رمزك بعد تسجيل الدخول.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "لا ينطبق الرمز {{code}} على هذه المدة. اختر مدة أطول للحصول على الخصم.",
-"Code {{code}} is not valid or has ended.": "الرمز {{code}} غير صالح أو انتهت مدته.",
 "Renewals are paid from your balance for the same period.": "تُدفع التجديدات من رصيدك للمدة نفسها.",
 "paid from your balance": "تُدفع من رصيدك",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "تم قبول الطلب. دُفع {{amount}} من رصيد حسابك. تتحدث هذه الصفحة تلقائيًا.",
@@ -1075,7 +1074,16 @@
 "Start the chat": "بدء الدردشة",
 "Open a ticket": "فتح تذكرة",
 "Allowed now: {{v0}}": "المسموح به الآن: {{v0}}",
-"Everything optional is off.": "كل ما هو اختياري متوقف."
+"Everything optional is off.": "كل ما هو اختياري متوقف.",
+"Due now": "المستحق الآن",
+"Renewal": "التجديد",
+"Top-up needed": "الشحن المطلوب",
+"Balance after this order": "الرصيد بعد هذا الطلب",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "الحد الأدنى للشحن هو {{v0}}. يبقى المبلغ المتبقي {{v1}} في رصيدك.",
+"Code {{code}} does not exist, or it is not for this product.": "الرمز {{code}} غير موجود، أو لا يخص هذا المنتج.",
+"Code {{code}} has ended.": "انتهت مدة الرمز {{code}}.",
+"Code {{code}} is not active yet.": "الرمز {{code}} غير مفعّل بعد.",
+"Code {{code}} is not for this product.": "الرمز {{code}} لا يخص هذا المنتج."
 },
 "lxc": {
 "newsletter": "النشرة البريدية",

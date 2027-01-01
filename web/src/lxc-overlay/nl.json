@@ -1012,7 +1012,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Je betaalt nu {{amount}} voor één maand. Daarna wordt de server elke maand automatisch verlengd met je saldo. Je kunt dit op elk moment uitzetten.",
 "Your code is checked after you sign in.": "Je code wordt gecontroleerd nadat je bent ingelogd.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Code {{code}} geldt niet voor deze periode. Kies een langere periode om de korting te krijgen.",
-"Code {{code}} is not valid or has ended.": "Code {{code}} is ongeldig of verlopen.",
 "Renewals are paid from your balance for the same period.": "Verlengingen worden voor dezelfde periode met je saldo betaald.",
 "paid from your balance": "betaald met je saldo",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Verzoek geaccepteerd. {{amount}} is betaald met je accountsaldo. Deze pagina wordt vanzelf bijgewerkt.",
@@ -1060,7 +1059,16 @@
 "Start the chat": "Chat starten",
 "Open a ticket": "Ticket openen",
 "Allowed now: {{v0}}": "Nu toegestaan: {{v0}}",
-"Everything optional is off.": "Alles wat optioneel is, staat uit."
+"Everything optional is off.": "Alles wat optioneel is, staat uit.",
+"Due now": "Nu te betalen",
+"Renewal": "Verlenging",
+"Top-up needed": "Benodigde opwaardering",
+"Balance after this order": "Saldo na deze bestelling",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "Je kunt minimaal {{v0}} opwaarderen. De resterende {{v1}} blijft op je saldo staan.",
+"Code {{code}} does not exist, or it is not for this product.": "Code {{code}} bestaat niet of is niet voor dit product.",
+"Code {{code}} has ended.": "Code {{code}} is verlopen.",
+"Code {{code}} is not active yet.": "Code {{code}} is nog niet actief.",
+"Code {{code}} is not for this product.": "Code {{code}} is niet voor dit product."
 },
 "lxc": {
 "newsletter": "Nieuwsbrief",

@@ -1,3 +1,4 @@
+import { OrderDue } from "@/components/OrderDue";
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, onMount } from "solid-js";
 import { Button, InlineNotification, Modal, ProgressIndicator, RadioButtonGroup, Select, TextArea, TextInput, TileGroup } from "@/components/ui/carbon";
 import { PageHeader, Panel, money } from "@/components/dashboard/ui";
@@ -446,6 +447,7 @@ export default function NewDatabase() {
                 {money(plan().price)}/{currentProvisionCopy().month} · {monthsLabel(currentProvisionCopy(), months())}, {say("paid from your balance")}
               </span>
             </div>
+            <OrderDue account={purchase.account()} dueMicros={micros(total())} renewalMicros={micros(total())} months={months()} />
             {/* Wide screens: the summary stays on screen, so it carries the step buttons. The main
                 button keeps its place from step to step; Back sits under it. */}
             <div class="kd-order-actions kd-order-steps">

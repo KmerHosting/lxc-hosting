@@ -15,9 +15,10 @@ export function promoRefusal(reason: unknown, code: string, fallback: string) {
   if (reason === "promo_code_yearly_only" || reason === "promo_code_period_too_short") {
     return say("Code {{code}} does not apply to this period. Choose a longer one to get the discount.", { code });
   }
-  if (reason === "promo_code_invalid" || reason === "promo_code_expired" || reason === "promo_code_not_started") {
-    return say("Code {{code}} is not valid or has ended.", { code });
-  }
+  if (reason === "promo_code_wrong_product") return say("Code {{code}} is not for this product.", { code });
+  if (reason === "promo_code_invalid") return say("Code {{code}} does not exist, or it is not for this product.", { code });
+  if (reason === "promo_code_expired") return say("Code {{code}} has ended.", { code });
+  if (reason === "promo_code_not_started") return say("Code {{code}} is not active yet.", { code });
   return fallback;
 }
 

@@ -806,7 +806,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Vous payez {{amount}} maintenant pour un mois. Le serveur se renouvelle ensuite chaque mois avec votre solde. Vous pouvez désactiver ce renouvellement à tout moment.",
 "Your code is checked after you sign in.": "Votre code est vérifié après la connexion.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Le code {{code}} ne s’applique pas à cette durée. Choisissez une durée plus longue pour obtenir la remise.",
-"Code {{code}} is not valid or has ended.": "Le code {{code}} n’est pas valide ou a expiré.",
 "Renewals are paid from your balance for the same period.": "Les renouvellements sont payés avec votre solde pour la même période.",
 "paid from your balance": "payé avec votre solde",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Demande acceptée. {{amount}} ont été payés avec le solde de votre compte. Cette page se mettra à jour toute seule.",
@@ -854,7 +853,16 @@
 "Start the chat": "Démarrer le chat",
 "Open a ticket": "Ouvrir un ticket",
 "Allowed now: {{v0}}": "Autorisé actuellement : {{v0}}",
-"Everything optional is off.": "Tout ce qui est facultatif est désactivé."
+"Everything optional is off.": "Tout ce qui est facultatif est désactivé.",
+"Due now": "À payer maintenant",
+"Renewal": "Renouvellement",
+"Top-up needed": "Recharge nécessaire",
+"Balance after this order": "Solde après cette commande",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "La recharge minimum est de {{v0}}. Les {{v1}} restants sont conservés sur votre solde.",
+"Code {{code}} does not exist, or it is not for this product.": "Le code {{code}} n’existe pas, ou il ne concerne pas ce produit.",
+"Code {{code}} has ended.": "Le code {{code}} est terminé.",
+"Code {{code}} is not active yet.": "Le code {{code}} n’est pas encore actif.",
+"Code {{code}} is not for this product.": "Le code {{code}} ne concerne pas ce produit."
 },
 "dashc": {
 "support": "Assistance",

@@ -1026,7 +1026,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "तुम्ही आता एका महिन्यासाठी {{amount}} भरता. त्यानंतर सर्व्हरचे दर महिन्याला तुमच्या शिलकीतून आपोआप नूतनीकरण होते. तुम्ही हे कधीही बंद करू शकता.",
 "Your code is checked after you sign in.": "तुम्ही साइन इन केल्यानंतर तुमचा कोड तपासला जातो.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "कोड {{code}} या कालावधीसाठी लागू होत नाही. सवलत मिळवण्यासाठी मोठा कालावधी निवडा.",
-"Code {{code}} is not valid or has ended.": "कोड {{code}} वैध नाही किंवा संपला आहे.",
 "Renewals are paid from your balance for the same period.": "नूतनीकरणाचे पैसे त्याच कालावधीसाठी तुमच्या शिलकीतून दिले जातात.",
 "paid from your balance": "तुमच्या शिलकीतून भरले जाते",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "विनंती स्वीकारली. तुमच्या खात्यातील शिलकीतून {{amount}} भरले. हे पृष्ठ आपोआप अपडेट होईल.",
@@ -1074,7 +1073,16 @@
 "Start the chat": "चॅट सुरू करा",
 "Open a ticket": "तिकीट उघडा",
 "Allowed now: {{v0}}": "सध्या परवानगी आहे: {{v0}}",
-"Everything optional is off.": "सर्व ऐच्छिक गोष्टी बंद आहेत."
+"Everything optional is off.": "सर्व ऐच्छिक गोष्टी बंद आहेत.",
+"Due now": "आत्ता देय",
+"Renewal": "नूतनीकरण",
+"Top-up needed": "आवश्यक टॉप-अप",
+"Balance after this order": "या ऑर्डरनंतरची शिल्लक",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "किमान टॉप-अप {{v0}} आहे. उरलेले {{v1}} तुमच्या शिलकीत राहतात.",
+"Code {{code}} does not exist, or it is not for this product.": "कोड {{code}} अस्तित्वात नाही किंवा या उत्पादनासाठी नाही.",
+"Code {{code}} has ended.": "कोड {{code}} संपला आहे.",
+"Code {{code}} is not active yet.": "कोड {{code}} अजून सक्रिय नाही.",
+"Code {{code}} is not for this product.": "कोड {{code}} या उत्पादनासाठी नाही."
 },
 "lxc": {
 "snapshots": "Snapshot",

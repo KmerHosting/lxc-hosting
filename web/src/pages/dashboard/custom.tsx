@@ -1,3 +1,4 @@
+import { OrderDue } from "@/components/OrderDue";
 import { For, Show, createSignal } from "solid-js";
 import { useParams } from "@solidjs/router";
 import { Button, Checkbox, InlineNotification, Select, TextArea, TextInput } from "@/components/ui/carbon";
@@ -254,6 +255,7 @@ export default function CustomPlanOrder() {
                           <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />
                         </Show>
                         <Show when={error()}>{(message) => <InlineNotification kind="error" lowContrast hideCloseButton title={message()} />}</Show>
+                        <OrderDue account={purchase.account()} dueMicros={micros(total())} renewalMicros={micros(total())} months={months()} />
                         <div>
                           <Button data-kh-track="custom_plan_order.pay_balance" icon={ChevronRight16} disabled={submitting() || !accepted() || !agreed() || !billingComplete(billing())} onClick={() => void order()}>
                             {submitting() ? say("Ordering...") : say("Pay {{amount}} from balance", { amount: `$${total().toFixed(2)}` })}

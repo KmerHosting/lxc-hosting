@@ -1021,7 +1021,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Anda membayar {{amount}} sekarang untuk satu bulan. Setelah itu server diperpanjang otomatis setiap bulan dari saldo Anda. Anda dapat menonaktifkannya kapan saja.",
 "Your code is checked after you sign in.": "Kode Anda diperiksa setelah Anda masuk.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Kode {{code}} tidak berlaku untuk periode ini. Pilih periode yang lebih lama untuk mendapatkan diskon.",
-"Code {{code}} is not valid or has ended.": "Kode {{code}} tidak valid atau sudah berakhir.",
 "Renewals are paid from your balance for the same period.": "Perpanjangan dibayar dari saldo Anda untuk periode yang sama.",
 "paid from your balance": "dibayar dari saldo Anda",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Permintaan diterima. {{amount}} dibayar dari saldo akun Anda. Halaman ini diperbarui sendiri.",
@@ -1069,7 +1068,16 @@
 "Start the chat": "Mulai chat",
 "Open a ticket": "Buka tiket",
 "Allowed now: {{v0}}": "Diizinkan saat ini: {{v0}}",
-"Everything optional is off.": "Semua yang opsional dimatikan."
+"Everything optional is off.": "Semua yang opsional dimatikan.",
+"Due now": "Jatuh tempo sekarang",
+"Renewal": "Perpanjangan",
+"Top-up needed": "Isi saldo yang diperlukan",
+"Balance after this order": "Saldo setelah pesanan ini",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "Isi ulang minimum adalah {{v0}}. Sisa {{v1}} tetap ada di saldo Anda.",
+"Code {{code}} does not exist, or it is not for this product.": "Kode {{code}} tidak ada, atau bukan untuk produk ini.",
+"Code {{code}} has ended.": "Kode {{code}} sudah berakhir.",
+"Code {{code}} is not active yet.": "Kode {{code}} belum aktif.",
+"Code {{code}} is not for this product.": "Kode {{code}} bukan untuk produk ini."
 },
 "lxc": {
 "snapshots": "Snapshot",

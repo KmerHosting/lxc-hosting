@@ -1000,7 +1000,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "您現在支付一個月的費用 {{amount}}。之後伺服器每月自動從您的餘額續費，您可以隨時關閉。",
 "Your code is checked after you sign in.": "登入後會驗證您的優惠碼。",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "優惠碼 {{code}} 不適用於此週期。請選擇更長的週期以享有折扣。",
-"Code {{code}} is not valid or has ended.": "優惠碼 {{code}} 無效或已結束。",
 "Renewals are paid from your balance for the same period.": "續約按相同週期從您的餘額支付。",
 "paid from your balance": "從您的餘額支付",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "請求已接受。已從帳戶餘額支付 {{amount}}。此頁面會自動更新。",
@@ -1048,6 +1047,15 @@
 "Start the chat": "開始聊天",
 "Open a ticket": "提交工單",
 "Allowed now: {{v0}}": "目前已允許：{{v0}}",
-"Everything optional is off.": "所有選用項目均已關閉。"
+"Everything optional is off.": "所有選用項目均已關閉。",
+"Due now": "現在應付",
+"Renewal": "續訂",
+"Top-up needed": "需要儲值",
+"Balance after this order": "此訂單後的餘額",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "最低儲值金額為 {{v0}}。剩餘的 {{v1}} 會保留在您的餘額中。",
+"Code {{code}} does not exist, or it is not for this product.": "優惠碼 {{code}} 不存在，或不適用於此產品。",
+"Code {{code}} has ended.": "優惠碼 {{code}} 已結束。",
+"Code {{code}} is not active yet.": "優惠碼 {{code}} 尚未生效。",
+"Code {{code}} is not for this product.": "優惠碼 {{code}} 不適用於此產品。"
 }
 }

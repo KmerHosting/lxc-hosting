@@ -1021,7 +1021,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Paga {{amount}} agora por um mês. Depois, o servidor renova-se automaticamente todos os meses com o seu saldo. Pode desativar isto a qualquer momento.",
 "Your code is checked after you sign in.": "O seu código é verificado depois de iniciar sessão.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "O código {{code}} não se aplica a este período. Escolha um período mais longo para obter o desconto.",
-"Code {{code}} is not valid or has ended.": "O código {{code}} não é válido ou terminou.",
 "Renewals are paid from your balance for the same period.": "As renovações são pagas com o seu saldo pelo mesmo período.",
 "paid from your balance": "pago com o seu saldo",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Pedido aceite. {{amount}} foram pagos com o saldo da sua conta. Esta página atualiza-se sozinha.",
@@ -1069,7 +1068,16 @@
 "Start the chat": "Iniciar o chat",
 "Open a ticket": "Abrir um ticket",
 "Allowed now: {{v0}}": "Permitido agora: {{v0}}",
-"Everything optional is off.": "Tudo o que é opcional está desligado."
+"Everything optional is off.": "Tudo o que é opcional está desligado.",
+"Due now": "A pagar agora",
+"Renewal": "Renovação",
+"Top-up needed": "Carregamento necessário",
+"Balance after this order": "Saldo após esta encomenda",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "O carregamento mínimo é de {{v0}}. Os {{v1}} restantes ficam no seu saldo.",
+"Code {{code}} does not exist, or it is not for this product.": "O código {{code}} não existe ou não é para este produto.",
+"Code {{code}} has ended.": "O código {{code}} terminou.",
+"Code {{code}} is not active yet.": "O código {{code}} ainda não está ativo.",
+"Code {{code}} is not for this product.": "O código {{code}} não é para este produto."
 },
 "lxc": {
 "newsletter": "Boletim informativo",

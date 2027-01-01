@@ -1026,7 +1026,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "আপনি এখন এক মাসের জন্য {{amount}} পরিশোধ করছেন। এরপর সার্ভার প্রতি মাসে আপনার ব্যালান্স থেকে স্বয়ংক্রিয়ভাবে নবায়ন হবে। আপনি যেকোনো সময় এটি বন্ধ করতে পারেন।",
 "Your code is checked after you sign in.": "সাইন ইন করার পর আপনার কোড যাচাই করা হয়।",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "{{code}} কোডটি এই মেয়াদের জন্য প্রযোজ্য নয়। ছাড় পেতে আরও দীর্ঘ মেয়াদ বেছে নিন।",
-"Code {{code}} is not valid or has ended.": "{{code}} কোডটি বৈধ নয় বা এর মেয়াদ শেষ হয়েছে।",
 "Renewals are paid from your balance for the same period.": "নবায়নের মূল্য একই মেয়াদের জন্য আপনার ব্যালান্স থেকে নেওয়া হয়।",
 "paid from your balance": "আপনার ব্যালান্স থেকে পরিশোধ",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "অনুরোধ গৃহীত হয়েছে। আপনার অ্যাকাউন্ট ব্যালান্স থেকে {{amount}} পরিশোধ হয়েছে। এই পৃষ্ঠা নিজে থেকেই আপডেট হবে।",
@@ -1074,7 +1073,16 @@
 "Start the chat": "চ্যাট শুরু করুন",
 "Open a ticket": "টিকিট খুলুন",
 "Allowed now: {{v0}}": "এখন অনুমোদিত: {{v0}}",
-"Everything optional is off.": "ঐচ্ছিক সবকিছু বন্ধ আছে।"
+"Everything optional is off.": "ঐচ্ছিক সবকিছু বন্ধ আছে।",
+"Due now": "এখন প্রদেয়",
+"Renewal": "নবায়ন",
+"Top-up needed": "প্রয়োজনীয় টপ-আপ",
+"Balance after this order": "এই অর্ডারের পর ব্যালান্স",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "সর্বনিম্ন টপ-আপ {{v0}}। বাকি {{v1}} আপনার ব্যালান্সে থেকে যাবে।",
+"Code {{code}} does not exist, or it is not for this product.": "{{code}} কোডটি নেই, অথবা এই পণ্যের জন্য নয়।",
+"Code {{code}} has ended.": "{{code}} কোডটির মেয়াদ শেষ হয়েছে।",
+"Code {{code}} is not active yet.": "{{code}} কোডটি এখনও সক্রিয় নয়।",
+"Code {{code}} is not for this product.": "{{code}} কোডটি এই পণ্যের জন্য নয়।"
 },
 "lxc": {
 "snapshots": "Snapshot",

@@ -1016,7 +1016,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Sie zahlen jetzt {{amount}} für einen Monat. Danach verlängert sich der Server jeden Monat automatisch mit Ihrem Guthaben. Sie können das jederzeit ausschalten.",
 "Your code is checked after you sign in.": "Ihr Code wird nach der Anmeldung geprüft.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Der Code {{code}} gilt nicht für diese Laufzeit. Wählen Sie eine längere, um den Rabatt zu erhalten.",
-"Code {{code}} is not valid or has ended.": "Der Code {{code}} ist ungültig oder abgelaufen.",
 "Renewals are paid from your balance for the same period.": "Verlängerungen werden für denselben Zeitraum mit Ihrem Guthaben bezahlt.",
 "paid from your balance": "mit Ihrem Guthaben bezahlt",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Anfrage angenommen. {{amount}} wurden aus Ihrem Guthaben bezahlt. Diese Seite aktualisiert sich von selbst.",
@@ -1064,7 +1063,16 @@
 "Start the chat": "Chat starten",
 "Open a ticket": "Ticket öffnen",
 "Allowed now: {{v0}}": "Derzeit erlaubt: {{v0}}",
-"Everything optional is off.": "Alles Optionale ist ausgeschaltet."
+"Everything optional is off.": "Alles Optionale ist ausgeschaltet.",
+"Due now": "Jetzt fällig",
+"Renewal": "Verlängerung",
+"Top-up needed": "Nötige Aufladung",
+"Balance after this order": "Guthaben nach dieser Bestellung",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "Die Mindestaufladung beträgt {{v0}}. Die übrigen {{v1}} bleiben auf Ihrem Guthaben.",
+"Code {{code}} does not exist, or it is not for this product.": "Der Code {{code}} existiert nicht oder gilt nicht für dieses Produkt.",
+"Code {{code}} has ended.": "Der Code {{code}} ist abgelaufen.",
+"Code {{code}} is not active yet.": "Der Code {{code}} ist noch nicht aktiv.",
+"Code {{code}} is not for this product.": "Der Code {{code}} gilt nicht für dieses Produkt."
 },
 "lxc": {
 "emailAddress": "E-Mail-Adresse",

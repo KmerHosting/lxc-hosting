@@ -1024,7 +1024,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Bạn trả {{amount}} ngay bây giờ cho một tháng. Sau đó máy chủ tự động gia hạn hằng tháng từ số dư của bạn. Bạn có thể tắt bất cứ lúc nào.",
 "Your code is checked after you sign in.": "Mã của bạn được kiểm tra sau khi bạn đăng nhập.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Mã {{code}} không áp dụng cho kỳ hạn này. Hãy chọn kỳ hạn dài hơn để được giảm giá.",
-"Code {{code}} is not valid or has ended.": "Mã {{code}} không hợp lệ hoặc đã hết hạn.",
 "Renewals are paid from your balance for the same period.": "Các lần gia hạn được trả từ số dư của bạn với cùng kỳ hạn.",
 "paid from your balance": "trả từ số dư của bạn",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Đã nhận yêu cầu. {{amount}} đã được trả từ số dư tài khoản. Trang này sẽ tự cập nhật.",
@@ -1072,7 +1071,16 @@
 "Start the chat": "Bắt đầu trò chuyện",
 "Open a ticket": "Mở phiếu hỗ trợ",
 "Allowed now: {{v0}}": "Đang cho phép: {{v0}}",
-"Everything optional is off.": "Mọi mục tùy chọn đều đang tắt."
+"Everything optional is off.": "Mọi mục tùy chọn đều đang tắt.",
+"Due now": "Thanh toán ngay",
+"Renewal": "Gia hạn",
+"Top-up needed": "Số tiền cần nạp",
+"Balance after this order": "Số dư sau đơn hàng này",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "Mức nạp tối thiểu là {{v0}}. {{v1}} còn lại vẫn nằm trong số dư của bạn.",
+"Code {{code}} does not exist, or it is not for this product.": "Mã {{code}} không tồn tại hoặc không dùng cho sản phẩm này.",
+"Code {{code}} has ended.": "Mã {{code}} đã kết thúc.",
+"Code {{code}} is not active yet.": "Mã {{code}} chưa có hiệu lực.",
+"Code {{code}} is not for this product.": "Mã {{code}} không dùng cho sản phẩm này."
 },
 "lxc": {
 "snapshots": "Snapshot",

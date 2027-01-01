@@ -1016,7 +1016,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Paghi {{amount}} ora per un mese. Poi il server si rinnova automaticamente ogni mese con il tuo saldo. Puoi disattivarlo in qualsiasi momento.",
 "Your code is checked after you sign in.": "Il codice viene verificato dopo l’accesso.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Il codice {{code}} non si applica a questo periodo. Scelga un periodo più lungo per ottenere lo sconto.",
-"Code {{code}} is not valid or has ended.": "Il codice {{code}} non è valido o è scaduto.",
 "Renewals are paid from your balance for the same period.": "I rinnovi si pagano con il tuo saldo per lo stesso periodo.",
 "paid from your balance": "pagato con il tuo saldo",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Richiesta accettata. {{amount}} pagati con il saldo del tuo account. Questa pagina si aggiorna da sola.",
@@ -1064,7 +1063,16 @@
 "Start the chat": "Avvia la chat",
 "Open a ticket": "Apri un ticket",
 "Allowed now: {{v0}}": "Consentito ora: {{v0}}",
-"Everything optional is off.": "Tutto ciò che è facoltativo è disattivato."
+"Everything optional is off.": "Tutto ciò che è facoltativo è disattivato.",
+"Due now": "Da pagare ora",
+"Renewal": "Rinnovo",
+"Top-up needed": "Ricarica necessaria",
+"Balance after this order": "Saldo dopo questo ordine",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "La ricarica minima è di {{v0}}. I {{v1}} rimanenti restano sul tuo saldo.",
+"Code {{code}} does not exist, or it is not for this product.": "Il codice {{code}} non esiste o non vale per questo prodotto.",
+"Code {{code}} has ended.": "Il codice {{code}} è terminato.",
+"Code {{code}} is not active yet.": "Il codice {{code}} non è ancora attivo.",
+"Code {{code}} is not for this product.": "Il codice {{code}} non vale per questo prodotto."
 },
 "lxc": {
 "snapshots": "Snapshot",

@@ -1028,7 +1028,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Сейчас вы платите {{amount}} за один месяц. Затем сервер автоматически продлевается каждый месяц с вашего баланса. Это можно отключить в любой момент.",
 "Your code is checked after you sign in.": "Ваш код будет проверен после входа.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Код {{code}} не действует для этого периода. Выберите более длительный период, чтобы получить скидку.",
-"Code {{code}} is not valid or has ended.": "Код {{code}} недействителен или его срок истёк.",
 "Renewals are paid from your balance for the same period.": "Продление оплачивается с баланса за тот же период.",
 "paid from your balance": "оплата с вашего баланса",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Запрос принят. С баланса аккаунта оплачено {{amount}}. Страница обновится сама.",
@@ -1076,7 +1075,16 @@
 "Start the chat": "Начать чат",
 "Open a ticket": "Создать обращение",
 "Allowed now: {{v0}}": "Сейчас разрешено: {{v0}}",
-"Everything optional is off.": "Всё необязательное выключено."
+"Everything optional is off.": "Всё необязательное выключено.",
+"Due now": "К оплате сейчас",
+"Renewal": "Продление",
+"Top-up needed": "Нужно пополнить",
+"Balance after this order": "Баланс после этого заказа",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "Минимальное пополнение: {{v0}}. Оставшиеся {{v1}} сохранятся на вашем балансе.",
+"Code {{code}} does not exist, or it is not for this product.": "Код {{code}} не существует или не подходит для этого продукта.",
+"Code {{code}} has ended.": "Срок действия кода {{code}} истёк.",
+"Code {{code}} is not active yet.": "Код {{code}} ещё не активен.",
+"Code {{code}} is not for this product.": "Код {{code}} не подходит для этого продукта."
 },
 "lxc": {
 "snapshots": "Snapshot",

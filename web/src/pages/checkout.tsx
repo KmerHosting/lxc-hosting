@@ -1,3 +1,4 @@
+import { OrderDue } from "@/components/OrderDue";
 import { checkoutError as countRefusal, checkoutStep } from "@/lib/usage";
 import { say } from "@/portal-text";
 import { Show, For, createEffect, createMemo, createSignal, on, onMount, type JSX } from "solid-js";
@@ -445,10 +446,11 @@ export default function Checkout() {
                 <dd>$0.00</dd>
               </div>
               <div class="kd-order-lines__total">
-                <dt>{copy().total}</dt>
+                <dt>{say("Due now")}</dt>
                 <dd>{money(total())}</dd>
               </div>
             </dl>
+            <OrderDue account={purchase.account()} dueMicros={micros(total())} renewalMicros={micros(fullTotal())} months={months()} />
             <OrderConsent id="checkout-consent" checked={accepted()} onChange={setAccepted} />
             <Show when={priceChanged()}>
               <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />

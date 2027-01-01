@@ -1024,7 +1024,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Pagas {{amount}} ahora por un mes. Después, el servidor se renueva automáticamente cada mes con tu saldo. Puedes desactivarlo cuando quieras.",
 "Your code is checked after you sign in.": "Tu código se comprueba después de iniciar sesión.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "El código {{code}} no se aplica a este periodo. Elija uno más largo para obtener el descuento.",
-"Code {{code}} is not valid or has ended.": "El código {{code}} no es válido o ha terminado.",
 "Renewals are paid from your balance for the same period.": "Las renovaciones se pagan con tu saldo por el mismo período.",
 "paid from your balance": "pagado con tu saldo",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Solicitud aceptada. Se han pagado {{amount}} con el saldo de tu cuenta. Esta página se actualizará sola.",
@@ -1072,7 +1071,16 @@
 "Start the chat": "Iniciar el chat",
 "Open a ticket": "Abrir un ticket",
 "Allowed now: {{v0}}": "Permitido ahora: {{v0}}",
-"Everything optional is off.": "Todo lo opcional está desactivado."
+"Everything optional is off.": "Todo lo opcional está desactivado.",
+"Due now": "A pagar ahora",
+"Renewal": "Renovación",
+"Top-up needed": "Recarga necesaria",
+"Balance after this order": "Saldo después de este pedido",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "La recarga mínima es de {{v0}}. Los {{v1}} restantes se quedan en tu saldo.",
+"Code {{code}} does not exist, or it is not for this product.": "El código {{code}} no existe o no es para este producto.",
+"Code {{code}} has ended.": "El código {{code}} ha terminado.",
+"Code {{code}} is not active yet.": "El código {{code}} aún no está activo.",
+"Code {{code}} is not for this product.": "El código {{code}} no es para este producto."
 },
 "lxc": {
 "snapshots": "Instantáneas",

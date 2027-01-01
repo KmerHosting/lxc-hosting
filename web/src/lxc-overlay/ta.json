@@ -1026,7 +1026,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "இப்போது ஒரு மாதத்திற்கு {{amount}} செலுத்துகிறீர்கள். அதன் பிறகு சர்வர் ஒவ்வொரு மாதமும் உங்கள் இருப்பிலிருந்து தானாகவே புதுப்பிக்கப்படும். இதை எப்போது வேண்டுமானாலும் முடக்கலாம்.",
 "Your code is checked after you sign in.": "நீங்கள் உள்நுழைந்த பிறகு உங்கள் குறியீடு சரிபார்க்கப்படும்.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "{{code}} குறியீடு இந்தக் காலத்திற்குப் பொருந்தாது. தள்ளுபடி பெற நீண்ட காலத்தைத் தேர்ந்தெடுக்கவும்.",
-"Code {{code}} is not valid or has ended.": "{{code}} குறியீடு செல்லாது அல்லது முடிந்துவிட்டது.",
 "Renewals are paid from your balance for the same period.": "புதுப்பித்தல்கள் அதே காலத்திற்கு உங்கள் இருப்பிலிருந்து செலுத்தப்படும்.",
 "paid from your balance": "உங்கள் இருப்பிலிருந்து செலுத்தப்படும்",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "கோரிக்கை ஏற்கப்பட்டது. உங்கள் கணக்கு இருப்பிலிருந்து {{amount}} செலுத்தப்பட்டது. இந்தப் பக்கம் தானாகவே புதுப்பிக்கப்படும்.",
@@ -1074,7 +1073,16 @@
 "Start the chat": "அரட்டையைத் தொடங்கவும்",
 "Open a ticket": "டிக்கெட் திறக்கவும்",
 "Allowed now: {{v0}}": "இப்போது அனுமதிக்கப்பட்டவை: {{v0}}",
-"Everything optional is off.": "விருப்பத்தேர்வான அனைத்தும் முடக்கப்பட்டுள்ளன."
+"Everything optional is off.": "விருப்பத்தேர்வான அனைத்தும் முடக்கப்பட்டுள்ளன.",
+"Due now": "இப்போது செலுத்த வேண்டியது",
+"Renewal": "புதுப்பித்தல்",
+"Top-up needed": "தேவையான டாப்-அப்",
+"Balance after this order": "இந்த ஆர்டருக்குப் பின் இருப்பு",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "குறைந்தபட்ச டாப்-அப் {{v0}}. மீதமுள்ள {{v1}} உங்கள் இருப்பில் இருக்கும்.",
+"Code {{code}} does not exist, or it is not for this product.": "{{code}} குறியீடு இல்லை, அல்லது இந்தத் தயாரிப்புக்கானது அல்ல.",
+"Code {{code}} has ended.": "{{code}} குறியீடு முடிந்துவிட்டது.",
+"Code {{code}} is not active yet.": "{{code}} குறியீடு இன்னும் செயலில் இல்லை.",
+"Code {{code}} is not for this product.": "{{code}} குறியீடு இந்தத் தயாரிப்புக்கானது அல்ல."
 },
 "lxc": {
 "snapshots": "Snapshot",

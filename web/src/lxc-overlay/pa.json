@@ -1026,7 +1026,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "ਤੁਸੀਂ ਹੁਣ ਇੱਕ ਮਹੀਨੇ ਲਈ {{amount}} ਦਾ ਭੁਗਤਾਨ ਕਰਦੇ ਹੋ। ਇਸ ਤੋਂ ਬਾਅਦ ਸਰਵਰ ਹਰ ਮਹੀਨੇ ਤੁਹਾਡੇ ਬੈਲੰਸ ਤੋਂ ਆਪਣੇ ਆਪ ਨਵਿਆਇਆ ਜਾਂਦਾ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਕਦੇ ਵੀ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।",
 "Your code is checked after you sign in.": "ਸਾਈਨ ਇਨ ਕਰਨ ਤੋਂ ਬਾਅਦ ਤੁਹਾਡਾ ਕੋਡ ਜਾਂਚਿਆ ਜਾਂਦਾ ਹੈ।",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "ਕੋਡ {{code}} ਇਸ ਮਿਆਦ ਲਈ ਲਾਗੂ ਨਹੀਂ ਹੁੰਦਾ। ਛੋਟ ਲੈਣ ਲਈ ਲੰਬੀ ਮਿਆਦ ਚੁਣੋ।",
-"Code {{code}} is not valid or has ended.": "ਕੋਡ {{code}} ਵੈਧ ਨਹੀਂ ਹੈ ਜਾਂ ਖਤਮ ਹੋ ਚੁੱਕਾ ਹੈ।",
 "Renewals are paid from your balance for the same period.": "ਨਵੀਨੀਕਰਨ ਦਾ ਭੁਗਤਾਨ ਉਸੇ ਮਿਆਦ ਲਈ ਤੁਹਾਡੇ ਬੈਲੰਸ ਤੋਂ ਹੁੰਦਾ ਹੈ।",
 "paid from your balance": "ਤੁਹਾਡੇ ਬੈਲੰਸ ਤੋਂ ਭੁਗਤਾਨ",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "ਬੇਨਤੀ ਮਨਜ਼ੂਰ ਹੋਈ। ਤੁਹਾਡੇ ਖਾਤਾ ਬੈਲੰਸ ਤੋਂ {{amount}} ਭੁਗਤਾਨ ਹੋਏ। ਇਹ ਪੰਨਾ ਆਪਣੇ ਆਪ ਅੱਪਡੇਟ ਹੋਵੇਗਾ।",
@@ -1074,7 +1073,16 @@
 "Start the chat": "ਚੈਟ ਸ਼ੁਰੂ ਕਰੋ",
 "Open a ticket": "ਟਿਕਟ ਖੋਲ੍ਹੋ",
 "Allowed now: {{v0}}": "ਹੁਣ ਇਜਾਜ਼ਤ ਹੈ: {{v0}}",
-"Everything optional is off.": "ਸਾਰੀਆਂ ਵਿਕਲਪਿਕ ਚੀਜ਼ਾਂ ਬੰਦ ਹਨ।"
+"Everything optional is off.": "ਸਾਰੀਆਂ ਵਿਕਲਪਿਕ ਚੀਜ਼ਾਂ ਬੰਦ ਹਨ।",
+"Due now": "ਹੁਣੇ ਬਕਾਇਆ",
+"Renewal": "ਨਵੀਨੀਕਰਨ",
+"Top-up needed": "ਲੋੜੀਂਦਾ ਟੌਪ-ਅੱਪ",
+"Balance after this order": "ਇਸ ਆਰਡਰ ਤੋਂ ਬਾਅਦ ਬੈਲੰਸ",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "ਘੱਟੋ-ਘੱਟ ਟੌਪ-ਅੱਪ {{v0}} ਹੈ। ਬਾਕੀ {{v1}} ਤੁਹਾਡੇ ਬੈਲੰਸ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ।",
+"Code {{code}} does not exist, or it is not for this product.": "ਕੋਡ {{code}} ਮੌਜੂਦ ਨਹੀਂ ਹੈ, ਜਾਂ ਇਸ ਉਤਪਾਦ ਲਈ ਨਹੀਂ ਹੈ।",
+"Code {{code}} has ended.": "ਕੋਡ {{code}} ਖਤਮ ਹੋ ਚੁੱਕਾ ਹੈ।",
+"Code {{code}} is not active yet.": "ਕੋਡ {{code}} ਅਜੇ ਸਰਗਰਮ ਨਹੀਂ ਹੈ।",
+"Code {{code}} is not for this product.": "ਕੋਡ {{code}} ਇਸ ਉਤਪਾਦ ਲਈ ਨਹੀਂ ਹੈ।"
 },
 "lxc": {
 "snapshots": "Snapshot",

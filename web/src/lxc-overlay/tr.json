@@ -1025,7 +1025,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Şimdi bir ay için {{amount}} ödersiniz. Ardından sunucu her ay bakiyenizden otomatik olarak yenilenir. Bunu istediğiniz zaman kapatabilirsiniz.",
 "Your code is checked after you sign in.": "Kodunuz giriş yaptıktan sonra kontrol edilir.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "{{code}} kodu bu süre için geçerli değil. İndirimi almak için daha uzun bir süre seçin.",
-"Code {{code}} is not valid or has ended.": "{{code}} kodu geçersiz veya süresi dolmuş.",
 "Renewals are paid from your balance for the same period.": "Yenilemeler aynı dönem için bakiyenizden ödenir.",
 "paid from your balance": "bakiyenizden ödenir",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "İstek kabul edildi. Hesap bakiyenizden {{amount}} ödendi. Bu sayfa kendiliğinden güncellenir.",
@@ -1073,7 +1072,16 @@
 "Start the chat": "Sohbeti başlat",
 "Open a ticket": "Destek talebi aç",
 "Allowed now: {{v0}}": "Şu anda izin verilen: {{v0}}",
-"Everything optional is off.": "İsteğe bağlı her şey kapalı."
+"Everything optional is off.": "İsteğe bağlı her şey kapalı.",
+"Due now": "Şimdi ödenecek",
+"Renewal": "Yenileme",
+"Top-up needed": "Gereken yükleme",
+"Balance after this order": "Bu siparişten sonraki bakiye",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "En az {{v0}} yükleyebilirsiniz. Artan {{v1}} bakiyenizde kalır.",
+"Code {{code}} does not exist, or it is not for this product.": "{{code}} kodu yok veya bu ürün için geçerli değil.",
+"Code {{code}} has ended.": "{{code}} kodunun süresi doldu.",
+"Code {{code}} is not active yet.": "{{code}} kodu henüz etkin değil.",
+"Code {{code}} is not for this product.": "{{code}} kodu bu ürün için geçerli değil."
 },
 "lxc": {
 "snapshots": "Snapshot'lar",

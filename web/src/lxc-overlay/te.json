@@ -1026,7 +1026,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "ఇప్పుడు ఒక నెలకు {{amount}} చెల్లిస్తారు. ఆ తర్వాత సర్వర్ ప్రతి నెలా మీ బ్యాలెన్స్ నుండి ఆటోమేటిక్‌గా రెన్యువల్ అవుతుంది. దీన్ని ఎప్పుడైనా ఆఫ్ చేయవచ్చు.",
 "Your code is checked after you sign in.": "మీరు సైన్ ఇన్ చేసిన తర్వాత మీ కోడ్ తనిఖీ చేయబడుతుంది.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "{{code}} కోడ్ ఈ వ్యవధికి వర్తించదు. తగ్గింపు పొందడానికి ఎక్కువ వ్యవధిని ఎంచుకోండి.",
-"Code {{code}} is not valid or has ended.": "{{code}} కోడ్ చెల్లదు లేదా ముగిసింది.",
 "Renewals are paid from your balance for the same period.": "పునరుద్ధరణలు అదే వ్యవధికి మీ బ్యాలెన్స్ నుండి చెల్లించబడతాయి.",
 "paid from your balance": "మీ బ్యాలెన్స్ నుండి చెల్లింపు",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "అభ్యర్థన అంగీకరించబడింది. మీ ఖాతా బ్యాలెన్స్ నుండి {{amount}} చెల్లించబడింది. ఈ పేజీ దానంతట అదే అప్‌డేట్ అవుతుంది.",
@@ -1074,7 +1073,16 @@
 "Start the chat": "చాట్ ప్రారంభించండి",
 "Open a ticket": "టికెట్ తెరవండి",
 "Allowed now: {{v0}}": "ఇప్పుడు అనుమతించినవి: {{v0}}",
-"Everything optional is off.": "ఐచ్ఛికమైనవన్నీ ఆఫ్‌లో ఉన్నాయి."
+"Everything optional is off.": "ఐచ్ఛికమైనవన్నీ ఆఫ్‌లో ఉన్నాయి.",
+"Due now": "ఇప్పుడు చెల్లించాల్సినవి",
+"Renewal": "రెన్యువల్",
+"Top-up needed": "కావాల్సిన టాప్-అప్",
+"Balance after this order": "ఈ ఆర్డర్ తర్వాత బ్యాలెన్స్",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "కనీస టాప్-అప్ {{v0}}. మిగిలిన {{v1}} మీ బ్యాలెన్స్‌లోనే ఉంటుంది.",
+"Code {{code}} does not exist, or it is not for this product.": "{{code}} కోడ్ లేదు, లేదా ఈ ఉత్పత్తికి వర్తించదు.",
+"Code {{code}} has ended.": "{{code}} కోడ్ ముగిసింది.",
+"Code {{code}} is not active yet.": "{{code}} కోడ్ ఇంకా యాక్టివ్ కాలేదు.",
+"Code {{code}} is not for this product.": "{{code}} కోడ్ ఈ ఉత్పత్తికి వర్తించదు."
 },
 "lxc": {
 "snapshots": "Snapshot",

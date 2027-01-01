@@ -1022,7 +1022,6 @@
 "You pay {{amount}} now for one month. The server then renews automatically each month from your balance. You can turn this off at any time.": "Płacisz teraz {{amount}} za jeden miesiąc. Potem serwer odnawia się automatycznie co miesiąc z Twojego salda. Możesz to wyłączyć w każdej chwili.",
 "Your code is checked after you sign in.": "Twój kod zostanie sprawdzony po zalogowaniu.",
 "Code {{code}} does not apply to this period. Choose a longer one to get the discount.": "Kod {{code}} nie obejmuje tego okresu. Wybierz dłuższy okres, aby otrzymać rabat.",
-"Code {{code}} is not valid or has ended.": "Kod {{code}} jest nieprawidłowy lub wygasł.",
 "Renewals are paid from your balance for the same period.": "Odnowienia są opłacane z Twojego salda za ten sam okres.",
 "paid from your balance": "opłacane z Twojego salda",
 "Request accepted. {{amount}} was paid from your balance. This page will update automatically.": "Prośba przyjęta. {{amount}} zapłacono z salda konta. Ta strona odświeży się sama.",
@@ -1070,7 +1069,16 @@
 "Start the chat": "Rozpocznij czat",
 "Open a ticket": "Otwórz zgłoszenie",
 "Allowed now: {{v0}}": "Obecnie dozwolone: {{v0}}",
-"Everything optional is off.": "Wszystko, co opcjonalne, jest wyłączone."
+"Everything optional is off.": "Wszystko, co opcjonalne, jest wyłączone.",
+"Due now": "Do zapłaty teraz",
+"Renewal": "Odnowienie",
+"Top-up needed": "Potrzebne doładowanie",
+"Balance after this order": "Saldo po tym zamówieniu",
+"The minimum top-up is {{v0}}. The {{v1}} left over stays on your balance.": "Minimalne doładowanie to {{v0}}. Pozostałe {{v1}} zostaje na Twoim saldzie.",
+"Code {{code}} does not exist, or it is not for this product.": "Kod {{code}} nie istnieje albo nie dotyczy tego produktu.",
+"Code {{code}} has ended.": "Kod {{code}} wygasł.",
+"Code {{code}} is not active yet.": "Kod {{code}} nie jest jeszcze aktywny.",
+"Code {{code}} is not for this product.": "Kod {{code}} nie dotyczy tego produktu."
 },
 "lxc": {
 "snapshots": "Snapshoty",
