@@ -1044,7 +1044,10 @@
 "The app could not be installed. Try again, or uninstall it.": "Не удалось установить приложение. Повторите попытку или удалите его.",
 "The database could not be set up. Please try again in a few minutes.": "Не удалось настроить базу данных. Повторите попытку через несколько минут.",
 "The storage could not be added. Please try again in a few minutes.": "Не удалось добавить хранилище. Повторите попытку через несколько минут.",
-"Operating system reinstall started": "Переустановка операционной системы начата"
+"Operating system reinstall started": "Переустановка операционной системы начата",
+"Invoice and receipt": "Счёт и квитанция",
+"Purchases and renewals: {{amount}}": "Покупки и продления: {{amount}}",
+"A top-up adds money to your balance, and your purchases then use it. It is the same money, not a second payment.": "Пополнение добавляет деньги на ваш баланс, а покупки затем оплачиваются с него. Это те же деньги, а не второй платёж."
 },
 "lxc": {
 "snapshots": "Snapshot",
