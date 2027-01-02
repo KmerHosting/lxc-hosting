@@ -77,7 +77,7 @@ async fn load_storage_addon(client: &Db, user_id: &str, instance_id: &str, block
             &format!(
                 r#"select i.id as "instanceId",i.user_id as "userId",i.order_id as "orderId",
             i.lxd_name as "lxdName",i.hostname,i.billing_status as "billingStatus",
-            i.auto_renew as "autoRenew",p.name as "planName",p.disk_gb as "baseDiskGb",
+            i.auto_renew as "autoRenew",i.plan_code as "planCode",p.name as "planName",p.disk_gb as "baseDiskGb",
             i.storage_addon_blocks as "storageAddonBlocks",
             i.billing_cycle_started_at as "periodStartedAt",i.renews_at as "periodEndsAt",
             i.billing_months as "billingMonths"
@@ -91,6 +91,9 @@ async fn load_storage_addon(client: &Db, user_id: &str, instance_id: &str, block
         )
         .await?;
     let row = result.into_first().ok_or_else(|| Error::msg("Instance not found"))?;
+    if str_of(&row, "planCode") == "free" {
+        return Err(Error::msg("Extra storage is for paid plans"));
+    }
     if str_of(&row, "billingStatus") != "active" || !row.get("autoRenew").is_some_and(crate::util::truthy) {
         return Err(Error::msg("Restore active automatic renewal before adding storage"));
     }

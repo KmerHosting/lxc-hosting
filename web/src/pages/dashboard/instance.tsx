@@ -1771,7 +1771,7 @@ export default function InstanceDetails() {
           </div>
         </Show>
 
-        <Show when={instance().billingStatus === "active" && instance().autoRenew && storageAddonBlocks() < 10}>
+        <Show when={instance().planCode !== "free" && instance().billingStatus === "active" && instance().autoRenew && storageAddonBlocks() < 10}>
           <div class="kd-action-row">
             <div>
               <h3>{misc().extraStorage}</h3>
