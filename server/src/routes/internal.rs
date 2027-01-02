@@ -29,7 +29,7 @@ use crate::{customer_text, params, system_images};
 /// API-key scope required by each internal gateway path (internal-scopes.ts). The gateway (dash)
 /// enforces scopes before it signs a request to /api/internal; this map is the contract the dash
 /// scope list must mirror.
-pub const INTERNAL_SCOPES: [(&str, &str); 17] = [
+pub const INTERNAL_SCOPES: [(&str, &str); 19] = [
     ("/instances", "lxc:read"),
     ("/instances/:id", "lxc:read"),
     ("/instances/:id/metrics", "lxc:read"),
@@ -43,6 +43,8 @@ pub const INTERNAL_SCOPES: [(&str, &str); 17] = [
     ("/instances/:id/upgrade", "upgrade:write"),
     ("/instances/:id/storage-addon", "storage:write"),
     ("/instances/:id/ssh-keys", "ssh-keys:write"),
+    ("/instances/:id/backups", "backups:write"),
+    ("/instances/:id/rescue", "power:write"),
     // Reseller VPS pools: called by the dash itself (Reseller view and admin activation), not by API keys.
     ("/pools", "reseller:pools"),
     ("/pools/:id/instances", "reseller:pools"),
@@ -191,7 +193,7 @@ static POOL_INSTANCES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^/poo
 static POOL_INSTANCE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^/pools/([0-9a-f-]{36})/instances/([0-9a-f-]{36})$").expect("regex"));
 static INSTANCE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^/instances/([0-9a-f-]{36})$").expect("regex"));
 static INSTANCE_ROUTE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^/instances/([0-9a-f-]{36})/(actions|metrics|snapshots|root-password|reinstall|terminal-ticket|subscription|domains|upgrade|storage-addon|ssh-keys)$").expect("regex")
+    Regex::new(r"(?i)^/instances/([0-9a-f-]{36})/(actions|metrics|snapshots|root-password|reinstall|terminal-ticket|subscription|domains|upgrade|storage-addon|ssh-keys|backups|rescue)$").expect("regex")
 });
 static SNAPSHOT_NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[a-z0-9][a-z0-9-]{0,47}$").expect("regex"));
 
@@ -285,6 +287,8 @@ pub async fn post(State(state): State<AppState>, req: Req) -> ApiResult {
         "reinstall" => reinstall(&state, instance, &raw).await,
         "terminal-ticket" => terminal_ticket(&state, user_id, &instance).await,
         "subscription" => subscription(&state, &instance, &raw).await,
+        "backups" => backups(&state, instance, &raw).await,
+        "rescue" => rescue(&state, instance, &raw).await,
         feature => feature_route(&state, user_id, &instance, feature, &raw).await,
     }
 }
@@ -309,6 +313,7 @@ fn free_plan_api_allowed(route: &str, raw: &str) -> bool {
         "domains" => matches!(action.as_str(), "" | "list" | "check"),
         "ssh-keys" => matches!(action.as_str(), "" | "list"),
         "storage-addon" => action == "quote",
+        "backups" | "rescue" => matches!(action.as_str(), "" | "read"),
         _ => false,
     }
 }
@@ -588,6 +593,50 @@ async fn subscription(state: &AppState, instance: &Owned, raw: &str) -> ApiResul
     Ok(respond(200, json!({ "ok": true, "autoRenew": true, "billingStatus": "active", "cancelAt": null })))
 }
 
+/// The paid backups of a server: the same functions as the portal's own page.
+async fn backups(state: &AppState, instance: Owned, raw: &str) -> ApiResult {
+    use crate::server_backups::{self as paid, HostEngine};
+    let Some(mut body) = parse_body(raw) else { return Ok(invalid_body()) };
+    let not_available = || Ok(api_error(404, "backups_not_available", "Backups are not available for this server."));
+    if !paid::enabled() {
+        return not_available();
+    }
+    let result = match clean(body.get("action")).as_str() {
+        "" | "read" => match paid::overview(state, &instance).await? {
+            Some(overview) => (200, json!({ "backups": overview })),
+            None => return not_available(),
+        },
+        "quote" => paid::quote_action(state, &HostEngine, &instance).await?,
+        "enable" => paid::turn_on_action(state, &HostEngine, &instance, &body).await?,
+        "disable" => paid::turn_off_action(state, &instance).await?,
+        "run" => paid::request_backup(state, &instance).await?,
+        "restore" => {
+            let id = body.get("backupId").cloned().unwrap_or(Value::Null);
+            body["id"] = id;
+            paid::start_restore(state, std::sync::Arc::new(HostEngine), instance, &body).await?
+        }
+        _ => return Ok(api_error(400, "invalid_action", "Use read, quote, enable, disable, run or restore.")),
+    };
+    Ok(gateway_result(result))
+}
+
+async fn rescue(state: &AppState, instance: Owned, raw: &str) -> ApiResult {
+    let Some(body) = parse_body(raw) else { return Ok(invalid_body()) };
+    let Some(info) = crate::rescue::page_info(state, &instance).await else {
+        return Ok(api_error(404, "rescue_not_available", "Rescue mode is not available for this server."));
+    };
+    let result = match clean(body.get("action")).as_str() {
+        "" | "read" => return Ok(respond(200, json!({ "rescue": info }))),
+        "start" => crate::rescue::start(state, instance).await?,
+        "leave" => crate::rescue::leave(state, instance).await?,
+        _ => return Ok(api_error(400, "invalid_action", "Use read, start or leave.")),
+    };
+    Ok(gateway_result(match result {
+        Ok(rescue) => (202, json!({ "ok": true, "rescue": rescue })),
+        Err((status, text)) => (status, json!({ "error": text })),
+    }))
+}
+
 async fn feature_route(state: &AppState, user_id: &str, instance: &Owned, feature: &str, raw: &str) -> ApiResult {
     let Some(body) = parse_body(raw) else { return Ok(invalid_body()) };
     let action = clean(body.get("action"));
@@ -760,6 +809,8 @@ mod tests {
             "domains",
             "upgrade",
             "storage-addon",
+            "backups",
+            "rescue",
             "ssh-keys",
         ] {
             assert!(internal_scope(&format!("/instances/:id/{feature}")).is_some(), "{feature}");
@@ -779,6 +830,9 @@ mod tests {
             ("ssh-keys", ""),
             ("ssh-keys", r#"{"action":"list"}"#),
             ("storage-addon", r#"{"action":"quote","blocks":1}"#),
+            ("backups", ""),
+            ("backups", r#"{"action":"read"}"#),
+            ("rescue", r#"{"action":"read"}"#),
             ("upgrade", r#"{"action":"quote","targetPlan":"t512"}"#),
             ("upgrade", r#"{"action":"purchase","targetPlan":"t512"}"#),
         ] {
@@ -802,6 +856,11 @@ mod tests {
             ("ssh-keys", r#"{"action":"remove","fingerprint":"x"}"#),
             ("storage-addon", r#"{"action":"purchase","blocks":1}"#),
             ("storage-addon", ""),
+            ("backups", r#"{"action":"enable"}"#),
+            ("backups", r#"{"action":"quote"}"#),
+            ("backups", r#"{"action":"restore"}"#),
+            ("rescue", r#"{"action":"start"}"#),
+            ("rescue", r#"{"action":"leave"}"#),
         ] {
             assert!(!free_plan_api_allowed(route, raw), "{route} {raw}");
         }
