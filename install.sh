@@ -13,8 +13,7 @@ LXD_PORT="9443"
 HOST_ID="kmerhosting-server-1"
 HOST_ID="${YTS_HOST_ID:-$HOST_ID}"
 SSH_PORT_START="2202"
-SSH_PORT_END="2354"
-# The added places for paid servers (yts_hosts.paid_slots) use the 100 ports after it.
+# The first places use the ports up to 2354, the added ones for paid servers (yts_hosts.paid_slots) the next 100.
 PAID_PORT_END="2454"
 SCRIPT_PATH="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
 ENV_FILE=""
