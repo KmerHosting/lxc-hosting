@@ -7,6 +7,7 @@ here="$(cd "$(dirname "$0")" && pwd)"; bad=0
 check() { if [[ "$2" == "$3" ]]; then echo "ok    $1"; else echo "WRONG $1: got [$2] wanted [$3]"; bad=1; fi; }
 P=t; lx() { lxc "$@" --project $P </dev/null; }
 inside() { lxc exec "$1" --project $P -- sh -c "$2" </dev/null; }
+seen() { find /victim -printf '%p|%y|%m|%U|%G|%s|%T@|%C@|%l\n' | sort; find /victim -type f -exec sha256sum {} +; }
 err() { jq -r '.error // "none"' <<<"$1"; }
 
 # An LXD like the production one: dir storage on ext4 with project quotas.
@@ -33,10 +34,10 @@ check "two at once" "$(kh-backup run b1 >/o1 & kh-backup run b2 >/o2 & wait; jq 
 id="$(kh-backup list b1 | jq -r '.backups[-1].id')"
 
 # A hostile customer: links from the server to files of the host.
-mkdir -p /victim/d; echo host >/victim/d/f; echo host >/victim/note.txt; ls -laR --time-style=full-iso /victim >/v1
+mkdir -p /victim/d; echo host >/victim/d/f; echo host >/victim/note.txt; seen >/v1
 inside b1 'echo v2 > /etc/app.conf; rm -rf /home/anna /srv/d "/srv/été 1" /srv/big; ln -s /victim/d /srv/d; ln -s /victim /home/anna; ln -s / /srv/hostroot; echo x > /etc/nouveau; chmod 777 /etc/shadow'
 r="$(kh-backup restore b1 "$id")"; check "restore" "$r" '{"ok":true}'
-ls -laR --time-style=full-iso /victim >/v2; check "files of the host untouched" "$(cmp /v1 /v2 && echo same)" same
+seen >/v2; check "files of the host untouched" "$(cmp /v1 /v2 && echo same)" same
 check "started again" "$(lx list '^b1$' -f csv -c s)" RUNNING
 inside b1 'timeout 60 systemctl is-system-running --wait || true' >/dev/null
 check "health as before" "$(inside b1 'systemctl is-system-running || true')" "$before"
@@ -55,7 +56,7 @@ check "started after it" "$(lx list '^b1$' -f csv -c s)" RUNNING
 inside b1 'rm -f /srv/big'; (kh-backup restore b1 "$id" >/dev/null 2>&1 & echo $! >/pid; wait) & sleep 2.5; kill -TERM "$(cat /pid)" 2>/dev/null || true; wait || true
 for _ in $(seq 20); do [[ "$(lx list '^b1$' -f csv -c s)" == RUNNING ]] && break; sleep 1; done
 check "started after an interruption" "$(lx list '^b1$' -f csv -c s)" RUNNING
-inside b1 'rm -f /srv/big'; setsid kh-backup restore b1 "$id" >/dev/null 2>&1 & sleep 2.5; pkill -KILL -f 'kh-backup restore' || true; pkill -KILL restic || true; sleep 2
+inside b1 'rm -f /srv/big'; setsid kh-backup restore b1 "$id" >/dev/null 2>&1 & sleep 2.5; pkill -KILL -f 'kh-backup restore' || true; pkill -KILL restic || true; sleep 1
 check "restore again after a crash" "$(kh-backup restore b1 "$id")" '{"ok":true}'
 check "content after the crash" "$(inside b1 'cat /home/anna/note.txt; stat -c %s /srv/big' | tr '\n' ' ')" 'bonjour 209715200 '
 
@@ -66,9 +67,10 @@ check "backup of another server" "$(err "$(kh-backup restore b2 "$id" || true)")
 check "bad name" "$(err "$(kh-backup run ../x || true)")" not_found
 check "host almost full" "$(err "$(sed 's/^KH_RESERVE_GB=.*/KH_RESERVE_GB=99999/' /etc/kmerhosting/kh-backup.env >/e2; KH_BACKUP_CONFIG=/e2 kh-backup run b1 || true)")" no_space
 check "busy" "$(exec 7>/run/lock/kh-backup.b1; flock 7; err "$(kh-backup run b1 7>&- || true)")" busy
-systemctl stop kh-backup-store
+systemctl stop kh-backup-store; t0=$SECONDS
 check "store away" "$(err "$(timeout 100 kh-backup restore b1 "$id" || true)")" storage_unreachable
-systemctl start kh-backup-store; sleep 1
+took=$((SECONDS - t0)); systemctl start kh-backup-store; sleep 1
+check "refused quickly" "$(( took < 15 ))" 1
 check "never stopped by a refusal" "$(lx info b1 | awk '/^PID:/{print $2}')" "$pid"
 
 # Seven days are kept, and only this server is cleaned.

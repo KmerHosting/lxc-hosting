@@ -95,7 +95,8 @@ reason() {
   die failed
 }
 restic_q() { RESTIC_CACERT="${KH_BACKUP_CACERT:-}" quiet restic --retry-lock 2m "$@" 2>"$err" || reason; }
-lxc_p() { lxc "$@" --project "$project" </dev/null; }
+# Without the locks: a stop that is still running after a crash must not keep the server busy.
+lxc_p() { lxc "$@" --project "$project" </dev/null 8>&- 9>&-; }
 
 # Only one action at a time on a server; `maintain` needs the whole store.
 mkdir -p /run/lock
@@ -105,6 +106,9 @@ if [[ "$action" == maintain ]]; then flock -n 8 || die busy; else flock -s -n 8 
 
 if [[ "$project" == default ]]; then dir="$pool/containers/$name"; else dir="$pool/containers/${project}_$name"; fi
 root="$dir/rootfs"
+# restic retries for minutes when nobody answers: a short look first.
+store="${RESTIC_REPOSITORY##*@}"; store="${store#rest:*//}"; store="${store%%/*}"
+timeout 8 bash -c ': <"/dev/tcp/${0%:*}/${0##*:}"' "$store" 2>/dev/null || die storage_unreachable "no answer from the store"
 snapshots() { restic_q snapshots --json --no-lock --tag "server=$name"; }
 
 case "$action" in
