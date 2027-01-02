@@ -349,8 +349,7 @@ pub async fn terminal_ticket(State(state): State<AppState>, Path(id): Path<Strin
     let as_user = (linux_user != "root").then_some(linux_user);
     let issued: Result<String, Error> = async {
         let secret = state.config.terminal_secret.as_deref().filter(|s| !s.is_empty());
-        let (token, payload) =
-            crate::terminal_ticket::create_terminal_ticket(secret, &user.id, instance.id(), &container, as_user).map_err(Error::msg)?;
+        let (token, payload) = crate::terminal_ticket::create_terminal_ticket(secret, &user.id, instance.id(), &container, as_user).map_err(Error::msg)?;
         state
             .db
             .query(

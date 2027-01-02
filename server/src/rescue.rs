@@ -215,10 +215,7 @@ async fn start_server(state: &AppState, host: &Host, instance: &Owned) -> Result
 }
 
 async fn save_status(state: &AppState, instance_id: &str, status: &str) -> Result<()> {
-    state
-        .db
-        .query("update public.yts_instances set status=$1, updated_at=now() where id=$2 and status <> 'deleted'", params![status, instance_id])
-        .await?;
+    state.db.query("update public.yts_instances set status=$1, updated_at=now() where id=$2 and status <> 'deleted'", params![status, instance_id]).await?;
     Ok(())
 }
 

@@ -592,10 +592,7 @@ async fn feature_route(state: &AppState, user_id: &str, instance: &Owned, featur
     let Some(body) = parse_body(raw) else { return Ok(invalid_body()) };
     let action = clean(body.get("action"));
     let invalid_action = |allowed: &str| Ok(api_error(400, "invalid_action", &format!("Use {allowed}.")));
-    if feature == "domains"
-        && matches!(action.as_str(), "create" | "update" | "delete")
-        && crate::rescue::refusal(state, instance.id()).is_some()
-    {
+    if feature == "domains" && matches!(action.as_str(), "create" | "update" | "delete") && crate::rescue::refusal(state, instance.id()).is_some() {
         return Ok(busy(state, instance));
     }
     match feature {
