@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.131.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.130.0...v1.131.0) (2027-01-02)
+
+
+### Features
+
+* backups and rescue mode through the public API ([#349](https://github.com/KmerHosting/lxc-hosting/issues/349)) ([c4172b4](https://github.com/KmerHosting/lxc-hosting/commit/c4172b4ae5ecbdf06ca541cb5f47e6608e867961))
+
 ## [1.130.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.129.1...v1.130.0) (2027-01-02)
 
 
