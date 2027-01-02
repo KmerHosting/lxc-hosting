@@ -336,10 +336,9 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
 
 async fn execute_lifecycle_action(state: &AppState, action: &LifecycleAction) {
     let outcome: Result<()> = async {
-        if action.kind != "start" {
-            let reason = if action.kind == "delete" { crate::rescue::End::Deletion } else { crate::rescue::End::Billing };
-            crate::rescue::end_before(state, &action.instance_id, reason).await?;
-        }
+        // A start too: a suspension that could not end the rescue may have left its system running.
+        let reason = if action.kind == "delete" { crate::rescue::End::Deletion } else { crate::rescue::End::Billing };
+        crate::rescue::end_before(state, &action.instance_id, reason).await?;
         let host = crate::hosts::for_instance_id(&state.db, &action.instance_id).await?;
         // A host that does not answer is not a missing server: stop here, before anything is removed
         // or released. A due deletion stays due and is tried again by the next billing cycle.
