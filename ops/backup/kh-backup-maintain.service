@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly clean-up and check of the server backups
+After=kh-backup-store.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/kh-backup maintain
+Nice=19
+IOSchedulingClass=idle

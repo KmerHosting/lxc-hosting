@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# Daily backups of the servers of an LXD host, made with restic. The store is a rest-server on
+# 127.0.0.1 of the same host for now; another address moves it elsewhere.
+#
+#   kh-backup run|list|purge <lxd_name>
+#   kh-backup restore <lxd_name> <backup id>
+#   kh-backup maintain            (once a week: removes unused data and checks the store)
+#
+# Every answer is one line of JSON: {"ok":true,...} or {"ok":false,"error":"<code>"}, with the
+# codes busy | not_found | no_space | storage_unreachable | failed. Details go to the journal.
+# Settings: /etc/kmerhosting/kh-backup.env (RESTIC_REPOSITORY as a rest: address with an IP,
+# RESTIC_PASSWORD_FILE, KH_BACKUP_CACERT, LXD_PROJECT, KH_STORE_DIR: folder of a store on this host,
+# KH_RESERVE_GB: free space that backups never use there).
+#
+# The files of a server belong to its customer, who can change them at any moment, links included.
+# restic therefore never sees the host: it runs in its own mount namespace, in an empty root that
+# holds the restic program, its (encrypted) cache and the disk of this one server.
+set -Eeuo pipefail
+umask 077
+export LC_ALL=C PATH=/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin HOME=/root
+
+config="${KH_BACKUP_CONFIG:-/etc/kmerhosting/kh-backup.env}"
+# shellcheck disable=SC1090
+[[ -f "$config" ]] && { set -a; . "$config"; set +a; }
+: "${RESTIC_REPOSITORY:?}" "${RESTIC_PASSWORD_FILE:?}"
+project="${LXD_PROJECT:-lxc-vps-hosting}"
+pool="${KH_POOL:-/var/snap/lxd/common/lxd/storage-pools/default}"
+keep="${KH_KEEP_DAYS:-7}"
+export RESTIC_CACHE_DIR="${RESTIC_CACHE_DIR:-/var/cache/kh-backup}" RESTIC_PROGRESS_FPS=0.01
+
+log() { logger -t kh-backup -- "$*" || true; }
+# One answer, on the real output: a failure inside $(...) must reach the caller, and only once.
+exec 3>&1
+die() {
+  trap - ERR
+  if [[ ! -e "$err.said" ]]; then
+    : >"$err.said"
+    log "$action ${name:-}: $1 ${2:-}"
+    printf '{"ok":false,"error":"%s"}\n' "$1" >&3
+  fi
+  exit 1
+}
+err="$(mktemp)"
+restart=""
+# A server that was stopped for a restore is always started again, whatever happened.
+finish() {
+  local code=$?
+  trap - ERR EXIT
+  if [[ -n "$restart" && "$BASHPID" == "$$" ]]; then
+    lxc_p start "$name" >/dev/null 2>&1 || log "$action $name: the server could not be started again"
+  fi
+  [[ "$BASHPID" == "$$" ]] && rm -f "$err" "$err.said"
+  exit "$code"
+}
+
+action="${1:-}"; name="${2:-}"; id="${3:-}"
+trap 'die failed "line $LINENO"' ERR
+trap finish EXIT
+trap 'exit 1' INT TERM HUP
+if [[ "$action" != maintain ]]; then
+  [[ "$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$ ]] || die not_found "bad name"
+fi
+
+RESTIC_PASSWORD="$(<"$RESTIC_PASSWORD_FILE")"; export RESTIC_PASSWORD
+unset RESTIC_PASSWORD_FILE
+mkdir -p "$RESTIC_CACHE_DIR/tmp"
+restic_bin="$(command -v restic)"
+
+# caged <dir> <read-only or empty> <restic arguments>: restic with nothing but <dir>, at /data.
+caged() {
+  local data="$1" mode="$2"; shift 2
+  # shellcheck disable=SC2016
+  quiet unshare --mount --propagation private bash -Eeuc '
+    data="$1" mode="$2" bin="$3" cache="$4" cert="$5"; shift 5
+    r=/run/kh-backup.root; mkdir -p "$r"
+    mount -t tmpfs -o size=16M,mode=700 none "$r"; mkdir -p "$r"/{data,cache}; : >"$r/restic"; : >"$r/ca.pem"
+    mount --bind "$bin" "$r/restic"; mount -o remount,bind,ro "$r/restic"
+    mount --bind "$cache" "$r/cache"
+    [[ -z "$cert" ]] || cat "$cert" >"$r/ca.pem"
+    mount --bind "$data" "$r/data"; [[ "$mode" != ro ]] || mount -o remount,bind,ro "$r/data"
+    cd "$r"; export RESTIC_CACHE_DIR=/cache TMPDIR=/cache/tmp; [[ -z "$cert" ]] || export RESTIC_CACERT=/ca.pem
+    exec chroot "$r" /restic "$@"
+  ' caged "$data" "$mode" "$restic_bin" "$RESTIC_CACHE_DIR" "${KH_BACKUP_CACERT:-}" "$@"
+}
+
+# Lowest disk and processor priority: the servers come first.
+quiet() { ionice -c3 nice -n19 "$@"; }
+# A code for the last restic failure.
+reason() {
+  log "$action $name: $(tail -c 600 "$err" | tr '\n' ' ')"
+  if grep -qiE 'no space left|quota exceeded' "$err"; then die no_space
+  elif grep -qiE 'already locked|unable to create lock' "$err"; then die busy
+  elif grep -qiE 'connection|subprocess ssh|timed? ?out|unreachable|unable to open (repository|config)|repository does not exist' "$err"; then die storage_unreachable
+  fi
+  die failed
+}
+restic_q() { RESTIC_CACERT="${KH_BACKUP_CACERT:-}" quiet restic --retry-lock 2m "$@" 2>"$err" || reason; }
+# Without the locks: a stop that is still running after a crash must not keep the server busy.
+lxc_p() { lxc "$@" --project "$project" </dev/null 8>&- 9>&-; }
+
+# Only one action at a time on a server; `maintain` needs the whole store.
+mkdir -p /run/lock
+exec 8>/run/lock/kh-backup.store; exec 9>"/run/lock/kh-backup.${name:-store-maintain}"
+if [[ "$action" == maintain ]]; then flock -n 8 || die busy; else flock -s -n 8 || die busy; fi
+[[ "$action" == list ]] || flock -n 9 || die busy
+
+if [[ "$project" == default ]]; then dir="$pool/containers/$name"; else dir="$pool/containers/${project}_$name"; fi
+root="$dir/rootfs"
+# restic retries for minutes when nobody answers: a short look first.
+store="${RESTIC_REPOSITORY##*@}"; store="${store#rest:*//}"; store="${store%%/*}"
+timeout 8 bash -c ': <"/dev/tcp/${0%:*}/${0##*:}"' "$store" 2>/dev/null || die storage_unreachable "no answer from the store"
+snapshots() { restic_q snapshots --json --no-lock --tag "server=$name"; }
+
+case "$action" in
+  run)
+    [[ -d "$root" ]] || die not_found
+    # The store shares its disk with the servers: stop well before it is full.
+    if [[ -n "${KH_STORE_DIR:-}" ]]; then
+      free="$(df --output=avail -BG "$KH_STORE_DIR" | tail -1 | tr -dc 0-9)"
+      (( free >= ${KH_RESERVE_GB:-40} )) || die no_space "only $free GB free on the host"
+    fi
+    # --one-file-system: nothing that is mounted inside is followed. Code 3: some files changed or
+    # disappeared while they were read, which is normal on a running server; the backup is kept.
+    code=0
+    out="$(caged "$root" ro backup /data --json --retry-lock 2m --one-file-system --host "$project" \
+      --tag "server=$name" --read-concurrency 1 --compression auto 2>"$err" | jq -c 'select(.message_type=="summary")')" || code=$?
+    [[ "$code" == 0 || "$code" == 3 ]] || reason
+    [[ -n "$out" ]] || die failed "no summary"
+    [[ "$code" == 0 ]] || log "run $name: some files changed while they were read"
+    restic_q forget --tag "server=$name" --group-by tags --keep-within "${keep}d" --keep-last 1 --json >/dev/null
+    jq -c '{ok:true,id:.snapshot_id[0:16],time:(now|todateiso8601),bytes:.total_bytes_processed,added:(.data_added_packed // .data_added)}' <<<"$out"
+    ;;
+  list)
+    snapshots | jq -c '{ok:true,backups:[.[]|{id:.id[0:16],time:.time,bytes:(.summary.total_bytes_processed // null)}]|sort_by(.time)|reverse}'
+    ;;
+  restore)
+    [[ "$id" =~ ^[0-9a-f]{16}$ ]] || die not_found "bad id"
+    [[ -d "$root" ]] || die not_found
+    # The backup must belong to this very server.
+    snap="$(snapshots | jq -r --arg i "$id" '[.[]|select(.id|startswith($i))]|if length==1 then .[0].id else "" end')"
+    [[ -n "$snap" ]] || die not_found
+    # Everything is checked before the server is stopped: the backup must hold a system.
+    restic_q ls --json --no-lock "$snap" /data/etc | jq -se 'length > 2' >/dev/null || die failed "no system in the backup"
+    state="$(lxc_p list "^$name\$" -f csv -c s)"
+    [[ -n "$state" ]] || die not_found
+    restart=yes
+    if [[ "$state" != STOPPED ]]; then
+      lxc_p stop "$name" --timeout 60 >/dev/null 2>"$err" || lxc_p stop "$name" --force >/dev/null 2>"$err" || die failed "stop"
+    fi
+    # An interrupted restore can simply be run again: files that are already right are kept.
+    code=0
+    caged "$root" "" restore "$snap:/data" --target /data --delete --overwrite if-changed --json --retry-lock 2m >/dev/null 2>"$err" || code=$?
+    [[ "$code" == 0 ]] || reason
+    restart=""
+    lxc_p start "$name" >/dev/null 2>"$err" || die failed "start: $(tail -c 300 "$err")"
+    log "restore $name: $id done"
+    echo '{"ok":true}'
+    ;;
+  purge)
+    # `forget` with a tag and no rule would keep everything: the ids are given one by one.
+    ids="$(snapshots | jq -r '.[].id')"
+    # shellcheck disable=SC2086
+    [[ -z "$ids" ]] || restic_q forget $ids >/dev/null
+    log "purge $name: done"
+    echo '{"ok":true}'
+    ;;
+  maintain)
+    restic_q prune --max-unused 10% >/dev/null
+    restic_q check --read-data-subset 2% >/dev/null
+    echo '{"ok":true}'
+    ;;
+  *) die failed "unknown action" ;;
+esac
