@@ -152,7 +152,8 @@ impl World {
     }
 
     async fn documents(&self, order: &str) -> Vec<Value> {
-        let sql = "select kind,amount::float8 as amount,description,metadata from public.yts_billing_documents where order_id=$1 and kind<>'receipt' order by ctid";
+        let sql =
+            "select kind,amount::float8 as amount,description,metadata from public.yts_billing_documents where order_id=$1 and kind<>'receipt' order by ctid";
         self.state.db.query(sql, params![order]).await.unwrap().rows
     }
 }
@@ -183,7 +184,8 @@ async fn storage_is_charged_applied_refunded_and_retried_with_the_server() {
     let client = state.db.connect_client().await.unwrap();
     client.execute(SCHEMA).await.unwrap();
     drop(client);
-    let session = create_session_cookie(state.config.session_secret.as_deref().unwrap(), &json!({ "id": USER, "email": "ada@example.com", "sessionVersion": 0 }));
+    let session =
+        create_session_cookie(state.config.session_secret.as_deref().unwrap(), &json!({ "id": USER, "email": "ada@example.com", "sessionVersion": 0 }));
     let w = World { app: router(state.clone()), state, cookie: session.split(';').next().unwrap().to_string() };
 
     // Without the choice, before the column exists and with the option off: the order of always.
@@ -205,7 +207,8 @@ async fn storage_is_charged_applied_refunded_and_retried_with_the_server() {
     w.state.db.query(MIGRATION, params![]).await.unwrap();
     // SAFETY: no request is running.
     unsafe { std::env::set_var("YTS_CHECKOUT_STORAGE_ENABLED", "1") };
-    for refused in [json!({ "storageBlocks": 11 }), json!({ "storageBlocks": 1, "freeGrant": true }), json!({ "storageBlocks": 1, "plan": "custom-0a1b2c3d" })] {
+    for refused in [json!({ "storageBlocks": 11 }), json!({ "storageBlocks": 1, "freeGrant": true }), json!({ "storageBlocks": 1, "plan": "custom-0a1b2c3d" })]
+    {
         assert_eq!(w.order("abcde2", refused.clone()).await.0, 400, "{refused}");
     }
     assert_eq!(ledger.balance(), 91_030_000);
@@ -215,7 +218,10 @@ async fn storage_is_charged_applied_refunded_and_retried_with_the_server() {
     assert_eq!(status, 202, "{body}");
     let order = body["orderId"].as_str().unwrap().to_string();
     assert_eq!(ledger.of(&order), [-11_380_000]);
-    let saved = w.one("select amount::float8 as amount,discount_amount::float8 as discount,storage_addon_blocks as blocks,disk_gb from public.yts_orders where id=$1", &order);
+    let saved = w.one(
+        "select amount::float8 as amount,discount_amount::float8 as discount,storage_addon_blocks as blocks,disk_gb from public.yts_orders where id=$1",
+        &order,
+    );
     assert_eq!(saved.await, json!({ "amount": 11.38, "discount": 5.38, "blocks": 2, "disk_gb": null }));
     // The use of the code is recorded on the price of the plan alone.
     let used = w.state.db.query("select * from public.redemptions", params![]).await.unwrap();
@@ -242,7 +248,10 @@ async fn storage_is_charged_applied_refunded_and_retried_with_the_server() {
     assert_eq!(ledger.balance(), 100_000_000);
     let sizes = |name: &str| -> Vec<String> {
         let text = std::fs::read_to_string(&log).unwrap();
-        text.lines().filter(|l| l.contains(name) && (l.contains(" root ") || l.starts_with("start"))).map(|l| l.split(" --project").next().unwrap().to_string()).collect()
+        text.lines()
+            .filter(|l| l.contains(name) && (l.contains(" root ") || l.starts_with("start")))
+            .map(|l| l.split(" --project").next().unwrap().to_string())
+            .collect()
     };
     assert_eq!(sizes("abcde1"), ["start abcde1"]);
     assert_eq!(sizes("abcde2"), ["config device override abcde2 root size=90GiB", "start abcde2"]);
