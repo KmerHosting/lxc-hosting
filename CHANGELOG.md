@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.128.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.127.0...v1.128.0) (2027-01-02)
+
+
+### Features
+
+* review and confirm extra storage in two pop-ups ([#339](https://github.com/KmerHosting/lxc-hosting/issues/339)) ([474bb1d](https://github.com/KmerHosting/lxc-hosting/commit/474bb1d011c0d759e59787c19a889d0e4a976b0c))
+
 ## [1.127.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.126.0...v1.127.0) (2027-01-02)
 
 
