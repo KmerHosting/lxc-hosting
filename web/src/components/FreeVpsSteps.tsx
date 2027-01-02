@@ -191,7 +191,7 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
   );
 
   // The link sits where each language needs it; its name is read in the JSX, so it follows the translation file.
-  const consentParts = () => free().acceptUse.split(/(\{\{terms\}\})/);
+  const consentParts = () => free().acceptUse.split(/(\{\{aup\}\})/);
 
   return (
     <div class="kd-split kd-order kd-order--summary-steps">
@@ -257,9 +257,9 @@ export function FreeVpsSteps(props: { onSent: () => Promise<unknown>; onInvitati
                 label={
                   <For each={consentParts()}>
                     {(part) =>
-                      part === "{{terms}}" ? (
-                        <a data-kh-track="free_vps_steps.terms_link" class="cds--link cds--link--inline" href="https://kmerhosting.com/terms" target="_blank" rel="noopener noreferrer">
-                          {order().termsOfService}
+                      part === "{{aup}}" ? (
+                        <a data-kh-track="free_vps_steps.terms_link" class="cds--link cds--link--inline" href="https://kmerhosting.com/acceptable-use" target="_blank" rel="noopener noreferrer">
+                          {free().aupName}
                         </a>
                       ) : (
                         part
