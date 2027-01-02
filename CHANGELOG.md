@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.124.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.123.0...v1.124.0) (2027-01-02)
+
+
+### Features
+
+* clear message when new orders are paused on an account ([#319](https://github.com/KmerHosting/lxc-hosting/issues/319)) ([9f9cfb2](https://github.com/KmerHosting/lxc-hosting/commit/9f9cfb2cbe281a5644b71aede077266654db6719))
+
 ## [1.123.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.122.1...v1.123.0) (2027-01-02)
 
 
