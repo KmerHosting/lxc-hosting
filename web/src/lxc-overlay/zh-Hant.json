@@ -827,8 +827,6 @@
 "Memory": "記憶體",
 "Disk": "磁碟",
 "CPU and memory usage chart": "CPU 和記憶體使用圖表",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "目前儲存空間：{{size}} GB。每月 1 美元可增加 30 GB。首次費用按到目前續約日期的比例計算。",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "現在支付：{{amount}}。新總量：{{size}} GB。下次續約增加：{{renewal}}。",
 "Review +30 GB": "查看 +30 GB",
 "Add 30 GB for {{amount}} now": "現在以 {{amount}} 增加 30 GB",
 "Unable to load profile": "無法載入個人資料",
@@ -1062,6 +1060,13 @@
 "No extra storage": "不需要額外儲存",
 "{{size}} GB for {{amount}}/month": "{{size}} GB，每月 {{amount}}",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "從一開始就加入方案的磁碟中。它會隨伺服器一起續約，之後無法移除。",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "選擇這麼多額外儲存時，沒有空間建立此伺服器。請減少額外儲存，或不選擇。"
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "選擇這麼多額外儲存時，沒有空間建立此伺服器。請減少額外儲存，或不選擇。",
+"Current storage": "目前儲存空間",
+"New storage": "新的儲存空間",
+"Continue": "繼續",
+"Confirm the payment": "確認付款",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "為此伺服器增加 30 GB，每月 $1。今天您只需支付到下次續費前的剩餘時間。",
+"Extra storage renews with the server and cannot be removed later.": "額外儲存空間隨伺服器一起續費，之後無法移除。",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "將從您的餘額中扣除 {{amount}}，並為 {{server}} 增加 30 GB。"
 }
 }

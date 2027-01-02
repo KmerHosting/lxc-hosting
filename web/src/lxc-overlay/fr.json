@@ -633,8 +633,6 @@
 "Memory": "Mémoire",
 "Disk": "Disque",
 "CPU and memory usage chart": "Graphique d'utilisation du CPU et de la mémoire",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "Stockage actuel : {{size}} Go. Ajoutez 30 Go pour 1 $/mois. Le premier paiement est calculé au prorata jusqu'à la date de renouvellement.",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "À payer maintenant : {{amount}}. Nouveau total : {{size}} Go. Ajouté au prochain renouvellement : {{renewal}}.",
 "Review +30 GB": "Vérifier +30 Go",
 "Add 30 GB for {{amount}} now": "Ajouter 30 Go pour {{amount}} maintenant",
 "Unable to load profile": "Impossible de charger le profil",
@@ -868,7 +866,14 @@
 "No extra storage": "Aucun stockage supplémentaire",
 "{{size}} GB for {{amount}}/month": "{{size}} Go pour {{amount}}/mois",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Ajouté au disque de votre offre dès le départ. Il se renouvelle avec le serveur et ne peut pas être retiré ensuite.",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Il n'y a pas assez de place pour ce serveur avec autant de stockage supplémentaire. Choisissez-en moins, ou aucun."
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Il n'y a pas assez de place pour ce serveur avec autant de stockage supplémentaire. Choisissez-en moins, ou aucun.",
+"Current storage": "Stockage actuel",
+"New storage": "Nouveau stockage",
+"Continue": "Continuer",
+"Confirm the payment": "Confirmer le paiement",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "Ajoutez 30 Go à ce serveur pour 1 $ par mois. Aujourd'hui, vous ne payez que le temps restant jusqu'au prochain renouvellement.",
+"Extra storage renews with the server and cannot be removed later.": "Le stockage supplémentaire se renouvelle avec le serveur et ne peut pas être retiré ensuite.",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "{{amount}} seront prélevés sur votre solde et 30 Go seront ajoutés à {{server}}."
 },
 "dashc": {
 "support": "Assistance",

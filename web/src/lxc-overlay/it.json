@@ -811,8 +811,6 @@
 "Memory": "Memoria",
 "Disk": "Disco",
 "CPU and memory usage chart": "Grafico di utilizzo di CPU e memoria",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "Spazio attuale: {{size}} GB. Aggiungi 30 GB per 1 $/mese. Il primo addebito è proporzionale fino alla data di rinnovo attuale.",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "Da pagare ora: {{amount}}. Nuovo totale: {{size}} GB. Aggiunto al prossimo rinnovo: {{renewal}}.",
 "Review +30 GB": "Controlla +30 GB",
 "Add 30 GB for {{amount}} now": "Aggiungi 30 GB per {{amount}} ora",
 "Unable to load profile": "Impossibile caricare il profilo",
@@ -1078,7 +1076,14 @@
 "No extra storage": "Nessuno spazio aggiuntivo",
 "{{size}} GB for {{amount}}/month": "{{size}} GB per {{amount}}/mese",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Aggiunto al disco del suo piano fin dall'inizio. Si rinnova con il server e non può essere rimosso in seguito.",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Non c'è posto per questo server con così tanto spazio aggiuntivo. Scelga meno spazio aggiuntivo, o nessuno."
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Non c'è posto per questo server con così tanto spazio aggiuntivo. Scelga meno spazio aggiuntivo, o nessuno.",
+"Current storage": "Spazio attuale",
+"New storage": "Nuovo spazio",
+"Continue": "Continua",
+"Confirm the payment": "Conferma il pagamento",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "Aggiunga 30 GB a questo server per 1 $ al mese. Oggi paga solo il tempo che resta fino al prossimo rinnovo.",
+"Extra storage renews with the server and cannot be removed later.": "Lo spazio aggiuntivo si rinnova con il server e non può essere rimosso in seguito.",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "{{amount}} saranno prelevati dal suo saldo e 30 GB saranno aggiunti a {{server}}."
 },
 "lxc": {
 "snapshots": "Snapshot",

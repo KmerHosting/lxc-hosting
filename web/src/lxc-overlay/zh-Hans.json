@@ -827,8 +827,6 @@
 "Memory": "内存",
 "Disk": "磁盘",
 "CPU and memory usage chart": "CPU 和内存使用图表",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "当前存储：{{size}} GB。每月 1 美元可增加 30 GB。首次费用按到当前续费日期的比例计算。",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "现在支付：{{amount}}。新总量：{{size}} GB。下次续费增加：{{renewal}}。",
 "Review +30 GB": "查看 +30 GB",
 "Add 30 GB for {{amount}} now": "现在以 {{amount}} 增加 30 GB",
 "Unable to load profile": "无法加载资料",
@@ -1062,6 +1060,13 @@
 "No extra storage": "不需要额外存储",
 "{{size}} GB for {{amount}}/month": "{{size}} GB，每月 {{amount}}",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "从一开始就添加到套餐的磁盘中。它会随服务器一起续费，之后无法移除。",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "选择这么多额外存储时，没有空间创建此服务器。请减少额外存储，或不选择。"
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "选择这么多额外存储时，没有空间创建此服务器。请减少额外存储，或不选择。",
+"Current storage": "当前存储",
+"New storage": "新的存储",
+"Continue": "继续",
+"Confirm the payment": "确认付款",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "为此服务器增加 30 GB，每月 $1。今天您只需支付到下次续费前的剩余时间。",
+"Extra storage renews with the server and cannot be removed later.": "额外存储随服务器一起续费，之后无法移除。",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "将从您的余额中扣除 {{amount}}，并为 {{server}} 增加 30 GB。"
 }
 }

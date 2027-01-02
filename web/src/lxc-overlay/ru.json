@@ -823,8 +823,6 @@
 "Memory": "Память",
 "Disk": "Диск",
 "CPU and memory usage chart": "График использования CPU и памяти",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "Текущее хранилище: {{size}} ГБ. Добавьте 30 ГБ за 1 $/месяц. Первый платёж рассчитывается пропорционально до текущей даты продления.",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "К оплате сейчас: {{amount}}. Новый объём: {{size}} ГБ. Добавится к следующему продлению: {{renewal}}.",
 "Review +30 GB": "Проверить +30 ГБ",
 "Add 30 GB for {{amount}} now": "Добавить 30 ГБ за {{amount}} сейчас",
 "Unable to load profile": "Не удалось загрузить профиль",
@@ -1090,7 +1088,14 @@
 "No extra storage": "Без дополнительного хранилища",
 "{{size}} GB for {{amount}}/month": "{{size}} ГБ за {{amount}}/месяц",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Добавляется к диску вашего тарифа с самого начала. Продлевается вместе с сервером, убрать его позже нельзя.",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Для этого сервера с таким объёмом дополнительного хранилища нет места. Выберите меньший объём или откажитесь от него."
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Для этого сервера с таким объёмом дополнительного хранилища нет места. Выберите меньший объём или откажитесь от него.",
+"Current storage": "Текущее хранилище",
+"New storage": "Новое хранилище",
+"Continue": "Продолжить",
+"Confirm the payment": "Подтвердите оплату",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "Добавьте 30 ГБ к этому серверу за $1 в месяц. Сегодня вы платите только за время до следующего продления.",
+"Extra storage renews with the server and cannot be removed later.": "Дополнительное хранилище продлевается вместе с сервером, и убрать его позже нельзя.",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "{{amount}} будет списано с вашего баланса, и к {{server}} добавится 30 ГБ."
 },
 "lxc": {
 "snapshots": "Snapshot",

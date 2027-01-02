@@ -821,8 +821,6 @@
 "Memory": "మెమరీ",
 "Disk": "డిస్క్",
 "CPU and memory usage chart": "CPU మరియు మెమరీ వినియోగ చార్ట్",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "ప్రస్తుత స్టోరేజ్: {{size}} GB. $1/నెలకు 30 GB జోడించండి. మొదటి ఛార్జ్ ప్రస్తుత పునరుద్ధరణ తేదీ వరకు దామాషాలో ఉంటుంది.",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "ఇప్పుడు చెల్లించాల్సింది: {{amount}}. కొత్త మొత్తం: {{size}} GB. తదుపరి పునరుద్ధరణకు చేరేది: {{renewal}}.",
 "Review +30 GB": "+30 GB సమీక్షించండి",
 "Add 30 GB for {{amount}} now": "ఇప్పుడే {{amount}} కు 30 GB జోడించండి",
 "Unable to load profile": "ప్రొఫైల్ లోడ్ కాలేదు",
@@ -1088,7 +1086,14 @@
 "No extra storage": "అదనపు స్టోరేజ్ వద్దు",
 "{{size}} GB for {{amount}}/month": "{{size}} GB, {{amount}}/నెల",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "మొదటి నుంచే మీ ప్లాన్ డిస్క్‌కు జోడించబడుతుంది. ఇది సర్వర్‌తో పాటు పునరుద్ధరించబడుతుంది, తర్వాత తీసివేయలేరు.",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "ఇంత అదనపు స్టోరేజ్‌తో ఈ సర్వర్‌కు స్థలం లేదు. తక్కువ అదనపు స్టోరేజ్ ఎంచుకోండి, లేదా అసలు వద్దు."
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "ఇంత అదనపు స్టోరేజ్‌తో ఈ సర్వర్‌కు స్థలం లేదు. తక్కువ అదనపు స్టోరేజ్ ఎంచుకోండి, లేదా అసలు వద్దు.",
+"Current storage": "ప్రస్తుత స్టోరేజ్",
+"New storage": "కొత్త స్టోరేజ్",
+"Continue": "కొనసాగించండి",
+"Confirm the payment": "చెల్లింపును నిర్ధారించండి",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "ఈ సర్వర్‌కు నెలకు $1 తో 30 GB జోడించండి. ఈ రోజు తదుపరి పునరుద్ధరణ వరకు మిగిలిన సమయానికి మాత్రమే చెల్లిస్తారు.",
+"Extra storage renews with the server and cannot be removed later.": "అదనపు స్టోరేజ్ సర్వర్‌తో పాటు పునరుద్ధరించబడుతుంది, తర్వాత తొలగించలేరు.",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "మీ బ్యాలెన్స్ నుండి {{amount}} తీసుకోబడుతుంది, {{server}} కు 30 GB జోడించబడుతుంది."
 },
 "lxc": {
 "snapshots": "Snapshot",

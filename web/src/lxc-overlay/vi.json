@@ -819,8 +819,6 @@
 "Memory": "Bộ nhớ",
 "Disk": "Ổ đĩa",
 "CPU and memory usage chart": "Biểu đồ sử dụng CPU và bộ nhớ",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "Dung lượng hiện tại: {{size}} GB. Thêm 30 GB với giá 1 $/tháng. Lần trả đầu được tính theo tỷ lệ đến ngày gia hạn hiện tại.",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "Trả ngay: {{amount}}. Tổng mới: {{size}} GB. Cộng vào lần gia hạn tới: {{renewal}}.",
 "Review +30 GB": "Xem lại +30 GB",
 "Add 30 GB for {{amount}} now": "Thêm 30 GB ngay với {{amount}}",
 "Unable to load profile": "Không tải được hồ sơ",
@@ -1086,7 +1084,14 @@
 "No extra storage": "Không thêm lưu trữ",
 "{{size}} GB for {{amount}}/month": "{{size}} GB với giá {{amount}}/tháng",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Được cộng vào ổ đĩa của gói ngay từ đầu. Dung lượng này gia hạn cùng máy chủ và không thể gỡ bỏ sau đó.",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Không đủ chỗ cho máy chủ này với dung lượng bổ sung như vậy. Hãy chọn ít dung lượng bổ sung hơn hoặc không chọn."
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Không đủ chỗ cho máy chủ này với dung lượng bổ sung như vậy. Hãy chọn ít dung lượng bổ sung hơn hoặc không chọn.",
+"Current storage": "Dung lượng hiện tại",
+"New storage": "Dung lượng mới",
+"Continue": "Tiếp tục",
+"Confirm the payment": "Xác nhận thanh toán",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "Thêm 30 GB cho máy chủ này với giá $1 mỗi tháng. Hôm nay bạn chỉ trả cho thời gian còn lại đến lần gia hạn tiếp theo.",
+"Extra storage renews with the server and cannot be removed later.": "Dung lượng bổ sung được gia hạn cùng máy chủ và không thể gỡ bỏ sau này.",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "{{amount}} sẽ được trừ vào số dư của bạn và 30 GB sẽ được thêm vào {{server}}."
 },
 "lxc": {
 "snapshots": "Snapshot",

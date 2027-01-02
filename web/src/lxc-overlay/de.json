@@ -811,8 +811,6 @@
 "Memory": "Arbeitsspeicher",
 "Disk": "Festplatte",
 "CPU and memory usage chart": "Diagramm der CPU- und Speicherauslastung",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "Aktueller Speicher: {{size}} GB. 30 GB mehr für 1 $/Monat. Die erste Zahlung wird anteilig bis zum aktuellen Verlängerungsdatum berechnet.",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "Jetzt zu zahlen: {{amount}}. Neue Summe: {{size}} GB. Zusätzlich bei der nächsten Verlängerung: {{renewal}}.",
 "Review +30 GB": "+30 GB prüfen",
 "Add 30 GB for {{amount}} now": "Jetzt 30 GB für {{amount}} hinzufügen",
 "Unable to load profile": "Profil konnte nicht geladen werden",
@@ -1078,7 +1076,14 @@
 "No extra storage": "Kein zusätzlicher Speicher",
 "{{size}} GB for {{amount}}/month": "{{size}} GB für {{amount}}/Monat",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Wird von Anfang an zum Speicher Ihres Tarifs hinzugefügt. Er verlängert sich mit dem Server und kann später nicht entfernt werden.",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Für diesen Server ist mit so viel zusätzlichem Speicher kein Platz. Wählen Sie weniger zusätzlichen Speicher oder keinen."
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Für diesen Server ist mit so viel zusätzlichem Speicher kein Platz. Wählen Sie weniger zusätzlichen Speicher oder keinen.",
+"Current storage": "Aktueller Speicher",
+"New storage": "Neuer Speicher",
+"Continue": "Weiter",
+"Confirm the payment": "Zahlung bestätigen",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "Fügen Sie diesem Server 30 GB für 1 $ pro Monat hinzu. Heute zahlen Sie nur die Zeit bis zur nächsten Verlängerung.",
+"Extra storage renews with the server and cannot be removed later.": "Zusätzlicher Speicher verlängert sich mit dem Server und kann später nicht entfernt werden.",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "{{amount}} werden von Ihrem Guthaben abgebucht und 30 GB zu {{server}} hinzugefügt."
 },
 "lxc": {
 "emailAddress": "E-Mail-Adresse",

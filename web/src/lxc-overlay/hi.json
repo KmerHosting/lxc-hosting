@@ -821,8 +821,6 @@
 "Memory": "मेमोरी",
 "Disk": "डिस्क",
 "CPU and memory usage chart": "CPU और मेमोरी उपयोग का चार्ट",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "मौजूदा स्टोरेज: {{size}} GB। $1/माह में 30 GB जोड़ें। पहला शुल्क मौजूदा नवीनीकरण तिथि तक के अनुपात में लगता है।",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "अभी भुगतान: {{amount}}। नया कुल: {{size}} GB। अगले नवीनीकरण में जुड़ेगा: {{renewal}}।",
 "Review +30 GB": "+30 GB देखें",
 "Add 30 GB for {{amount}} now": "अभी {{amount}} में 30 GB जोड़ें",
 "Unable to load profile": "प्रोफ़ाइल लोड नहीं हो सकी",
@@ -1088,7 +1086,14 @@
 "No extra storage": "कोई अतिरिक्त स्टोरेज नहीं",
 "{{size}} GB for {{amount}}/month": "{{size}} GB, {{amount}}/माह",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "शुरू से ही आपके प्लान की डिस्क में जुड़ जाता है। यह सर्वर के साथ रिन्यू होता है और बाद में हटाया नहीं जा सकता।",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "इतने अतिरिक्त स्टोरेज के साथ इस सर्वर के लिए जगह नहीं है। कम अतिरिक्त स्टोरेज चुनें, या बिल्कुल नहीं।"
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "इतने अतिरिक्त स्टोरेज के साथ इस सर्वर के लिए जगह नहीं है। कम अतिरिक्त स्टोरेज चुनें, या बिल्कुल नहीं।",
+"Current storage": "मौजूदा स्टोरेज",
+"New storage": "नया स्टोरेज",
+"Continue": "जारी रखें",
+"Confirm the payment": "भुगतान की पुष्टि करें",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "इस सर्वर में $1 प्रति माह पर 30 GB जोड़ें। आज आप केवल अगले नवीनीकरण तक बचे समय का भुगतान करते हैं।",
+"Extra storage renews with the server and cannot be removed later.": "अतिरिक्त स्टोरेज सर्वर के साथ नवीनीकृत होता है और बाद में हटाया नहीं जा सकता।",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "आपके बैलेंस से {{amount}} लिए जाएंगे और {{server}} में 30 GB जोड़े जाएंगे।"
 },
 "lxc": {
 "snapshots": "Snapshot",
