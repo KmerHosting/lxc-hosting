@@ -821,8 +821,6 @@
 "Memory": "میموری",
 "Disk": "ڈسک",
 "CPU and memory usage chart": "CPU اور میموری کے استعمال کا چارٹ",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "موجودہ اسٹوریج: {{size}} GB۔ $1 ماہانہ میں 30 GB شامل کریں۔ پہلی ادائیگی موجودہ تجدید کی تاریخ تک کے حساب سے ہوتی ہے۔",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "ابھی ادا کریں: {{amount}}۔ نیا کل: {{size}} GB۔ اگلی تجدید میں اضافہ: {{renewal}}۔",
 "Review +30 GB": "+30 GB کا جائزہ لیں",
 "Add 30 GB for {{amount}} now": "ابھی {{amount}} میں 30 GB شامل کریں",
 "Unable to load profile": "پروفائل لوڈ نہیں ہو سکی",
@@ -1088,7 +1086,14 @@
 "No extra storage": "کوئی اضافی اسٹوریج نہیں",
 "{{size}} GB for {{amount}}/month": "{{size}} GB، {{amount}} ماہانہ",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "شروع سے ہی آپ کے پلان کی ڈسک میں شامل ہوتی ہے۔ یہ سرور کے ساتھ تجدید ہوتی ہے اور بعد میں ہٹائی نہیں جا سکتی۔",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "اتنی اضافی اسٹوریج کے ساتھ اس سرور کے لیے جگہ نہیں ہے۔ کم اضافی اسٹوریج منتخب کریں، یا بالکل نہیں۔"
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "اتنی اضافی اسٹوریج کے ساتھ اس سرور کے لیے جگہ نہیں ہے۔ کم اضافی اسٹوریج منتخب کریں، یا بالکل نہیں۔",
+"Current storage": "موجودہ اسٹوریج",
+"New storage": "نئی اسٹوریج",
+"Continue": "جاری رکھیں",
+"Confirm the payment": "ادائیگی کی تصدیق کریں",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "اس سرور میں $1 ماہانہ پر 30 GB شامل کریں۔ آج آپ صرف اگلی تجدید تک کے باقی وقت کی ادائیگی کرتے ہیں۔",
+"Extra storage renews with the server and cannot be removed later.": "اضافی اسٹوریج سرور کے ساتھ تجدید ہوتی ہے اور بعد میں ہٹائی نہیں جا سکتی۔",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "آپ کے بیلنس سے {{amount}} لیے جائیں گے اور {{server}} میں 30 GB شامل ہوں گے۔"
 },
 "lxc": {
 "newsletter": "نیوز لیٹر",

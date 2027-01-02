@@ -807,8 +807,6 @@
 "Memory": "Geheugen",
 "Disk": "Schijf",
 "CPU and memory usage chart": "Grafiek van CPU- en geheugengebruik",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "Huidige opslag: {{size}} GB. Voeg 30 GB toe voor $1/maand. De eerste betaling wordt naar rato berekend tot de huidige verlengingsdatum.",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "Nu te betalen: {{amount}}. Nieuw totaal: {{size}} GB. Extra bij de volgende verlenging: {{renewal}}.",
 "Review +30 GB": "+30 GB bekijken",
 "Add 30 GB for {{amount}} now": "Nu 30 GB toevoegen voor {{amount}}",
 "Unable to load profile": "Profiel kon niet worden geladen",
@@ -1074,7 +1072,14 @@
 "No extra storage": "Geen extra opslag",
 "{{size}} GB for {{amount}}/month": "{{size}} GB voor {{amount}}/maand",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Vanaf het begin toegevoegd aan de schijf van uw pakket. Het wordt samen met de server verlengd en kan later niet worden verwijderd.",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Er is geen plaats voor deze server met zoveel extra opslag. Kies minder extra opslag, of geen."
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Er is geen plaats voor deze server met zoveel extra opslag. Kies minder extra opslag, of geen.",
+"Current storage": "Huidige opslag",
+"New storage": "Nieuwe opslag",
+"Continue": "Doorgaan",
+"Confirm the payment": "Bevestig de betaling",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "Voeg 30 GB toe aan deze server voor $1 per maand. Vandaag betaalt u alleen voor de tijd tot de volgende verlenging.",
+"Extra storage renews with the server and cannot be removed later.": "Extra opslag wordt samen met de server verlengd en kan later niet worden verwijderd.",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "{{amount}} wordt van uw saldo afgeschreven en 30 GB wordt toegevoegd aan {{server}}."
 },
 "lxc": {
 "newsletter": "Nieuwsbrief",

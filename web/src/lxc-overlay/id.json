@@ -816,8 +816,6 @@
 "Memory": "Memori",
 "Disk": "Disk",
 "CPU and memory usage chart": "Grafik penggunaan CPU dan memori",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "Penyimpanan saat ini: {{size}} GB. Tambah 30 GB seharga $1/bulan. Tagihan pertama dihitung proporsional sampai tanggal perpanjangan saat ini.",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "Bayar sekarang: {{amount}}. Total baru: {{size}} GB. Ditambahkan ke perpanjangan berikutnya: {{renewal}}.",
 "Review +30 GB": "Tinjau +30 GB",
 "Add 30 GB for {{amount}} now": "Tambah 30 GB seharga {{amount}} sekarang",
 "Unable to load profile": "Tidak dapat memuat profil",
@@ -1083,7 +1081,14 @@
 "No extra storage": "Tanpa penyimpanan tambahan",
 "{{size}} GB for {{amount}}/month": "{{size}} GB seharga {{amount}}/bulan",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Ditambahkan ke disk paket Anda sejak awal. Diperpanjang bersama server dan tidak dapat dihapus nanti.",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Tidak ada ruang untuk server ini dengan penyimpanan tambahan sebanyak ini. Pilih penyimpanan tambahan yang lebih kecil, atau tidak sama sekali."
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Tidak ada ruang untuk server ini dengan penyimpanan tambahan sebanyak ini. Pilih penyimpanan tambahan yang lebih kecil, atau tidak sama sekali.",
+"Current storage": "Penyimpanan saat ini",
+"New storage": "Penyimpanan baru",
+"Continue": "Lanjutkan",
+"Confirm the payment": "Konfirmasi pembayaran",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "Tambahkan 30 GB ke server ini seharga $1 per bulan. Hari ini Anda hanya membayar sisa waktu sampai perpanjangan berikutnya.",
+"Extra storage renews with the server and cannot be removed later.": "Penyimpanan tambahan diperpanjang bersama server dan tidak dapat dihapus nanti.",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "{{amount}} akan diambil dari saldo Anda, dan 30 GB akan ditambahkan ke {{server}}."
 },
 "lxc": {
 "snapshots": "Snapshot",

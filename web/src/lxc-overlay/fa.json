@@ -822,8 +822,6 @@
 "Memory": "حافظه",
 "Disk": "دیسک",
 "CPU and memory usage chart": "نمودار مصرف CPU و حافظه",
-"Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.": "فضای فعلی: {{size}} GB. با ۱ دلار در ماه ۳۰ GB اضافه کنید. پرداخت نخست تا تاریخ تمدید فعلی به نسبت محاسبه می‌شود.",
-"Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.": "پرداخت اکنون: {{amount}}. مجموع جدید: {{size}} GB. افزوده به تمدید بعدی: {{renewal}}.",
 "Review +30 GB": "بررسی +30 GB",
 "Add 30 GB for {{amount}} now": "اکنون 30 GB با {{amount}} اضافه کنید",
 "Unable to load profile": "بارگذاری پروفایل ممکن نشد",
@@ -1089,7 +1087,14 @@
 "No extra storage": "بدون فضای اضافی",
 "{{size}} GB for {{amount}}/month": "{{size}} GB با {{amount}} در ماه",
 "Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "از ابتدا به دیسک پلن شما اضافه می‌شود. همراه سرور تمدید می‌شود و بعداً قابل حذف نیست.",
-"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "برای این سرور با این مقدار فضای اضافی جای کافی نیست. فضای اضافی کمتری انتخاب کنید یا هیچ‌کدام."
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "برای این سرور با این مقدار فضای اضافی جای کافی نیست. فضای اضافی کمتری انتخاب کنید یا هیچ‌کدام.",
+"Current storage": "فضای ذخیره‌سازی فعلی",
+"New storage": "فضای ذخیره‌سازی جدید",
+"Continue": "ادامه",
+"Confirm the payment": "تأیید پرداخت",
+"Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.": "30 GB با $1 در ماه به این سرور اضافه کنید. امروز فقط برای زمان باقی‌مانده تا تمدید بعدی می‌پردازید.",
+"Extra storage renews with the server and cannot be removed later.": "فضای ذخیره‌سازی اضافی همراه سرور تمدید می‌شود و بعداً قابل حذف نیست.",
+"{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.": "{{amount}} از موجودی شما کسر و 30 GB به {{server}} اضافه می‌شود."
 },
 "lxc": {
 "snapshots": "Snapshot",
