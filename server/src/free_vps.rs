@@ -812,6 +812,7 @@ async fn place_free_order(state: &AppState, client: &Db, row: &Value) -> Result<
         host_id: Some(host_id.to_string()),
         confirm_duplicate: false,
         approved_request: true,
+        storage_blocks: 0,
         invited: row.get("invited").and_then(Value::as_bool).unwrap_or(false),
     };
     crate::routes::orders::place_order(state, client, str_of(row, "userId"), str_of(row, "email"), &input, app_domain.as_deref(), host_id).await

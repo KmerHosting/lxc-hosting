@@ -31,8 +31,9 @@ fn upgrade_error(message: &str) -> &str {
 }
 
 fn storage_error(message: &str) -> &str {
-    const ALLOWED: [&str; 12] = [
+    const ALLOWED: [&str; 13] = [
         "Instance not found",
+        "Extra storage is for paid plans",
         "Restore active automatic renewal before adding storage",
         "Renew the current server before adding storage",
         "Choose between 1 and 10 storage blocks",

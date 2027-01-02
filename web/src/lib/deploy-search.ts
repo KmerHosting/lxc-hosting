@@ -1,3 +1,5 @@
+import { storageBlocks } from "./order-storage";
+
 // Search parameters of /deploy and /checkout links. Same rules as the zod schema of the source
 // (src/lib/deploy-search.ts there): values are read the way TanStack Router read them (JSON when it
 // parses, else the raw string), an unknown plan or an over-long app slug is an error, and an
@@ -74,6 +76,8 @@ export type CheckoutSearch = {
   appDomain?: string;
   hostId?: string;
   promo?: string;
+  /** Blocks of extra storage; absent for none. */
+  storage?: number;
 };
 
 /** The checkout route's zod schema (validateSearch), field by field; an invalid value is a 400. */
@@ -111,6 +115,8 @@ export function parseCheckoutSearch(search: Record<string, unknown>): CheckoutSe
     else if (value === "1" || value === "0" || value === "true" || value === "false") free = value === "1" || value === "true";
     else throw new SearchError("Invalid free");
   }
+  const storage = storageBlocks(search.storage);
+  if (storage === null) throw new SearchError("Invalid storage");
   return {
     plan: text("plan", "t2g"),
     region: text("region", "FR"),
@@ -124,6 +130,7 @@ export function parseCheckoutSearch(search: Record<string, unknown>): CheckoutSe
     appDomain: optional("appDomain", 253),
     hostId: optional("hostId", 64),
     promo: promoCode(search.promo),
+    storage,
   };
 }
 

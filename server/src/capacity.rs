@@ -52,12 +52,15 @@ pub async fn reserve_allocation(client: &Db, order_id: &str, plan_code: &str, ho
             h.max_ram_mb as "maxRamMb",h.max_disk_gb as "maxDiskGb",
             h.ssh_port_start as "portStart",h.ssh_port_end as "portEnd",
             h.ipv4_prefix as prefix,h.ipv4_host_start as "ipStart",
-            coalesce(o.vcpu,p.vcpu) as "planVcpu",coalesce(o.ram_mb,p.ram_mb) as "planRamMb",coalesce(o.disk_gb,p.disk_gb) as "planDiskGb",
+            coalesce(o.vcpu,p.vcpu) as "planVcpu",coalesce(o.ram_mb,p.ram_mb) as "planRamMb",
+            -- to_jsonb: the order's storage counts once its column exists.
+            coalesce(o.disk_gb,p.disk_gb) + coalesce((to_jsonb(o)->>'storage_addon_blocks')::int,0) * 30 as "planDiskGb",
             coalesce(sum(coalesce(ao.vcpu,ap.vcpu)) filter (where a.status in ('reserved','active')),0)::text as "usedVcpu",
             coalesce(sum(coalesce(ao.ram_mb,ap.ram_mb)) filter (where a.status in ('reserved','active')),0)::text as "usedRamMb",
             coalesce(sum(
               coalesce(ao.disk_gb,ap.disk_gb)
-              + coalesce(ai.storage_addon_blocks,0) * 30
+              -- Before its server row exists, the storage of an order is read on the order.
+              + coalesce(ai.storage_addon_blocks,(to_jsonb(ao)->>'storage_addon_blocks')::int,0) * 30
               + coalesce(ac.gb_added,0)
             ) filter (where a.status in ('reserved','active')),0)::text as "usedDiskGb"
      from public.yts_hosts h
@@ -172,7 +175,7 @@ pub async fn assert_storage_addon_capacity(client: &Db, instance_id: &str, addit
             r#"select h.max_disk_gb as "maxDiskGb",
             coalesce(sum(
               p.disk_gb
-              + coalesce(i.storage_addon_blocks,0) * 30
+              + coalesce(i.storage_addon_blocks,(to_jsonb(o)->>'storage_addon_blocks')::int,0) * 30
               + coalesce(c.gb_added,0)
             ) filter (where a.status in ('reserved','active')),0)::text as "usedDiskGb"
        from public.yts_hosts h
@@ -180,6 +183,7 @@ pub async fn assert_storage_addon_capacity(client: &Db, instance_id: &str, addit
          on a.host_id=h.id and a.status in ('reserved','active')
        left join public.yts_plans p on p.code=a.plan_code
        left join public.yts_instances i on i.id=a.instance_id
+       left join public.yts_orders o on o.id=a.order_id
        left join public.yts_storage_addon_changes c
          on c.instance_id=a.instance_id and c.status in ('paid','applying','failed')
        where h.id=$1 and h.enabled=true
@@ -273,7 +277,7 @@ pub async fn plans_fit_per_host(state: &AppState, plan_codes: &[String]) -> Resu
          select a.host_id,
                 coalesce(sum(coalesce(ao.vcpu,ap.vcpu)),0) as vcpu,
                 coalesce(sum(coalesce(ao.ram_mb,ap.ram_mb)),0) as ram,
-                coalesce(sum(coalesce(ao.disk_gb,ap.disk_gb) + coalesce(ai.storage_addon_blocks,0) * 30
+                coalesce(sum(coalesce(ao.disk_gb,ap.disk_gb) + coalesce(ai.storage_addon_blocks,(to_jsonb(ao)->>'storage_addon_blocks')::int,0) * 30
                   + coalesce((select sum(c.gb_added) from public.yts_storage_addon_changes c
                               where c.instance_id=a.instance_id and c.status in ('paid','applying','failed')),0)),0) as disk,
                 count(*) as slots

@@ -61,6 +61,8 @@ import { interpolateInstance, currentInstanceCopy } from "@/lxc-instance-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { regionLabel } from "@/lib/region";
+import { CountryFlag } from "@/components/CountryFlag";
+import { OsLogo } from "@/components/OsLogo";
 import { nextSampleDelay, repeatWhileVisible } from "@/lib/visible-refresh";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { AppCatalogPicker, AppChoiceDetails, AppLogo, isAppSelectable } from "@/components/apps/AppCatalogPicker";
@@ -1794,7 +1796,7 @@ export default function InstanceDetails() {
           </div>
         </Show>
 
-        <Show when={instance().billingStatus === "active" && instance().autoRenew && storageAddonBlocks() < 10}>
+        <Show when={instance().planCode !== "free" && instance().billingStatus === "active" && instance().autoRenew && storageAddonBlocks() < 10}>
           <div class="kd-action-row">
             <div>
               <h3>{misc().extraStorage}</h3>
@@ -2013,8 +2015,16 @@ export default function InstanceDetails() {
                   <StatusDot tone="caution">{say("Rescue mode")}</StatusDot>
                 </Show>{" "}
                 <span class="kd-meta">
-                  <span>{instance().distribution}</span>
-                  <span>{regionLabel(instance().region, instance().hostCountry, instance().hostContinent)}</span>
+                  <span class="kd-with-logo">
+                    <CountryFlag country={instance().hostCountry || instance().region} />
+                    {regionLabel(instance().region, instance().hostCountry, instance().hostContinent)}
+                  </span>
+                  <Show when={instance().distribution}>
+                    <span class="kd-with-logo">
+                      <OsLogo family={instance().distribution} size={20} />
+                      {instance().distribution}
+                    </span>
+                  </Show>
                 </span>
               </div>
             }

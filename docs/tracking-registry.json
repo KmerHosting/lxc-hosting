@@ -104,6 +104,7 @@
   "deploy.continue_checkout": "pages/deploy.tsx",
   "deploy.continue_checkout_2": "pages/deploy.tsx",
   "deploy.continue_checkout_3": "pages/deploy.tsx",
+  "deploy.extra_storage": "pages/deploy.tsx",
   "deploy.go_to_step": "pages/deploy.tsx",
   "deploy.notice": "pages/deploy.tsx",
   "deploy.period_label": "pages/deploy.tsx",

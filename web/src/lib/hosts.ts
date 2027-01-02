@@ -26,12 +26,15 @@ export function pickHost(hosts: HostInfo[], plan: string, preferred?: string): H
 let cached: Promise<HostInfo[] | null> | null = null;
 /** Systems whose image is missing for now: the server refuses them, so they are not shown. */
 const [unavailableSystems, setUnavailableSystems] = createSignal<string[]>([]);
+/** The order form can offer extra storage: only once the server accepts it. */
+const [storageAtCheckout, setStorageAtCheckout] = createSignal(false);
 
 export function loadHosts(): Promise<HostInfo[] | null> {
   cached ??= fetch("/api/hosts")
     .then((r) => (r.ok ? r.json() : null))
     .then((p) => {
       if (Array.isArray(p?.unavailableSystems)) setUnavailableSystems(p.unavailableSystems);
+      setStorageAtCheckout(p?.storageAtCheckout === true);
       return p;
     })
     .then((p) => (Array.isArray(p?.hosts) ? (p.hosts as HostInfo[]).slice().sort((a, b) => a.sortOrder - b.sortOrder) : null))
@@ -48,6 +51,12 @@ export function useHosts() {
   const [hosts, setHosts] = createSignal<HostInfo[] | null>(null);
   void loadHosts().then((list) => setHosts(list ?? []));
   return hosts;
+}
+
+/** Whether extra storage can be ordered with the server. */
+export function useStorageAtCheckout() {
+  void loadHosts();
+  return storageAtCheckout;
 }
 
 /** Keeps the systems that can be installed now. */

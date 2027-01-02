@@ -36,6 +36,26 @@ pub fn storage_addon_prorated_price(blocks: i64, months: i64, fraction: f64) -> 
     Ok(if full == 0.0 { 0.0 } else { round_money(full * fraction).max(0.01) })
 }
 
+/// `YTS_CHECKOUT_STORAGE_ENABLED=1`: extra storage can be chosen in the order form. Off until the
+/// column `yts_orders.storage_addon_blocks` exists.
+pub fn checkout_storage_enabled() -> bool {
+    crate::config::env("YTS_CHECKOUT_STORAGE_ENABLED").as_deref() == Some("1")
+}
+
+/// What an order costs: the plan (discounts already taken off) plus its storage at the full price.
+/// Without storage it is the plan amount, untouched.
+pub fn order_total(plan_amount: f64, blocks: i64, months: i64) -> Result<f64> {
+    if blocks == 0 {
+        return Ok(plan_amount);
+    }
+    Ok(round_money(plan_amount + storage_addon_period_price(blocks, months)?))
+}
+
+/// The storage in the texts of an order, worded as in those of a renewal; empty without storage.
+pub fn storage_suffix(blocks: i64) -> String {
+    if blocks == 0 { String::new() } else { format!(" + {} GB storage", blocks * STORAGE_ADDON_GB_PER_BLOCK) }
+}
+
 fn int(v: &Value, key: &str) -> i64 {
     v.get(key).and_then(|x| x.as_i64().or_else(|| x.as_f64().map(|f| f as i64))).unwrap_or(0)
 }
@@ -57,7 +77,7 @@ async fn load_storage_addon(client: &Db, user_id: &str, instance_id: &str, block
             &format!(
                 r#"select i.id as "instanceId",i.user_id as "userId",i.order_id as "orderId",
             i.lxd_name as "lxdName",i.hostname,i.billing_status as "billingStatus",
-            i.auto_renew as "autoRenew",p.name as "planName",p.disk_gb as "baseDiskGb",
+            i.auto_renew as "autoRenew",i.plan_code as "planCode",p.name as "planName",p.disk_gb as "baseDiskGb",
             i.storage_addon_blocks as "storageAddonBlocks",
             i.billing_cycle_started_at as "periodStartedAt",i.renews_at as "periodEndsAt",
             i.billing_months as "billingMonths"
@@ -71,6 +91,9 @@ async fn load_storage_addon(client: &Db, user_id: &str, instance_id: &str, block
         )
         .await?;
     let row = result.into_first().ok_or_else(|| Error::msg("Instance not found"))?;
+    if str_of(&row, "planCode") == "free" {
+        return Err(Error::msg("Extra storage is for paid plans"));
+    }
     if str_of(&row, "billingStatus") != "active" || !row.get("autoRenew").is_some_and(crate::util::truthy) {
         return Err(Error::msg("Restore active automatic renewal before adding storage"));
     }
@@ -494,6 +517,28 @@ mod tests {
         assert!(storage_addon_period_price(1, 2).is_err());
         assert_eq!(storage_addon_prorated_price(0, 1, 0.5).unwrap(), 0.0);
         assert_eq!(storage_addon_prorated_price(1, 1, 0.001).unwrap(), 0.01);
+    }
+
+    #[test]
+    fn an_order_costs_what_its_renewal_costs() {
+        use crate::catalog::billing_total;
+        for (price, managed) in [(1.0, false), (1.99, true), (4.99, true), (14.99, false)] {
+            for months in [1, 3, 6, 12] {
+                let plan = billing_total(price, months, managed);
+                // Without storage: exactly the amount of the plan.
+                assert_eq!(order_total(plan, 0, months).unwrap(), plan);
+                for blocks in 1..=STORAGE_ADDON_MAX_BLOCKS {
+                    // The renewal formula of subscriptions.rs.
+                    let renewal = round_money(plan + storage_addon_period_price(blocks, months).unwrap());
+                    assert_eq!(order_total(plan, blocks, months).unwrap(), renewal);
+                }
+            }
+        }
+        // A discount is taken off the plan before this, never off the storage.
+        assert_eq!(order_total(5.38, 2, 3).unwrap(), 11.38);
+        assert!(order_total(5.0, 11, 1).is_err());
+        assert_eq!(storage_suffix(0), "");
+        assert_eq!(storage_suffix(2), " + 60 GB storage");
     }
 
     // The safety rules the source test checks by reading the code.
