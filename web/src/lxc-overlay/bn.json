@@ -1084,7 +1084,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "{{code}} কোডটি নেই, অথবা এই পণ্যের জন্য নয়।",
 "Code {{code}} has ended.": "{{code}} কোডটির মেয়াদ শেষ হয়েছে।",
 "Code {{code}} is not active yet.": "{{code}} কোডটি এখনও সক্রিয় নয়।",
-"Code {{code}} is not for this product.": "{{code}} কোডটি এই পণ্যের জন্য নয়।"
+"Code {{code}} is not for this product.": "{{code}} কোডটি এই পণ্যের জন্য নয়।",
+"No extra storage": "অতিরিক্ত স্টোরেজ নেই",
+"{{size}} GB for {{amount}}/month": "{{size}} GB, {{amount}}/মাস",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "শুরু থেকেই আপনার প্ল্যানের ডিস্কে যোগ হয়। এটি সার্ভারের সঙ্গে নবায়ন হয় এবং পরে সরানো যায় না।",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "এত অতিরিক্ত স্টোরেজসহ এই সার্ভারের জন্য জায়গা নেই। কম অতিরিক্ত স্টোরেজ বেছে নিন, অথবা একেবারেই না।"
 },
 "lxc": {
 "snapshots": "Snapshot",

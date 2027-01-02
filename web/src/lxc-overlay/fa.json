@@ -1085,7 +1085,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "کد {{code}} وجود ندارد یا برای این محصول نیست.",
 "Code {{code}} has ended.": "کد {{code}} به پایان رسیده است.",
 "Code {{code}} is not active yet.": "کد {{code}} هنوز فعال نشده است.",
-"Code {{code}} is not for this product.": "کد {{code}} برای این محصول نیست."
+"Code {{code}} is not for this product.": "کد {{code}} برای این محصول نیست.",
+"No extra storage": "بدون فضای اضافی",
+"{{size}} GB for {{amount}}/month": "{{size}} GB با {{amount}} در ماه",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "از ابتدا به دیسک پلن شما اضافه می‌شود. همراه سرور تمدید می‌شود و بعداً قابل حذف نیست.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "برای این سرور با این مقدار فضای اضافی جای کافی نیست. فضای اضافی کمتری انتخاب کنید یا هیچ‌کدام."
 },
 "lxc": {
 "snapshots": "Snapshot",

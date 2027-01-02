@@ -1083,7 +1083,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "{{code}} kodu yok veya bu ürün için geçerli değil.",
 "Code {{code}} has ended.": "{{code}} kodunun süresi doldu.",
 "Code {{code}} is not active yet.": "{{code}} kodu henüz etkin değil.",
-"Code {{code}} is not for this product.": "{{code}} kodu bu ürün için geçerli değil."
+"Code {{code}} is not for this product.": "{{code}} kodu bu ürün için geçerli değil.",
+"No extra storage": "Ek depolama yok",
+"{{size}} GB for {{amount}}/month": "Ayda {{amount}} karşılığında {{size}} GB",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Baştan itibaren planınızın diskine eklenir. Sunucuyla birlikte yenilenir ve sonradan kaldırılamaz.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Bu kadar ek depolamayla bu sunucu için yer yok. Daha az ek depolama seçin veya hiç seçmeyin."
 },
 "lxc": {
 "snapshots": "Snapshot'lar",

@@ -107,6 +107,13 @@ jobs:
           TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           INSTANT_UPLOAD_DIR: /tmp/instant-uploads
         run: cargo test --locked --test instant_domains -- --ignored
+      - name: Storage ordered with a server against PostgreSQL
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+          # A whole creation in a debug build needs more than the 2 MB of a test thread.
+          RUST_MIN_STACK: 16777216
+        run: cargo test --locked --test order_storage -- --ignored
       - name: Release build (embeds web/dist)
         working-directory: server
         run: cargo build --locked --release

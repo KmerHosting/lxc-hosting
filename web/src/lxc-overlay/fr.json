@@ -864,7 +864,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "Le code {{code}} n’existe pas, ou il ne concerne pas ce produit.",
 "Code {{code}} has ended.": "Le code {{code}} est terminé.",
 "Code {{code}} is not active yet.": "Le code {{code}} n’est pas encore actif.",
-"Code {{code}} is not for this product.": "Le code {{code}} ne concerne pas ce produit."
+"Code {{code}} is not for this product.": "Le code {{code}} ne concerne pas ce produit.",
+"No extra storage": "Aucun stockage supplémentaire",
+"{{size}} GB for {{amount}}/month": "{{size}} Go pour {{amount}}/mois",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Ajouté au disque de votre offre dès le départ. Il se renouvelle avec le serveur et ne peut pas être retiré ensuite.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Il n'y a pas assez de place pour ce serveur avec autant de stockage supplémentaire. Choisissez-en moins, ou aucun."
 },
 "dashc": {
 "support": "Assistance",

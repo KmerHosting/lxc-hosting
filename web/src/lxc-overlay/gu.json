@@ -1084,7 +1084,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "કોડ {{code}} અસ્તિત્વમાં નથી, અથવા આ ઉત્પાદન માટે નથી.",
 "Code {{code}} has ended.": "કોડ {{code}} સમાપ્ત થઈ ગયો છે.",
 "Code {{code}} is not active yet.": "કોડ {{code}} હજી સક્રિય નથી.",
-"Code {{code}} is not for this product.": "કોડ {{code}} આ ઉત્પાદન માટે નથી."
+"Code {{code}} is not for this product.": "કોડ {{code}} આ ઉત્પાદન માટે નથી.",
+"No extra storage": "વધારાનું સ્ટોરેજ નહીં",
+"{{size}} GB for {{amount}}/month": "{{size}} GB, {{amount}}/મહિનો",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "શરૂઆતથી જ તમારા પ્લાનની ડિસ્કમાં ઉમેરાય છે. તે સર્વર સાથે રિન્યૂ થાય છે અને પછીથી દૂર કરી શકાતું નથી.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "આટલા વધારાના સ્ટોરેજ સાથે આ સર્વર માટે જગ્યા નથી. ઓછું વધારાનું સ્ટોરેજ પસંદ કરો, અથવા બિલકુલ નહીં."
 },
 "lxc": {
 "snapshots": "Snapshot",

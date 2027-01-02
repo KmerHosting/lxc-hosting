@@ -1084,7 +1084,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "コード {{code}} は存在しないか、この商品には使えません。",
 "Code {{code}} has ended.": "コード {{code}} は終了しました。",
 "Code {{code}} is not active yet.": "コード {{code}} はまだ有効になっていません。",
-"Code {{code}} is not for this product.": "コード {{code}} はこの商品には使えません。"
+"Code {{code}} is not for this product.": "コード {{code}} はこの商品には使えません。",
+"No extra storage": "追加ストレージなし",
+"{{size}} GB for {{amount}}/month": "{{size}} GB（月額 {{amount}}）",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "最初からプランのディスクに追加されます。サーバーと一緒に更新され、後から削除することはできません。",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "この容量の追加ストレージでは、このサーバーを配置する空きがありません。追加ストレージを減らすか、なしにしてください。"
 },
 "lxc": {
 "snapshots": "snapshot",

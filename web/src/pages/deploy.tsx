@@ -21,7 +21,9 @@ import { regionLabel } from "@/lib/region";
 import { currentExtraPortsLabel } from "@/extra-ports-i18n";
 import { setHead } from "@/lib/head";
 import { ServerLocation } from "@/components/ServerLocation";
-import { useHosts } from "@/lib/hosts";
+import { useHosts, useStorageAtCheckout } from "@/lib/hosts";
+import { MAX_STORAGE_BLOCKS, STORAGE_BLOCK_GB, storagePrice, withStorage } from "@/lib/order-storage";
+import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { OsPicker } from "@/components/OsPicker";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { currentOrderCopy, stripStep } from "@/lxc-order-i18n";
@@ -60,6 +62,8 @@ export default function Deploy() {
   const hostName = () => chosenHost()?.name;
   const [billingMonths, setBillingMonths] = createSignal<BillingMonths>(search().months ?? 1);
   const [managed, setManaged] = createSignal(false);
+  const [storage, setStorage] = createSignal(0);
+  const storageOffered = useStorageAtCheckout();
   const [summaryOpen, setSummaryOpen] = createSignal(false);
   // The order is split in steps: plan, system, apps, then settings. The summary stays beside them.
   const firstStep = search().step === "system" ? 1 : 0;
@@ -90,6 +94,8 @@ export default function Deploy() {
   const freeMode = () => Boolean(grant() && useOffer());
   const months = () => (freeMode() ? grant()!.freeMonths : billingMonths()) as BillingMonths;
   const isManaged = () => (freeMode() ? false : managed());
+  const blocks = () => (storageOffered() && !freeMode() ? storage() : 0);
+  const storageText = (count: number) => say("{{size}} GB for {{amount}}/month", { size: count * STORAGE_BLOCK_GB, amount: money(storagePrice(count)) });
   // Arriving to claim without naming an offered plan: select the offered one.
   createEffect(() => {
     const list = grants();
@@ -99,8 +105,9 @@ export default function Deploy() {
   const plan = () => plans.find((p) => p.code === selected())!;
   const region = "FR";
   const hostname = makeHostname(selected(), hostnameTimestamp);
-  const monthlyPrice = () => (freeMode() ? 0 : managedMonthlyPrice(plan().price, isManaged()));
-  const fullTotal = () => billingTotal(plan().price, months(), isManaged());
+  const monthlyPrice = () => (freeMode() ? 0 : withStorage(managedMonthlyPrice(plan().price, isManaged()), blocks()));
+  // Discounts are for the plan: the storage is added after them.
+  const fullTotal = () => withStorage(billingTotal(plan().price, months(), isManaged()), blocks(), months());
 
   // The promo code of the link: its discount shows from the first step, for the plan and period chosen.
   const [promoAnswer, setPromoAnswer] = createSignal<PromoAnswer & { key?: string }>({});
@@ -124,8 +131,11 @@ export default function Deploy() {
     if (promo()) return offer().promoHelp;
     return promoAnswer().later ? say("Your code is checked after you sign in.") : promoAnswer().error;
   };
-  const total = () => (freeMode() ? 0 : (promo()?.total ?? fullTotal()));
-  const resources = () => PLAN_RESOURCES[plan().code];
+  const total = () => (freeMode() ? 0 : promo() ? withStorage(promo()!.total, blocks(), months()) : fullTotal());
+  const resources = createMemo(() => {
+    const { ramMb, diskGb } = PLAN_RESOURCES[plan().code];
+    return { ramMb, diskGb: diskGb + blocks() * STORAGE_BLOCK_GB };
+  });
   const chosenApp = () => findApp(appSlug());
   const ownDomainBlocked = () => Boolean(chosenApp() && !appDns.verified(appDomain()));
   const chosenAppDomain = () => (chosenApp() && !ownDomainBlocked() ? domainInputKey(appDomain()) : "");
@@ -183,6 +193,7 @@ export default function Deploy() {
       app: chosenApp()?.slug,
       ...(search().promo ? { promo: search().promo } : {}),
       ...(chosenAppDomain() ? { appDomain: chosenAppDomain() } : {}),
+      ...(blocks() ? { storage: blocks() } : {}),
     };
     navigate(`/checkout${stringifySearch(checkoutSearch)}`);
   }
@@ -193,6 +204,7 @@ export default function Deploy() {
     const app = chosenApp();
     const rows: Array<[string, JSX.Element]> = [
       [c.planLabel, `${plan().name} · ${plan().vcpu} vCPU, ${plan().ram} RAM, ${plan().ssd} SSD`],
+      ...(blocks() ? ([[currentMiscCopy().extraStorage, storageText(blocks())]] as Array<[string, JSX.Element]>) : []),
       [stripStep(c.billingPeriod), monthsLabel(c, months())],
       [stripStep(c.management), isManaged() ? `${c.managed} (+20%)` : c.selfManaged],
       [stripStep(c.region), regionLabel(region, chosenHost()?.countryCode, chosenHost()?.continentCode)],
@@ -322,7 +334,7 @@ export default function Deploy() {
                   helper={freeMode() ? undefined : order().renewHelp}
                   options={billingPeriods.map((period) => ({
                     value: String(period.months),
-                    text: `${monthsLabel(copy(), period.months)} · ${money(promo() && period.months === months() ? promo()!.total : billingTotal(plan().price, period.months, isManaged()))}`,
+                    text: `${monthsLabel(copy(), period.months)} · ${money(withStorage(promo() && period.months === months() ? promo()!.total : billingTotal(plan().price, period.months, isManaged()), blocks(), period.months))}`,
                   }))}
                 />
               </Panel>
@@ -344,6 +356,22 @@ export default function Deploy() {
                   ]}
                 />
               </Panel>
+              <Show when={storageOffered() && !freeMode()}>
+                <Panel title={currentMiscCopy().extraStorage}>
+                  <Select data-kh-track="deploy.extra_storage"
+                    id="extra-storage"
+                    label={currentMiscCopy().extraStorage}
+                    hideLabel
+                    value={String(storage())}
+                    onChange={(value) => setStorage(Number(value))}
+                    helper={say("Added to the disk of your plan from the start. It renews with the server and cannot be removed later.")}
+                    options={Array.from({ length: MAX_STORAGE_BLOCKS + 1 }, (_, count) => ({
+                      value: String(count),
+                      text: count ? storageText(count) : say("No extra storage"),
+                    }))}
+                  />
+                </Panel>
+              </Show>
             </Match>
 
             <Match when={step() === 1}>
@@ -428,7 +456,7 @@ export default function Deploy() {
                 <dl class="kd-order-lines">
                   <div>
                     <dt>{currentCheckoutCopy().subtotal}</dt>
-                    <dd>{money(quote().fullAmount)}</dd>
+                    <dd>{money(fullTotal())}</dd>
                   </div>
                   <div>
                     <dt>{offer().discount.replace("{{code}}", quote().code)}</dt>
@@ -521,7 +549,7 @@ export default function Deploy() {
                   <>
                     <div>
                       <dt>{currentCheckoutCopy().subtotal}</dt>
-                      <dd>{money(quote().fullAmount)}</dd>
+                      <dd>{money(fullTotal())}</dd>
                     </div>
                     <div>
                       <dt>{offer().discount.replace("{{code}}", quote().code)}</dt>

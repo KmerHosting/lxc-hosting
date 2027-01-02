@@ -1016,10 +1016,15 @@ pub async fn provision_order(state: &AppState, order_id: &str) -> Result<String>
         let vcpu = order.get("vcpu").and_then(Value::as_i64).filter(|v| *v != 0);
         let ram = order.get("ram_mb").and_then(Value::as_i64).filter(|v| *v != 0);
         let disk = order.get("disk_gb").and_then(Value::as_i64).filter(|v| *v != 0);
+        let storage = order.get("storage_blocks").and_then(Value::as_i64).unwrap_or(0);
         if let (Some(vcpu), Some(ram), Some(disk)) = (vcpu, ram, disk) {
             // Pool VPS and custom plans: the order's own size, on top of their shared profile.
             lxc(host, args!["config", "set", &lxd_name, "limits.cpu", vcpu, "limits.memory", format!("{ram}MiB"), "--project", LXD_PROJECT]).await?;
             resize_instance_root_disk(host, &lxd_name, disk).await?;
+        } else if storage > 0 {
+            // Extra storage bought with the server: the disk has its full size before the first start.
+            let plan_disk = order.get("plan_disk_gb").and_then(Value::as_i64).filter(|v| *v > 0).ok_or_else(|| Error::msg("The plan has no disk size"))?;
+            resize_instance_root_disk(host, &lxd_name, plan_disk + storage * crate::storage_addons::STORAGE_ADDON_GB_PER_BLOCK).await?;
         }
         lxc(host, args!["config", "set", &lxd_name, "user.network-config", guest::cloud_init_network_config(&private_ipv4), "--project", LXD_PROJECT]).await?;
         ensure_instance_network_isolation(host, &lxd_name, &private_ipv4).await?;
@@ -1107,7 +1112,8 @@ async fn prepare_provisioning(state: &AppState, client: &Db, order_id: &str) -> 
     let order = client
         .query(
             "select o.id,o.user_id,o.plan_code,o.hostname,o.distribution,o.region,o.ssh_public_key,p.lxd_profile,o.billing_months,o.managed,
-              o.pool_id,o.vcpu,o.ram_mb,o.disk_gb,coalesce(o.host_id,$2) as host_id
+              o.pool_id,o.vcpu,o.ram_mb,o.disk_gb,p.disk_gb as plan_disk_gb,
+              coalesce((to_jsonb(o)->>'storage_addon_blocks')::int,0) as storage_blocks,coalesce(o.host_id,$2) as host_id
        from public.yts_orders o join public.yts_plans p on p.code=o.plan_code
        where o.id=$1 and o.status in ('paid','provisioning') for update of o",
             params![order_id, hosts::LEGACY_HOST_ID],
@@ -1154,13 +1160,13 @@ async fn prepare_provisioning(state: &AppState, client: &Db, order_id: &str) -> 
             .query(
                 "insert into public.yts_instances
           (user_id,order_id,plan_code,lxd_name,hostname,status,ssh_host,ssh_port,region,distribution,root_password,ipv4,
-           billing_months,managed,billing_cycle_started_at,renews_at,auto_renew,pool_id,host_id)
+           billing_months,managed,billing_cycle_started_at,renews_at,auto_renew,pool_id,host_id,storage_addon_blocks)
          values ($1,$2,$3,$4,$5,'deploying',$6,$7,$8,$9,$10,$11,$12::smallint,$13,now(),now()+make_interval(months => $14::integer),
            -- A free-grant order never renews by itself: the customer chooses to pay when it ends.
            -- A Free VPS neither: it is free indefinitely.
            -- A pool VPS is billed through its pool in the dash, never renewed here.
            not (coalesce((select o.free_grant from public.yts_orders o where o.id=$2),false) or $3 = 'free' or $15::uuid is not null),
-           $15::uuid,$16) returning id",
+           $15::uuid,$16,$17::int) returning id",
                 params![
                     order.get("user_id").cloned(),
                     order.get("id").cloned(),
@@ -1177,7 +1183,8 @@ async fn prepare_provisioning(state: &AppState, client: &Db, order_id: &str) -> 
                     order.get("managed").cloned(),
                     order.get("billing_months").cloned(),
                     order.get("pool_id").cloned(),
-                    order.get("host_id").cloned()
+                    order.get("host_id").cloned(),
+                    order.get("storage_blocks").cloned()
                 ],
             )
             .await?;

@@ -326,6 +326,12 @@ Check: `systemctl list-timers 'kh-*'` and
 Undo the priority: `systemctl disable --now kh-vps-priority.timer`, then write `100` to `cpu.weight`
 and `0` to `memory.low` (or restart the VPS).
 
+### Extra storage in the order form
+
+Off by default. Apply the kmerhosting-supabase migration `20270102190000_lxc_order_storage` first (column
+`yts_orders.storage_addon_blocks`), then set `YTS_CHECKOUT_STORAGE_ENABLED=1`. Without the setting the
+order form shows nothing and an order that names storage is refused; other orders never touch the column.
+
 ### Free VPS requests (#6)
 
 Customers send a request (`POST /api/free-vps/requests`); admins approve or

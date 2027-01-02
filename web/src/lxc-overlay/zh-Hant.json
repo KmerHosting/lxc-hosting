@@ -1058,6 +1058,10 @@
 "Code {{code}} does not exist, or it is not for this product.": "優惠碼 {{code}} 不存在，或不適用於此產品。",
 "Code {{code}} has ended.": "優惠碼 {{code}} 已結束。",
 "Code {{code}} is not active yet.": "優惠碼 {{code}} 尚未生效。",
-"Code {{code}} is not for this product.": "優惠碼 {{code}} 不適用於此產品。"
+"Code {{code}} is not for this product.": "優惠碼 {{code}} 不適用於此產品。",
+"No extra storage": "不需要額外儲存",
+"{{size}} GB for {{amount}}/month": "{{size}} GB，每月 {{amount}}",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "從一開始就加入方案的磁碟中。它會隨伺服器一起續約，之後無法移除。",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "選擇這麼多額外儲存時，沒有空間建立此伺服器。請減少額外儲存，或不選擇。"
 }
 }

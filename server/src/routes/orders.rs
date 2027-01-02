@@ -16,6 +16,7 @@ use crate::instance_apps::{check_app_eligibility, prepare_own_app_domain};
 use crate::jobs::queue_provision_job;
 use crate::reconcile::allocate_short_instance_name;
 use crate::state::AppState;
+use crate::storage_addons::{STORAGE_ADDON_GB_PER_BLOCK, STORAGE_ADDON_MAX_BLOCKS, checkout_storage_enabled, order_total, storage_suffix};
 use crate::util::{num_of, str_of, truthy};
 use crate::zod::{self, Check};
 use crate::{auth, params, same_origin};
@@ -54,6 +55,8 @@ pub struct OrderInput {
     pub host_id: Option<String>,
     /// The customer saw the "already ordered" pop-up and wants one more server.
     pub confirm_duplicate: bool,
+    /// Extra storage bought with the server, in blocks of 30 GB (`storageBlocks`); 0: none.
+    pub storage_blocks: i64,
     /// Set only by the Free VPS approval worker (never parsed from a request body).
     pub approved_request: bool,
     /// Set only by the same worker: the account was invited, so the total limit does not apply.
@@ -121,6 +124,13 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
     let promo_code = trimmed_opt("promoCode", 40)?;
     let free_grant = opt_bool(obj, "freeGrant")?;
     let confirm_duplicate = opt_bool(obj, "confirmDuplicate")?;
+    let storage_blocks = match obj.get("storageBlocks") {
+        None => 0,
+        Some(v) => match v.as_f64() {
+            Some(n) if n.fract() == 0.0 && (0.0..=STORAGE_ADDON_MAX_BLOCKS as f64).contains(&n) => n as i64,
+            _ => return Err("Choose between 0 and 10 storage blocks".into()),
+        },
+    };
     let app = trimmed_opt("app", 40)?.filter(|a| !a.is_empty() && a != "none");
     let app_domain = trimmed_opt("appDomain", 253)?.filter(|d| !d.is_empty());
     let host_id = trimmed_opt("hostId", 64)?.filter(|h| !h.is_empty());
@@ -140,6 +150,7 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
         app_domain,
         host_id,
         confirm_duplicate,
+        storage_blocks,
         approved_request: false,
         invited: false,
     })
@@ -234,6 +245,14 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     if custom && extras {
         return Ok(error(400, "A custom plan is ordered as offered: no managed option, promo code or app."));
     }
+    if input.storage_blocks > 0 {
+        if custom || input.free_grant {
+            return Ok(error(400, "Extra storage can only be ordered with a paid plan of the catalog."));
+        }
+        if !checkout_storage_enabled() {
+            return Ok(error(409, "Extra storage can be added once the server is ready."));
+        }
+    }
     if free_vps {
         // Free VPS: the plan as is, one month, nothing to pay. Its app is chosen in the request.
         if extras {
@@ -245,7 +264,8 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     }
     if let Some(app) = &input.app {
         let resources = plan_resources(&input.plan);
-        let (ram, disk) = resources.map(|r| (r.ram_mb, r.disk_gb)).unwrap_or((f64::NAN, f64::NAN));
+        let storage = (input.storage_blocks * STORAGE_ADDON_GB_PER_BLOCK) as f64;
+        let (ram, disk) = resources.map(|r| (r.ram_mb, r.disk_gb + storage)).unwrap_or((f64::NAN, f64::NAN));
         if let Err(message) = check_app_eligibility(app, &input.distro, ram, disk, None) {
             return Ok(respond(400, json!({ "error": message, "code": "app_not_available" })));
         }
@@ -353,6 +373,10 @@ pub async fn place_order(
     let mut billing_months = input.billing_months;
     let mut discount = 0.0;
     let order_amount;
+    // What the promo code applies to: never the storage.
+    let mut plan_amount = 0.0;
+    let paid = !free_vps && !custom && !input.free_grant;
+    let storage_blocks = if paid { input.storage_blocks } else { 0 };
     let promo_code = if input.free_grant { None } else { input.promo_code.as_deref().map(str::to_uppercase).filter(|p| !p.is_empty()) };
     if free_vps {
         // One Free VPS per account at a time (a stopped one counts until it is deleted).
@@ -436,7 +460,8 @@ pub async fn place_order(
             discount = (micros / 10_000.0).floor() / 100.0;
             amount = js_round((amount - discount) * 100.0) / 100.0;
         }
-        order_amount = amount;
+        plan_amount = amount;
+        order_amount = order_total(plan_amount, storage_blocks, billing_months)?;
     }
     let hostname = allocate_short_instance_name(client, Some(&input.hostname)).await?;
     let mut snapshot = input.billing.clone().and_then(|b| b.as_object().cloned()).unwrap_or_default();
@@ -475,6 +500,9 @@ pub async fn place_order(
     if let Some((vcpu, ram, disk)) = custom_size {
         client.query("update public.yts_orders set vcpu=$1,ram_mb=$2,disk_gb=$3 where id=$4", params![vcpu, ram, disk, &order_id]).await?;
     }
+    if storage_blocks > 0 {
+        client.query("update public.yts_orders set storage_addon_blocks=$1 where id=$2", params![storage_blocks, &order_id]).await?;
+    }
     if let Some(domain) = app_domain {
         client.query("update public.yts_orders set app_domain=$1 where id=$2", params![domain, &order_id]).await?;
     }
@@ -486,7 +514,7 @@ pub async fn place_order(
                     promo_code.clone(),
                     user_id,
                     &order_id,
-                    js_round((order_amount + discount) * 1_000_000.0) as i64,
+                    js_round((plan_amount + discount) * 1_000_000.0) as i64,
                     js_round(discount * 1_000_000.0) as i64
                 ],
             )
@@ -496,6 +524,7 @@ pub async fn place_order(
         save_billing_profile(client, user_id, billing, "checkout").await?;
     }
     reserve_allocation(client, &order_id, plan_code, host_id).await?;
+    let storage = storage_suffix(storage_blocks);
     let managed_label = if input.managed { "Managed LXC " } else { "" };
     let code_text = applied_code.as_deref().unwrap_or("");
     // Central billing refuses a 0 amount: a free grant has nothing to charge.
@@ -508,7 +537,7 @@ pub async fn place_order(
                 order_id: Some(order_id.clone()),
                 kind: "server_purchase".into(),
                 description: format!(
-                    "{plan_name} {managed_label}{billing_months}-month server purchase{}",
+                    "{plan_name} {managed_label}{billing_months}-month server purchase{storage}{}",
                     if discount > 0.0 { format!(" ({})", promo_code.as_deref().unwrap_or("null")) } else { String::new() }
                 ),
                 amount: -order_amount,
@@ -525,6 +554,16 @@ pub async fn place_order(
     } else {
         String::new()
     };
+    let mut metadata = json!({
+        "plan": plan_code, "hostname": hostname, "paymentMode": "credit", "billingMonths": billing_months,
+        "managed": input.managed, "monthlyBasePrice": crate::util::num(price), "freeGrant": input.free_grant,
+        "promoCode": if discount > 0.0 { json!(code_text) } else { Value::Null }, "discountAmount": crate::util::num(discount),
+    });
+    if storage_blocks > 0 {
+        // The keys of a renewal document.
+        metadata["storageAddonBlocks"] = json!(storage_blocks);
+        metadata["storageAddonGb"] = json!(storage_blocks * STORAGE_ADDON_GB_PER_BLOCK);
+    }
     create_billing_documents(
         state,
         Some(client),
@@ -534,15 +573,11 @@ pub async fn place_order(
             payment_id: None,
             amount: order_amount,
             description: format!(
-                "{plan_name} - {hostname} - {}{billing_months} month{}{suffix}",
+                "{plan_name} - {hostname} - {}{billing_months} month{}{storage}{suffix}",
                 if input.managed { "Managed LXC - " } else { "" },
                 if billing_months > 1 { "s" } else { "" }
             ),
-            metadata: Some(json!({
-                "plan": plan_code, "hostname": hostname, "paymentMode": "credit", "billingMonths": billing_months,
-                "managed": input.managed, "monthlyBasePrice": crate::util::num(price), "freeGrant": input.free_grant,
-                "promoCode": if discount > 0.0 { json!(code_text) } else { Value::Null }, "discountAmount": crate::util::num(discount),
-            })),
+            metadata: Some(metadata),
             billing_snapshot: Some(snapshot),
             idempotency_key: Some(format!("order-documents:{order_id}")),
         },
@@ -601,6 +636,21 @@ mod tests {
         assert!(parse_order(&b).is_err());
         b["hostId"] = json!(5);
         assert!(parse_order(&b).is_err());
+    }
+
+    #[test]
+    fn extra_storage_is_optional_and_bounded() {
+        assert_eq!(parse_order(&base()).unwrap().storage_blocks, 0);
+        let with = |v: Value| {
+            let mut b = base();
+            b["storageBlocks"] = v;
+            parse_order(&b).map(|o| o.storage_blocks)
+        };
+        assert_eq!(with(json!(0)), Ok(0));
+        assert_eq!(with(json!(10)), Ok(10));
+        for bad in [json!(11), json!(-1), json!(1.5), json!("2"), Value::Null, json!(true)] {
+            assert!(with(bad.clone()).is_err(), "{bad}");
+        }
     }
 
     #[tokio::test]

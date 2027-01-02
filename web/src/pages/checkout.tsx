@@ -18,6 +18,8 @@ import { checkoutPath, parseCheckoutSearch, searchObject, type CheckoutSearch } 
 import { setHead } from "@/lib/head";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { useHosts } from "@/lib/hosts";
+import { STORAGE_BLOCK_GB, storageField, storagePrice, withStorage } from "@/lib/order-storage";
+import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { portalFetch } from "@/lib/portal-fetch";
 import { quotePromo, type PromoQuote } from "@/lib/promo-quote";
 import { createPurchase, readBalance } from "@/lib/purchase";
@@ -75,9 +77,11 @@ export default function Checkout() {
   const freeMode = () => Boolean(grant() && useGrant());
   const months = () => (freeMode() ? grant()!.freeMonths : s().months) as BillingMonths;
   const managed = () => (freeMode() ? false : s().managed);
-  const monthlyPrice = () => managedMonthlyPrice(plan().price, managed());
-  const fullTotal = () => billingTotal(plan().price, months(), managed());
-  const total = () => (freeMode() ? 0 : (promo()?.total ?? fullTotal()));
+  const blocks = () => (freeMode() ? 0 : (s().storage ?? 0));
+  const monthlyPrice = () => withStorage(managedMonthlyPrice(plan().price, managed()), blocks());
+  // Discounts are for the plan: the storage is added after them.
+  const fullTotal = () => withStorage(billingTotal(plan().price, months(), managed()), blocks(), months());
+  const total = () => (freeMode() ? 0 : promo() ? withStorage(promo()!.total, blocks(), months()) : fullTotal());
 
   let grantsReady: Promise<void> = Promise.resolve();
   createEffect(
@@ -195,6 +199,7 @@ export default function Checkout() {
         confirmDuplicate,
         freeGrant: freeNow,
         promoCode: !freeNow && quote ? quote.code : undefined,
+        ...storageField(blocks()),
         billing: billing(),
       }),
     }).catch(() => null);
@@ -221,7 +226,11 @@ export default function Checkout() {
       countRefusal("confirm", payload, s().plan);
       if (!(await purchase.refused(payload, currentOrder()))) {
         setCheckoutError(
-          payload.code === "host_full" ? currentHostsCopy().fullForPlan : payload.code === "host_unavailable" ? currentHostsCopy().errHost : payload.error || order().orderError,
+          payload.code === "host_full"
+            ? blocks()
+              ? say("There is no room for this server with this much extra storage. Choose less extra storage, or none.")
+              : currentHostsCopy().fullForPlan
+            : payload.code === "host_unavailable" ? currentHostsCopy().errHost : payload.error || order().orderError,
         );
       }
       setLoading(false);
@@ -298,6 +307,9 @@ export default function Checkout() {
     const c = currentProvisionCopy();
     const rows: Array<[string, JSX.Element]> = [
       [c.planLabel, `${p.name} · ${p.vcpu} vCPU, ${p.ram} RAM, ${p.ssd} SSD`],
+      ...(blocks()
+        ? ([[currentMiscCopy().extraStorage, say("{{size}} GB for {{amount}}/month", { size: blocks() * STORAGE_BLOCK_GB, amount: money(storagePrice(blocks())) })]] as Array<[string, JSX.Element]>)
+        : []),
       [stripStep(c.region), regionLabel(s().region, chosenHost()?.countryCode, chosenHost()?.continentCode)],
       ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
       [stripStep(c.billingPeriod), monthsLabel(c, months())],
