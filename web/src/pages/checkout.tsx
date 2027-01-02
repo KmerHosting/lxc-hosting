@@ -227,7 +227,8 @@ export default function Checkout() {
       setLoading(false);
       return;
     }
-    checkoutStep("confirm", payload.redirectUrl ? "pending" : "ok", s().plan);
+    // Paid from the balance: the address of the answer is only the next page.
+    checkoutStep("done", "ok", s().plan);
     if (payload.redirectUrl) {
       window.location.href = payload.redirectUrl;
       return;
