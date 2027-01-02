@@ -157,6 +157,8 @@ export default function InstanceDetails() {
   const [upgradeOpen, setUpgradeOpen] = createSignal(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [storageQuote, setStorageQuote] = createSignal<any>(null);
+  // Two pop-ups: 1 the details, 2 the payment. 0: closed.
+  const [storageStep, setStorageStep] = createSignal<0 | 1 | 2>(0);
   // One key per quote: paying twice for the same quote buys one block.
   let storageKey: string = crypto.randomUUID();
   const [priceChanged, setPriceChanged] = createSignal(false);
@@ -471,6 +473,7 @@ export default function InstanceDetails() {
       const next = step(micros(Number(storageQuote().amount)));
       if (next === "finish") await purchaseStorageAddon();
       else if (next === "changed") {
+        setStorageStep(1);
         setPriceChanged(true);
         // The storage row is far down the page: say it on top too.
         setError(say("The price has changed. Check the new amount before paying."));
@@ -596,6 +599,7 @@ export default function InstanceDetails() {
     } catch (err) {
       setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
+      setStorageStep(0);
       setPending(null);
     }
   };
@@ -1800,37 +1804,12 @@ export default function InstanceDetails() {
           <div class="kd-action-row">
             <div>
               <h3>{misc().extraStorage}</h3>
-              <p>{say("Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.", { size: currentStorageGb() })}</p>
-              <Show when={storageQuote()}>
-                {(quote) => (
-                  <p class="kd-muted">
-                    {say("Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.", {
-                      amount: `$${Number(quote().amount).toFixed(2)}`,
-                      size: quote().totalStorageGb,
-                      renewal: `$${Number(quote().nextRenewalStorageAddonAmount).toFixed(2)}`,
-                    })}
-                  </p>
-                )}
-              </Show>
-              <Show when={storageQuote() && priceChanged()}>
-                <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />
-              </Show>
+              <p>{`${say("Current storage")}: ${currentStorageGb()} GB`}</p>
             </div>
             <div class="kd-action-row__controls">
-              <Show
-                when={storageQuote()}
-                fallback={
-                  <Button data-kh-track="instance_details.review_30_gb" kind="tertiary" icon={DataBase16} disabled={busy()} onClick={() => void reviewStorageAddon()}>
-                    {pending() === "storage-quote" ? detailCopy().calculating : say("Review +30 GB")}
-                  </Button>
-                }
-              >
-                {(quote) => (
-                  <Button data-kh-track="instance_details.pay_balance" icon={DataBase16} disabled={busy()} onClick={() => void purchaseStorageAddon()}>
-                    {pending() === "storage-addon" ? detailCopy().working : say("Pay {{amount}} from balance", { amount: `$${Number(quote().amount).toFixed(2)}` })}
-                  </Button>
-                )}
-              </Show>
+              <Button data-kh-track="instance_details.review_30_gb" kind="tertiary" icon={DataBase16} disabled={busy()} onClick={() => void reviewStorageAddon().then(() => storageQuote() && setStorageStep(1))}>
+                {pending() === "storage-quote" ? detailCopy().calculating : say("Review +30 GB")}
+              </Button>
             </div>
           </div>
         </Show>
@@ -2395,6 +2374,48 @@ export default function InstanceDetails() {
           </Show>
 
           <purchase.Popups />
+
+          <Show when={storageStep() === 1 && storageQuote()}>
+            {(quote) => (
+              <Modal data-kh-track="instance_details.storage_details"
+                heading={misc().extraStorage}
+                primaryText={say("Continue")}
+                secondaryText={detailCopy().cancelButton}
+                onClose={() => setStorageStep(0)}
+                onPrimary={() => setStorageStep(2)}
+              >
+                <p>{say("Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.")}</p>
+                <dl class="kd-dl kd-dl--compact kd-modal-fields">
+                  {row(say("Current storage"), `${quote().currentStorageGb} GB`)}
+                  {row(say("New storage"), `${quote().totalStorageGb} GB`)}
+                  {row(detailCopy().proratedCharge, <strong>${Number(quote().amount).toFixed(2)}</strong>)}
+                  {row(say("Next renewal"), new Date(quote().renewsAt).toLocaleDateString(locale(), { dateStyle: "long", timeZone: "UTC" }))}
+                  {row(detailCopy().nextRenewalTotal, `$${(billingTotal(planPrice(), quote().billingMonths, instance().managed) + Number(quote().nextRenewalStorageAddonAmount)).toFixed(2)}`)}
+                </dl>
+                <InlineNotification kind="warning" lowContrast hideCloseButton class="kd-modal-note" title={say("Extra storage renews with the server and cannot be removed later.")} />
+                <Show when={priceChanged()}>
+                  <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" class="kd-modal-note" title={say("The price has changed. Check the new amount before paying.")} />
+                </Show>
+              </Modal>
+            )}
+          </Show>
+
+          <Show when={storageStep() === 2 && storageQuote()}>
+            {(quote) => (
+              <Modal data-kh-track="instance_details.storage_payment"
+                heading={say("Confirm the payment")}
+                primaryText={pending() === "storage-addon" ? detailCopy().working : say("Pay {{amount}} from balance", { amount: `$${Number(quote().amount).toFixed(2)}` })}
+                secondaryText={detailCopy().cancelButton}
+                primaryDisabled={busy()}
+                onClose={() => {
+                  if (!busy()) setStorageStep(0);
+                }}
+                onPrimary={() => void purchaseStorageAddon()}
+              >
+                <p>{say("{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.", { amount: `$${Number(quote().amount).toFixed(2)}`, server: instance().hostname })}</p>
+              </Modal>
+            )}
+          </Show>
 
           <Show when={upgradeOpen()}>
             <Modal data-kh-track="instance_details.review_upgrade_2"
