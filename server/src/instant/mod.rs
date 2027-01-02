@@ -49,6 +49,8 @@ pub mod limits {
     /// Entries smaller than this are not ratio-checked one by one (tiny files compress very well).
     pub const RATIO_MIN_ENTRY_BYTES: u64 = MB;
     pub const DEPLOYS_PER_HOUR: i64 = 10;
+    /// Projects of one account, whatever their state. A deleted project frees its place.
+    pub const PROJECTS_PER_USER: i64 = 5;
     /// Domains of one account that wait for their A record.
     pub const WAITING_DOMAINS_PER_USER: i64 = 3;
     pub const CONCURRENT_BUILDS_PER_USER: i64 = 3;
@@ -162,6 +164,14 @@ pub mod codes {
             "MALWARE_FOUND",
             format!("The security scan found malware in your files ({name})."),
             "Remove the infected file. If you think this is a mistake, contact support.",
+        )
+    }
+    pub fn project_limit() -> InstantError {
+        InstantError::new(
+            409,
+            "PROJECT_LIMIT",
+            format!("You have reached the limit of {} deployments. Delete one to deploy another project.", super::limits::PROJECTS_PER_USER),
+            "",
         )
     }
     pub fn quota(used: u64, limit: u64) -> InstantError {
