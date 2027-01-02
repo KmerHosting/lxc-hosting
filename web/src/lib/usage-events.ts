@@ -9,6 +9,7 @@ export type AudienceEvent =
   | 'page_view' | 'control_activate' | 'plan_compare' | 'plan_select' | 'article_read' | 'article_cta'
   | 'checkout_step' | 'checkout_error' | 'migration_start' | 'migration_submit'
   | 'upgrade_offer_seen' | 'upgrade_offer_open' | 'upgrade_result'
+  | 'search_open' | 'search_empty' | 'search_select'
 
 export type UsageFields = Partial<Record<
   'route_key' | 'control_key' | 'placement' | 'plan_code' | 'article_key' | 'step' | 'outcome' | 'code' | 'bucket', string
@@ -37,7 +38,11 @@ export type UsageOptions = {
 const AUDIENCE_EVENTS: readonly string[] = [
   'page_view', 'control_activate', 'plan_compare', 'plan_select', 'article_read', 'article_cta', 'checkout_step', 'checkout_error',
   'migration_start', 'migration_submit', 'upgrade_offer_seen', 'upgrade_offer_open', 'upgrade_result',
+  'search_open', 'search_empty', 'search_select',
 ]
+/** What the blog says with a `kh:search` event: its search, and how many results it showed. Never the words. */
+const SEARCH_EVENTS: readonly string[] = ['search_open', 'search_empty', 'search_select']
+const RESULTS: readonly string[] = ['1', '2to3', '4to10', 'gt10']
 /** Events that keep the guide read just before, so that a sale can be credited to it. */
 const CREDITED: readonly string[] = ['plan_select', 'migration_start', 'migration_submit', 'checkout_step']
 /** Places the server knows. A control says its own (data-kh-placement) or takes the one named in its zone ('site.header'). */
@@ -108,8 +113,71 @@ function origin(): Origin {
     next = { at: 0, referrer, utm_source: utm('source'), utm_campaign: utm('campaign'), article: saved?.article ?? '' }
   }
   next = { ...(next as Origin), at: Date.now() }
+  if (arrival) {
+    // What the browser says about the page before wins, unless it was one of ours or is not known.
+    if (!next.utm_source && /^$|(^|\.)kmerhosting\.com$/.test(next.referrer)) next.referrer = arrival.host || next.referrer
+    next.article = arrival.article || next.article
+    arrival = null
+  }
   store(ORIGIN, next)
   return next
+}
+
+// --- From one KmerHosting site to another ---
+// The storage of a tab stops at the name of the site, so a visit that goes on to the dashboard or the
+// portal would lose where it came from. With the 'a' choice only, a link to them says it with one word of
+// this table, and the guide if one was followed: kh_from=google.da-b01. Nobody can be recognised with it.
+
+const FROM = 'kh_from'
+const FROM_TARGETS: readonly string[] = ['dash.kmerhosting.com', 'lxc.kmerhosting.com']
+/** Each word and the host the server knows for it. Any other place is not passed on. */
+const PLACES: readonly (readonly [string, string])[] = [
+  ['gemini', 'gemini.google.com'], ['google', 'google.com'], ['google', 'com.google.android.googlequicksearchbox'], ['bing', 'bing.com'], ['duckduckgo', 'duckduckgo.com'], ['brave', 'search.brave.com'],
+  ['yahoo', 'yahoo.com'], ['yandex', 'yandex.com'], ['baidu', 'baidu.com'], ['ecosia', 'ecosia.org'], ['chatgpt', 'chatgpt.com'], ['claude', 'claude.ai'],
+  ['copilot', 'copilot.microsoft.com'], ['perplexity', 'perplexity.ai'], ['deepseek', 'deepseek.com'], ['meta', 'meta.ai'], ['grok', 'grok.com'],
+  ['mistral', 'mistral.ai'], ['facebook', 'facebook.com'], ['instagram', 'instagram.com'], ['linkedin', 'linkedin.com'], ['linkedin', 'lnkd.in'], ['youtube', 'youtube.com'],
+  ['x', 'x.com'], ['x', 't.co'], ['reddit', 'reddit.com'], ['whatsapp', 'whatsapp.com'], ['telegram', 'telegram.org'], ['github', 'github.com'], ['serlist', 'serlist.com'],
+]
+const ARTICLE = /^(da-[abc]0[1-7]|a-[0-9a-f]{8})$/
+let arrival: { host: string; article: string } | null = null
+
+function placeOf(from: Origin): string {
+  const name = (from.utm_source || from.referrer).toLowerCase().replace(/^www\./, '').replace(/:\d+$/, '')
+  if (/^(mail|accounts|aistudio|notebooklm)\./.test(name)) return ''
+  // google.cm, yahoo.fr: the countries of the search engines.
+  const engine = name.match(/^(?:[a-z]{2}\.)?(?:search\.)?(google|yahoo|yandex)\.[a-z]{2,3}(?:\.[a-z]{2})?$/)?.[1]
+  return engine ?? PLACES.find(([word, host]) => name === word || name === host || name.endsWith(`.${host}`))?.[0] ?? ''
+}
+
+/** Adds the word to a link that is being followed, and takes it back: a copied address never has it. */
+function passOn(link: HTMLAnchorElement) {
+  const from = load<Origin>(ORIGIN)
+  const before = link.getAttribute('href')
+  if (!from || !before) return
+  const place = placeOf(from)
+  const article = ARTICLE.test(from.article) ? from.article : ''
+  if (!place && !article) return
+  try {
+    const url = new URL(link.href)
+    if (url.protocol !== 'https:' || !FROM_TARGETS.includes(url.hostname) || url.origin === location.origin || url.searchParams.has(FROM)) return
+    const address = url.href.slice(0, url.href.length - url.hash.length)
+    const after = `${address}${url.search ? '&' : '?'}${FROM}=${place || 'site'}${article && `.${article}`}${url.hash}`
+    link.setAttribute('href', after)
+    setTimeout(() => { if (link.getAttribute('href') === after) link.setAttribute('href', before) }, 0)
+  } catch { /* not an address */ }
+}
+
+/** Reads the word once and removes it from the address, whatever the choice is. It stays in memory until the choice is known. */
+function arrive() {
+  const found = new URLSearchParams(location.search).get(FROM)
+  if (found === null) return
+  const [word, article = ''] = found.split('.')
+  const host = PLACES.find(([name]) => name === word)?.[1] ?? ''
+  const guide = ARTICLE.test(article) ? article : ''
+  if (host || guide) arrival = { host, article: guide }
+  // The other parameters keep their exact form: an order is read from them.
+  const rest = location.search.slice(1).split('&').filter((part) => part.split('=')[0] !== FROM).join('&')
+  try { history.replaceState(history.state, '', `${location.pathname}${rest && `?${rest}`}${location.hash}`) } catch { /* stays in the address */ }
 }
 
 // --- Queue ---
@@ -147,7 +215,7 @@ export function track(event: AudienceEvent, fields: UsageFields = {}) {
   const route = key(fields.route_key ?? options.route(), 60)
   if (!route) return
   const from = origin()
-  const article = key(fields.article_key || options.article?.(), 20)
+  const article = SEARCH_EVENTS.includes(event) ? '' : key(fields.article_key || options.article?.(), 20)
   if (event === 'article_cta' && article) store(ORIGIN, { ...from, article })
   const row: Row = { event, surface: options.surface, route_key: route, locale: options.locale(), session: session() }
   for (const name of ['control_key', 'placement', 'plan_code', 'step', 'outcome', 'code', 'bucket'] as const) {
@@ -187,7 +255,13 @@ function placementOf(control: HTMLElement): string {
 function onActivate(event: MouseEvent) {
   if (event.type === 'auxclick' && event.button !== 1) return
   if (event.detail > 1 || !(event.target instanceof Element)) return
-  const control = event.target.closest<HTMLElement>(options?.link ? `${CONTROL},a[href]` : CONTROL)
+  count(event.target)
+  const link = event.target.closest<HTMLAnchorElement>('a[href]')
+  if (link && !link.closest('[data-kh-notrack]')) passOn(link)
+}
+
+function count(target: Element) {
+  const control = target.closest<HTMLElement>(options?.link ? `${CONTROL},a[href]` : CONTROL)
   if (!control || control.hasAttribute('data-kh-notrack') || control.closest('[data-kh-notrack]')) return
   const use: ControlUse | null | undefined = control.dataset.khTrack ? control.dataset : options?.link?.(control as HTMLAnchorElement)
   const name = key(use?.khTrack)
@@ -205,6 +279,15 @@ function onActivate(event: MouseEvent) {
     article_key: control.closest<HTMLElement>('[data-kh-article]')?.dataset.khArticle,
     bucket: PERIODS.includes(use.khPeriod ?? '') ? `m${use.khPeriod}` : '',
   })
+}
+
+/** The search of the blog, said by the page itself: new CustomEvent('kh:search', { detail: { event, bucket } }). */
+function onSearch(event: Event) {
+  const said = (event as CustomEvent<{ event?: unknown; bucket?: unknown } | null>).detail
+  const name = String(said?.event ?? '')
+  const shown = String(said?.bucket ?? '')
+  if (options?.surface !== 'blog' || !SEARCH_EVENTS.includes(name) || (name === 'search_select' && !RESULTS.includes(shown))) return
+  track(name as AudienceEvent, name === 'search_select' ? { bucket: shown } : {})
 }
 
 /**
@@ -248,6 +331,7 @@ function startAudience() {
   document.addEventListener('click', onActivate, { capture: true, passive: true })
   document.addEventListener('auxclick', onActivate, { capture: true, passive: true })
   document.addEventListener('visibilitychange', trackPage)
+  document.addEventListener('kh:search', onSearch)
   trackPage()
   const stopReading = startReading()
   return () => {
@@ -257,6 +341,7 @@ function startAudience() {
     document.removeEventListener('click', onActivate, { capture: true })
     document.removeEventListener('auxclick', onActivate, { capture: true })
     document.removeEventListener('visibilitychange', trackPage)
+    document.removeEventListener('kh:search', onSearch)
   }
 }
 
@@ -354,6 +439,7 @@ function startZones() {
 /** Removes what the statistics kept in this tab, including the record of the previous version. */
 function forget() {
   memory = null
+  arrival = null
   try {
     for (const name of Object.keys(sessionStorage)) {
       if (name.startsWith('kh_session_') || name === ORIGIN || name === 'kh_visit') sessionStorage.removeItem(name)
@@ -376,6 +462,7 @@ function update() {
 export function installUsage(given: UsageOptions) {
   if (options) return
   options = given
+  arrive()
   onWithdraw('a', () => {
     stopAudience?.()
     stopAudience = null
