@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.123.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.122.1...v1.123.0) (2027-01-02)
+
+
+### Features
+
+* five Instant Deploy projects per account ([#316](https://github.com/KmerHosting/lxc-hosting/issues/316)) ([cba45f8](https://github.com/KmerHosting/lxc-hosting/commit/cba45f81241aa9a54083e4d66efdccd9db01e926))
+
 ## [1.122.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.122.0...v1.122.1) (2027-01-02)
 
 
