@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.130.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.129.1...v1.130.0) (2027-01-02)
+
+
+### Features
+
+* more places for paid servers, and a clear label on a full host ([#346](https://github.com/KmerHosting/lxc-hosting/issues/346)) ([650b387](https://github.com/KmerHosting/lxc-hosting/commit/650b387398482c91fa5b6798b3aa309630a9b1d9))
+
 ## [1.129.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.129.0...v1.129.1) (2027-01-02)
 
 
