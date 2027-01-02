@@ -364,7 +364,8 @@ mod tests {
 
     #[test]
     fn added_places_are_for_paid_servers_only() {
-        let row = |plan: &str, used: &str, base: &str| json!({ "planCode": plan, "totalSlots": 153, "paidSlots": 100, "usedSlots": used, "usedBaseSlots": base });
+        let row =
+            |plan: &str, used: &str, base: &str| json!({ "planCode": plan, "totalSlots": 153, "paidSlots": 100, "usedSlots": used, "usedBaseSlots": base });
         assert!(has_place(&row("t2g", "153", "153")));
         assert!(has_place(&row("custom-0a1b2c3d", "252", "153")));
         assert!(!has_place(&row("t2g", "253", "153")));
