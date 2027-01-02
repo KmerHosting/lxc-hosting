@@ -184,7 +184,6 @@ export function BackupsPanel(props: {
           aside={state(shown())}
         >
           <p class="kd-muted">{say("Files are copied while the server runs. If it has a database, also save a database dump on the server.")}</p>
-          <p class="kd-muted">{say("Backups are kept on the same host as the server. Also keep your own copy of important data.")}</p>
           <Show when={shown().problem}>
             {(problem) => <InlineNotification kind="warning" lowContrast hideCloseButton title={sayServer(problem()) || say("Action failed")} />}
           </Show>
@@ -287,7 +286,6 @@ export function BackupsPanel(props: {
                     <dd>{money(offer().nextRenewalBackupAmount)}</dd>
                   </div>
                 </dl>
-                <InlineNotification kind="warning" lowContrast hideCloseButton class="kd-modal-note" title={say("Backups are kept on the same host as the server. Also keep your own copy of important data.")} />
                 <Show when={priceChanged()}>
                   <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" class="kd-modal-note" title={say("The price has changed. Check the new amount before paying.")} />
                 </Show>

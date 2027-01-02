@@ -666,7 +666,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "Geri yükleme başlatılamadı. Hiçbir şey değişmedi. Lütfen birkaç dakika sonra yeniden deneyin.",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "Geri yükleme tamamlanmadı ve bazı dosyalar eksik olabilir. Yeniden başlatın veya destekle iletişime geçin.",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "Her gece bir otomatik yedek alınır ve 7 gün saklanır. Aylık {{price}}, her yenilemeye eklenir.",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "Yedekler sunucuyla aynı ana makinede saklanır. Önemli verilerin kendi kopyanızı da saklayın.",
 "The last backup could not be made. The next automatic backup will try again.": "Son yedek alınamadı. Sonraki otomatik yedekleme yeniden deneyecek.",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "Ana makinede az yer kaldığı için son yedek alınamadı. Sonraki otomatik yedekleme yeniden deneyecek.",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "Yedeklemeler şu anda açılamıyor. Sizden ücret alınmadı. Lütfen daha sonra yeniden deneyin veya destekle iletişime geçin.",

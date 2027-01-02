@@ -663,7 +663,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "Nie udało się rozpocząć przywracania. Nic nie zostało zmienione. Spróbuj ponownie za kilka minut.",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "Przywracanie nie zostało ukończone i może brakować niektórych plików. Uruchom je ponownie lub skontaktuj się z pomocą techniczną.",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "Jedna automatyczna kopia zapasowa każdej nocy, przechowywana 7 dni. {{price}} miesięcznie, doliczane do każdego odnowienia.",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "Kopie zapasowe są przechowywane na tym samym hoście co serwer. Zachowaj też własną kopię ważnych danych.",
 "The last backup could not be made. The next automatic backup will try again.": "Nie udało się utworzyć ostatniej kopii zapasowej. Następna automatyczna kopia spróbuje ponownie.",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "Nie udało się utworzyć ostatniej kopii zapasowej, ponieważ na hoście jest mało miejsca. Następna automatyczna kopia spróbuje ponownie.",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "Nie można teraz włączyć kopii zapasowych. Nic nie zostało pobrane. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną.",

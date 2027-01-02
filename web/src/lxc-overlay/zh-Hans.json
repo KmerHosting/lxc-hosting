@@ -673,7 +673,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "无法开始恢复。未做任何更改。请几分钟后重试。",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "恢复未完成，可能缺少部分文件。请重新开始，或联系支持团队。",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "每晚自动备份一次，保留 7 天。每月 {{price}}，计入每次续费。",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "备份与服务器保存在同一台主机上。请自行另外保存一份重要数据。",
 "The last backup could not be made. The next automatic backup will try again.": "上次备份未能完成。下次自动备份会重试。",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "由于主机空间不足，上次备份未能完成。下次自动备份会重试。",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "目前无法开启备份。未向您收费。请稍后重试，或联系支持团队。",

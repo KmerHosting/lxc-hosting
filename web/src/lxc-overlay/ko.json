@@ -667,7 +667,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "복원을 시작하지 못했습니다. 변경된 내용은 없습니다. 몇 분 후 다시 시도하세요.",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "복원이 완료되지 않아 일부 파일이 없을 수 있습니다. 다시 시작하거나 지원팀에 문의하세요.",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "매일 밤 자동 백업 1회, 7일 동안 보관합니다. 월 {{price}}이 갱신할 때마다 추가됩니다.",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "백업은 서버와 같은 호스트에 보관됩니다. 중요한 데이터는 직접 사본도 보관하세요.",
 "The last backup could not be made. The next automatic backup will try again.": "마지막 백업을 만들지 못했습니다. 다음 자동 백업에서 다시 시도합니다.",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "호스트의 여유 공간이 부족하여 마지막 백업을 만들지 못했습니다. 다음 자동 백업에서 다시 시도합니다.",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "지금은 백업을 켤 수 없습니다. 요금이 청구되지 않았습니다. 나중에 다시 시도하거나 지원팀에 문의하세요.",

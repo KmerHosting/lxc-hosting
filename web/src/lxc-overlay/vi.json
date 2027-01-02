@@ -665,7 +665,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "Không thể bắt đầu khôi phục. Không có gì bị thay đổi. Vui lòng thử lại sau vài phút.",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "Khôi phục không hoàn tất và có thể thiếu một số tệp. Hãy bắt đầu lại hoặc liên hệ bộ phận hỗ trợ.",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "Mỗi đêm một bản sao lưu tự động, giữ trong 7 ngày. {{price}} mỗi tháng, cộng vào mỗi lần gia hạn.",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "Các bản sao lưu được lưu trên cùng máy chủ vật lý với máy chủ của bạn. Hãy tự giữ thêm một bản sao dữ liệu quan trọng.",
 "The last backup could not be made. The next automatic backup will try again.": "Không thể tạo bản sao lưu gần nhất. Lần sao lưu tự động tiếp theo sẽ thử lại.",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "Không thể tạo bản sao lưu gần nhất vì máy chủ vật lý sắp hết dung lượng. Lần sao lưu tự động tiếp theo sẽ thử lại.",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "Hiện không thể bật sao lưu. Bạn chưa bị tính phí. Vui lòng thử lại sau hoặc liên hệ bộ phận hỗ trợ.",

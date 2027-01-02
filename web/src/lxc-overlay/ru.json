@@ -669,7 +669,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "Не удалось начать восстановление. Ничего не изменено. Повторите попытку через несколько минут.",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "Восстановление не завершилось, некоторые файлы могут отсутствовать. Запустите его снова или обратитесь в поддержку.",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "Одна автоматическая резервная копия каждую ночь, хранится 7 дней. {{price}} в месяц, добавляется к каждому продлению.",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "Резервные копии хранятся на том же хосте, что и сервер. Сохраняйте также собственную копию важных данных.",
 "The last backup could not be made. The next automatic backup will try again.": "Последнюю резервную копию создать не удалось. Следующее автоматическое копирование повторит попытку.",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "Последнюю резервную копию создать не удалось: на хосте мало места. Следующее автоматическое копирование повторит попытку.",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "Сейчас включить резервное копирование нельзя. Средства не списаны. Повторите попытку позже или обратитесь в поддержку.",

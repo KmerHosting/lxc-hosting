@@ -667,7 +667,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "மீட்டமைப்பைத் தொடங்க முடியவில்லை. எதுவும் மாற்றப்படவில்லை. சில நிமிடங்களில் மீண்டும் முயற்சிக்கவும்.",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "மீட்டமைப்பு நிறைவடையவில்லை, சில கோப்புகள் இல்லாமல் இருக்கலாம். மீண்டும் தொடங்கவும் அல்லது ஆதரவைத் தொடர்புகொள்ளவும்.",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "ஒவ்வொரு இரவும் ஒரு தானியங்கி காப்புப்பிரதி, 7 நாட்கள் வைக்கப்படும். மாதம் {{price}}, ஒவ்வொரு புதுப்பித்தலிலும் சேர்க்கப்படும்.",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "காப்புப்பிரதிகள் சர்வர் உள்ள அதே ஹோஸ்டில் வைக்கப்படுகின்றன. முக்கியமான தரவின் சொந்த நகலையும் வைத்திருங்கள்.",
 "The last backup could not be made. The next automatic backup will try again.": "கடைசி காப்புப்பிரதியை எடுக்க முடியவில்லை. அடுத்த தானியங்கி காப்புப்பிரதி மீண்டும் முயற்சிக்கும்.",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "ஹோஸ்டில் இடம் குறைவாக இருப்பதால் கடைசி காப்புப்பிரதியை எடுக்க முடியவில்லை. அடுத்த தானியங்கி காப்புப்பிரதி மீண்டும் முயற்சிக்கும்.",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "காப்புப்பிரதிகளை இப்போது இயக்க முடியாது. உங்களிடம் கட்டணம் வசூலிக்கப்படவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும் அல்லது ஆதரவைத் தொடர்புகொள்ளவும்.",

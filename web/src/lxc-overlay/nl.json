@@ -653,7 +653,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "Het terugzetten kon niet starten. Er is niets gewijzigd. Probeer het over een paar minuten opnieuw.",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "Het terugzetten is niet voltooid en er kunnen bestanden ontbreken. Start het opnieuw of neem contact op met support.",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "Elke nacht een automatische back-up, 7 dagen bewaard. {{price}} per maand, toegevoegd aan elke verlenging.",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "Back-ups staan op dezelfde host als de server. Bewaar ook zelf een kopie van belangrijke gegevens.",
 "The last backup could not be made. The next automatic backup will try again.": "De laatste back-up kon niet worden gemaakt. De volgende automatische back-up probeert het opnieuw.",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "De laatste back-up kon niet worden gemaakt omdat de host weinig ruimte heeft. De volgende automatische back-up probeert het opnieuw.",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "Back-ups kunnen nu niet worden aangezet. Er is niets in rekening gebracht. Probeer het later opnieuw of neem contact op met support.",

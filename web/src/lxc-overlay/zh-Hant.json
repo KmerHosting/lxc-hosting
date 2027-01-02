@@ -673,7 +673,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "無法開始還原。未做任何變更。請於幾分鐘後再試。",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "還原未完成，可能缺少部分檔案。請重新開始，或聯絡支援團隊。",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "每晚自動備份一次，保留 7 天。每月 {{price}}，計入每次續費。",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "備份與伺服器儲存在同一台主機上。請自行另外保存一份重要資料。",
 "The last backup could not be made. The next automatic backup will try again.": "上次備份未能完成。下次自動備份會重試。",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "由於主機空間不足，上次備份未能完成。下次自動備份會重試。",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "目前無法開啟備份。未向您收費。請稍後再試，或聯絡支援團隊。",

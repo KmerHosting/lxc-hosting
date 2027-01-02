@@ -667,7 +667,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "復元を開始できませんでした。何も変更されていません。数分後にもう一度お試しください。",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "復元が完了せず、一部のファイルが欠けている可能性があります。もう一度開始するか、サポートにお問い合わせください。",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "毎晩 1 回の自動バックアップを 7 日間保管します。月額 {{price}} が更新のたびに加算されます。",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "バックアップはサーバーと同じホストに保管されます。重要なデータはご自身でもコピーを保管してください。",
 "The last backup could not be made. The next automatic backup will try again.": "前回のバックアップを作成できませんでした。次の自動バックアップで再試行します。",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "ホストの空き容量が少ないため、前回のバックアップを作成できませんでした。次の自動バックアップで再試行します。",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "現在、バックアップを有効にできません。料金は請求されていません。後でもう一度お試しいただくか、サポートにお問い合わせください。",

@@ -662,7 +662,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "Pemulihan tidak dapat dimulai. Tidak ada yang diubah. Coba lagi dalam beberapa menit.",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "Pemulihan tidak selesai dan beberapa file mungkin hilang. Mulai lagi atau hubungi dukungan.",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "Satu backup otomatis setiap malam, disimpan selama 7 hari. {{price}} per bulan, ditambahkan ke setiap perpanjangan.",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "Backup disimpan di host yang sama dengan server. Simpan juga salinan data penting Anda sendiri.",
 "The last backup could not be made. The next automatic backup will try again.": "Backup terakhir tidak dapat dibuat. Backup otomatis berikutnya akan mencoba lagi.",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "Backup terakhir tidak dapat dibuat karena ruang di host hampir habis. Backup otomatis berikutnya akan mencoba lagi.",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "Backup tidak dapat diaktifkan saat ini. Anda tidak dikenai biaya. Coba lagi nanti atau hubungi dukungan.",

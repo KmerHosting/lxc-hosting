@@ -667,7 +667,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "পুনরুদ্ধার শুরু করা যায়নি। কিছুই পরিবর্তন হয়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "পুনরুদ্ধার শেষ হয়নি এবং কিছু ফাইল অনুপস্থিত থাকতে পারে। আবার শুরু করুন বা সাপোর্টে যোগাযোগ করুন।",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "প্রতি রাতে একটি স্বয়ংক্রিয় ব্যাকআপ, ৭ দিন রাখা হয়। মাসে {{price}}, প্রতিটি নবায়নে যোগ হয়।",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "ব্যাকআপগুলো সার্ভারের একই হোস্টে রাখা হয়। গুরুত্বপূর্ণ ডেটার নিজস্ব কপিও রাখুন।",
 "The last backup could not be made. The next automatic backup will try again.": "সর্বশেষ ব্যাকআপ নেওয়া যায়নি। পরবর্তী স্বয়ংক্রিয় ব্যাকআপ আবার চেষ্টা করবে।",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "হোস্টে জায়গা কম থাকায় সর্বশেষ ব্যাকআপ নেওয়া যায়নি। পরবর্তী স্বয়ংক্রিয় ব্যাকআপ আবার চেষ্টা করবে।",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "এখন ব্যাকআপ চালু করা যাচ্ছে না। আপনার কাছ থেকে কোনো অর্থ নেওয়া হয়নি। পরে আবার চেষ্টা করুন বা সাপোর্টে যোগাযোগ করুন।",

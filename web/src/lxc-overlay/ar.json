@@ -668,7 +668,6 @@
 "The restore could not start. Nothing was changed. Please try again in a few minutes.": "تعذّر بدء الاستعادة. لم يتغيّر شيء. حاول مرة أخرى بعد بضع دقائق.",
 "The restore did not finish and some files may be missing. Start it again, or contact support.": "لم تكتمل الاستعادة وقد تكون بعض الملفات مفقودة. ابدأها من جديد أو تواصل مع الدعم.",
 "One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.": "نسخة احتياطية تلقائية كل ليلة، يُحتفظ بها لمدة 7 أيام. {{price}} شهريًا تُضاف إلى كل تجديد.",
-"Backups are kept on the same host as the server. Also keep your own copy of important data.": "تُحفظ النسخ الاحتياطية على نفس المضيف الذي يعمل عليه الخادم. احتفظ أيضًا بنسختك الخاصة من البيانات المهمة.",
 "The last backup could not be made. The next automatic backup will try again.": "تعذّر إنشاء آخر نسخة احتياطية. ستُعاد المحاولة في النسخة التلقائية التالية.",
 "The last backup could not be made because the host is low on space. The next automatic backup will try again.": "تعذّر إنشاء آخر نسخة احتياطية لأن المساحة المتاحة على المضيف قليلة. ستُعاد المحاولة في النسخة التلقائية التالية.",
 "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.": "لا يمكن تفعيل النسخ الاحتياطي الآن. لم يُخصم منك شيء. حاول مرة أخرى لاحقًا أو تواصل مع الدعم.",
