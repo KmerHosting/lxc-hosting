@@ -2,61 +2,12 @@ import { say } from "@/portal-text";
 import { Show } from "solid-js";
 import { Select, TileGroup } from "@/components/ui/carbon";
 import { StatusDot } from "@/components/dashboard/ui";
+import { OsLogo, osFamily } from "@/components/OsLogo";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { codename, distributions, withCodename } from "@/data/plans";
 import { useInstallable } from "@/lib/hosts";
 import { currentOrderCopy, stripStep } from "@/lxc-order-i18n";
 import { currentProvisionCopy } from "@/lxc-provision-i18n";
-
-// Families of the distribution list, in catalog order, each with its real logo when one exists.
-const familyPrefixes = [
-  "Ubuntu",
-  "Debian",
-  "Alpine",
-  "Rocky Linux",
-  "AlmaLinux",
-  "CentOS Stream",
-  "Fedora",
-  "Amazon Linux",
-  "Arch Linux",
-  "Gentoo Linux",
-  "Oracle Linux",
-  "openEuler",
-  "openSUSE",
-  "Devuan",
-  "Linux Mint",
-  "ALT Linux",
-  "Slackware",
-  "Void Linux",
-  "OpenWrt",
-  "Kali Linux",
-];
-function osFamily(name: string) {
-  return familyPrefixes.find((prefix) => name.startsWith(prefix)) ?? name;
-}
-const osLogoFiles: Record<string, { file: string; mono?: boolean }> = {
-  Ubuntu: { file: "ubuntu" },
-  Debian: { file: "debian" },
-  Alpine: { file: "alpinelinux" },
-  "Rocky Linux": { file: "rockylinux" },
-  AlmaLinux: { file: "almalinux", mono: true },
-  "CentOS Stream": { file: "centos" },
-  Fedora: { file: "fedora" },
-  "Amazon Linux": { file: "amazonwebservices", mono: true },
-  "Arch Linux": { file: "archlinux" },
-  "Gentoo Linux": { file: "gentoo" },
-  "Oracle Linux": { file: "oracle" },
-  openSUSE: { file: "opensuse" },
-  "Linux Mint": { file: "linuxmint" },
-  Slackware: { file: "slackware", mono: true },
-  "Void Linux": { file: "voidlinux" },
-  OpenWrt: { file: "openwrt" },
-  "Kali Linux": { file: "kalilinux" },
-};
-function osLogo(family: string) {
-  const logo = osLogoFiles[family] ?? { file: "linux", mono: true };
-  return { src: `/os-logos/${logo.file}.svg`, mono: Boolean(logo.mono) };
-}
 
 /** "System" step of the paid order and of the Free VPS: family tiles, version list and details. */
 export function OsPicker(props: { distro: string; onChange: (distro: string) => void; ramMb: number }) {
@@ -82,7 +33,7 @@ export function OsPicker(props: { distro: string; onChange: (distro: string) => 
           class: "kd-os-tile",
           content: (
             <>
-              <img class={`kd-os-tile__logo${osLogo(family).mono ? " kd-os-tile__logo--mono" : ""}`} src={osLogo(family).src} alt="" width="32" height="32" />
+              <OsLogo family={family} size={32} />
               <span>{family}</span>
             </>
           ),

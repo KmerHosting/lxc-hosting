@@ -60,6 +60,8 @@ import { interpolateInstance, currentInstanceCopy } from "@/lxc-instance-i18n";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
 import { regionLabel } from "@/lib/region";
+import { CountryFlag } from "@/components/CountryFlag";
+import { OsLogo } from "@/components/OsLogo";
 import { nextSampleDelay, repeatWhileVisible } from "@/lib/visible-refresh";
 import { OsHeavyNotice } from "@/components/OsHeavyNotice";
 import { AppCatalogPicker, AppChoiceDetails, AppLogo, isAppSelectable } from "@/components/apps/AppCatalogPicker";
@@ -1945,8 +1947,16 @@ export default function InstanceDetails() {
               <div class="kd-instance-meta">
                 <StatusTag status={status()} />{" "}
                 <span class="kd-meta">
-                  <span>{instance().distribution}</span>
-                  <span>{regionLabel(instance().region, instance().hostCountry, instance().hostContinent)}</span>
+                  <span class="kd-with-logo">
+                    <CountryFlag country={instance().hostCountry || instance().region} />
+                    {regionLabel(instance().region, instance().hostCountry, instance().hostContinent)}
+                  </span>
+                  <Show when={instance().distribution}>
+                    <span class="kd-with-logo">
+                      <OsLogo family={instance().distribution} size={20} />
+                      {instance().distribution}
+                    </span>
+                  </Show>
                 </span>
               </div>
             }
