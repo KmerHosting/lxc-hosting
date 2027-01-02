@@ -16,6 +16,14 @@ pub const CREATION_ATTEMPT_FAILED: &str = "This attempt to create the server did
 pub const DOMAIN_FAILED: &str = "The domain could not be set up. Check that it points to your server, then try again.";
 pub const APP_FAILED: &str = "The app could not be installed. Try again, or uninstall it.";
 pub const DATABASE_FAILED: &str = "The database could not be set up. Please try again in a few minutes.";
+pub const RESCUE_ACTIVE: &str = "This server is in rescue mode. Leave rescue mode first.";
+pub const RESCUE_STARTED: &str = "Rescue mode started";
+pub const RESCUE_FAILED: &str = "Rescue mode could not start. Your files were not changed. Please try again in a few minutes, or contact support.";
+pub const RESCUE_ENDED: &str = "Rescue mode ended";
+pub const RESCUE_ENDED_NO_START: &str = "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.";
+pub const RESCUE_NOT_READY: &str = "Rescue mode is not ready yet. Please try again in a moment.";
+pub const RESCUE_NOT_ACTIVE: &str = "This server is not in rescue mode.";
+pub const RESCUE_PAID_PLANS: &str = "Rescue mode is available on paid plans only.";
 pub const STORAGE_FAILED: &str = "The storage could not be added. Please try again in a few minutes.";
 
 /// The message stored before December 31, 2026 when a server could not be created.
@@ -105,6 +113,14 @@ mod tests {
             APP_FAILED,
             DATABASE_FAILED,
             STORAGE_FAILED,
+            RESCUE_ACTIVE,
+            RESCUE_STARTED,
+            RESCUE_FAILED,
+            RESCUE_ENDED,
+            RESCUE_ENDED_NO_START,
+            RESCUE_NOT_READY,
+            RESCUE_NOT_ACTIVE,
+            RESCUE_PAID_PLANS,
         ] {
             assert!(!is_internal(text), "{text}");
         }

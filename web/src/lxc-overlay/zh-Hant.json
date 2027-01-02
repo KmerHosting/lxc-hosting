@@ -1057,6 +1057,24 @@
 "Code {{code}} does not exist, or it is not for this product.": "優惠碼 {{code}} 不存在，或不適用於此產品。",
 "Code {{code}} has ended.": "優惠碼 {{code}} 已結束。",
 "Code {{code}} is not active yet.": "優惠碼 {{code}} 尚未生效。",
-"Code {{code}} is not for this product.": "優惠碼 {{code}} 不適用於此產品。"
+"Code {{code}} is not for this product.": "優惠碼 {{code}} 不適用於此產品。",
+"Rescue mode": "救援模式",
+"If your server does not start or you cannot reach it, rescue mode stops it and opens its disk in a small temporary system. You repair your files in the web terminal. Rescue mode ends by itself after 4 hours and your server starts again.": "如果您的伺服器無法啟動或無法連線，救援模式會停止伺服器，並在一個小型臨時系統中開啟它的磁碟。您可以在網頁終端中修復檔案。救援模式會在 4 小時後自動結束，您的伺服器將重新啟動。",
+"Start rescue mode": "啟動救援模式",
+"Your server stops now. Its websites and services stay offline until you leave rescue mode.": "您的伺服器將立即停止。在您離開救援模式之前，其網站和服務將保持離線。",
+"Leave rescue mode": "離開救援模式",
+"Rescue mode is starting": "救援模式正在啟動",
+"Rescue mode is ending": "救援模式正在結束",
+"Your server is in rescue mode": "您的伺服器處於救援模式",
+"This can take a few minutes. This page updates automatically.": "這可能需要幾分鐘。此頁面會自動更新。",
+"Its disk is in /mnt/server in the web terminal. Rescue mode ends on {{date}} and your server starts again.": "其磁碟位於網頁終端的 /mnt/server。救援模式將於 {{date}} 結束，您的伺服器將重新啟動。",
+"This server is in rescue mode. Leave rescue mode first.": "此伺服器處於救援模式。請先離開救援模式。",
+"Rescue mode started": "救援模式已啟動",
+"Rescue mode could not start. Your files were not changed. Please try again in a few minutes, or contact support.": "無法啟動救援模式。您的檔案未被變更。請過幾分鐘再試，或聯絡支援團隊。",
+"Rescue mode ended": "救援模式已結束",
+"Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "救援模式已結束，但伺服器未能啟動。請再次啟動救援模式進行修復，或聯絡支援團隊。",
+"Rescue mode is not ready yet. Please try again in a moment.": "救援模式尚未就緒。請稍後再試。",
+"This server is not in rescue mode.": "此伺服器未處於救援模式。",
+"Rescue mode is available on paid plans only.": "救援模式僅適用於付費方案。"
 }
 }

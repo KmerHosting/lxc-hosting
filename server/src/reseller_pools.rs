@@ -341,9 +341,10 @@ pub async fn delete_pool_instance(state: &AppState, user_id: &str, pool_id: &str
     if instance.status() == "deploying" {
         return Ok(fail(409, "operation_in_progress", "Wait until the VPS has finished deploying."));
     }
-    let Some(_guard) = state.instance_operation(instance.id()) else {
+    let Some(_guard) = state.instance_operation_in_rescue(instance.id()) else {
         return Ok(fail(409, "operation_in_progress", "Another action is already in progress."));
     };
+    crate::rescue::end_before(state, instance.id(), crate::rescue::End::Deletion).await?;
     // A host that does not answer is an error, not a missing VPS: nothing is removed or released.
     let host = instance.host(&state.db).await?;
     let exists = get_lxd_instance(&host, instance.lxd_name()).await?.is_some();
@@ -465,11 +466,12 @@ pub async fn set_pool_status(state: &AppState, user_id: &str, pool_id: &str, bod
         if instance.status() == "deploying" {
             continue;
         }
-        let Some(_guard) = state.instance_operation(instance.id()) else {
+        let Some(_guard) = state.instance_operation_in_rescue(instance.id()) else {
             failed += 1;
             continue;
         };
         let outcome: Result<()> = async {
+            crate::rescue::end_before(state, instance.id(), crate::rescue::End::Billing).await?;
             let host = instance.host(&state.db).await?;
             let runtime = get_lxd_instance(&host, instance.lxd_name()).await.ok().flatten();
             let current = runtime.as_ref().map(|r| map_lxd_status(r.get("status").and_then(Value::as_str))).unwrap_or("stopped");

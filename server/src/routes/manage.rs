@@ -74,7 +74,8 @@ pub async fn subscription(State(state): State<AppState>, Path(id): Path<String>,
     if instance.pool_id().is_some() {
         return Ok(error(409, "This VPS is billed through its reseller pool"));
     }
-    let Some(_guard) = state.instance_operation(instance.id()) else {
+    // Billing only: also possible in rescue mode.
+    let Some(_guard) = state.instance_operation_in_rescue(instance.id()) else {
         return Ok(error(409, "Another action is already in progress"));
     };
     subscription_locked(&state, &instance, action, months).await
@@ -260,6 +261,9 @@ async fn apps_mutate(state: AppState, id: String, req: Req, kind: AppMutation) -
     let Some(instance) = get_owned_instance(&state.db, &user.id, &id).await? else {
         return Ok(error(404, "Instance not found"));
     };
+    if let Some(text) = crate::rescue::refusal(&state, instance.id()) {
+        return Ok(error(409, text));
+    }
     let result = match kind {
         AppMutation::Install => request_app_install(&state, &instance, &body).await,
         // PATCH { id } retries a failed install; { id, action: "domain", free | domain } changes the address.
@@ -310,6 +314,9 @@ async fn domains_mutate(state: AppState, id: String, req: Req, kind: DomainMutat
     let Some(instance) = get_owned_instance(&state.db, &user.id, &id).await? else {
         return Ok(error(404, "Instance not found"));
     };
+    if let Some(text) = crate::rescue::refusal(&state, instance.id()) {
+        return Ok(error(409, text));
+    }
     let result = match kind {
         DomainMutation::Create => create_domain(&state, &user.id, &instance, &body).await?,
         DomainMutation::Update => update_domain(&state, &user.id, &instance, &body).await?,

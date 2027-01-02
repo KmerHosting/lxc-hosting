@@ -55,6 +55,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/instances", get(instances::list))
         .route("/api/instances/{id}", get(instances::detail))
         .route("/api/instances/{id}/actions", post(instances::action))
+        .route("/api/instances/{id}/rescue", post(instances::rescue_start).delete(instances::rescue_leave))
         .route("/api/instances/{id}/terminal-ticket", post(instances::terminal_ticket))
         .route("/api/instances/{id}/events", get(instances::events))
         .route("/api/instances/{id}/metrics", get(instances::metrics))
@@ -337,6 +338,7 @@ pub fn content_type(path: &str) -> &'static str {
 /// The loops src/server.ts started when the server module loaded.
 pub fn start_workers(state: &AppState) {
     state.db.start_idle_sweep();
+    crate::rescue::start_worker(state);
     crate::metrics::start_metrics_collector(state);
     crate::subscriptions::start_billing_collector(state);
     crate::free_usage::start_free_usage_worker(state);

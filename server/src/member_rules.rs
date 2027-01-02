@@ -92,6 +92,8 @@ fn instance(method: &str, rest: &[&str], call: Call) -> Rule {
         ("POST", ["snapshots"]) => Write(MANAGE, "snapshot creation"),
         ("PUT", ["snapshots"]) => Write(DELETE, "snapshot restore"),
         ("DELETE", ["snapshots"]) => Write(DELETE, "snapshot deletion"),
+        ("POST", ["rescue"]) => Write(MANAGE, "rescue mode start"),
+        ("DELETE", ["rescue"]) => Write(MANAGE, "rescue mode end"),
         ("POST", ["reinstall"]) => Write(DELETE, "server reinstall"),
 
         ("POST", ["terminal-ticket"]) => Write(ACCESS, "terminal"),
@@ -175,6 +177,8 @@ mod tests {
             ("GET", "/api/databases", everyone),
             ("GET", "/api/databases/d", everyone),
             ("POST", "/api/instances/i/snapshots", technical),
+            ("POST", "/api/instances/i/rescue", technical),
+            ("DELETE", "/api/instances/i/rescue", technical),
             ("POST", "/api/instances/i/apps", technical),
             ("PATCH", "/api/instances/i/apps", technical),
             ("POST", "/api/instances/i/domains", technical),

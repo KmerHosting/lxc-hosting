@@ -35,6 +35,8 @@ pub struct Inner {
     pub caches: Mutex<HashMap<String, (serde_json::Value, Instant)>>,
     /// Background loops already started (`globalThis.__yts...Started`).
     pub started: Mutex<HashSet<&'static str>>,
+    /// Servers in rescue mode (rescue.rs). Always empty while the option is off.
+    pub rescue: crate::rescue::Registry,
 }
 
 impl AppState {
@@ -50,6 +52,7 @@ impl AppState {
             pending_root_passwords: Mutex::new(HashMap::new()),
             caches: Mutex::new(HashMap::new()),
             started: Mutex::new(HashSet::new()),
+            rescue: crate::rescue::Registry::from_env(),
         }))
     }
 
@@ -62,13 +65,28 @@ impl AppState {
         self.locked_instances.lock().unwrap_or_else(|p| p.into_inner()).remove(instance_id);
     }
 
+    /// Whether the server must be left alone: an operation runs on it, or it is in rescue mode.
     pub fn is_instance_operation_active(&self, instance_id: &str) -> bool {
-        self.locked_instances.lock().unwrap_or_else(|p| p.into_inner()).contains(instance_id)
+        self.rescue.contains(instance_id) || self.locked_instances.lock().unwrap_or_else(|p| p.into_inner()).contains(instance_id)
     }
 
-    /// Holds the instance operation lock until the guard is dropped.
+    /// Holds the instance operation lock until the guard is dropped. None while another operation
+    /// runs, and for a server in rescue mode: its disk is in use by the rescue system.
     pub fn instance_operation(&self, instance_id: &str) -> Option<OperationGuard> {
+        // The lock first: a rescue that starts at the same moment holds it until the server is listed.
+        let guard = self.instance_operation_in_rescue(instance_id)?;
+        (!self.rescue.contains(instance_id)).then_some(guard)
+    }
+
+    /// The same lock, also given for a server in rescue mode: for billing, suspension and deletion,
+    /// which end the rescue first (rescue::end_before), and for the rescue itself.
+    pub fn instance_operation_in_rescue(&self, instance_id: &str) -> Option<OperationGuard> {
         self.acquire_instance_operation(instance_id).then(|| OperationGuard { state: self.clone(), id: instance_id.to_string() })
+    }
+
+    /// Why `instance_operation` answered None, as the customer reads it.
+    pub fn busy_text(&self, instance_id: &str) -> &'static str {
+        if self.rescue.known(instance_id) { crate::customer_text::RESCUE_ACTIVE } else { "Another action is already in progress" }
     }
 
     /// Marks a background loop as started; false when it already was.

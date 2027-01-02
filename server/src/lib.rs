@@ -44,6 +44,7 @@ pub mod page_cache;
 pub mod pages;
 pub mod reconcile;
 pub mod replay_guard;
+pub mod rescue;
 pub mod reseller_pools;
 pub mod routes;
 pub mod session;

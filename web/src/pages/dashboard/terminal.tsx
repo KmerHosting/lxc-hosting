@@ -1,4 +1,4 @@
-import { say } from "@/portal-text";
+import { say, sayServer } from "@/portal-text";
 import { Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 import { useParams } from "@solidjs/router";
 import type { Terminal as XTerm } from "@xterm/xterm";
@@ -295,7 +295,7 @@ export default function WebTerminal() {
             body: JSON.stringify(shellUser === "root" ? {} : { user: shellUser }),
           });
           const payload = await response.json();
-          if (!response.ok) throw new Error(payload.error || say("Action failed"));
+          if (!response.ok) throw new Error(sayServer(payload.error) || say("Action failed"));
           const [{ Terminal }, { FitAddon }] = await Promise.all([import("@xterm/xterm"), import("@xterm/addon-fit")]);
           if (disposed) return;
           const term = new Terminal({

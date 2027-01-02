@@ -193,9 +193,17 @@ async fn action(state: &AppState, instance: &Owned, admin_id: &str, body: &Value
         return Ok(api_error(400, "invalid_action", "Choose start, stop, restart, freeze or unfreeze."));
     };
     let host = instance.host(&state.db).await?;
-    let Some(_guard) = state.instance_operation(instance.id()) else {
-        return Ok(api_error(409, "busy", "Another action is already in progress on this server."));
+    // A stop always works: it ends rescue mode first. Anything else waits for its end.
+    let guard = if lxd_action == "stop" { state.instance_operation_in_rescue(instance.id()) } else { state.instance_operation(instance.id()) };
+    let Some(_guard) = guard else {
+        let rescue = state.rescue.known(instance.id()).then_some(crate::customer_text::RESCUE_ACTIVE);
+        return Ok(api_error(409, "busy", rescue.unwrap_or("Another action is already in progress on this server.")));
     };
+    if lxd_action == "stop" && state.rescue.known(instance.id()) {
+        crate::rescue::end_before(state, instance.id(), crate::rescue::End::Administrator).await?;
+        audit(state, instance, admin_id, "warning", crate::customer_text::RESCUE_ENDED, json!({ "action": requested, "status": "stopped" })).await;
+        return Ok(respond(200, json!({ "ok": true, "status": "stopped" })));
+    }
     let Some(runtime) = lxd::get_lxd_instance(&host, instance.lxd_name()).await? else {
         return Ok(api_error(503, "lxd_unavailable", "The LXD instance is unavailable."));
     };
@@ -223,12 +231,12 @@ async fn action(state: &AppState, instance: &Owned, admin_id: &str, body: &Value
 }
 
 async fn terminal_ticket(state: &AppState, instance: &Owned, admin_id: &str) -> ApiResult {
-    if instance.status() != "running" {
-        return Ok(api_error(409, "not_running", "The server must be running to open a terminal."));
-    }
+    let container = match crate::rescue::terminal_target(state, instance).await? {
+        Ok(name) => name,
+        Err(_) => return Ok(api_error(409, "not_running", "The server must be running to open a terminal.")),
+    };
     let secret = state.config.terminal_secret.as_deref().filter(|s| !s.is_empty());
-    let (token, payload) = match crate::terminal_ticket::create_admin_terminal_ticket(secret, instance.user_id(), instance.id(), instance.lxd_name(), admin_id)
-    {
+    let (token, payload) = match crate::terminal_ticket::create_admin_terminal_ticket(secret, instance.user_id(), instance.id(), &container, admin_id) {
         Ok(t) => t,
         Err(e) => {
             tracing::error!("admin terminal ticket: {e}");
