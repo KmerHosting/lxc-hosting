@@ -632,7 +632,6 @@
 "Restore in progress": "Terugzetten bezig",
 "Backup in progress": "Back-up bezig",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Bestanden worden gekopieerd terwijl de server draait. Staat er een database op, sla dan ook een databasedump op de server op.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "Nu te betalen: {{amount}}. Extra bij de volgende verlenging: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "De back-ups worden verwijderd op {{date}}.",
 "Last backup: {{date}}": "Laatste back-up: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "De eerste automatische back-up wordt gemaakt tussen 00:00 en 06:00 UTC.",
@@ -1129,7 +1128,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "De herstelmodus is beëindigd, maar de server is niet gestart. Start de herstelmodus opnieuw om hem te herstellen of neem contact op met support.",
 "Rescue mode is not ready yet. Please try again in a moment.": "De herstelmodus is nog niet klaar. Probeer het zo meteen opnieuw.",
 "This server is not in rescue mode.": "Deze server staat niet in de herstelmodus.",
-"Rescue mode is available on paid plans only.": "De herstelmodus is alleen beschikbaar bij betaalde pakketten."
+"Rescue mode is available on paid plans only.": "De herstelmodus is alleen beschikbaar bij betaalde pakketten.",
+"Backups at the next renewal": "Back-ups bij de volgende verlenging",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} wordt van uw saldo afgeschreven en back-ups worden ingeschakeld voor {{server}}."
 },
 "lxc": {
 "newsletter": "Nieuwsbrief",

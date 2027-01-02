@@ -642,7 +642,6 @@
 "Restore in progress": "Trwa przywracanie",
 "Backup in progress": "Trwa tworzenie kopii zapasowej",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Pliki są kopiowane podczas pracy serwera. Jeśli jest na nim baza danych, zapisz na serwerze także jej zrzut (dump).",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "Do zapłaty teraz: {{amount}}. Doliczane do następnego odnowienia: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "Kopie zapasowe zostaną usunięte {{date}}.",
 "Last backup: {{date}}": "Ostatnia kopia zapasowa: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "Pierwsza automatyczna kopia zapasowa powstanie między 00:00 a 06:00 UTC.",
@@ -1139,7 +1138,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "Tryb ratunkowy się zakończył, ale serwer się nie uruchomił. Uruchom tryb ratunkowy ponownie, aby go naprawić, lub skontaktuj się z pomocą techniczną.",
 "Rescue mode is not ready yet. Please try again in a moment.": "Tryb ratunkowy nie jest jeszcze gotowy. Spróbuj ponownie za chwilę.",
 "This server is not in rescue mode.": "Ten serwer nie jest w trybie ratunkowym.",
-"Rescue mode is available on paid plans only.": "Tryb ratunkowy jest dostępny tylko w płatnych planach."
+"Rescue mode is available on paid plans only.": "Tryb ratunkowy jest dostępny tylko w płatnych planach.",
+"Backups at the next renewal": "Kopie zapasowe przy następnym odnowieniu",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "Z Twojego salda zostanie pobrane {{amount}}, a dla {{server}} zostaną włączone kopie zapasowe."
 },
 "lxc": {
 "snapshots": "Snapshoty",

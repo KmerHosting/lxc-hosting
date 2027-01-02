@@ -645,7 +645,6 @@
 "Restore in progress": "Geri yükleme sürüyor",
 "Backup in progress": "Yedekleme sürüyor",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Dosyalar sunucu çalışırken kopyalanır. Sunucuda veritabanı varsa, sunucuya bir veritabanı dökümü (dump) de kaydedin.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "Şimdi ödenecek: {{amount}}. Sonraki yenilemeye eklenecek: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "Yedekler {{date}} tarihinde silinecek.",
 "Last backup: {{date}}": "Son yedek: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "İlk otomatik yedek 00:00 ile 06:00 UTC arasında alınır.",
@@ -1142,7 +1141,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "Kurtarma modu sona erdi, ancak sunucu başlamadı. Onarmak için kurtarma modunu yeniden başlatın veya destek ekibiyle iletişime geçin.",
 "Rescue mode is not ready yet. Please try again in a moment.": "Kurtarma modu henüz hazır değil. Birazdan tekrar deneyin.",
 "This server is not in rescue mode.": "Bu sunucu kurtarma modunda değil.",
-"Rescue mode is available on paid plans only.": "Kurtarma modu yalnızca ücretli planlarda kullanılabilir."
+"Rescue mode is available on paid plans only.": "Kurtarma modu yalnızca ücretli planlarda kullanılabilir.",
+"Backups at the next renewal": "Sonraki yenilemede yedekler",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "Bakiyenizden {{amount}} alınacak ve {{server}} için yedekler açılacak."
 },
 "lxc": {
 "snapshots": "Snapshot'lar",

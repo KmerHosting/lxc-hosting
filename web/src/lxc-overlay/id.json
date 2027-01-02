@@ -641,7 +641,6 @@
 "Restore in progress": "Pemulihan sedang berjalan",
 "Backup in progress": "Backup sedang berjalan",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "File disalin saat server berjalan. Jika ada database, simpan juga dump database di server.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "Bayar sekarang: {{amount}}. Ditambahkan ke perpanjangan berikutnya: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "Backup akan dihapus pada {{date}}.",
 "Last backup: {{date}}": "Backup terakhir: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "Backup otomatis pertama berjalan antara pukul 00:00 dan 06:00 UTC.",
@@ -1138,7 +1137,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "Mode penyelamatan berakhir, tetapi server tidak menyala. Mulai lagi mode penyelamatan untuk memperbaikinya atau hubungi dukungan.",
 "Rescue mode is not ready yet. Please try again in a moment.": "Mode penyelamatan belum siap. Coba lagi sebentar lagi.",
 "This server is not in rescue mode.": "Server ini tidak dalam mode penyelamatan.",
-"Rescue mode is available on paid plans only.": "Mode penyelamatan hanya tersedia pada paket berbayar."
+"Rescue mode is available on paid plans only.": "Mode penyelamatan hanya tersedia pada paket berbayar.",
+"Backups at the next renewal": "Backup pada perpanjangan berikutnya",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} akan diambil dari saldo Anda, dan backup akan diaktifkan untuk {{server}}."
 },
 "lxc": {
 "snapshots": "Snapshot",

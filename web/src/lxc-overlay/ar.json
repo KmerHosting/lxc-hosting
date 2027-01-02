@@ -647,7 +647,6 @@
 "Restore in progress": "الاستعادة جارية",
 "Backup in progress": "النسخ الاحتياطي جارٍ",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "تُنسخ الملفات أثناء عمل الخادم. إذا كان يحتوي على قاعدة بيانات، فاحفظ أيضًا تفريغًا (dump) لها على الخادم.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "المطلوب دفعه الآن: {{amount}}. يُضاف إلى التجديد القادم: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "ستُحذف النسخ الاحتياطية في {{date}}.",
 "Last backup: {{date}}": "آخر نسخة احتياطية: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "تُنشأ أول نسخة احتياطية تلقائية بين 00:00 و06:00 UTC.",
@@ -1144,7 +1143,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "انتهى وضع الإنقاذ لكن الخادم لم يبدأ. ابدأ وضع الإنقاذ مرة أخرى لإصلاحه أو تواصل مع الدعم.",
 "Rescue mode is not ready yet. Please try again in a moment.": "وضع الإنقاذ ليس جاهزًا بعد. حاول مرة أخرى بعد لحظات.",
 "This server is not in rescue mode.": "هذا الخادم ليس في وضع الإنقاذ.",
-"Rescue mode is available on paid plans only.": "وضع الإنقاذ متاح في الخطط المدفوعة فقط."
+"Rescue mode is available on paid plans only.": "وضع الإنقاذ متاح في الخطط المدفوعة فقط.",
+"Backups at the next renewal": "النسخ الاحتياطية عند التجديد القادم",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "سيتم خصم {{amount}} من رصيدك وتفعيل النسخ الاحتياطية لـ {{server}}."
 },
 "lxc": {
 "newsletter": "النشرة البريدية",

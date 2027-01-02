@@ -647,7 +647,6 @@
 "Restore in progress": "بازیابی در حال انجام است",
 "Backup in progress": "پشتیبان‌گیری در حال انجام است",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "فایل‌ها در حال کار سرور کپی می‌شوند. اگر پایگاه داده دارد، یک خروجی (dump) از آن را هم روی سرور ذخیره کنید.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "پرداخت اکنون: {{amount}}. افزوده به تمدید بعدی: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "پشتیبان‌ها در {{date}} حذف می‌شوند.",
 "Last backup: {{date}}": "آخرین پشتیبان: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "نخستین پشتیبان خودکار بین 00:00 تا 06:00 UTC گرفته می‌شود.",
@@ -1144,7 +1143,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "حالت نجات پایان یافت، اما سرور روشن نشد. برای تعمیر آن حالت نجات را دوباره شروع کنید یا با پشتیبانی تماس بگیرید.",
 "Rescue mode is not ready yet. Please try again in a moment.": "حالت نجات هنوز آماده نیست. کمی بعد دوباره تلاش کنید.",
 "This server is not in rescue mode.": "این سرور در حالت نجات نیست.",
-"Rescue mode is available on paid plans only.": "حالت نجات فقط در پلن‌های پولی در دسترس است."
+"Rescue mode is available on paid plans only.": "حالت نجات فقط در پلن‌های پولی در دسترس است.",
+"Backups at the next renewal": "پشتیبان‌گیری در تمدید بعدی",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} از موجودی شما کسر و پشتیبان‌گیری برای {{server}} روشن می‌شود."
 },
 "lxc": {
 "snapshots": "Snapshot",

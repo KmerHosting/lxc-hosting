@@ -652,7 +652,6 @@
 "Restore in progress": "正在恢复",
 "Backup in progress": "正在备份",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "文件在服务器运行时复制。如果服务器上有数据库，请同时在服务器上保存一份数据库转储（dump）。",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "现在支付：{{amount}}。计入下次续费：{{renewal}}。",
 "The backups will be deleted on {{date}}.": "备份将于 {{date}} 删除。",
 "Last backup: {{date}}": "上次备份：{{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "首次自动备份在 00:00 至 06:00 UTC 之间进行。",
@@ -1117,6 +1116,8 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "救援模式已结束，但服务器未能启动。请再次启动救援模式进行修复，或联系支持团队。",
 "Rescue mode is not ready yet. Please try again in a moment.": "救援模式尚未就绪。请稍后再试。",
 "This server is not in rescue mode.": "此服务器未处于救援模式。",
-"Rescue mode is available on paid plans only.": "救援模式仅适用于付费套餐。"
+"Rescue mode is available on paid plans only.": "救援模式仅适用于付费套餐。",
+"Backups at the next renewal": "下次续费时的备份费用",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "将从您的余额中扣除 {{amount}}，并为 {{server}} 开启备份。"
 }
 }

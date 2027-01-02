@@ -646,7 +646,6 @@
 "Restore in progress": "மீட்டமைப்பு நடைபெறுகிறது",
 "Backup in progress": "காப்புப்பிரதி எடுக்கப்படுகிறது",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "சர்வர் இயங்கும்போதே கோப்புகள் நகலெடுக்கப்படுகின்றன. அதில் தரவுத்தளம் இருந்தால், தரவுத்தள டம்ப் ஒன்றையும் சர்வரில் சேமிக்கவும்.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "இப்போது செலுத்த வேண்டியது: {{amount}}. அடுத்த புதுப்பித்தலில் சேர்க்கப்படுவது: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "காப்புப்பிரதிகள் {{date}} அன்று நீக்கப்படும்.",
 "Last backup: {{date}}": "கடைசி காப்புப்பிரதி: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "முதல் தானியங்கி காப்புப்பிரதி 00:00 முதல் 06:00 UTC வரை எடுக்கப்படும்.",
@@ -1143,7 +1142,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "மீட்பு முறை முடிந்தது, ஆனால் சர்வர் தொடங்கவில்லை. அதைச் சரிசெய்ய மீட்பு முறையை மீண்டும் தொடங்கவும் அல்லது ஆதரவைத் தொடர்புகொள்ளவும்.",
 "Rescue mode is not ready yet. Please try again in a moment.": "மீட்பு முறை இன்னும் தயாராகவில்லை. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.",
 "This server is not in rescue mode.": "இந்த சர்வர் மீட்பு முறையில் இல்லை.",
-"Rescue mode is available on paid plans only.": "மீட்பு முறை கட்டணத் திட்டங்களில் மட்டுமே கிடைக்கும்."
+"Rescue mode is available on paid plans only.": "மீட்பு முறை கட்டணத் திட்டங்களில் மட்டுமே கிடைக்கும்.",
+"Backups at the next renewal": "அடுத்த புதுப்பித்தலில் காப்புப்பிரதிகள்",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "உங்கள் இருப்பிலிருந்து {{amount}} எடுக்கப்பட்டு, {{server}} க்கு காப்புப்பிரதிகள் இயக்கப்படும்."
 },
 "lxc": {
 "snapshots": "Snapshot",

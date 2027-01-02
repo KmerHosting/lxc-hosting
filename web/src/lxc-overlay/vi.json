@@ -644,7 +644,6 @@
 "Restore in progress": "Đang khôi phục",
 "Backup in progress": "Đang sao lưu",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Các tệp được sao chép khi máy chủ đang chạy. Nếu có cơ sở dữ liệu, hãy lưu thêm một bản dump cơ sở dữ liệu trên máy chủ.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "Trả ngay: {{amount}}. Cộng vào lần gia hạn tiếp theo: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "Các bản sao lưu sẽ bị xóa vào {{date}}.",
 "Last backup: {{date}}": "Bản sao lưu gần nhất: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "Bản sao lưu tự động đầu tiên chạy trong khoảng 00:00 đến 06:00 UTC.",
@@ -1141,7 +1140,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "Chế độ cứu hộ đã kết thúc nhưng máy chủ không khởi động. Hãy bắt đầu lại chế độ cứu hộ để sửa hoặc liên hệ bộ phận hỗ trợ.",
 "Rescue mode is not ready yet. Please try again in a moment.": "Chế độ cứu hộ chưa sẵn sàng. Hãy thử lại sau giây lát.",
 "This server is not in rescue mode.": "Máy chủ này không ở chế độ cứu hộ.",
-"Rescue mode is available on paid plans only.": "Chế độ cứu hộ chỉ có trên các gói trả phí."
+"Rescue mode is available on paid plans only.": "Chế độ cứu hộ chỉ có trên các gói trả phí.",
+"Backups at the next renewal": "Sao lưu ở lần gia hạn tiếp theo",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} sẽ được trừ vào số dư của bạn và sao lưu sẽ được bật cho {{server}}."
 },
 "lxc": {
 "snapshots": "Snapshot",

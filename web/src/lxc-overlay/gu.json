@@ -646,7 +646,6 @@
 "Restore in progress": "પુનઃસ્થાપન ચાલી રહ્યું છે",
 "Backup in progress": "બેકઅપ ચાલી રહ્યું છે",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "સર્વર ચાલુ હોય ત્યારે ફાઇલો કૉપિ થાય છે. તેમાં ડેટાબેઝ હોય તો સર્વર પર ડેટાબેઝ ડમ્પ પણ સાચવો.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "હમણાં ચૂકવવાના: {{amount}}. આગામી નવીકરણમાં ઉમેરાશે: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "બેકઅપ {{date}} ના રોજ કાઢી નાખવામાં આવશે.",
 "Last backup: {{date}}": "છેલ્લો બેકઅપ: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "પ્રથમ સ્વચાલિત બેકઅપ 00:00 થી 06:00 UTC વચ્ચે ચાલે છે.",
@@ -1143,7 +1142,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "રેસ્ક્યૂ મોડ સમાપ્ત થયો, પરંતુ સર્વર શરૂ થયું નહીં. તેને સુધારવા માટે રેસ્ક્યૂ મોડ ફરી શરૂ કરો અથવા સપોર્ટનો સંપર્ક કરો.",
 "Rescue mode is not ready yet. Please try again in a moment.": "રેસ્ક્યૂ મોડ હજી તૈયાર નથી. થોડી વારમાં ફરી પ્રયાસ કરો.",
 "This server is not in rescue mode.": "આ સર્વર રેસ્ક્યૂ મોડમાં નથી.",
-"Rescue mode is available on paid plans only.": "રેસ્ક્યૂ મોડ ફક્ત પેઇડ પ્લાન પર ઉપલબ્ધ છે."
+"Rescue mode is available on paid plans only.": "રેસ્ક્યૂ મોડ ફક્ત પેઇડ પ્લાન પર ઉપલબ્ધ છે.",
+"Backups at the next renewal": "આગામી રિન્યુઅલ વખતે બેકઅપ",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "તમારા બેલેન્સમાંથી {{amount}} લેવાશે અને {{server}} માટે બેકઅપ ચાલુ થશે."
 },
 "lxc": {
 "snapshots": "Snapshot",

@@ -636,7 +636,6 @@
 "Restore in progress": "Ripristino in corso",
 "Backup in progress": "Backup in corso",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "I file vengono copiati mentre il server è in funzione. Se contiene un database, salva anche un dump del database sul server.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "Da pagare ora: {{amount}}. Aggiunto al prossimo rinnovo: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "I backup saranno eliminati il {{date}}.",
 "Last backup: {{date}}": "Ultimo backup: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "Il primo backup automatico viene eseguito tra le 00:00 e le 06:00 UTC.",
@@ -1133,7 +1132,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "La modalità di ripristino è terminata, ma il server non si è avviato. Avviala di nuovo per ripararlo o contatta l’assistenza.",
 "Rescue mode is not ready yet. Please try again in a moment.": "La modalità di ripristino non è ancora pronta. Riprova tra un momento.",
 "This server is not in rescue mode.": "Questo server non è in modalità di ripristino.",
-"Rescue mode is available on paid plans only.": "La modalità di ripristino è disponibile solo con i piani a pagamento."
+"Rescue mode is available on paid plans only.": "La modalità di ripristino è disponibile solo con i piani a pagamento.",
+"Backups at the next renewal": "Backup al prossimo rinnovo",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} saranno prelevati dal suo saldo e i backup saranno attivati per {{server}}."
 },
 "lxc": {
 "snapshots": "Snapshot",

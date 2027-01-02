@@ -646,7 +646,6 @@
 "Restore in progress": "復元中",
 "Backup in progress": "バックアップ中",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "ファイルはサーバーの稼働中にコピーされます。データベースがある場合は、データベースのダンプもサーバーに保存してください。",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "今回のお支払い：{{amount}}。次回の更新に加算：{{renewal}}。",
 "The backups will be deleted on {{date}}.": "バックアップは {{date}} に削除されます。",
 "Last backup: {{date}}": "最新のバックアップ：{{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "最初の自動バックアップは 00:00 から 06:00 UTC の間に実行されます。",
@@ -1143,7 +1142,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "レスキューモードは終了しましたが、サーバーが起動しませんでした。もう一度レスキューモードを開始して修復するか、サポートにお問い合わせください。",
 "Rescue mode is not ready yet. Please try again in a moment.": "レスキューモードの準備がまだできていません。しばらくしてからもう一度お試しください。",
 "This server is not in rescue mode.": "このサーバーはレスキューモードではありません。",
-"Rescue mode is available on paid plans only.": "レスキューモードは有料プランでのみ利用できます。"
+"Rescue mode is available on paid plans only.": "レスキューモードは有料プランでのみ利用できます。",
+"Backups at the next renewal": "次回更新時のバックアップ料金",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "残高から {{amount}} が引き落とされ、{{server}} のバックアップが有効になります。"
 },
 "lxc": {
 "snapshots": "snapshot",

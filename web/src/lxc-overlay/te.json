@@ -646,7 +646,6 @@
 "Restore in progress": "పునరుద్ధరణ జరుగుతోంది",
 "Backup in progress": "బ్యాకప్ జరుగుతోంది",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "సర్వర్ నడుస్తున్నప్పుడే ఫైల్‌లు కాపీ అవుతాయి. అందులో డేటాబేస్ ఉంటే, సర్వర్‌లో డేటాబేస్ డంప్‌ను కూడా సేవ్ చేయండి.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "ఇప్పుడు చెల్లించాల్సింది: {{amount}}. తదుపరి రెన్యూవల్‌కు జోడించేది: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "బ్యాకప్‌లు {{date}}న తొలగించబడతాయి.",
 "Last backup: {{date}}": "చివరి బ్యాకప్: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "మొదటి ఆటోమేటిక్ బ్యాకప్ 00:00 నుండి 06:00 UTC మధ్య జరుగుతుంది.",
@@ -1143,7 +1142,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "రెస్క్యూ మోడ్ ముగిసింది, కానీ సర్వర్ ప్రారంభం కాలేదు. దాన్ని సరిచేయడానికి రెస్క్యూ మోడ్‌ను మళ్లీ ప్రారంభించండి లేదా సపోర్ట్‌ను సంప్రదించండి.",
 "Rescue mode is not ready yet. Please try again in a moment.": "రెస్క్యూ మోడ్ ఇంకా సిద్ధంగా లేదు. కాసేపట్లో మళ్లీ ప్రయత్నించండి.",
 "This server is not in rescue mode.": "ఈ సర్వర్ రెస్క్యూ మోడ్‌లో లేదు.",
-"Rescue mode is available on paid plans only.": "రెస్క్యూ మోడ్ చెల్లింపు ప్లాన్‌లలో మాత్రమే అందుబాటులో ఉంటుంది."
+"Rescue mode is available on paid plans only.": "రెస్క్యూ మోడ్ చెల్లింపు ప్లాన్‌లలో మాత్రమే అందుబాటులో ఉంటుంది.",
+"Backups at the next renewal": "తదుపరి పునరుద్ధరణలో బ్యాకప్‌లు",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "మీ బ్యాలెన్స్ నుండి {{amount}} తీసుకోబడుతుంది, {{server}} కు బ్యాకప్‌లు ఆన్ చేయబడతాయి."
 },
 "lxc": {
 "snapshots": "Snapshot",

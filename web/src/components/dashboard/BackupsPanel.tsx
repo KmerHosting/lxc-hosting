@@ -49,6 +49,8 @@ export function BackupsPanel(props: {
   const copy = () => currentInstanceCopy();
   const [overview, setOverview] = createSignal<Overview | null>(null);
   const [quote, setQuote] = createSignal<Quote | null>(null);
+  // Two pop-ups: 1 the details, 2 the payment. 0: closed.
+  const [step, setStep] = createSignal<0 | 1 | 2>(0);
   const [priceChanged, setPriceChanged] = createSignal(false);
   const [pending, setPending] = createSignal<"quote" | "on" | "off" | "run" | "restore" | null>(null);
   const [offOpen, setOffOpen] = createSignal(false);
@@ -121,6 +123,7 @@ export function BackupsPanel(props: {
   };
   const turnOn = async () => {
     const result = await send("on", "POST", `${address()}/option`, { idempotencyKey: purchaseKey });
+    setStep(0);
     if (!result) return;
     setQuote(null);
     await changed(result.amount ? say("Backups are on. {{amount}} was paid from your balance.", { amount: money(result.amount) }) : copy().enabled);
@@ -152,7 +155,10 @@ export function BackupsPanel(props: {
     if (!offer) return;
     const next = nextStep(saved, { accountId, amountMicros: micros(offer.amount), consent: true });
     if (next === "finish") await turnOn();
-    else if (next === "changed") setPriceChanged(true);
+    else if (next === "changed") {
+      setPriceChanged(true);
+      setStep(1);
+    }
   };
 
   const waiting = () => props.busy || pending() !== null;
@@ -191,14 +197,9 @@ export function BackupsPanel(props: {
                   <p>
                     {shown().blocked
                       ? sayServer(shown().blocked!)
-                      : quote()
-                        ? say("Charge now: {{amount}}. Added to the next renewal: {{renewal}}.", {
-                            amount: money(quote()!.amount),
-                            renewal: money(quote()!.nextRenewalBackupAmount),
-                          })
-                        : shown().purgeAt && shown().backups.length
+                      : shown().purgeAt && shown().backups.length
                           ? say("The backups will be deleted on {{date}}.", { date: utc(shown().purgeAt!) })
-                          : null}
+                        : null}
                   </p>
                 }
               >
@@ -208,9 +209,6 @@ export function BackupsPanel(props: {
                     : say("The first automatic backup runs between 00:00 and 06:00 UTC.")}
                 </p>
                 <Show when={shown().nextManualAt}>{(at) => <p class="kd-muted">{say("You can start the next backup from {{date}}.", { date: utc(at()) })}</p>}</Show>
-              </Show>
-              <Show when={quote() && priceChanged()}>
-                <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />
               </Show>
             </div>
             <div class="kd-action-row__controls">
@@ -226,20 +224,9 @@ export function BackupsPanel(props: {
                   </Button>
                 </Show>
                 <Show when={shown().status !== "active" && !shown().blocked}>
-                  <Show
-                    when={quote()}
-                    fallback={
-                      <Button data-kh-track="instance_details.backups_review" kind="tertiary" disabled={waiting()} onClick={() => void review()}>
-                        {pending() === "quote" ? copy().calculating : say("Turn on backups")}
-                      </Button>
-                    }
-                  >
-                    {(offer) => (
-                      <Button data-kh-track="instance_details.backups_pay" disabled={waiting()} onClick={() => void turnOn()}>
-                        {pending() === "on" ? copy().working : say("Pay {{amount}} from balance", { amount: money(offer().amount) })}
-                      </Button>
-                    )}
-                  </Show>
+                  <Button data-kh-track="instance_details.backups_review" kind="tertiary" disabled={waiting()} onClick={() => void review().then(() => quote() && setStep(1))}>
+                    {pending() === "quote" ? copy().calculating : say("Turn on backups")}
+                  </Button>
                 </Show>
               </Show>
             </div>
@@ -280,6 +267,49 @@ export function BackupsPanel(props: {
             />
           </Show>
 
+          <Show when={step() === 1 && quote()}>
+            {(offer) => (
+              <Modal data-kh-track="instance_details.backups_details"
+                heading={say("Turn on backups")}
+                primaryText={say("Continue")}
+                secondaryText={copy().cancelButton}
+                onClose={() => setStep(0)}
+                onPrimary={() => setStep(2)}
+              >
+                <p>{say("One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.", { price: money(offer().monthlyPrice) })}</p>
+                <dl class="kd-dl kd-dl--compact kd-modal-fields">
+                  <div>
+                    <dt>{copy().proratedCharge}</dt>
+                    <dd><strong>{money(offer().amount)}</strong></dd>
+                  </div>
+                  <div>
+                    <dt>{say("Backups at the next renewal")}</dt>
+                    <dd>{money(offer().nextRenewalBackupAmount)}</dd>
+                  </div>
+                </dl>
+                <InlineNotification kind="warning" lowContrast hideCloseButton class="kd-modal-note" title={say("Backups are kept on the same host as the server. Also keep your own copy of important data.")} />
+                <Show when={priceChanged()}>
+                  <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" class="kd-modal-note" title={say("The price has changed. Check the new amount before paying.")} />
+                </Show>
+              </Modal>
+            )}
+          </Show>
+          <Show when={step() === 2 && quote()}>
+            {(offer) => (
+              <Modal data-kh-track="instance_details.backups_payment"
+                heading={say("Confirm the payment")}
+                primaryText={pending() === "on" ? copy().working : say("Pay {{amount}} from balance", { amount: money(offer().amount) })}
+                secondaryText={copy().cancelButton}
+                primaryDisabled={waiting()}
+                onClose={() => {
+                  if (!pending()) setStep(0);
+                }}
+                onPrimary={() => void turnOn()}
+              >
+                <p>{say("{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.", { amount: money(offer().amount), server: props.hostname })}</p>
+              </Modal>
+            )}
+          </Show>
           <Show when={offOpen()}>
             <Modal data-kh-track="instance_details.backups_off"
               danger

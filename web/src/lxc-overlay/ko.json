@@ -646,7 +646,6 @@
 "Restore in progress": "복원 진행 중",
 "Backup in progress": "백업 진행 중",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "서버가 실행되는 동안 파일을 복사합니다. 데이터베이스가 있으면 데이터베이스 덤프도 서버에 저장하세요.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "지금 결제: {{amount}}. 다음 갱신에 추가: {{renewal}}.",
 "The backups will be deleted on {{date}}.": "백업은 {{date}}에 삭제됩니다.",
 "Last backup: {{date}}": "마지막 백업: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "첫 자동 백업은 00:00~06:00 UTC에 실행됩니다.",
@@ -1143,7 +1142,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "복구 모드가 종료되었지만 서버가 시작되지 않았습니다. 복구 모드를 다시 시작하여 복구하거나 지원팀에 문의하세요.",
 "Rescue mode is not ready yet. Please try again in a moment.": "복구 모드가 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요.",
 "This server is not in rescue mode.": "이 서버는 복구 모드가 아닙니다.",
-"Rescue mode is available on paid plans only.": "복구 모드는 유료 요금제에서만 사용할 수 있습니다."
+"Rescue mode is available on paid plans only.": "복구 모드는 유료 요금제에서만 사용할 수 있습니다.",
+"Backups at the next renewal": "다음 갱신 시 백업 요금",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "잔액에서 {{amount}}이(가) 차감되고 {{server}}의 백업이 켜집니다."
 },
 "lxc": {
 "snapshots": "snapshot",

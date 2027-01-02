@@ -458,7 +458,6 @@
 "Restore in progress": "Restauration en cours",
 "Backup in progress": "Sauvegarde en cours",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Les fichiers sont copiés pendant que le serveur fonctionne. S’il contient une base de données, enregistrez aussi un export (dump) de la base sur le serveur.",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "À payer maintenant : {{amount}}. Ajouté au prochain renouvellement : {{renewal}}.",
 "The backups will be deleted on {{date}}.": "Les sauvegardes seront supprimées le {{date}}.",
 "Last backup: {{date}}": "Dernière sauvegarde : {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "La première sauvegarde automatique a lieu entre 00:00 et 06:00 UTC.",
@@ -923,7 +922,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "Le mode de secours est terminé, mais le serveur n’a pas démarré. Relancez le mode de secours pour le réparer ou contactez l’assistance.",
 "Rescue mode is not ready yet. Please try again in a moment.": "Le mode de secours n’est pas encore prêt. Réessayez dans un instant.",
 "This server is not in rescue mode.": "Ce serveur n’est pas en mode de secours.",
-"Rescue mode is available on paid plans only.": "Le mode de secours est disponible uniquement avec les offres payantes."
+"Rescue mode is available on paid plans only.": "Le mode de secours est disponible uniquement avec les offres payantes.",
+"Backups at the next renewal": "Backups au prochain renouvellement",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} seront prélevés sur votre solde et les backups seront activés pour {{server}}."
 },
 "dashc": {
 "support": "Assistance",

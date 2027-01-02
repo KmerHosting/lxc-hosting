@@ -646,7 +646,6 @@
 "Restore in progress": "بحالی جاری ہے",
 "Backup in progress": "بیک اپ جاری ہے",
 "Files are copied while the server runs. If it has a database, also save a database dump on the server.": "فائلیں سرور کے چلتے ہوئے کاپی ہوتی ہیں۔ اگر اس میں ڈیٹا بیس ہے تو سرور پر ڈیٹا بیس کا ڈمپ (dump) بھی محفوظ کریں۔",
-"Charge now: {{amount}}. Added to the next renewal: {{renewal}}.": "ابھی ادائیگی: {{amount}}۔ اگلی تجدید میں شامل: {{renewal}}۔",
 "The backups will be deleted on {{date}}.": "بیک اپ {{date}} کو حذف کر دیے جائیں گے۔",
 "Last backup: {{date}}": "آخری بیک اپ: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "پہلا خودکار بیک اپ 00:00 سے 06:00 UTC کے درمیان ہوتا ہے۔",
@@ -1143,7 +1142,9 @@
 "Rescue mode ended, but the server did not start. Start rescue mode again to repair it, or contact support.": "ریسکیو موڈ ختم ہو گیا، لیکن سرور شروع نہیں ہوا۔ اسے ٹھیک کرنے کے لیے ریسکیو موڈ دوبارہ شروع کریں یا سپورٹ سے رابطہ کریں۔",
 "Rescue mode is not ready yet. Please try again in a moment.": "ریسکیو موڈ ابھی تیار نہیں ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
 "This server is not in rescue mode.": "یہ سرور ریسکیو موڈ میں نہیں ہے۔",
-"Rescue mode is available on paid plans only.": "ریسکیو موڈ صرف بامعاوضہ پلانز پر دستیاب ہے۔"
+"Rescue mode is available on paid plans only.": "ریسکیو موڈ صرف بامعاوضہ پلانز پر دستیاب ہے۔",
+"Backups at the next renewal": "اگلی تجدید پر بیک اپ",
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "آپ کے بیلنس سے {{amount}} لیے جائیں گے اور {{server}} کے لیے بیک اپ آن ہو جائیں گے۔"
 },
 "lxc": {
 "newsletter": "نیوز لیٹر",
