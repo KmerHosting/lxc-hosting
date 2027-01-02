@@ -211,6 +211,8 @@ async fn storage_is_charged_applied_refunded_and_retried_with_the_server() {
     {
         assert_eq!(w.order("abcde2", refused.clone()).await.0, 400, "{refused}");
     }
+    // The Free VPS is never ordered here, with or without storage.
+    assert_eq!(w.order("abcde2", json!({ "storageBlocks": 1, "plan": "free" })).await.0, 409);
     assert_eq!(ledger.balance(), 91_030_000);
 
     // 60 GB, managed, with a code of 50%: 10.76 for the plan, half of it off, and 2 x $1 x 3 months.
@@ -225,7 +227,7 @@ async fn storage_is_charged_applied_refunded_and_retried_with_the_server() {
     assert_eq!(saved.await, json!({ "amount": 11.38, "discount": 5.38, "blocks": 2, "disk_gb": null }));
     // The use of the code is recorded on the price of the plan alone.
     let used = w.state.db.query("select * from public.redemptions", params![]).await.unwrap();
-    assert_eq!(used.rows, [json!({ "code": "HALF", "amount_micros": 10_760_000, "discount_micros": 5_380_000 })]);
+    assert_eq!(used.rows, [json!({ "code": "HALF", "amount_micros": "10760000", "discount_micros": "5380000" })]);
     let invoice = w.documents(&order).await.remove(0);
     assert_eq!(invoice["amount"], 11.38);
     assert_eq!(invoice["description"], "Tiny 2G - abcde2 - Managed LXC - 3 months + 60 GB storage - code HALF (-$5.38)");
