@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.129.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.129.0...v1.129.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* shorter text in the backups panel ([#343](https://github.com/KmerHosting/lxc-hosting/issues/343)) ([d275691](https://github.com/KmerHosting/lxc-hosting/commit/d2756918e74cdad01967a66faa1419d5ae087206))
+
 ## [1.129.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.128.0...v1.129.0) (2027-01-02)
 
 
