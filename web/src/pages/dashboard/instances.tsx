@@ -7,6 +7,7 @@ import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { currentDashboardCopy } from "@/lxc-dashboard-i18n";
 import { currentDeployInstanceLabel } from "@/lxc-deploy-i18n";
 import { may } from "@/lib/member-access";
+import { OsLogo } from "@/components/OsLogo";
 import { regionLabel } from "@/lib/region";
 import AddLarge16 from "@carbon/icons/es/add--large/16";
 import ChevronRight16 from "@carbon/icons/es/chevron--right/16";
@@ -105,12 +106,13 @@ export default function InstancesList() {
       </div>
 
       <Panel>
-        <Show when={!loading()} fallback={<TableSkeleton columns={8} rows={4} />}>
+        <Show when={!loading()} fallback={<TableSkeleton columns={9} rows={4} />}>
           <SimpleTable
             label={copy().instances}
             columns={[
               // Manage first, so the action sits at the start of each row.
               { key: "manage", header: <span class="cds--visually-hidden">{copy().manage}</span> },
+              { key: "os", header: "OS" },
               { key: "host", header: copy().hostname },
               { key: "plan", header: copy().plan },
               { key: "ip", header: "IPv4 / IPv6" },
@@ -122,6 +124,7 @@ export default function InstancesList() {
             rows={shown().map((i) => ({
               id: i.id,
               cells: {
+                os: <Show when={i.distribution}>{(name) => <OsLogo family={name()} size={24} label={name()} />}</Show>,
                 host: (
                   <div class="kd-cell-stack">
                     <Show when={!i.pending} fallback={<span>{i.hostname}</span>}>

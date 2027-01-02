@@ -581,6 +581,8 @@ $kh-nav-ease: cubic-bezier(0.2, 0, 0, 1);
 .kd-host-tile__place { display: inline-flex; align-items: center; gap: 0.5rem; }
 .kd-flag { inline-size: 1.125rem; block-size: 0.75rem; flex: none; border-radius: 1px; box-shadow: 0 0 0 1px var(--cds-border-subtle-01); }
 .kd-flag-none { flex: none; }
+// A flag or a system logo in front of its name.
+.kd-with-logo { display: inline-flex; align-items: center; gap: 0.5rem; }
 
 .kd-free-vps__notice { max-inline-size: none; }
 
