@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.126.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.125.0...v1.126.0) (2027-01-02)
+
+
+### Features
+
+* link the Acceptable Use Policy ([#322](https://github.com/KmerHosting/lxc-hosting/issues/322)) ([3b754a0](https://github.com/KmerHosting/lxc-hosting/commit/3b754a05728f29f4ae189b8caaabfe191299a472)), closes [#321](https://github.com/KmerHosting/lxc-hosting/issues/321)
+* show the system logo and the country flag of each server ([#329](https://github.com/KmerHosting/lxc-hosting/issues/329)) ([bde4fe5](https://github.com/KmerHosting/lxc-hosting/commit/bde4fe56586b5a66a6eafa7627bc3b1d6fd59f47))
+
 ## [1.125.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.124.0...v1.125.0) (2027-01-02)
 
 
