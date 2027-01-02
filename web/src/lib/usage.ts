@@ -88,7 +88,7 @@ export function checkoutCode(payload: { code?: unknown } | null): CheckoutCode {
   const code = String(payload.code ?? "").toLowerCase();
   return CODES.find(([pattern]) => code && pattern.test(code))?.[1] ?? "other";
 }
-type Step = "open" | "account" | "confirm";
+type Step = "open" | "account" | "confirm" | "done";
 export const checkoutStep = (step: Step, outcome: "started" | "ok" | "pending", plan: string) => track("checkout_step", { step, outcome, plan_code: plan });
 export const checkoutError = (step: Step, payload: { code?: unknown } | null, plan: string) =>
   track("checkout_error", { step, outcome: "error", code: checkoutCode(payload), plan_code: plan });
