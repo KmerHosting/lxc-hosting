@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.127.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.126.0...v1.127.0) (2027-01-02)
+
+
+### Features
+
+* choose extra storage in the order form ([#327](https://github.com/KmerHosting/lxc-hosting/issues/327)) ([b5b0d1d](https://github.com/KmerHosting/lxc-hosting/commit/b5b0d1db7eb09c97ac8ca07c989f79e4812b6343))
+
 ## [1.126.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.125.0...v1.126.0) (2027-01-02)
 
 
