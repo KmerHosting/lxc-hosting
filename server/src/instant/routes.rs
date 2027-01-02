@@ -198,7 +198,8 @@ pub async fn quota_get(State(state): State<AppState>, request: Request) -> Respo
         async move {
             let user = { let (h, m, u) = (request.headers().clone(), request.method().clone(), request.uri().clone()); authenticate(&state, &h, &m, &u).await? };
             let q = quota::usage(&state.db, &user).await.map_err(internal)?;
-            ok(200, json!({ "usedBytes": q.used, "limitBytes": q.limit, "plan": "free", "pro": { "available": false, "limitBytes": limits::PRO_QUOTA_BYTES, "priceUsd": 5 } }))
+            let projects = quota::projects(&state.db, &user).await.map_err(internal)?;
+            ok(200, json!({ "usedBytes": q.used, "limitBytes": q.limit, "projects": projects, "projectLimit": limits::PROJECTS_PER_USER, "plan": "free", "pro": { "available": false, "limitBytes": limits::PRO_QUOTA_BYTES, "priceUsd": 5 } }))
         }
         .await,
     )
@@ -386,6 +387,9 @@ async fn create_inner(state: AppState, request: Request) -> Res {
         let (h, m, u) = (request.headers().clone(), request.method().clone(), request.uri().clone());
         authenticate(&state, &h, &m, &u).await?
     };
+    if quota::projects(&state.db, &user).await.map_err(internal)? >= limits::PROJECTS_PER_USER {
+        return Err(codes::project_limit());
+    }
     let q = admit(&state, &user, 0).await?;
     let is_multipart = request.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).is_some_and(|v| v.starts_with("multipart/form-data"));
     let (source_type, upload, git_url, branch, token, root_dir, name, domain, shown) = if is_multipart {
@@ -457,6 +461,12 @@ async fn create_rows(
     let client = state.db.connect_client().await.map_err(internal)?;
     client.begin().await.map_err(internal)?;
     let work = async {
+        // One creation at a time for an account: two requests together cannot pass the limit.
+        client.query("select pg_advisory_xact_lock(hashtextextended('instant_projects:' || $1, 0))", params![user]).await?;
+        let held = client.query(quota::PROJECTS_SQL, params![user]).await?.into_first().unwrap_or_default();
+        if num_of(&held, "projects") as i64 >= limits::PROJECTS_PER_USER {
+            return Ok(None);
+        }
         let s = slug::reserve(&client, &zone, &names).await?;
         let p = client
             .query(
@@ -476,11 +486,15 @@ async fn create_rows(
             .await?
             .into_first()
             .ok_or_else(|| crate::error::Error::msg("insert failed"))?;
-        Ok::<(String, String), crate::error::Error>((str_of(&p, "id").to_string(), str_of(&d, "id").to_string()))
+        Ok::<Option<(String, String)>, crate::error::Error>(Some((str_of(&p, "id").to_string(), str_of(&d, "id").to_string())))
     }
     .await;
     let (project_id, deployment_id) = match work {
-        Ok(v) => {
+        Ok(None) => {
+            client.rollback().await;
+            return Err(codes::project_limit());
+        }
+        Ok(Some(v)) => {
             client.commit().await.map_err(internal)?;
             super::worker::wake();
             domains::wake();

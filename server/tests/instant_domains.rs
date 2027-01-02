@@ -430,3 +430,39 @@ async fn the_migration_can_be_undone_only_without_own_domains() {
     client.execute(ROLLBACK).await.unwrap();
     client.execute(OWN_DOMAINS).await.unwrap();
 }
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs TEST_DATABASE_URL"]
+async fn an_account_has_five_projects() {
+    let w = World::new().await;
+    let u = w.user().await;
+    let mut ids = Vec::new();
+    for n in 1..=4 {
+        let id = w.project(&u, &format!("p{n}.ninth.example")).await;
+        // Built, with its domain ready: only the number of projects counts here.
+        w.sql("update public.instant_deployments set status='live'").await;
+        w.sql("delete from public.instant_domains").await;
+        ids.push(id);
+    }
+    // Two requests together for the last place: one project.
+    let (a, b) = tokio::join!(w.deploy(&u, "p5.ninth.example"), w.deploy(&u, "p6.ninth.example"));
+    let mut both = [a.0, b.0];
+    both.sort();
+    assert_eq!(both, [202, 409], "{} {}", a.1, b.1);
+    w.sql("update public.instant_deployments set status='live'").await;
+
+    let (status, body) = w.deploy(&u, "p7.ninth.example").await;
+    assert_eq!((status, body["error"]["code"].as_str()), (409, Some("PROJECT_LIMIT")), "{body}");
+    let (_, quota) = w.call(&u, "GET", "/api/instant/quota", Value::Null).await;
+    assert_eq!((quota["projects"].as_i64(), quota["projectLimit"].as_i64()), (Some(5), Some(5)), "{quota}");
+
+    // A failed project keeps its place; another account has its own places.
+    w.sql(&format!("update public.instant_projects set status='failed' where id='{}'", ids[0])).await;
+    assert_eq!(w.deploy(&u, "p7.ninth.example").await.0, 409);
+    let other = w.user().await;
+    assert_eq!(w.deploy(&other, "p8.ninth.example").await.0, 202);
+
+    // A deleted project frees its place at once.
+    assert_eq!(w.call(&u, "DELETE", &format!("/api/instant/projects/{}", ids[0]), Value::Null).await.0, 202);
+    assert_eq!(w.deploy(&u, "p7.ninth.example").await.0, 202);
+}
