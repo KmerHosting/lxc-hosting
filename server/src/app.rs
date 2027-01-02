@@ -10,7 +10,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 
 use crate::http::error_page;
-use crate::routes::{account, admin, auth, databases, free_vps, hosts, instances, internal, manage, ops_report, orders};
+use crate::routes::{account, admin, auth, backups, databases, free_vps, hosts, instances, internal, manage, ops_report, orders};
 use crate::state::AppState;
 
 include!(concat!(env!("OUT_DIR"), "/web_assets.rs"));
@@ -70,6 +70,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/instances/{id}/subscription", axum::routing::patch(manage::subscription))
         .route("/api/instances/{id}/upgrade", get(manage::upgrade_quote).post(manage::upgrade_purchase))
         .route("/api/instances/{id}/storage-addon", get(manage::storage_quote).post(manage::storage_purchase))
+        .route("/api/instances/{id}/backups", get(backups::overview).post(backups::run).put(backups::restore))
+        .route("/api/instances/{id}/backups/option", get(backups::quote).post(backups::turn_on).delete(backups::turn_off))
         .route("/api/instances/{id}/apps", get(manage::apps_list).post(manage::apps_install).patch(manage::apps_patch).delete(manage::apps_uninstall))
         .route(
             "/api/instances/{id}/domains",
@@ -349,6 +351,7 @@ pub fn start_workers(state: &AppState) {
     crate::system_images::start_image_check(state);
     crate::instance_reinstall::start_setup_repair(state);
     crate::databases::start_database_worker(state);
+    crate::server_backups::start_backup_worker(state);
     crate::instant::worker::start(state);
 }
 

@@ -50,7 +50,7 @@ fn storage_error(message: &str) -> &str {
 }
 
 /// The body of a refused purchase; a low balance also says that a top-up is needed.
-fn purchase_refusal(message: &str, billing_url: &str) -> Value {
+pub(crate) fn purchase_refusal(message: &str, billing_url: &str) -> Value {
     let needs_topup = message == "Insufficient credit balance";
     json!({
         "error": if needs_topup { "Not enough credit. Add credit to continue." } else { message },

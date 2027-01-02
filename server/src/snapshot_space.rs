@@ -16,9 +16,12 @@ const POOL: &str = "/var/snap/lxd/common/lxd/storage-pools/default";
 
 pub const NO_ROOM: &str = "There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.";
 
+/// `kh-backup` makes no backup below this free space (its KH_RESERVE_GB).
+const KEEP_FREE_FOR_BACKUPS_BYTES: f64 = 40.0 * GB;
+
 /// Whether the host keeps its reserve after a copy of `size` bytes.
-fn fits(free: f64, size: f64) -> bool {
-    free - size >= KEEP_FREE_BYTES
+fn fits(free: f64, size: f64, reserve: f64) -> bool {
+    free - size >= reserve
 }
 
 /// Size of the copy: what the server used at its last reading, else its whole disk.
@@ -34,6 +37,15 @@ fn parse_free(df: &str) -> Option<f64> {
 /// False when a snapshot of this server would leave its host short of space. The free space is
 /// read at the moment of the request; when it can't be read, no snapshot is made.
 pub async fn has_room(db: &Database, host: &Host, instance: &Owned) -> Result<bool> {
+    room_keeping(db, host, instance, KEEP_FREE_BYTES).await
+}
+
+/// The same for the first backup of a server, which is kept on its host too.
+pub async fn has_room_for_backups(db: &Database, host: &Host, instance: &Owned) -> Result<bool> {
+    room_keeping(db, host, instance, KEEP_FREE_FOR_BACKUPS_BYTES).await
+}
+
+async fn room_keeping(db: &Database, host: &Host, instance: &Owned, reserve: f64) -> Result<bool> {
     let df = host.exec("df", &crate::args!["-B1", "--output=avail", POOL], 15_000).await?;
     let free = parse_free(&df.stdout).ok_or_else(|| Error::msg("The free space of the host can't be read"))?;
     let last = db
@@ -44,9 +56,9 @@ pub async fn has_room(db: &Database, host: &Host, instance: &Owned) -> Result<bo
         .await?;
     let used = last.first().map(|r| num_of(r, "used")).unwrap_or(0.0);
     let size = copy_size(used, instance.n("diskGb") + instance.n("storageAddonBlocks") * 30.0);
-    let room = fits(free, size);
+    let room = fits(free, size, reserve);
     if !room {
-        tracing::warn!("Snapshot refused on {}: {:.0} GB free, the copy needs {:.1} GB", host.id, free / GB, size / GB);
+        tracing::warn!("Copy refused on {}: {:.0} GB free, the copy needs {:.1} GB", host.id, free / GB, size / GB);
     }
     Ok(room)
 }
@@ -57,10 +69,11 @@ mod tests {
 
     #[test]
     fn the_host_keeps_its_reserve() {
-        assert!(fits(98.0 * GB, 2.0 * GB));
-        assert!(fits(32.0 * GB, 2.0 * GB));
-        assert!(!fits(31.0 * GB, 2.0 * GB));
-        assert!(!fits(98.0 * GB, 80.0 * GB));
+        assert!(fits(98.0 * GB, 2.0 * GB, KEEP_FREE_BYTES));
+        assert!(fits(32.0 * GB, 2.0 * GB, KEEP_FREE_BYTES));
+        assert!(!fits(32.0 * GB, 2.0 * GB, KEEP_FREE_FOR_BACKUPS_BYTES));
+        assert!(!fits(31.0 * GB, 2.0 * GB, KEEP_FREE_BYTES));
+        assert!(!fits(98.0 * GB, 80.0 * GB, KEEP_FREE_BYTES));
     }
 
     #[test]

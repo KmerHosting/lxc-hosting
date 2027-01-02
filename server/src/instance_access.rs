@@ -85,7 +85,7 @@ pub fn owned_instance_sql() -> String {
         r#"select i.id, i.user_id as "userId", i.order_id as "orderId", i.lxd_name as "lxdName",
             i.hostname, i.status, i.plan_code as "planCode", p.name as "planName",
             p.snapshots, coalesce(o.vcpu, p.vcpu) as vcpu, coalesce(o.ram_mb, p.ram_mb) as "ramMb", coalesce(o.disk_gb, p.disk_gb) as "diskGb",
-            i.storage_addon_blocks as "storageAddonBlocks", coalesce(p.traffic_quota_gb::numeric/1000, p.traffic_tb)::float8 as "trafficTb", 200 as "bandwidthMbit", p.price::float8 as "planPrice",
+            i.storage_addon_blocks as "storageAddonBlocks", {} as "backupMonthlyPrice", coalesce(p.traffic_quota_gb::numeric/1000, p.traffic_tb)::float8 as "trafficTb", 200 as "bandwidthMbit", p.price::float8 as "planPrice",
             i.ssh_host as "sshHost", i.ssh_port as "sshPort",
             (select min(h.ssh_port_start) from public.yts_hosts h where host(h.public_ipv4) = i.ssh_host) as "sshPortStart", {} as ipv4, i.ipv6,
             i.region, i.distribution,
@@ -111,6 +111,7 @@ pub fn owned_instance_sql() -> String {
      left join public.reseller_pools rp on rp.id=i.pool_id
      where i.id = $1 and i.user_id = $2 and i.status <> 'deleted'
      limit 1"#,
+        crate::server_backups::monthly_sql("i", "p"),
         instance_ipv4_sql("i", None),
         free_server_sql("i")
     )

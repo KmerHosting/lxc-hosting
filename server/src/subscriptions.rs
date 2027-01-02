@@ -20,6 +20,7 @@ use crate::lxd::{
     resize_instance_root_disk,
 };
 use crate::params;
+use crate::server_backups;
 use crate::state::{AppState, OperationGuard};
 use crate::storage_addons::{STORAGE_ADDON_GB_PER_BLOCK, apply_paid_storage_addon, storage_addon_period_price};
 use crate::util::{num_of, str_of, truthy};
@@ -70,14 +71,15 @@ fn kept_after_expiry(list: Option<&str>, lxd_name: &str) -> bool {
 async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_suspended: bool) -> Result<Option<LifecycleAction>> {
     let result = client
         .query(
-            r#"select i.id, i.user_id as "userId", i.order_id as "orderId", i.lxd_name as "lxdName", i.hostname,
+            &format!(
+                r#"select i.id, i.user_id as "userId", i.order_id as "orderId", i.lxd_name as "lxdName", i.hostname,
               i.ssh_port as "sshPort", i.status, i.billing_status as "billingStatus",
               i.auto_renew as "autoRenew", i.cancel_at as "cancelAt", i.renews_at as "renewsAt",
               i.grace_ends_at as "graceEndsAt", i.delete_at as "deleteAt",
               i.renewal_attempts as "renewalAttempts", i.plan_code as "planCode",
               p.name as "planName", p.price, u.credit_balance as "creditBalance",
               i.billing_months as "billingMonths", i.managed,
-              i.storage_addon_blocks as "storageAddonBlocks"
+              i.storage_addon_blocks as "storageAddonBlocks", {} as "backupRenewal"
        from public.yts_instances i
        join public.yts_plans p on p.code=i.plan_code
        join public.yts_users u on u.id=i.user_id
@@ -86,6 +88,8 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
        where i.id=$1 and i.status <> 'deleted'
          and (i.pool_id is null or (i.billing_status='cancelled' and i.delete_at <= now()))
        for update of i"#,
+                server_backups::renewal_sql("i")
+            ),
             params![instance_id],
         )
         .await?;
@@ -195,7 +199,13 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
         let months = int(&instance, "billingMonths");
         let managed = instance.get("managed").is_some_and(truthy);
         let blocks = int(&instance, "storageAddonBlocks");
-        let price = round_money(billing_total(num_of(&instance, "price"), months, managed) + storage_addon_period_price(blocks, months)?);
+        let backups = instance.get("backupRenewal").is_some_and(truthy);
+        let plan_price = num_of(&instance, "price");
+        let price = round_money(
+            billing_total(plan_price, months, managed)
+                + storage_addon_period_price(blocks, months)?
+                + server_backups::renewal_price(backups, plan_price, months),
+        );
         let renewal_key = format!("renewal:{id}:{renews_at_iso}");
         // Charge first, without comparing the balance: an earlier attempt that was debited but not
         // saved lowers the balance, and add_ledger_entry gives that debit back before charging.
@@ -220,6 +230,14 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
         };
         if let Some(next_balance) = next_balance {
             let storage = if blocks != 0 { format!(" + {} GB storage", blocks * STORAGE_ADDON_GB_PER_BLOCK) } else { String::new() };
+            let mut metadata = json!({
+                "instanceId": id, "plan": plan_code, "billingMonths": months, "managed": managed,
+                "storageAddonBlocks": blocks, "storageAddonGb": blocks * STORAGE_ADDON_GB_PER_BLOCK,
+                "periodStartedAt": renews_at_iso,
+            });
+            if backups {
+                metadata["backups"] = Value::Bool(true);
+            }
             create_paid_documents(
                 client,
                 PaidDocuments {
@@ -227,13 +245,13 @@ async fn billing_step(state: &AppState, client: &Db, instance_id: &str, force_su
                     order_id,
                     plan_change_id: Some(None),
                     amount: price,
-                    description: format!("{plan_name} {}{months}-month renewal{storage}", if managed { "Managed LXC " } else { "" }),
+                    description: format!(
+                        "{plan_name} {}{months}-month renewal{storage}{}",
+                        if managed { "Managed LXC " } else { "" },
+                        if backups { " + backups" } else { "" }
+                    ),
                     key: renewal_key.clone(),
-                    metadata: json!({
-                        "instanceId": id, "plan": plan_code, "billingMonths": months, "managed": managed,
-                        "storageAddonBlocks": blocks, "storageAddonGb": blocks * STORAGE_ADDON_GB_PER_BLOCK,
-                        "periodStartedAt": renews_at_iso,
-                    }),
+                    metadata,
                 },
             )
             .await?;

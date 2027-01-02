@@ -46,6 +46,7 @@ pub mod reconcile;
 pub mod replay_guard;
 pub mod reseller_pools;
 pub mod routes;
+pub mod server_backups;
 pub mod session;
 pub mod snapshot_space;
 pub mod ssh_keys;

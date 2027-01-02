@@ -52,7 +52,7 @@ pub async fn list(State(state): State<AppState>, req: Req) -> ApiResult {
                   case when i.billing_status='cancelled' or (i.billing_status='suspended' and i.plan_code<>'free') then 'suspended' else i.status end as status,
                   i.billing_status as "billingStatus", i.auto_renew as "autoRenew", i.cancel_at as "cancelAt",
                   i.billing_months as "billingMonths", i.managed,
-                  i.storage_addon_blocks as "storageAddonBlocks",
+                  i.storage_addon_blocks as "storageAddonBlocks", {} as "backupMonthlyPrice",
                   i.grace_ends_at as "graceEndsAt", i.delete_at as "deleteAt",
                   {} as ipv4, i.ipv6, i.ssh_host as "sshHost", i.ssh_port as "sshPort",
                   i.region, i.distribution, i.root_password as "rootPassword",
@@ -71,6 +71,7 @@ pub async fn list(State(state): State<AppState>, req: Req) -> ApiResult {
            -- Reseller pool VPS are managed from the dash Reseller view (billed through the pool).
            where i.user_id = $1 and i.status <> 'deleted' and i.plan_code not like 'db-%' and i.pool_id is null
            order by i.created_at desc"#,
+                crate::server_backups::monthly_sql("i", "p"),
                 instance_ipv4_sql("i", None)
             ),
             params![&user.id],

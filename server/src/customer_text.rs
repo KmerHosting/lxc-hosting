@@ -17,6 +17,20 @@ pub const DOMAIN_FAILED: &str = "The domain could not be set up. Check that it p
 pub const APP_FAILED: &str = "The app could not be installed. Try again, or uninstall it.";
 pub const DATABASE_FAILED: &str = "The database could not be set up. Please try again in a few minutes.";
 pub const STORAGE_FAILED: &str = "The storage could not be added. Please try again in a few minutes.";
+pub const BACKUPS_NOT_AVAILABLE: &str = "Backups are not available for this server.";
+pub const BACKUPS_NEED_RENEWAL: &str = "Backups need active automatic renewal.";
+pub const BACKUPS_ALREADY_ON: &str = "Backups are already on for this server.";
+pub const BACKUPS_OFF: &str = "Backups are off for this server.";
+pub const BACKUPS_NOT_CHANGED: &str = "Backups could not be changed. You were not charged. Please try again in a few minutes.";
+pub const BACKUP_DAILY_LIMIT: &str = "You can start one backup every 24 hours.";
+pub const BACKUP_IN_PROGRESS: &str = "A backup or a restore is already in progress on this server.";
+pub const BACKUP_NOT_FOUND: &str = "This backup no longer exists.";
+pub const BACKUP_FAILED: &str = "The last backup could not be made. The next automatic backup will try again.";
+pub const BACKUP_NO_SPACE: &str = "The last backup could not be made because the host is low on space. The next automatic backup will try again.";
+pub const BACKUPS_NO_ROOM: &str = "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.";
+pub const BACKUP_WRONG_HOSTNAME: &str = "The hostname does not match.";
+pub const RESTORE_NOT_STARTED: &str = "The restore could not start. Nothing was changed. Please try again in a few minutes.";
+pub const RESTORE_FAILED: &str = "The restore did not finish and some files may be missing. Start it again, or contact support.";
 
 /// The message stored before December 31, 2026 when a server could not be created.
 const FORMER_CREATION_FAILED: &str = "LXD provisioning failed";
@@ -105,6 +119,20 @@ mod tests {
             APP_FAILED,
             DATABASE_FAILED,
             STORAGE_FAILED,
+            BACKUPS_NOT_AVAILABLE,
+            BACKUPS_NEED_RENEWAL,
+            BACKUPS_ALREADY_ON,
+            BACKUPS_OFF,
+            BACKUPS_NOT_CHANGED,
+            BACKUP_DAILY_LIMIT,
+            BACKUP_IN_PROGRESS,
+            BACKUP_NOT_FOUND,
+            BACKUP_FAILED,
+            BACKUP_NO_SPACE,
+            BACKUPS_NO_ROOM,
+            BACKUP_WRONG_HOSTNAME,
+            RESTORE_NOT_STARTED,
+            RESTORE_FAILED,
         ] {
             assert!(!is_internal(text), "{text}");
         }

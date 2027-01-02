@@ -52,6 +52,7 @@ import Application16 from "@carbon/icons/es/application/16";
 import Application20 from "@carbon/icons/es/application/20";
 import Login16 from "@carbon/icons/es/login/16";
 import { Fact, FeedbackToasts, Kpi, PageHeader, Panel, SimpleTable, StatusDot, StatusTag, KpiRowSkeleton, PanelSkeleton, PageBreadcrumb } from "@/components/dashboard/ui";
+import { BackupsPanel } from "@/components/dashboard/BackupsPanel";
 import { LineChart } from "@/components/dashboard/LineChart";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { billingPeriods, billingTotal, distributions, managedMonthlyPrice, plans, supportLabel, withCodename, type BillingMonths } from "@/data/plans";
@@ -70,6 +71,7 @@ import { appAddressUpdate, appFit, findApp, formatDisk } from "@/data/apps";
 import { appLogoUrl } from "@/data/app-logos";
 import { interpolateApps, currentAppsCopy } from "@/lxc-apps-i18n";
 import { LxcStatusScreen } from "@/components/site/PlatformGate";
+import { backupMonthlyPrice } from "@/lib/backup-price";
 import { portalFetch } from "@/lib/portal-fetch";
 import { signInUrl } from "@/components/BalanceDialog";
 import { createPurchase, here } from "@/lib/purchase";
@@ -100,6 +102,7 @@ type Confirm = {
 /** A paid change of this server, kept while the customer tops up. */
 type ServerDraft = { instanceId: string; targetPlan?: string };
 const SERVER_PURCHASES = ["vps-upgrade", "vps-storage", "vps-retry"] as const;
+const SNAPSHOTS_TAB = 4;
 const BILLING_TAB = 5;
 
 function bytes(value: number, rate = false) {
@@ -941,7 +944,9 @@ export default function InstanceDetails() {
     return Boolean(app && isAppSelectable(app.slug, appResources(), instance()?.distribution));
   };
   const planPrice = () => Number(currentPlan()?.price ?? instance()?.planPrice ?? 0);
-  const currentMonthlyPrice = () => managedMonthlyPrice(planPrice(), instance()?.managed) + storageAddonBlocks();
+  const currentMonthlyPrice = () => managedMonthlyPrice(planPrice(), instance()?.managed) + storageAddonBlocks() + backupsPerMonth();
+  /** What backups add to each month of the next renewals; 0 when they are off. */
+  const backupsPerMonth = () => Number(instance()?.backupMonthlyPrice || 0);
   const trafficUsed = () => Number(payload()?.traffic?.rxBytes || 0) + Number(payload()?.traffic?.txBytes || 0);
   const trafficQuota = () => Math.max(1, Number(payload()?.traffic?.quotaBytes || 0));
   const trafficPercent = () => Math.min(100, (trafficUsed() / trafficQuota()) * 100);
@@ -1711,7 +1716,19 @@ export default function InstanceDetails() {
     </Panel>
   );
 
-  const periodTotal = (months: BillingMonths) => billingTotal(planPrice(), months, instance().managed) + storageAddonBlocks() * months;
+  const backupsPanel = () => (
+    <BackupsPanel
+      instanceId={id()}
+      hostname={instance().hostname}
+      busy={busy()}
+      onMessage={setMessage}
+      onError={setError}
+      onChanged={() => void load(true)}
+      onShow={() => setTab(SNAPSHOTS_TAB)}
+    />
+  );
+
+  const periodTotal = (months: BillingMonths) => billingTotal(planPrice(), months, instance().managed) + (storageAddonBlocks() + backupsPerMonth()) * months;
 
   const billingPanel = () => (
     <Show
@@ -2093,7 +2110,7 @@ export default function InstanceDetails() {
               class="kd-tabs"
               panelClass="kd-tabs-panel"
               tabs={[ui().tabOverview, ui().tabAccess, ui().tabDomains, appsCopy().tabApps, ui().tabSnapshots, ui().tabBilling, ui().tabSettings, ui().tabActivity]}
-              panels={[overviewPanel(), accessPanel(), domainsPanel(), appsPanel(), snapshotsPanel(), billingPanel(), settingsPanel(), activityPanel()]}
+              panels={[overviewPanel(), accessPanel(), domainsPanel(), appsPanel(), <>{snapshotsPanel()}{backupsPanel()}</>, billingPanel(), settingsPanel(), activityPanel()]}
             />
           </Show>
 
@@ -2326,7 +2343,7 @@ export default function InstanceDetails() {
                     {row(say("Renewal period"), monthsLabel(currentProvisionCopy(), quote().billingMonths))}
                     {row(
                       detailCopy().nextRenewalTotal,
-                      `$${(billingTotal(Number(quote().toPlan.price), quote().billingMonths) + storageAddonBlocks() * quote().billingMonths).toFixed(2)}`,
+                      `$${(billingTotal(Number(quote().toPlan.price), quote().billingMonths) + (storageAddonBlocks() + (backupsPerMonth() ? backupMonthlyPrice(Number(quote().toPlan.price)) : 0)) * quote().billingMonths).toFixed(2)}`,
                     )}
                     {row(say("Next renewal"), new Date(quote().renewsAt).toLocaleString(locale()))}
                   </dl>
