@@ -502,6 +502,9 @@ async fn create_rows(
         }
         Err(e) => {
             client.rollback().await;
+            if e.message.contains(crate::routes::orders::ACCOUNT_UNDER_REVIEW) {
+                return Err(InstantError::new(403, "ACCOUNT_UNDER_REVIEW", crate::routes::orders::ACCOUNT_UNDER_REVIEW_TEXT, ""));
+            }
             return Err(internal(e));
         }
     };

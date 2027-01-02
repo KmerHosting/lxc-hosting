@@ -158,6 +158,14 @@ pub fn host_unavailable() -> axum::response::Response {
     respond(400, json!({ "error": "This server location is not available. Choose another one.", "code": "host_unavailable" }))
 }
 
+/// The database refuses new orders of an account that support has to look at first.
+pub const ACCOUNT_UNDER_REVIEW: &str = "account_under_review";
+pub const ACCOUNT_UNDER_REVIEW_TEXT: &str = "Your account is under review, so new orders are paused. Please write to support@kmerhosting.com.";
+
+pub fn account_under_review(e: &Error) -> Option<axum::response::Response> {
+    e.message.contains(ACCOUNT_UNDER_REVIEW).then(|| respond(403, json!({ "error": ACCOUNT_UNDER_REVIEW_TEXT, "code": ACCOUNT_UNDER_REVIEW })))
+}
+
 /// Errors raised by the promo / grant SQL functions, shown to the customer as is.
 const PROMO_ERRORS: [(&str, u16, &str); 10] = [
     // Before "invalid": its message holds both words.
@@ -301,6 +309,9 @@ pub fn order_error(e: &Error, free_vps: bool, host_id: &str) -> axum::response::
     if e.is("CapacityError") {
         // Full on the chosen host only: the order is never moved to another host.
         return respond(409, json!({ "error": e.message, "code": "host_full", "reason": e.code(), "hostId": host_id }));
+    }
+    if let Some(answer) = account_under_review(e) {
+        return answer;
     }
     match e.message.as_str() {
         "PLAN_NOT_FOUND" => return error(404, if free_vps { "The Free VPS is not available right now." } else { "Plan not found" }),
@@ -634,6 +645,13 @@ mod tests {
         let same = create.find("where user_id=$1 and idempotency_key=$2 limit 1").unwrap();
         let asked = create.find("recent_order(&client").unwrap();
         assert!(same < asked && asked < create.find("match place_order(").unwrap());
+    }
+
+    #[test]
+    fn an_account_under_review_is_told_to_write_to_support() {
+        let answer = order_error(&Error::msg("ERROR: account_under_review"), false, "host1");
+        assert_eq!(answer.status().as_u16(), 403);
+        assert!(account_under_review(&Error::msg("other")).is_none());
     }
 
     #[test]
