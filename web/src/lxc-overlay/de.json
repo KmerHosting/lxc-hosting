@@ -509,6 +509,7 @@
 "badgeRecommended": "Empfohlen",
 "badgeHighDemand": "Hohe Nachfrage · kann zu Stoßzeiten langsamer sein",
 "badgeMaintenance": "In Wartung",
+"badgeFull": "Voll",
 "fullForPlan": "Für diesen Tarif voll",
 "hostSwitched": "{{from}} ist für diesen Tarif voll, daher wurde {{to}} ausgewählt.",
 "noHostFits": "Derzeit hat kein Server Platz für diesen Tarif. Versuchen Sie es später erneut oder wählen Sie einen anderen Tarif.",

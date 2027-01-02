@@ -525,6 +525,7 @@
 "badgeRecommended": "推薦",
 "badgeHighDemand": "需求較高 · 尖峰時段可能較慢",
 "badgeMaintenance": "維護中",
+"badgeFull": "已滿",
 "fullForPlan": "此方案已滿",
 "hostSwitched": "{{from}} 上此方案已滿，已為您改選 {{to}}。",
 "noHostFits": "目前沒有可部署此方案的節點。請稍後再試，或選擇其他方案。",

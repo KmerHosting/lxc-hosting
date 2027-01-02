@@ -517,6 +517,7 @@
 "badgeRecommended": "Recomendado",
 "badgeHighDemand": "Alta demanda · puede ser más lento en horas punta",
 "badgeMaintenance": "En mantenimiento",
+"badgeFull": "Completo",
 "fullForPlan": "Completo para este plan",
 "hostSwitched": "{{from}} está completo para este plan, así que se ha seleccionado {{to}}.",
 "noHostFits": "Ningún servidor tiene espacio para este plan ahora mismo. Inténtalo más tarde o elige otro plan.",

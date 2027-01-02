@@ -13,7 +13,8 @@ LXD_PORT="9443"
 HOST_ID="kmerhosting-server-1"
 HOST_ID="${YTS_HOST_ID:-$HOST_ID}"
 SSH_PORT_START="2202"
-SSH_PORT_END="2354"
+# The first places use the ports up to 2354, the added ones for paid servers (yts_hosts.paid_slots) the next 100.
+PAID_PORT_END="2454"
 SCRIPT_PATH="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
 ENV_FILE=""
 YTS_NONINTERACTIVE="${YTS_NONINTERACTIVE:-false}"
@@ -344,12 +345,12 @@ ufw allow OpenSSH
 ufw allow 80/tcp
 ufw allow 443/tcp
 ufw allow "$LXD_PORT/tcp"
-ufw allow "$SSH_PORT_START:$SSH_PORT_END/tcp"
+ufw allow "$SSH_PORT_START:$PAID_PORT_END/tcp"
 # Each server also gets its SSH port number on UDP, forwarded by LXD (NAT), so it is routed traffic.
-ufw route allow proto udp to 10.241.35.0/24 port "$SSH_PORT_START:$SSH_PORT_END"
-# Paid servers also get extra public ports (TCP and UDP), forwarded by LXD in NAT mode: 20000-24999.
-ufw route allow proto tcp to 10.241.35.0/24 port 20000:24999 comment "LXC server extra ports"
-ufw route allow proto udp to 10.241.35.0/24 port 20000:24999 comment "LXC server extra ports"
+ufw route allow proto udp to 10.241.35.0/24 port "$SSH_PORT_START:$PAID_PORT_END"
+# Paid servers also get extra public ports (TCP and UDP), forwarded by LXD in NAT mode: 20000-27589.
+ufw route allow proto tcp to 10.241.35.0/24 port 20000:27589 comment "LXC server extra ports"
+ufw route allow proto udp to 10.241.35.0/24 port 20000:27589 comment "LXC server extra ports"
 ufw allow in on lxdbr0 to any port 53 proto udp
 ufw allow in on lxdbr0 to any port 53 proto tcp
 ufw allow in on lxdbr0 to any port 67 proto udp

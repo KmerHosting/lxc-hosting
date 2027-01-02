@@ -218,7 +218,7 @@
   "extraPorts": {
     "base": 20000,
     "slot": 30,
-    "last": 24999,
+    "last": 27589,
     "customPlanPorts": 30
   },
   "apps": [

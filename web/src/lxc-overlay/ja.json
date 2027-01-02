@@ -519,6 +519,7 @@
 "badgeRecommended": "おすすめ",
 "badgeHighDemand": "高需要 · ピーク時は遅くなる場合があります",
 "badgeMaintenance": "メンテナンス中",
+"badgeFull": "満員",
 "fullForPlan": "このプランは満員です",
 "hostSwitched": "{{from}} はこのプランでは満員のため、{{to}} が選択されました。",
 "noHostFits": "現在、このプランに空きのあるサーバーはありません。後でもう一度お試しいただくか、別のプランをお選びください。",

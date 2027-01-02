@@ -27,6 +27,12 @@ const ALLOCATION_COLUMNS: &str = r#"a.id,a.host_id as "hostId",a.order_id as "or
             a.plan_code as "planCode",a.ssh_port as "sshPort",host(a.private_ipv4) as "privateIpv4",
             a.status,host(h.public_ipv4) as "publicIpv4""#;
 
+/// Plans that can use the added places of a host (`yts_hosts.paid_slots`): paid servers only.
+/// The places after `ssh_port_end` have the ports that follow it and the addresses from .2.
+pub fn uses_paid_places(plan_code: &str) -> bool {
+    plan_code != "free" && !plan_code.starts_with("db-")
+}
+
 /// Reserves resources and a network slot for an order on `host_id`. HOST_FULL / NO_NETWORK_SLOT
 /// concern that host only: the order is never moved to another host.
 pub async fn reserve_allocation(client: &Db, order_id: &str, plan_code: &str, host_id: &str) -> Result<Value> {
@@ -52,6 +58,7 @@ pub async fn reserve_allocation(client: &Db, order_id: &str, plan_code: &str, ho
             h.max_ram_mb as "maxRamMb",h.max_disk_gb as "maxDiskGb",
             h.ssh_port_start as "portStart",h.ssh_port_end as "portEnd",
             h.ipv4_prefix as prefix,h.ipv4_host_start as "ipStart",
+            coalesce((to_jsonb(h)->>'paid_slots')::int,0) as "paidSlots",
             coalesce(o.vcpu,p.vcpu) as "planVcpu",coalesce(o.ram_mb,p.ram_mb) as "planRamMb",
             -- to_jsonb: the order's storage counts once its column exists.
             coalesce(o.disk_gb,p.disk_gb) + coalesce((to_jsonb(o)->>'storage_addon_blocks')::int,0) * 30 as "planDiskGb",
@@ -85,8 +92,9 @@ pub async fn reserve_allocation(client: &Db, order_id: &str, plan_code: &str, ho
     }
     let slot = client
         .query(
-            r#"select s.port as "sshPort",($3 || ($4 + s.port - $1)::text) as "privateIpv4"
-     from generate_series($1::int,$2::int) as s(port)
+            r#"select s.port as "sshPort",
+            ($3 || (case when s.port <= $2 then $4 + s.port - $1 else 1 + s.port - $2 end)::text) as "privateIpv4"
+     from generate_series($1::int,$2::int + $6::int) as s(port)
      where not exists (
        select 1 from public.yts_allocations a
        where a.host_id=$5 and a.status in ('reserved','active') and a.ssh_port=s.port
@@ -98,7 +106,8 @@ pub async fn reserve_allocation(client: &Db, order_id: &str, plan_code: &str, ho
                 host.get("portEnd").cloned(),
                 host.get("prefix").cloned(),
                 host.get("ipStart").cloned(),
-                host.get("hostId").cloned()
+                host.get("hostId").cloned(),
+                if uses_paid_places(plan_code) { num_of(&host, "paidSlots") as i64 } else { 0 }
             ],
         )
         .await?
@@ -243,6 +252,14 @@ pub fn plan_fits(row: &Value) -> bool {
         && num_of(row, "usedDiskGb") + num_of(row, "planDiskGb") <= num_of(row, "maxDiskGb")
 }
 
+/// Whether a host row with the slots columns has a free port and address for the plan.
+fn has_place(row: &Value) -> bool {
+    if uses_paid_places(str_of(row, "planCode")) {
+        return num_of(row, "usedSlots") < num_of(row, "totalSlots") + num_of(row, "paidSlots");
+    }
+    num_of(row, "usedBaseSlots") < num_of(row, "totalSlots")
+}
+
 /// Shared public IPv4 of a host, cached for a minute per host.
 pub async fn host_public_ipv4(state: &AppState, host_id: &str) -> Result<Option<String>> {
     let key = format!("host-ipv4:{host_id}");
@@ -280,8 +297,10 @@ pub async fn plans_fit_per_host(state: &AppState, plan_codes: &[String]) -> Resu
                 coalesce(sum(coalesce(ao.disk_gb,ap.disk_gb) + coalesce(ai.storage_addon_blocks,(to_jsonb(ao)->>'storage_addon_blocks')::int,0) * 30
                   + coalesce((select sum(c.gb_added) from public.yts_storage_addon_changes c
                               where c.instance_id=a.instance_id and c.status in ('paid','applying','failed')),0)),0) as disk,
-                count(*) as slots
+                count(*) as slots,
+                count(*) filter (where a.ssh_port <= ah.ssh_port_end) as base_slots
            from public.yts_allocations a
+           join public.yts_hosts ah on ah.id=a.host_id
            left join public.yts_plans ap on ap.code=a.plan_code
            left join public.yts_orders ao on ao.id=a.order_id
            left join public.yts_instances ai on ai.id=a.instance_id
@@ -292,7 +311,8 @@ pub async fn plans_fit_per_host(state: &AppState, plan_codes: &[String]) -> Resu
               h.max_vcpu as "maxVcpu",h.max_ram_mb as "maxRamMb",h.max_disk_gb as "maxDiskGb",
               p.vcpu as "planVcpu",p.ram_mb as "planRamMb",p.disk_gb as "planDiskGb",
               coalesce(u.vcpu,0)::text as "usedVcpu",coalesce(u.ram,0)::text as "usedRamMb",coalesce(u.disk,0)::text as "usedDiskGb",
-              coalesce(u.slots,0)::text as "usedSlots",(h.ssh_port_end-h.ssh_port_start+1) as "totalSlots"
+              coalesce(u.slots,0)::text as "usedSlots",(h.ssh_port_end-h.ssh_port_start+1) as "totalSlots",
+              coalesce(u.base_slots,0)::text as "usedBaseSlots",coalesce((to_jsonb(h)->>'paid_slots')::int,0) as "paidSlots"
          from public.yts_hosts h
          cross join public.yts_plans p
          left join used u on u.host_id=h.id
@@ -302,7 +322,7 @@ pub async fn plans_fit_per_host(state: &AppState, plan_codes: &[String]) -> Resu
         .await?;
     let mut out: std::collections::HashMap<String, serde_json::Map<String, Value>> = std::collections::HashMap::new();
     for row in &rows.rows {
-        let fits = plan_fits(row) && num_of(row, "usedSlots") < num_of(row, "totalSlots");
+        let fits = plan_fits(row) && has_place(row);
         out.entry(str_of(row, "hostId").to_string()).or_default().insert(str_of(row, "planCode").to_string(), serde_json::json!({ "fits": fits }));
     }
     Ok(out)
@@ -340,6 +360,18 @@ mod tests {
         let exact = json!({ "maxVcpu": 2, "maxRamMb": 1024, "maxDiskGb": 20, "usedVcpu": "1", "usedRamMb": "512", "usedDiskGb": "10",
                             "planVcpu": 1, "planRamMb": 512, "planDiskGb": 10 });
         assert!(plan_fits(&exact));
+    }
+
+    #[test]
+    fn added_places_are_for_paid_servers_only() {
+        let row =
+            |plan: &str, used: &str, base: &str| json!({ "planCode": plan, "totalSlots": 153, "paidSlots": 100, "usedSlots": used, "usedBaseSlots": base });
+        assert!(has_place(&row("t2g", "153", "153")));
+        assert!(has_place(&row("custom-0a1b2c3d", "252", "153")));
+        assert!(!has_place(&row("t2g", "253", "153")));
+        assert!(!has_place(&row("free", "153", "153")));
+        assert!(!has_place(&row("db-pro", "153", "153")));
+        assert!(has_place(&row("free", "200", "152")));
     }
 
     #[test]

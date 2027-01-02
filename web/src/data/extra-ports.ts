@@ -4,7 +4,7 @@ import { plans } from "./plans";
 /** Extra public ports start here on each host; every SSH port slot owns EXTRA_PORT_SLOT of them. */
 export const EXTRA_PORT_BASE = 20000;
 export const EXTRA_PORT_SLOT = 30;
-export const EXTRA_PORT_LAST = 24999;
+export const EXTRA_PORT_LAST = 27589;
 
 export type ExtraPortRange = { start: number; end: number; count: number };
 

@@ -525,6 +525,7 @@
 "badgeRecommended": "推荐",
 "badgeHighDemand": "需求较高 · 高峰时段可能较慢",
 "badgeMaintenance": "维护中",
+"badgeFull": "已满",
 "fullForPlan": "此套餐已满",
 "hostSwitched": "{{from}} 上此套餐已满，已为您改选 {{to}}。",
 "noHostFits": "目前没有可部署此套餐的节点。请稍后再试，或选择其他套餐。",

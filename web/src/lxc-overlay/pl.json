@@ -515,6 +515,7 @@
 "badgeRecommended": "Polecany",
 "badgeHighDemand": "Duże obłożenie · może działać wolniej w godzinach szczytu",
 "badgeMaintenance": "W trakcie konserwacji",
+"badgeFull": "Brak miejsc",
 "fullForPlan": "Brak miejsc dla tego planu",
 "hostSwitched": "{{from}} nie ma miejsc dla tego planu, dlatego wybrano {{to}}.",
 "noHostFits": "Żaden serwer nie ma teraz miejsca dla tego planu. Spróbuj później lub wybierz inny plan.",
