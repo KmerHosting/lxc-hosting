@@ -10,8 +10,9 @@ export const FREE_VPS_EN = {
   stepServer: "Server",
   stepSend: "Review and send",
   appHelp: "Install a ready-to-use app on your own domain, with HTTPS. Apps that need more resources than the Free VPS has cannot be selected.",
-  // {{terms}} is a link to the Terms of Service.
-  acceptUse: "I will not use this VPS for phishing, malware, spam, attacks, crypto mining, piracy or anything illegal. If I do, it may be terminated without notice. See the {{terms}} to learn more.",
+  // {{aup}} is a link to the Acceptable Use Policy, named by aupName.
+  acceptUse: "I will not use this VPS for phishing, malware, spam, attacks, crypto mining, piracy or anything illegal. If I do, it may be terminated without notice. See the {{aup}} to learn more.",
+  aupName: "Acceptable Use Policy",
   send: "Send for activation",
   sendLocked: "Tick the box to send your request.",
   errInvitationRequired: "This account has no Free VPS invitation. We will email you when a place is reserved for you.",
