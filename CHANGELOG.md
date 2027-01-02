@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.132.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.131.0...v1.132.0) (2027-01-02)
+
+
+### Features
+
+* choose backups while ordering a VPS ([#352](https://github.com/KmerHosting/lxc-hosting/issues/352)) ([f4d5e42](https://github.com/KmerHosting/lxc-hosting/commit/f4d5e4213d4031439e14cb22adacb91f8d0887c4))
+
 ## [1.131.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.130.0...v1.131.0) (2027-01-02)
 
 
