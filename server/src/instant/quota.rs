@@ -63,8 +63,7 @@ pub async fn usage(db: &Database, user_id: &str) -> Result<Quota> {
 }
 
 /// Counts the projects that hold a place: all but the deleted ones.
-pub const PROJECTS_SQL: &str =
-    "select count(*)::text as projects from public.instant_projects where user_id=$1 and deleted_at is null and status<>'deleting'";
+pub const PROJECTS_SQL: &str = "select count(*)::text as projects from public.instant_projects where user_id=$1 and deleted_at is null and status<>'deleting'";
 
 pub async fn projects(db: &Database, user_id: &str) -> Result<i64> {
     let row = db.query(PROJECTS_SQL, params![user_id]).await?.into_first().unwrap_or_default();
