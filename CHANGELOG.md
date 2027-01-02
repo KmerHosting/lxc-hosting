@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.125.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.124.0...v1.125.0) (2027-01-02)
+
+
+### Features
+
+* keep free space on the host when a snapshot is created ([#324](https://github.com/KmerHosting/lxc-hosting/issues/324)) ([c95a3c9](https://github.com/KmerHosting/lxc-hosting/commit/c95a3c917a3550da9e80d348c6b8cc32b19a09a7))
+
 ## [1.124.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.123.0...v1.124.0) (2027-01-02)
 
 
