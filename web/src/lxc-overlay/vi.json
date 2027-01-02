@@ -517,6 +517,7 @@
 "badgeRecommended": "Khuyên dùng",
 "badgeHighDemand": "Nhu cầu cao · có thể chậm hơn vào giờ cao điểm",
 "badgeMaintenance": "Đang bảo trì",
+"badgeFull": "Đã đầy",
 "fullForPlan": "Đã đầy cho gói này",
 "hostSwitched": "{{from}} đã đầy cho gói này nên đã chọn {{to}}.",
 "noHostFits": "Hiện không máy chủ nào còn chỗ cho gói này. Hãy thử lại sau hoặc chọn gói khác.",

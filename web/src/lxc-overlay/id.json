@@ -514,6 +514,7 @@
 "badgeRecommended": "Disarankan",
 "badgeHighDemand": "Permintaan tinggi · bisa lebih lambat di jam sibuk",
 "badgeMaintenance": "Dalam pemeliharaan",
+"badgeFull": "Penuh",
 "fullForPlan": "Penuh untuk paket ini",
 "hostSwitched": "{{from}} penuh untuk paket ini, jadi {{to}} dipilih.",
 "noHostFits": "Saat ini tidak ada server yang punya ruang untuk paket ini. Coba lagi nanti atau pilih paket lain.",

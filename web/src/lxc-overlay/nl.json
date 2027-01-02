@@ -505,6 +505,7 @@
 "badgeRecommended": "Aanbevolen",
 "badgeHighDemand": "Hoge vraag · kan trager zijn op drukke momenten",
 "badgeMaintenance": "In onderhoud",
+"badgeFull": "Vol",
 "fullForPlan": "Vol voor dit abonnement",
 "hostSwitched": "{{from}} is vol voor dit abonnement, dus {{to}} is geselecteerd.",
 "noHostFits": "Geen enkele server heeft nu ruimte voor dit abonnement. Probeer het later opnieuw of kies een ander abonnement.",

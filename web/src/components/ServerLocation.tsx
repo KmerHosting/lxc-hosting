@@ -5,7 +5,7 @@ import { HostTilesSkeleton } from "@/components/FreeVpsSkeleton";
 import { currentHostsCopy, fillHosts } from "@/lxc-hosts-i18n";
 import { placeLabel } from "@/lib/region";
 import { CountryFlag } from "@/components/CountryFlag";
-import { hostFits, pickHost, useHosts } from "@/lib/hosts";
+import { hostBadge, hostFits, pickHost, useHosts } from "@/lib/hosts";
 
 /** "Server location" step: one card per host from GET /api/hosts. The default host is pre-selected;
  * it only changes on its own when the chosen host does not fit the plan, and the reason is shown.
@@ -37,6 +37,8 @@ export function ServerLocation(props: { plan: string; hostId: string | undefined
       <StatusDot tone="positive">{copy().badgeRecommended}</StatusDot>
     ) : status === "high_demand" ? (
       <StatusDot tone="caution">{copy().badgeHighDemand}</StatusDot>
+    ) : status === "full" ? (
+      <StatusDot tone="neutral">{copy().badgeFull}</StatusDot>
     ) : (
       <StatusDot tone="neutral">{copy().badgeMaintenance}</StatusDot>
     );
@@ -76,10 +78,7 @@ export function ServerLocation(props: { plan: string; hostId: string | undefined
                       {place()}
                     </span>
                   )}</Show>
-                  {badge(host.status)}
-                  <Show when={host.status !== "maintenance" && !fits}>
-                    <span class="kd-muted">{copy().fullForPlan}</span>
-                  </Show>
+                  {badge(hostBadge(hosts()!, host, props.plan))}
                 </>
               ),
             };

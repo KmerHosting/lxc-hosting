@@ -274,4 +274,34 @@ async fn storage_is_charged_applied_refunded_and_retried_with_the_server() {
     assert_eq!(w.one(server, &order).await["blocks"], 2);
     let notes: Vec<Value> = w.documents(&order).await.into_iter().filter(|d| d["kind"] == "credit_note").map(|d| d["amount"].clone()).collect();
     assert_eq!(notes, [json!(11.38), json!(11.38)]);
+
+    added_places(&w, &plain, &order).await;
+}
+
+/// A host whose first places are all taken: the added ones go to paid servers, with the next ports
+/// and the addresses from .2, and never to the Free VPS.
+async fn added_places(w: &World, paid: &str, free: &str) {
+    for sql in [
+        "delete from public.yts_allocations",
+        "alter table public.yts_hosts add column paid_slots int not null default 0",
+        "update public.yts_hosts set ipv4_host_start=102",
+        "insert into public.yts_plans (code,name,price,active,vcpu,ram_mb,disk_gb) values ('free','Free VPS',0,true,1,256,3)",
+        "insert into public.yts_allocations (host_id,ssh_port,private_ipv4,status) select 'h1',p,('10.0.0.'||(p-2100))::inet,'active' from generate_series(2202,2210) p",
+    ] {
+        w.state.db.query(sql, params![]).await.unwrap();
+    }
+    let codes = ["t2g".to_string(), "free".to_string()];
+    let fits = async || {
+        let fits = lxc_hosting::capacity::plans_fit_per_host(&w.state, &codes).await.unwrap();
+        (fits["h1"]["t2g"]["fits"].clone(), fits["h1"]["free"]["fits"].clone())
+    };
+    assert_eq!(fits().await, (json!(false), json!(false)));
+    w.state.db.query("update public.yts_hosts set paid_slots=1", params![]).await.unwrap();
+    assert_eq!(fits().await, (json!(true), json!(false)));
+    let client = w.state.db.connect_client().await.unwrap();
+    let refused = lxc_hosting::capacity::reserve_allocation(&client, free, "free", "h1").await.unwrap_err();
+    assert!(refused.message.contains("No shared IPv4 port"), "{}", refused.message);
+    let place = lxc_hosting::capacity::reserve_allocation(&client, paid, "t2g", "h1").await.unwrap();
+    assert_eq!((&place["sshPort"], &place["privateIpv4"]), (&json!(2211), &json!("10.0.0.2")));
+    assert_eq!(fits().await, (json!(false), json!(false)));
 }

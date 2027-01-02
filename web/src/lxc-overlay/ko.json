@@ -519,6 +519,7 @@
 "badgeRecommended": "추천",
 "badgeHighDemand": "높은 수요 · 피크 시간에는 느려질 수 있음",
 "badgeMaintenance": "점검 중",
+"badgeFull": "가득 참",
 "fullForPlan": "이 요금제는 가득 참",
 "hostSwitched": "이 요금제는 {{from}}이(가) 가득 차 있어 {{to}}이(가) 선택되었습니다.",
 "noHostFits": "현재 이 요금제를 수용할 수 있는 서버가 없습니다. 나중에 다시 시도하거나 다른 요금제를 선택하세요.",

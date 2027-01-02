@@ -15,6 +15,15 @@ export type HostInfo = {
 
 export const hostFits = (host: HostInfo, plan: string) => host.status !== "maintenance" && host.plans?.[plan]?.fits !== false;
 
+/** What the card of a host says for a plan. When every recommended host is full, the first one with
+ * room is the recommended one. */
+export function hostBadge(hosts: HostInfo[], host: HostInfo, plan: string): "recommended" | "high_demand" | "maintenance" | "full" {
+  if (host.status === "maintenance") return "maintenance";
+  if (!hostFits(host, plan)) return "full";
+  if (hosts.some((h) => h.status === "recommended" && hostFits(h, plan))) return host.status;
+  return pickHost(hosts, plan)?.id === host.id ? "recommended" : host.status;
+}
+
 /** Host to pre-select: the default when it fits, else the next one (in list order) that fits. */
 export function pickHost(hosts: HostInfo[], plan: string, preferred?: string): HostInfo | null {
   const first = hosts.find((h) => h.id === preferred) ?? hosts.find((h) => h.isDefault) ?? hosts[0];

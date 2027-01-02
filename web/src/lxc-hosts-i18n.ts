@@ -9,6 +9,7 @@ export const HOSTS_EN = {
   continentEurope: "Europe",
   badgeHighDemand: "High demand · may be slower at peak times",
   badgeMaintenance: "Under maintenance",
+  badgeFull: "Full",
   fullForPlan: "Full for this plan",
   hostSwitched: "{{from}} is full for this plan, so {{to}} is selected.",
   noHostFits: "No server has room for this plan right now. Try again later or pick another plan.",

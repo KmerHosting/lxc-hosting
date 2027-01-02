@@ -518,6 +518,7 @@
 "badgeRecommended": "Önerilen",
 "badgeHighDemand": "Yoğun talep · yoğun saatlerde daha yavaş olabilir",
 "badgeMaintenance": "Bakımda",
+"badgeFull": "Dolu",
 "fullForPlan": "Bu plan için dolu",
 "hostSwitched": "{{from}} bu plan için dolu, bu yüzden {{to}} seçildi.",
 "noHostFits": "Şu anda hiçbir sunucuda bu plan için yer yok. Daha sonra tekrar deneyin veya başka bir plan seçin.",
