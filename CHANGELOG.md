@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.122.1](https://github.com/KmerHosting/lxc-hosting/compare/v1.122.0...v1.122.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* completed orders reach the usage counts ([#313](https://github.com/KmerHosting/lxc-hosting/issues/313)) ([9c7b08b](https://github.com/KmerHosting/lxc-hosting/commit/9c7b08ba077f784afed48606480c27cfd116b7a8))
+
 ## [1.122.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.121.3...v1.122.0) (2027-01-01)
 
 
