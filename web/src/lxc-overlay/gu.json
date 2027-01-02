@@ -1040,6 +1040,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "ડોમેન સેટ થઈ શક્યું નહીં. તે તમારા સર્વર તરફ નિર્દેશ કરે છે કે નહીં તે તપાસો, પછી ફરી પ્રયાસ કરો.",
 "The app could not be installed. Try again, or uninstall it.": "એપ ઇન્સ્ટોલ થઈ શકી નહીં. ફરી પ્રયાસ કરો અથવા તેને અનઇન્સ્ટોલ કરો.",
 "The database could not be set up. Please try again in a few minutes.": "ડેટાબેઝ સેટ થઈ શક્યો નહીં. કૃપા કરીને થોડી મિનિટો પછી ફરી પ્રયાસ કરો.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "હાલમાં નવા snapshot માટે પૂરતી જગ્યા નથી. કંઈ બદલાયું નથી. કૃપા કરીને પછી ફરી પ્રયાસ કરો અથવા સપોર્ટનો સંપર્ક કરો.",
 "The storage could not be added. Please try again in a few minutes.": "સ્ટોરેજ ઉમેરી શકાયું નહીં. કૃપા કરીને થોડી મિનિટો પછી ફરી પ્રયાસ કરો.",
 "Operating system reinstall started": "ઓપરેટિંગ સિસ્ટમ ફરીથી ઇન્સ્ટોલ કરવાનું શરૂ થયું",
 "Invoice and receipt": "ઇન્વૉઇસ અને રસીદ",

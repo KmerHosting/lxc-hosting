@@ -1039,6 +1039,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "Alan adı yapılandırılamadı. Sunucunuza yönlendirildiğini kontrol edip tekrar deneyin.",
 "The app could not be installed. Try again, or uninstall it.": "Uygulama kurulamadı. Tekrar deneyin veya kaldırın.",
 "The database could not be set up. Please try again in a few minutes.": "Veritabanı yapılandırılamadı. Lütfen birkaç dakika sonra tekrar deneyin.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "Şu anda yeni bir snapshot için yeterli alan yok. Hiçbir şey değiştirilmedi. Lütfen daha sonra tekrar deneyin veya destekle iletişime geçin.",
 "The storage could not be added. Please try again in a few minutes.": "Depolama alanı eklenemedi. Lütfen birkaç dakika sonra tekrar deneyin.",
 "Operating system reinstall started": "İşletim sisteminin yeniden kurulumu başladı",
 "Invoice and receipt": "Fatura ve makbuz",

@@ -1030,6 +1030,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "Non è stato possibile configurare il dominio. Controlla che punti al tuo server, poi riprova.",
 "The app could not be installed. Try again, or uninstall it.": "Non è stato possibile installare l'applicazione. Riprova o disinstallala.",
 "The database could not be set up. Please try again in a few minutes.": "Non è stato possibile configurare il database. Riprova tra qualche minuto.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "Al momento non c'è spazio sufficiente per un nuovo snapshot. Non è stato modificato nulla. Riprova più tardi o contatta il supporto.",
 "The storage could not be added. Please try again in a few minutes.": "Non è stato possibile aggiungere lo spazio di archiviazione. Riprova tra qualche minuto.",
 "Operating system reinstall started": "Reinstallazione del sistema operativo avviata",
 "Invoice and receipt": "Fattura e ricevuta",

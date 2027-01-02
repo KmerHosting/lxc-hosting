@@ -1040,6 +1040,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "డొమైన్‌ను సెటప్ చేయలేకపోయాం. అది మీ సర్వర్‌ను సూచిస్తోందో లేదో చూసి, మళ్లీ ప్రయత్నించండి.",
 "The app could not be installed. Try again, or uninstall it.": "యాప్ ఇన్‌స్టాల్ కాలేదు. మళ్లీ ప్రయత్నించండి లేదా దాన్ని అన్‌ఇన్‌స్టాల్ చేయండి.",
 "The database could not be set up. Please try again in a few minutes.": "డేటాబేస్‌ను సెటప్ చేయలేకపోయాం. దయచేసి కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "ప్రస్తుతం కొత్త snapshot కోసం తగినంత స్థలం లేదు. ఏదీ మార్చబడలేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి లేదా సపోర్ట్‌ను సంప్రదించండి.",
 "The storage could not be added. Please try again in a few minutes.": "స్టోరేజ్‌ను జోడించలేకపోయాం. దయచేసి కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.",
 "Operating system reinstall started": "ఆపరేటింగ్ సిస్టమ్ రీఇన్‌స్టాల్ ప్రారంభమైంది",
 "Invoice and receipt": "ఇన్‌వాయిస్ మరియు రసీదు",

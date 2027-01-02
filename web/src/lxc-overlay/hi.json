@@ -1040,6 +1040,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "डोमेन सेट नहीं हो सका। जाँचें कि वह आपके सर्वर की ओर इंगित करता है, फिर दोबारा कोशिश करें।",
 "The app could not be installed. Try again, or uninstall it.": "ऐप इंस्टॉल नहीं हो सका। फिर कोशिश करें या उसे अनइंस्टॉल करें।",
 "The database could not be set up. Please try again in a few minutes.": "डेटाबेस सेट नहीं हो सका। कृपया कुछ मिनट बाद फिर कोशिश करें।",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "अभी नए snapshot के लिए पर्याप्त जगह नहीं है। कुछ भी नहीं बदला गया। कृपया बाद में फिर कोशिश करें या सपोर्ट से संपर्क करें।",
 "The storage could not be added. Please try again in a few minutes.": "स्टोरेज नहीं जोड़ा जा सका। कृपया कुछ मिनट बाद फिर कोशिश करें।",
 "Operating system reinstall started": "ऑपरेटिंग सिस्टम का दोबारा इंस्टॉल शुरू हुआ",
 "Invoice and receipt": "इनवॉइस और रसीद",

@@ -1042,6 +1042,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "Не удалось настроить домен. Проверьте, что он указывает на ваш сервер, и повторите попытку.",
 "The app could not be installed. Try again, or uninstall it.": "Не удалось установить приложение. Повторите попытку или удалите его.",
 "The database could not be set up. Please try again in a few minutes.": "Не удалось настроить базу данных. Повторите попытку через несколько минут.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "Сейчас недостаточно места для нового snapshot. Ничего не изменено. Повторите попытку позже или обратитесь в поддержку.",
 "The storage could not be added. Please try again in a few minutes.": "Не удалось добавить хранилище. Повторите попытку через несколько минут.",
 "Operating system reinstall started": "Переустановка операционной системы начата",
 "Invoice and receipt": "Счёт и квитанция",

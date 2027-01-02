@@ -1041,6 +1041,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "تعذر إعداد النطاق. تحقق من أنه يشير إلى خادمك، ثم حاول مرة أخرى.",
 "The app could not be installed. Try again, or uninstall it.": "تعذر تثبيت التطبيق. حاول مرة أخرى أو ألغِ تثبيته.",
 "The database could not be set up. Please try again in a few minutes.": "تعذر إعداد قاعدة البيانات. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "لا توجد مساحة كافية لإنشاء snapshot جديد الآن. لم يتغير أي شيء. يرجى المحاولة لاحقًا أو التواصل مع الدعم.",
 "The storage could not be added. Please try again in a few minutes.": "تعذرت إضافة مساحة التخزين. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
 "Operating system reinstall started": "بدأت إعادة تثبيت نظام التشغيل",
 "Invoice and receipt": "الفاتورة والإيصال",

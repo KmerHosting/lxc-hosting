@@ -1041,6 +1041,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "دامنه تنظیم نشد. بررسی کنید که به سرور شما اشاره می‌کند، سپس دوباره امتحان کنید.",
 "The app could not be installed. Try again, or uninstall it.": "برنامه نصب نشد. دوباره امتحان کنید یا آن را حذف کنید.",
 "The database could not be set up. Please try again in a few minutes.": "پایگاه داده تنظیم نشد. لطفاً چند دقیقهٔ دیگر دوباره امتحان کنید.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "در حال حاضر فضای کافی برای یک snapshot جدید وجود ندارد. چیزی تغییر نکرد. لطفاً بعداً دوباره امتحان کنید یا با پشتیبانی تماس بگیرید.",
 "The storage could not be added. Please try again in a few minutes.": "فضای ذخیره‌سازی اضافه نشد. لطفاً چند دقیقهٔ دیگر دوباره امتحان کنید.",
 "Operating system reinstall started": "نصب مجدد سیستم‌عامل آغاز شد",
 "Invoice and receipt": "فاکتور و رسید",

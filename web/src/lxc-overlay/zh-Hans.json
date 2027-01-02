@@ -1014,6 +1014,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "无法设置该域名。请确认域名已指向您的服务器，然后重试。",
 "The app could not be installed. Try again, or uninstall it.": "无法安装该应用。请重试或将其卸载。",
 "The database could not be set up. Please try again in a few minutes.": "无法设置数据库。请几分钟后重试。",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "目前没有足够的空间创建新的 snapshot。未做任何更改。请稍后重试，或联系支持团队。",
 "The storage could not be added. Please try again in a few minutes.": "无法添加存储空间。请几分钟后重试。",
 "Operating system reinstall started": "操作系统重装已开始",
 "Invoice and receipt": "发票和收据",
