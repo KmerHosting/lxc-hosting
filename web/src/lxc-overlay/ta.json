@@ -1040,6 +1040,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "டொமைனை அமைக்க முடியவில்லை. அது உங்கள் சர்வரைச் சுட்டுகிறதா எனச் சரிபார்த்து, மீண்டும் முயற்சிக்கவும்.",
 "The app could not be installed. Try again, or uninstall it.": "ஆப்பை நிறுவ முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது அதை நிறுவல் நீக்கவும்.",
 "The database could not be set up. Please try again in a few minutes.": "தரவுத்தளத்தை அமைக்க முடியவில்லை. சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "புதிய snapshot-க்கு இப்போது போதுமான இடம் இல்லை. எதுவும் மாற்றப்படவில்லை. பிறகு மீண்டும் முயற்சிக்கவும் அல்லது ஆதரவுக் குழுவைத் தொடர்புகொள்ளவும்.",
 "The storage could not be added. Please try again in a few minutes.": "சேமிப்பகத்தைச் சேர்க்க முடியவில்லை. சில நிமிடங்களுக்குப் பிறகு மீண்டும் முயற்சிக்கவும்.",
 "Operating system reinstall started": "இயங்குதள மறு நிறுவல் தொடங்கியது",
 "Invoice and receipt": "விலைப்பட்டியல் மற்றும் ரசீது",

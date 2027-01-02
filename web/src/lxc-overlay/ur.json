@@ -1040,6 +1040,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "ڈومین سیٹ اپ نہیں ہو سکا۔ دیکھیں کہ وہ آپ کے سرور کی طرف اشارہ کرتا ہے، پھر دوبارہ کوشش کریں۔",
 "The app could not be installed. Try again, or uninstall it.": "ایپ انسٹال نہیں ہو سکی۔ دوبارہ کوشش کریں یا اسے اَن انسٹال کریں۔",
 "The database could not be set up. Please try again in a few minutes.": "ڈیٹابیس سیٹ اپ نہیں ہو سکا۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں۔",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "اس وقت نئے snapshot کے لیے کافی جگہ نہیں ہے۔ کچھ تبدیل نہیں ہوا۔ براہ کرم بعد میں دوبارہ کوشش کریں یا سپورٹ سے رابطہ کریں۔",
 "The storage could not be added. Please try again in a few minutes.": "اسٹوریج شامل نہیں ہو سکی۔ براہ کرم چند منٹ بعد دوبارہ کوشش کریں۔",
 "Operating system reinstall started": "آپریٹنگ سسٹم کی دوبارہ انسٹالیشن شروع ہو گئی",
 "Invoice and receipt": "انوائس اور رسید",

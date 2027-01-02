@@ -1035,6 +1035,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "Domain tidak dapat disiapkan. Pastikan domain mengarah ke server Anda, lalu coba lagi.",
 "The app could not be installed. Try again, or uninstall it.": "Aplikasi tidak dapat diinstal. Coba lagi atau hapus instalasinya.",
 "The database could not be set up. Please try again in a few minutes.": "Database tidak dapat disiapkan. Coba lagi dalam beberapa menit.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "Saat ini ruang untuk snapshot baru tidak cukup. Tidak ada yang diubah. Coba lagi nanti atau hubungi dukungan.",
 "The storage could not be added. Please try again in a few minutes.": "Penyimpanan tidak dapat ditambahkan. Coba lagi dalam beberapa menit.",
 "Operating system reinstall started": "Instalasi ulang sistem operasi dimulai",
 "Invoice and receipt": "Faktur dan kuitansi",

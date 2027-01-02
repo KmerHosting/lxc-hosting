@@ -1035,6 +1035,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "Não foi possível configurar o domínio. Verifique se aponta para o seu servidor e tente novamente.",
 "The app could not be installed. Try again, or uninstall it.": "Não foi possível instalar a aplicação. Tente novamente ou desinstale-a.",
 "The database could not be set up. Please try again in a few minutes.": "Não foi possível configurar a base de dados. Tente novamente dentro de alguns minutos.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "De momento não há espaço suficiente para um novo snapshot. Nada foi alterado. Tente novamente mais tarde ou contacte o suporte.",
 "The storage could not be added. Please try again in a few minutes.": "Não foi possível adicionar o armazenamento. Tente novamente dentro de alguns minutos.",
 "Operating system reinstall started": "Reinstalação do sistema operativo iniciada",
 "Invoice and receipt": "Fatura e recibo",

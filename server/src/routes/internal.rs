@@ -378,6 +378,9 @@ async fn snapshots(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
         if snapshots.len() as f64 >= instance.n("snapshots") {
             return Ok(api_error(409, "snapshot_limit", "Snapshot limit reached."));
         }
+        if !crate::snapshot_space::has_room(&state.db, &host, instance).await? {
+            return Ok(api_error(409, "snapshot_no_space", crate::snapshot_space::NO_ROOM));
+        }
         lxd::create_instance_snapshot(&host, instance.lxd_name(), &name).await?;
         record_instance_event(&state.db, instance, "info", "Snapshot created", json!({ "snapshot": name })).await?;
         return Ok(respond(201, json!({ "ok": true, "name": name })));

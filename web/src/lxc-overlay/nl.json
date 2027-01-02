@@ -1026,6 +1026,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "Het domein kon niet worden ingesteld. Controleer of het naar je server verwijst en probeer het opnieuw.",
 "The app could not be installed. Try again, or uninstall it.": "De app kon niet worden geïnstalleerd. Probeer het opnieuw of verwijder de app.",
 "The database could not be set up. Please try again in a few minutes.": "De database kon niet worden ingesteld. Probeer het over een paar minuten opnieuw.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "Er is op dit moment niet genoeg ruimte voor een nieuwe snapshot. Er is niets gewijzigd. Probeer het later opnieuw of neem contact op met support.",
 "The storage could not be added. Please try again in a few minutes.": "De opslag kon niet worden toegevoegd. Probeer het over een paar minuten opnieuw.",
 "Operating system reinstall started": "Herinstallatie van het besturingssysteem gestart",
 "Invoice and receipt": "Factuur en ontvangstbewijs",

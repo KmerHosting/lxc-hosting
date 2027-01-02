@@ -16,7 +16,7 @@ use crate::network::instance_ipv4_sql;
 use crate::reconcile::reconcile_lxd_inventory;
 use crate::state::AppState;
 use crate::util::{num_of, str_of, truthy};
-use crate::{auth, customer_text, params, same_origin, system_images};
+use crate::{auth, customer_text, params, same_origin, snapshot_space, system_images};
 
 const PAGING_ERROR: &str = "limit must be 1-100 and before must be an event id";
 
@@ -606,6 +606,9 @@ pub async fn snapshots_create(State(state): State<AppState>, Path(id): Path<Stri
     let limit = instance.n("snapshots");
     if snapshots.len() as f64 >= limit {
         return Ok(error(409, &format!("Snapshot limit reached ({})", crate::util::js_string(Some(&instance.v("snapshots"))))));
+    }
+    if !snapshot_space::has_room(&state.db, &host, &instance).await? {
+        return Ok(error(409, snapshot_space::NO_ROOM));
     }
     lxd::create_instance_snapshot(&host, instance.lxd_name(), &name).await?;
     record_instance_event(&state.db, &instance, "info", "Snapshot created", json!({ "snapshot": name })).await?;

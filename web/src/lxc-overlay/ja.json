@@ -1040,6 +1040,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "ドメインを設定できませんでした。ドメインがサーバーを指していることを確認してから、もう一度お試しください。",
 "The app could not be installed. Try again, or uninstall it.": "アプリをインストールできませんでした。もう一度試すか、アンインストールしてください。",
 "The database could not be set up. Please try again in a few minutes.": "データベースを設定できませんでした。数分後にもう一度お試しください。",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "現在、新しい snapshot を作成するための空き容量が足りません。何も変更されていません。後でもう一度お試しいただくか、サポートにお問い合わせください。",
 "The storage could not be added. Please try again in a few minutes.": "ストレージを追加できませんでした。数分後にもう一度お試しください。",
 "Operating system reinstall started": "オペレーティングシステムの再インストールを開始しました",
 "Invoice and receipt": "請求書と領収書",

@@ -1038,6 +1038,7 @@
 "The domain could not be set up. Check that it points to your server, then try again.": "Không thể thiết lập tên miền. Hãy kiểm tra tên miền đã trỏ đến máy chủ của bạn, rồi thử lại.",
 "The app could not be installed. Try again, or uninstall it.": "Không thể cài đặt ứng dụng. Hãy thử lại hoặc gỡ cài đặt.",
 "The database could not be set up. Please try again in a few minutes.": "Không thể thiết lập cơ sở dữ liệu. Vui lòng thử lại sau vài phút.",
+"There is not enough space for a new snapshot right now. Nothing was changed. Please try again later, or contact support.": "Hiện không đủ dung lượng cho snapshot mới. Không có gì bị thay đổi. Vui lòng thử lại sau hoặc liên hệ bộ phận hỗ trợ.",
 "The storage could not be added. Please try again in a few minutes.": "Không thể thêm dung lượng lưu trữ. Vui lòng thử lại sau vài phút.",
 "Operating system reinstall started": "Đã bắt đầu cài đặt lại hệ điều hành",
 "Invoice and receipt": "Hóa đơn và biên nhận",
