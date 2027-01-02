@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.129.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.128.0...v1.129.0) (2027-01-02)
+
+
+### Features
+
+* paid backups and rescue mode for LXC servers ([#333](https://github.com/KmerHosting/lxc-hosting/issues/333)) ([d71d2a6](https://github.com/KmerHosting/lxc-hosting/commit/d71d2a65c7c1080fd2c374828d7ef33b08d87471))
+
 ## [1.128.0](https://github.com/KmerHosting/lxc-hosting/compare/v1.127.0...v1.128.0) (2027-01-02)
 
 
