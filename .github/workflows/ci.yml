@@ -96,6 +96,11 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
         run: cargo test --locked --test free_vps_unused -- --ignored
+      - name: Paid backups against PostgreSQL
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+        run: cargo test --locked --test server_backups -- --ignored
       - name: Members of an account against PostgreSQL
         working-directory: server
         env:

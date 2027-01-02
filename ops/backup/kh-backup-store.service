@@ -1,0 +1,23 @@
+[Unit]
+Description=Store of the server backups (restic rest-server, this host only)
+After=network.target
+
+[Service]
+User=kh-backup-store
+Group=kh-backup-store
+ExecStart=/usr/local/bin/rest-server --path /var/lib/kh-backup/store --listen 127.0.0.1:8123 --private-repos --htpasswd-file /var/lib/kh-backup/htpasswd
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/kh-backup
+MemoryMax=256M
+Nice=15
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

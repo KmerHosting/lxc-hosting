@@ -317,7 +317,10 @@ fn billing_blocked(instance: &Owned) -> bool {
     matches!(instance.billing_status(), "suspended" | "cancelled")
 }
 
-fn busy() -> Response {
+fn busy(state: &AppState, instance: &Owned) -> Response {
+    if state.rescue.known(instance.id()) {
+        return api_error(409, "rescue_mode", customer_text::RESCUE_ACTIVE);
+    }
     api_error(409, "operation_in_progress", "Another action is already in progress.")
 }
 
@@ -329,7 +332,7 @@ async fn actions(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
     if billing_blocked(instance) {
         return Ok(api_error(409, "billing_blocked", "Renew or reactivate billing before controlling this instance."));
     }
-    let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
+    let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy(state, instance)) };
     let Some(runtime) = lxd::reachable_instance(&host, instance.lxd_name()).await else {
         return Ok(api_error(503, "runtime_unavailable", customer_text::NOT_RESPONDING));
     };
@@ -368,7 +371,7 @@ async fn snapshots(state: &AppState, instance: &Owned, raw: &str) -> ApiResult {
     if name.is_empty() || !SNAPSHOT_NAME.is_match(&name) {
         return Ok(api_error(400, "invalid_snapshot", "Use 1-48 lowercase letters, numbers or hyphens."));
     }
-    let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
+    let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy(state, instance)) };
     let exists = snapshots.iter().any(|s| s.get("name").and_then(Value::as_str) == Some(name.as_str()));
     if field_is(&body, "action", "create") {
         if exists {
@@ -414,7 +417,7 @@ async fn root_password(state: &AppState, instance: &Owned, raw: &str) -> ApiResu
     if billing_blocked(instance) {
         return Ok(api_error(409, "billing_blocked", "Renew the instance before changing its root password."));
     }
-    let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
+    let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy(state, instance)) };
     let changed: Result<Option<Response>, Error> = async {
         let runtime = lxd::get_lxd_instance(&host, instance.lxd_name()).await?;
         let running = runtime.as_ref().is_some_and(|r| lxd::map_lxd_status(r.get("status").and_then(Value::as_str)) == "running");
@@ -446,7 +449,7 @@ async fn reinstall(state: &AppState, instance: Owned, raw: &str) -> ApiResult {
     if !matches!(instance.billing_status(), "active" | "cancellation_scheduled") {
         return Ok(api_error(409, "billing_blocked", "Renew the instance before reinstalling its operating system."));
     }
-    let Some(guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
+    let Some(guard) = state.instance_operation(instance.id()) else { return Ok(busy(state, &instance)) };
     if system_images::is_unavailable(&distribution) {
         return Ok(api_error(409, "distribution_unavailable", customer_text::SYSTEM_UNAVAILABLE));
     }
@@ -491,12 +494,13 @@ async fn terminal_ticket(state: &AppState, user_id: &str, instance: &Owned) -> A
     if billing_blocked(instance) {
         return Ok(api_error(409, "billing_blocked", "Renew or reactivate billing before opening the terminal."));
     }
-    if instance.status() != "running" {
-        return Ok(api_error(409, "instance_not_running", "The instance must be running to open a terminal."));
-    }
+    let container = match crate::rescue::terminal_target(state, instance).await? {
+        Ok(name) => name,
+        Err(_) => return Ok(api_error(409, "instance_not_running", "The instance must be running to open a terminal.")),
+    };
     let issued: Result<String, Error> = async {
         let secret = state.config.terminal_secret.as_deref().filter(|s| !s.is_empty());
-        let (token, payload) = crate::terminal_ticket::create_terminal_ticket(secret, user_id, instance.id(), instance.lxd_name(), None).map_err(Error::msg)?;
+        let (token, payload) = crate::terminal_ticket::create_terminal_ticket(secret, user_id, instance.id(), &container, None).map_err(Error::msg)?;
         state
             .db
             .query(
@@ -522,7 +526,7 @@ async fn subscription(state: &AppState, instance: &Owned, raw: &str) -> ApiResul
         return Ok(api_error(409, "pool_billed", "This VPS is billed through its reseller pool."));
     }
     let body = parse_loose(raw)?;
-    let Some(_guard) = state.instance_operation(instance.id()) else { return Ok(busy()) };
+    let Some(_guard) = state.instance_operation_in_rescue(instance.id()) else { return Ok(busy(state, instance)) };
     if field_is(&body, "action", "set_billing_period") {
         let months = field(&body, "billingMonths").cloned();
         let number = months.as_ref().map(crate::zod::js_number).unwrap_or(f64::NAN);
@@ -588,6 +592,9 @@ async fn feature_route(state: &AppState, user_id: &str, instance: &Owned, featur
     let Some(body) = parse_body(raw) else { return Ok(invalid_body()) };
     let action = clean(body.get("action"));
     let invalid_action = |allowed: &str| Ok(api_error(400, "invalid_action", &format!("Use {allowed}.")));
+    if feature == "domains" && matches!(action.as_str(), "create" | "update" | "delete") && crate::rescue::refusal(state, instance.id()).is_some() {
+        return Ok(busy(state, instance));
+    }
     match feature {
         "domains" => match action.as_str() {
             // dnsTarget: the IPv4 an own domain's A record must point to; maxFreeSubdomains: free subdomain limit.

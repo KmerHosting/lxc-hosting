@@ -55,7 +55,7 @@ pub async fn create_linux_user(state: &AppState, instance: &Owned, input: Option
         return Err(linux_user_error("Use 1 to 32 lowercase letters, digits, hyphens or underscores, starting with a letter or underscore", 400));
     };
     let Some(_guard) = state.instance_operation(instance.id()) else {
-        return Err(linux_user_error("Another action is already in progress", 409));
+        return Err(linux_user_error(state.busy_text(instance.id()), 409));
     };
     let host = instance.host(&state.db).await?;
     if let Err(e) = lxc_t(&host, crate::args!["exec", instance.lxd_name(), "--project", LXD_PROJECT, "--", "sh", "-lc", CREATE_USER, "sh", name], 60_000).await

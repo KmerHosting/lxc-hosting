@@ -1,0 +1,23 @@
+name: Backup engine
+
+on:
+  pull_request:
+    paths: ["ops/backup/**", ".github/workflows/backup-engine.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -S warning ops/backup/kh-backup ops/backup/*.sh
+      - name: LXD
+        run: |
+          sudo snap install lxd --channel=5.21/stable || sudo snap refresh lxd --channel=5.21/stable
+          sudo apt-get install -y -q libcap2-bin jq
+      - name: Backup, restore, refusals, retention and move
+        run: sudo KH_THROWAWAY=1 ops/backup/test.sh

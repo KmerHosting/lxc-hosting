@@ -11,6 +11,7 @@ import { topupBonusCampaign } from "@/components/site/PromoBanner";
 import { campaignText } from "@/lib/campaign-text";
 import { currentDashboardUiCopy } from "@/lxc-dashboard-ui-i18n";
 import { RENEWAL_DAY_MS, renewalWarningDays } from "@/lib/renewal-window";
+import { renewalAmount } from "./renewal-amount";
 import { money } from "./ui";
 import { portalFetch } from "@/lib/portal-fetch";
 
@@ -28,6 +29,7 @@ type RenewingInstance = {
   price: number | string;
   billingMonths: number;
   storageAddonBlocks?: number | null;
+  backupMonthlyPrice?: number | null;
 };
 
 type RenewalShortfall = {
@@ -38,17 +40,6 @@ type RenewalShortfall = {
   /** Servers in the warning: a dismissed warning stays dismissed until this list changes. */
   signature: string;
 };
-
-/** Same charge as the renewal job: monthly price (managed included) times months, plus storage add-ons. */
-function renewalAmount(instance: RenewingInstance) {
-  const months = Math.max(1, Number(instance.billingMonths || 1));
-  return (
-    Math.round(
-      (Number(instance.price || 0) * months + Number(instance.storageAddonBlocks || 0) * months) *
-        100,
-    ) / 100
-  );
-}
 
 function renewalShortfall(
   instances: RenewingInstance[],

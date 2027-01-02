@@ -50,7 +50,7 @@ fn storage_error(message: &str) -> &str {
 }
 
 /// The body of a refused purchase; a low balance also says that a top-up is needed.
-fn purchase_refusal(message: &str, billing_url: &str) -> Value {
+pub(crate) fn purchase_refusal(message: &str, billing_url: &str) -> Value {
     let needs_topup = message == "Insufficient credit balance";
     json!({
         "error": if needs_topup { "Not enough credit. Add credit to continue." } else { message },
@@ -124,6 +124,10 @@ pub async fn upgrade_purchase_action(state: &AppState, user_id: &str, instance_i
     let Some(target) = raw.as_object().and_then(|o| parse_upgrade_plan(o.get("targetPlan"))) else {
         return Ok((400, json!({ "error": "Invalid upgrade request" })));
     };
+    // Before the payment: the change could not be applied now.
+    if let Some(text) = crate::rescue::refusal(state, instance_id) {
+        return Ok((409, json!({ "error": text })));
+    }
     match create_upgrade(state, user_id, instance_id, target).await {
         Ok(upgrade) => {
             let change_id = crate::util::str_of(&upgrade, "changeId").to_string();
@@ -164,6 +168,9 @@ pub async fn storage_purchase_action(state: &AppState, user_id: &str, instance_i
     let Some((blocks, key)) = parse_storage_purchase(raw) else {
         return Ok((400, json!({ "error": "Invalid storage add-on request" })));
     };
+    if let Some(text) = crate::rescue::refusal(state, instance_id) {
+        return Ok((409, json!({ "error": text })));
+    }
     match create_storage_addon(state, user_id, instance_id, blocks, &key).await {
         Ok(result) => Ok((
             if result.status == "queued" { 202 } else { 200 },
