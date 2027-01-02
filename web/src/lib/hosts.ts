@@ -37,6 +37,8 @@ let cached: Promise<HostInfo[] | null> | null = null;
 const [unavailableSystems, setUnavailableSystems] = createSignal<string[]>([]);
 /** The order form can offer extra storage: only once the server accepts it. */
 const [storageAtCheckout, setStorageAtCheckout] = createSignal(false);
+/** The same for backups. */
+const [backupsAtCheckout, setBackupsAtCheckout] = createSignal(false);
 
 export function loadHosts(): Promise<HostInfo[] | null> {
   cached ??= fetch("/api/hosts")
@@ -44,6 +46,7 @@ export function loadHosts(): Promise<HostInfo[] | null> {
     .then((p) => {
       if (Array.isArray(p?.unavailableSystems)) setUnavailableSystems(p.unavailableSystems);
       setStorageAtCheckout(p?.storageAtCheckout === true);
+      setBackupsAtCheckout(p?.backupsAtCheckout === true);
       return p;
     })
     .then((p) => (Array.isArray(p?.hosts) ? (p.hosts as HostInfo[]).slice().sort((a, b) => a.sortOrder - b.sortOrder) : null))
@@ -66,6 +69,12 @@ export function useHosts() {
 export function useStorageAtCheckout() {
   void loadHosts();
   return storageAtCheckout;
+}
+
+/** Whether backups can be ordered with the server. */
+export function useBackupsAtCheckout() {
+  void loadHosts();
+  return backupsAtCheckout;
 }
 
 /** Keeps the systems that can be installed now. */

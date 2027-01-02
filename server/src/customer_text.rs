@@ -36,6 +36,7 @@ pub const BACKUP_NOT_FOUND: &str = "This backup no longer exists.";
 pub const BACKUP_FAILED: &str = "The last backup could not be made. The next automatic backup will try again.";
 pub const BACKUP_NO_SPACE: &str = "The last backup could not be made because the host is low on space. The next automatic backup will try again.";
 pub const BACKUPS_NO_ROOM: &str = "Backups cannot be turned on right now. You were not charged. Please try again later, or contact support.";
+pub const ORDER_WITHOUT_BACKUPS: &str = "Backups cannot be added to this order right now. You were not charged. You can order the server without them.";
 pub const BACKUP_WRONG_HOSTNAME: &str = "The hostname does not match.";
 pub const RESTORE_NOT_STARTED: &str = "The restore could not start. Nothing was changed. Please try again in a few minutes.";
 pub const RESTORE_FAILED: &str = "The restore did not finish and some files may be missing. Start it again, or contact support.";
@@ -138,6 +139,7 @@ mod tests {
             BACKUP_FAILED,
             BACKUP_NO_SPACE,
             BACKUPS_NO_ROOM,
+            ORDER_WITHOUT_BACKUPS,
             BACKUP_WRONG_HOSTNAME,
             RESTORE_NOT_STARTED,
             RESTORE_FAILED,

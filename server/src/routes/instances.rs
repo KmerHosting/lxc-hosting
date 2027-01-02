@@ -472,7 +472,8 @@ pub async fn retry_provisioning(State(state): State<AppState>, Path(id): Path<St
                 r#"select o.status,o.amount,o.plan_code as "planCode",p.name as "planName",o.hostname,
               o.billing_snapshot as "billingSnapshot",o.retry_count as "retryCount",o.compensated_at as "compensatedAt",
               coalesce(o.host_id,$3) as "hostId",
-              coalesce((to_jsonb(o)->>'storage_addon_blocks')::int,0) as "storageBlocks"
+              coalesce((to_jsonb(o)->>'storage_addon_blocks')::int,0) as "storageBlocks",
+              coalesce((to_jsonb(o)->>'backups')::boolean,false) as "backups"
        from public.yts_orders o join public.yts_plans p on p.code=o.plan_code
        where o.id=$1 and o.user_id=$2 and o.pool_id is null for update of o"#,
                 params![&order_id, &user.id, crate::hosts::LEGACY_HOST_ID],
@@ -491,7 +492,11 @@ pub async fn retry_provisioning(State(state): State<AppState>, Path(id): Path<St
         let attempt = num_of(&row, "retryCount") as i64 + 1;
         // The amount of the order holds its storage, and the new server gets that storage again.
         let amount = num_of(&row, "amount");
-        let storage = crate::storage_addons::storage_suffix(num_of(&row, "storageBlocks") as i64);
+        let storage = format!(
+            "{}{}",
+            crate::storage_addons::storage_suffix(num_of(&row, "storageBlocks") as i64),
+            crate::server_backups::order_suffix(row.get("backups").is_some_and(truthy))
+        );
         if row.get("compensatedAt").is_some_and(truthy) && amount > 0.0 {
             add_ledger_entry(
                 &state,

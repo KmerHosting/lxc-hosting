@@ -1133,7 +1133,13 @@
 "This server is not in rescue mode.": "Questo server non è in modalità di ripristino.",
 "Rescue mode is available on paid plans only.": "La modalità di ripristino è disponibile solo con i piani a pagamento.",
 "Backups at the next renewal": "Backup al prossimo rinnovo",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} saranno prelevati dal suo saldo e i backup saranno attivati per {{server}}."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} saranno prelevati dal suo saldo e i backup saranno attivati per {{server}}.",
+"No backups": "Senza backup",
+"Order without backups?": "Ordinare senza backup?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "Questo ordine non comprende i backup. Con i backup puoi ripristinare il server dopo un errore o un aggiornamento non riuscito.",
+"Add backups": "Aggiungi i backup",
+"Continue without backups": "Continua senza backup",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "Al momento non è possibile aggiungere i backup a questo ordine. Non ti è stato addebitato nulla. Puoi ordinare il server senza backup."
 },
 "lxc": {
 "snapshots": "Snapshot",

@@ -1143,7 +1143,13 @@
 "This server is not in rescue mode.": "このサーバーはレスキューモードではありません。",
 "Rescue mode is available on paid plans only.": "レスキューモードは有料プランでのみ利用できます。",
 "Backups at the next renewal": "次回更新時のバックアップ料金",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "残高から {{amount}} が引き落とされ、{{server}} のバックアップが有効になります。"
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "残高から {{amount}} が引き落とされ、{{server}} のバックアップが有効になります。",
+"No backups": "バックアップなし",
+"Order without backups?": "バックアップなしで注文しますか？",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "この注文にはバックアップが含まれていません。バックアップがあれば、操作ミスや更新の失敗の後にサーバーを復元できます。",
+"Add backups": "バックアップを追加",
+"Continue without backups": "バックアップなしで続ける",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "現在、この注文にバックアップを追加できません。料金は請求されていません。バックアップなしでサーバーを注文できます。"
 },
 "lxc": {
 "snapshots": "snapshot",

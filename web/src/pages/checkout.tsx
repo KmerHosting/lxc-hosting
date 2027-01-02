@@ -1,6 +1,6 @@
 import { OrderDue } from "@/components/OrderDue";
 import { checkoutError as countRefusal, checkoutStep } from "@/lib/usage";
-import { say } from "@/portal-text";
+import { say, sayServer } from "@/portal-text";
 import { Show, For, createEffect, createMemo, createSignal, on, onMount, type JSX } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { ActionableNotification, Button, InlineNotification, Modal, TextInput } from "@/components/ui/carbon";
@@ -17,7 +17,8 @@ import { currentOfferCopy } from "@/lib/offer-copy";
 import { checkoutPath, parseCheckoutSearch, searchObject, type CheckoutSearch } from "@/lib/deploy-search";
 import { setHead } from "@/lib/head";
 import { currentHostsCopy } from "@/lxc-hosts-i18n";
-import { useHosts } from "@/lib/hosts";
+import { useBackupsAtCheckout, useHosts } from "@/lib/hosts";
+import { backupMonthlyPrice, backupsField } from "@/lib/backup-price";
 import { STORAGE_BLOCK_GB, storageField, storagePrice, withStorage } from "@/lib/order-storage";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { portalFetch } from "@/lib/portal-fetch";
@@ -78,10 +79,16 @@ export default function Checkout() {
   const months = () => (freeMode() ? grant()!.freeMonths : s().months) as BillingMonths;
   const managed = () => (freeMode() ? false : s().managed);
   const blocks = () => (freeMode() ? 0 : (s().storage ?? 0));
-  const monthlyPrice = () => withStorage(managedMonthlyPrice(plan().price, managed()), blocks());
-  // Discounts are for the plan: the storage is added after them.
-  const fullTotal = () => withStorage(billingTotal(plan().price, months(), managed()), blocks(), months());
-  const total = () => (freeMode() ? 0 : promo() ? withStorage(promo()!.total, blocks(), months()) : fullTotal());
+  const backupsOffered = useBackupsAtCheckout();
+  const withBackups = () => !freeMode() && s().backups === true;
+  const backupPrice = () => `${money(backupMonthlyPrice(plan().price))}/${currentProvisionCopy().month}`;
+  /** A price of the plan with the storage and the backups chosen. */
+  const withExtras = (amount: number, period = 1) =>
+    withStorage(amount + (withBackups() ? backupMonthlyPrice(plan().price) * period : 0), blocks(), period);
+  const monthlyPrice = () => withExtras(managedMonthlyPrice(plan().price, managed()));
+  // Discounts are for the plan: the storage and the backups are added after them.
+  const fullTotal = () => withExtras(billingTotal(plan().price, months(), managed()), months());
+  const total = () => (freeMode() ? 0 : promo() ? withExtras(promo()!.total, months()) : fullTotal());
 
   let grantsReady: Promise<void> = Promise.resolve();
   createEffect(
@@ -134,6 +141,9 @@ export default function Checkout() {
   const [checkoutError, setCheckoutError] = createSignal<string | null>(null);
   // The server ordered less than 24 hours ago, when this order would be a second one.
   const [recentOrder, setRecentOrder] = createSignal<{ hostname: string; planName: string } | null>(null);
+  // Ordering without backups is asked about once.
+  const [backupsAsked, setBackupsAsked] = createSignal(false);
+  const [backupsOpen, setBackupsOpen] = createSignal(false);
   const [priceChanged, setPriceChanged] = createSignal(false);
   const [billingName, setBillingName] = createSignal("");
   const [billingAddress, setBillingAddress] = createSignal("");
@@ -200,6 +210,7 @@ export default function Checkout() {
         freeGrant: freeNow,
         promoCode: !freeNow && quote ? quote.code : undefined,
         ...storageField(blocks()),
+        ...backupsField(withBackups()),
         billing: billing(),
       }),
     }).catch(() => null);
@@ -220,6 +231,14 @@ export default function Checkout() {
     if (response.status === 409 && payload.code === "recent_order" && payload.recentOrder) {
       setLoading(false);
       setRecentOrder(payload.recentOrder);
+      return;
+    }
+    if (response.status === 409 && payload.code === "backups_unavailable") {
+      // The order stays ready, without them.
+      setBackupsAsked(true);
+      showSearch({ ...s(), backups: undefined });
+      setCheckoutError(sayServer(payload.error));
+      setLoading(false);
       return;
     }
     if (!response.ok) {
@@ -252,6 +271,14 @@ export default function Checkout() {
       setCheckoutError(say("Fill in the billing details: full name, address, city, postal code and country."));
       return;
     }
+    if (backupsOffered() && !freeMode() && !withBackups() && !backupsAsked()) {
+      setBackupsOpen(true);
+      return;
+    }
+    placeOrder();
+  };
+
+  const placeOrder = () => {
     // Known to be signed out: the same pop-up without sending the order first.
     if (purchase.account() === null) {
       checkoutStep("account", "started", s().plan);
@@ -310,6 +337,7 @@ export default function Checkout() {
       ...(blocks()
         ? ([[currentMiscCopy().extraStorage, say("{{size}} GB for {{amount}}/month", { size: blocks() * STORAGE_BLOCK_GB, amount: money(storagePrice(blocks())) })]] as Array<[string, JSX.Element]>)
         : []),
+      ...(withBackups() || (backupsOffered() && !freeMode()) ? ([[say("Backups"), withBackups() ? backupPrice() : say("No backups")]] as Array<[string, JSX.Element]>) : []),
       [stripStep(c.region), regionLabel(s().region, chosenHost()?.countryCode, chosenHost()?.continentCode)],
       ...(hostName() ? ([[currentHostsCopy().serverLocation, hostName()]] as Array<[string, JSX.Element]>) : []),
       [stripStep(c.billingPeriod), monthsLabel(c, months())],
@@ -483,6 +511,28 @@ export default function Checkout() {
             <p>{message()}</p>
           </Modal>
         )}
+      </Show>
+      <Show when={backupsOpen()}>
+        <Modal data-kh-track="checkout.order_without_backups"
+          heading={say("Order without backups?")}
+          size="sm"
+          primaryText={say("Add backups")}
+          secondaryText={say("Continue without backups")}
+          onPrimary={() => {
+            // The new amount shows on the page, and the customer pays it with one more click.
+            setBackupsOpen(false);
+            showSearch({ ...s(), backups: true });
+          }}
+          onSecondary={() => {
+            setBackupsOpen(false);
+            setBackupsAsked(true);
+            placeOrder();
+          }}
+          onClose={() => setBackupsOpen(false)}
+        >
+          <p>{say("This order has no backups. With backups, you can restore your server after a mistake or a failed update.")}</p>
+          <p>{say("One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.", { price: money(backupMonthlyPrice(plan().price)) })}</p>
+        </Modal>
       </Show>
       <Show when={recentOrder()}>
         {(recent) => (

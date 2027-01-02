@@ -19,6 +19,9 @@ pub const NO_ROOM: &str = "There is not enough space for a new snapshot right no
 /// `kh-backup` makes no backup below this free space (its KH_RESERVE_GB).
 const KEEP_FREE_FOR_BACKUPS_BYTES: f64 = 40.0 * GB;
 
+/// What a new server with an app uses, rounded up.
+const NEW_SERVER_BYTES: f64 = 10.0 * GB;
+
 /// Whether the host keeps its reserve after a copy of `size` bytes.
 fn fits(free: f64, size: f64, reserve: f64) -> bool {
     free - size >= reserve
@@ -45,9 +48,25 @@ pub async fn has_room_for_backups(db: &Database, host: &Host, instance: &Owned) 
     room_keeping(db, host, instance, KEEP_FREE_FOR_BACKUPS_BYTES).await
 }
 
-async fn room_keeping(db: &Database, host: &Host, instance: &Owned, reserve: f64) -> Result<bool> {
+/// The same for a server that does not exist yet: room for the first copies of a fresh system.
+/// False when the host does not answer.
+pub async fn has_room_for_new_backups(host: &Host) -> bool {
+    match free_space(host).await {
+        Ok(free) => fits(free, NEW_SERVER_BYTES, KEEP_FREE_FOR_BACKUPS_BYTES),
+        Err(e) => {
+            tracing::warn!("Backups not ordered on {}: {e}", host.id);
+            false
+        }
+    }
+}
+
+async fn free_space(host: &Host) -> Result<f64> {
     let df = host.exec("df", &crate::args!["-B1", "--output=avail", POOL], 15_000).await?;
-    let free = parse_free(&df.stdout).ok_or_else(|| Error::msg("The free space of the host can't be read"))?;
+    parse_free(&df.stdout).ok_or_else(|| Error::msg("The free space of the host can't be read"))
+}
+
+async fn room_keeping(db: &Database, host: &Host, instance: &Owned, reserve: f64) -> Result<bool> {
+    let free = free_space(host).await?;
     let last = db
         .query(
             "select disk_used_bytes::text as used from public.yts_instance_metrics where instance_id=$1 order by sampled_at desc limit 1",

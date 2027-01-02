@@ -1129,7 +1129,13 @@
 "This server is not in rescue mode.": "Deze server staat niet in de herstelmodus.",
 "Rescue mode is available on paid plans only.": "De herstelmodus is alleen beschikbaar bij betaalde pakketten.",
 "Backups at the next renewal": "Back-ups bij de volgende verlenging",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} wordt van uw saldo afgeschreven en back-ups worden ingeschakeld voor {{server}}."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} wordt van uw saldo afgeschreven en back-ups worden ingeschakeld voor {{server}}.",
+"No backups": "Geen back-ups",
+"Order without backups?": "Bestellen zonder back-ups?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "Deze bestelling bevat geen back-ups. Met back-ups kunt u uw server herstellen na een fout of een mislukte update.",
+"Add backups": "Back-ups toevoegen",
+"Continue without backups": "Doorgaan zonder back-ups",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "Back-ups kunnen nu niet aan deze bestelling worden toegevoegd. Er is niets in rekening gebracht. U kunt de server zonder back-ups bestellen."
 },
 "lxc": {
 "newsletter": "Nieuwsbrief",

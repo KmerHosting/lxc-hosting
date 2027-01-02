@@ -1143,7 +1143,13 @@
 "This server is not in rescue mode.": "ఈ సర్వర్ రెస్క్యూ మోడ్‌లో లేదు.",
 "Rescue mode is available on paid plans only.": "రెస్క్యూ మోడ్ చెల్లింపు ప్లాన్‌లలో మాత్రమే అందుబాటులో ఉంటుంది.",
 "Backups at the next renewal": "తదుపరి పునరుద్ధరణలో బ్యాకప్‌లు",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "మీ బ్యాలెన్స్ నుండి {{amount}} తీసుకోబడుతుంది, {{server}} కు బ్యాకప్‌లు ఆన్ చేయబడతాయి."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "మీ బ్యాలెన్స్ నుండి {{amount}} తీసుకోబడుతుంది, {{server}} కు బ్యాకప్‌లు ఆన్ చేయబడతాయి.",
+"No backups": "బ్యాకప్‌లు వద్దు",
+"Order without backups?": "బ్యాకప్‌లు లేకుండా ఆర్డర్ చేయాలా?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "ఈ ఆర్డర్‌లో బ్యాకప్‌లు లేవు. బ్యాకప్‌లు ఉంటే, పొరపాటు లేదా విఫలమైన అప్‌డేట్ తర్వాత మీ సర్వర్‌ను పునరుద్ధరించవచ్చు.",
+"Add backups": "బ్యాకప్‌లను జోడించండి",
+"Continue without backups": "బ్యాకప్‌లు లేకుండా కొనసాగించండి",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "ప్రస్తుతం ఈ ఆర్డర్‌కు బ్యాకప్‌లను జోడించలేము. మీ నుండి ఎలాంటి ఛార్జీ తీసుకోలేదు. అవి లేకుండా సర్వర్‌ను ఆర్డర్ చేయవచ్చు."
 },
 "lxc": {
 "snapshots": "Snapshot",

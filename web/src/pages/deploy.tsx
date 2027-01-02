@@ -21,7 +21,8 @@ import { regionLabel } from "@/lib/region";
 import { currentExtraPortsLabel } from "@/extra-ports-i18n";
 import { setHead } from "@/lib/head";
 import { ServerLocation } from "@/components/ServerLocation";
-import { useHosts, useStorageAtCheckout } from "@/lib/hosts";
+import { useBackupsAtCheckout, useHosts, useStorageAtCheckout } from "@/lib/hosts";
+import { backupMonthlyPrice } from "@/lib/backup-price";
 import { MAX_STORAGE_BLOCKS, STORAGE_BLOCK_GB, storagePrice, withStorage } from "@/lib/order-storage";
 import { currentMiscCopy } from "@/lxc-misc-i18n";
 import { OsPicker } from "@/components/OsPicker";
@@ -64,6 +65,8 @@ export default function Deploy() {
   const [managed, setManaged] = createSignal(false);
   const [storage, setStorage] = createSignal(0);
   const storageOffered = useStorageAtCheckout();
+  const [backups, setBackups] = createSignal(false);
+  const backupsOffered = useBackupsAtCheckout();
   const [summaryOpen, setSummaryOpen] = createSignal(false);
   // The order is split in steps: plan, system, apps, then settings. The summary stays beside them.
   const firstStep = search().step === "system" ? 1 : 0;
@@ -95,6 +98,11 @@ export default function Deploy() {
   const months = () => (freeMode() ? grant()!.freeMonths : billingMonths()) as BillingMonths;
   const isManaged = () => (freeMode() ? false : managed());
   const blocks = () => (storageOffered() && !freeMode() ? storage() : 0);
+  const withBackups = () => backupsOffered() && !freeMode() && backups();
+  const backupPrice = () => `${money(backupMonthlyPrice(plan().price))}/${copy().month}`;
+  /** A price of the plan with the storage and the backups chosen. */
+  const withExtras = (amount: number, period = 1) =>
+    withStorage(amount + (withBackups() ? backupMonthlyPrice(plan().price) * period : 0), blocks(), period);
   const storageText = (count: number) => say("{{size}} GB for {{amount}}/month", { size: count * STORAGE_BLOCK_GB, amount: money(storagePrice(count)) });
   // Arriving to claim without naming an offered plan: select the offered one.
   createEffect(() => {
@@ -105,9 +113,9 @@ export default function Deploy() {
   const plan = () => plans.find((p) => p.code === selected())!;
   const region = "FR";
   const hostname = makeHostname(selected(), hostnameTimestamp);
-  const monthlyPrice = () => (freeMode() ? 0 : withStorage(managedMonthlyPrice(plan().price, isManaged()), blocks()));
-  // Discounts are for the plan: the storage is added after them.
-  const fullTotal = () => withStorage(billingTotal(plan().price, months(), isManaged()), blocks(), months());
+  const monthlyPrice = () => (freeMode() ? 0 : withExtras(managedMonthlyPrice(plan().price, isManaged())));
+  // Discounts are for the plan: the storage and the backups are added after them.
+  const fullTotal = () => withExtras(billingTotal(plan().price, months(), isManaged()), months());
 
   // The promo code of the link: its discount shows from the first step, for the plan and period chosen.
   const [promoAnswer, setPromoAnswer] = createSignal<PromoAnswer & { key?: string }>({});
@@ -131,7 +139,7 @@ export default function Deploy() {
     if (promo()) return offer().promoHelp;
     return promoAnswer().later ? say("Your code is checked after you sign in.") : promoAnswer().error;
   };
-  const total = () => (freeMode() ? 0 : promo() ? withStorage(promo()!.total, blocks(), months()) : fullTotal());
+  const total = () => (freeMode() ? 0 : promo() ? withExtras(promo()!.total, months()) : fullTotal());
   const resources = createMemo(() => {
     const { ramMb, diskGb } = PLAN_RESOURCES[plan().code];
     return { ramMb, diskGb: diskGb + blocks() * STORAGE_BLOCK_GB };
@@ -194,6 +202,7 @@ export default function Deploy() {
       ...(search().promo ? { promo: search().promo } : {}),
       ...(chosenAppDomain() ? { appDomain: chosenAppDomain() } : {}),
       ...(blocks() ? { storage: blocks() } : {}),
+      ...(withBackups() ? { backups: true } : {}),
     };
     navigate(`/checkout${stringifySearch(checkoutSearch)}`);
   }
@@ -205,6 +214,7 @@ export default function Deploy() {
     const rows: Array<[string, JSX.Element]> = [
       [c.planLabel, `${plan().name} · ${plan().vcpu} vCPU, ${plan().ram} RAM, ${plan().ssd} SSD`],
       ...(blocks() ? ([[currentMiscCopy().extraStorage, storageText(blocks())]] as Array<[string, JSX.Element]>) : []),
+      ...(backupsOffered() && !freeMode() ? ([[say("Backups"), withBackups() ? backupPrice() : say("No backups")]] as Array<[string, JSX.Element]>) : []),
       [stripStep(c.billingPeriod), monthsLabel(c, months())],
       [stripStep(c.management), isManaged() ? `${c.managed} (+20%)` : c.selfManaged],
       [stripStep(c.region), regionLabel(region, chosenHost()?.countryCode, chosenHost()?.continentCode)],
@@ -334,7 +344,7 @@ export default function Deploy() {
                   helper={freeMode() ? undefined : order().renewHelp}
                   options={billingPeriods.map((period) => ({
                     value: String(period.months),
-                    text: `${monthsLabel(copy(), period.months)} · ${money(withStorage(promo() && period.months === months() ? promo()!.total : billingTotal(plan().price, period.months, isManaged()), blocks(), period.months))}`,
+                    text: `${monthsLabel(copy(), period.months)} · ${money(withExtras(promo() && period.months === months() ? promo()!.total : billingTotal(plan().price, period.months, isManaged()), period.months))}`,
                   }))}
                 />
               </Panel>
@@ -369,6 +379,24 @@ export default function Deploy() {
                       value: String(count),
                       text: count ? storageText(count) : say("No extra storage"),
                     }))}
+                  />
+                </Panel>
+              </Show>
+              <Show when={backupsOffered() && !freeMode()}>
+                <Panel
+                  title={say("Backups")}
+                  description={say("One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.", { price: money(backupMonthlyPrice(plan().price)) })}
+                >
+                  <RadioButtonGroup data-kh-track="deploy.backups"
+                    legend={<span class="cds--visually-hidden">{say("Backups")}</span>}
+                    name="order-backups"
+                    orientation="vertical"
+                    value={backups() ? "on" : "off"}
+                    onChange={(value) => setBackups(value === "on")}
+                    options={[
+                      { value: "on", label: `${say("Add backups")} · ${backupPrice()}` },
+                      { value: "off", label: say("No backups") },
+                    ]}
                   />
                 </Panel>
               </Show>

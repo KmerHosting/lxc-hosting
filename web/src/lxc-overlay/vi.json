@@ -1141,7 +1141,13 @@
 "This server is not in rescue mode.": "Máy chủ này không ở chế độ cứu hộ.",
 "Rescue mode is available on paid plans only.": "Chế độ cứu hộ chỉ có trên các gói trả phí.",
 "Backups at the next renewal": "Sao lưu ở lần gia hạn tiếp theo",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} sẽ được trừ vào số dư của bạn và sao lưu sẽ được bật cho {{server}}."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} sẽ được trừ vào số dư của bạn và sao lưu sẽ được bật cho {{server}}.",
+"No backups": "Không sao lưu",
+"Order without backups?": "Đặt hàng không có sao lưu?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "Đơn hàng này không có sao lưu. Với sao lưu, bạn có thể khôi phục máy chủ sau một sai sót hoặc bản cập nhật bị lỗi.",
+"Add backups": "Thêm sao lưu",
+"Continue without backups": "Tiếp tục không có sao lưu",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "Hiện không thể thêm sao lưu vào đơn hàng này. Bạn chưa bị tính phí. Bạn có thể đặt máy chủ mà không có sao lưu."
 },
 "lxc": {
 "snapshots": "Snapshot",

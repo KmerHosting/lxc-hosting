@@ -1145,7 +1145,13 @@
 "This server is not in rescue mode.": "Этот сервер не в режиме восстановления.",
 "Rescue mode is available on paid plans only.": "Режим восстановления доступен только на платных тарифах.",
 "Backups at the next renewal": "Резервные копии при следующем продлении",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} будет списано с вашего баланса, и для {{server}} включатся резервные копии."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} будет списано с вашего баланса, и для {{server}} включатся резервные копии.",
+"No backups": "Без резервных копий",
+"Order without backups?": "Заказать без резервных копий?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "В этом заказе нет резервных копий. С ними вы сможете восстановить сервер после ошибки или неудачного обновления.",
+"Add backups": "Добавить резервные копии",
+"Continue without backups": "Продолжить без резервных копий",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "Сейчас добавить резервные копии к этому заказу нельзя. Средства не списаны. Вы можете заказать сервер без них."
 },
 "lxc": {
 "snapshots": "Snapshot",

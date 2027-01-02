@@ -1143,7 +1143,13 @@
 "This server is not in rescue mode.": "આ સર્વર રેસ્ક્યૂ મોડમાં નથી.",
 "Rescue mode is available on paid plans only.": "રેસ્ક્યૂ મોડ ફક્ત પેઇડ પ્લાન પર ઉપલબ્ધ છે.",
 "Backups at the next renewal": "આગામી રિન્યુઅલ વખતે બેકઅપ",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "તમારા બેલેન્સમાંથી {{amount}} લેવાશે અને {{server}} માટે બેકઅપ ચાલુ થશે."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "તમારા બેલેન્સમાંથી {{amount}} લેવાશે અને {{server}} માટે બેકઅપ ચાલુ થશે.",
+"No backups": "બેકઅપ વિના",
+"Order without backups?": "બેકઅપ વિના ઓર્ડર કરવો છે?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "આ ઓર્ડરમાં બેકઅપ નથી. બેકઅપ હોય તો ભૂલ અથવા નિષ્ફળ અપડેટ પછી તમે તમારું સર્વર પુનઃસ્થાપિત કરી શકો છો.",
+"Add backups": "બેકઅપ ઉમેરો",
+"Continue without backups": "બેકઅપ વિના આગળ વધો",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "હમણાં આ ઓર્ડરમાં બેકઅપ ઉમેરી શકાતા નથી. તમારી પાસેથી કોઈ રકમ લેવાઈ નથી. તમે બેકઅપ વિના સર્વર ઓર્ડર કરી શકો છો."
 },
 "lxc": {
 "snapshots": "Snapshot",
