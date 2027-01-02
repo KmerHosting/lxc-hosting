@@ -212,7 +212,8 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
             "blockedAt": null,
         })
     });
-    Ok(ok(json!({
+    let rescue = crate::rescue::page_info(&state, &instance).await;
+    let mut page = json!({
         "instance": super::spread(instance.0.clone(), json!({ "extraPorts": extra_ports })),
         "runtime": {
             "status": runtime_status,
@@ -228,7 +229,11 @@ pub async fn detail(State(state): State<AppState>, Path(id): Path<String>, req: 
         "domains": domains,
         "apps": apps,
         "traffic": traffic,
-    })))
+    });
+    if let Some(rescue) = rescue {
+        page["rescue"] = rescue;
+    }
+    Ok(ok(page))
 }
 
 const ACTIONS: [&str; 4] = ["start", "restart", "freeze", "stop"];
@@ -256,7 +261,7 @@ pub async fn action(State(state): State<AppState>, Path(id): Path<String>, req: 
         return Ok(error(409, "Renew or reactivate billing before controlling this instance"));
     }
     let Some(_guard) = state.instance_operation(instance.id()) else {
-        return Ok(error(409, "Another action is already in progress"));
+        return Ok(error(409, state.busy_text(instance.id())));
     };
     if free_start && crate::free_usage::renew_use(&state.db, instance.id()).await?.is_none() {
         return Ok(error(409, crate::free_usage::TOO_LATE));
@@ -287,6 +292,29 @@ pub async fn action(State(state): State<AppState>, Path(id): Path<String>, req: 
     }
 }
 
+/// POST starts rescue mode, DELETE leaves it. 404 while the option is off.
+pub async fn rescue_start(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
+    rescue(state, id, req, true).await
+}
+
+pub async fn rescue_leave(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
+    rescue(state, id, req, false).await
+}
+
+async fn rescue(state: AppState, id: String, req: Req, start: bool) -> ApiResult {
+    if !state.rescue.enabled() {
+        return Ok(error(404, "Not found"));
+    }
+    let user = auth!(state, req);
+    same_origin!(state, req);
+    let instance = owned!(state, user, id);
+    let result = if start { crate::rescue::start(&state, instance).await? } else { crate::rescue::leave(&state, instance).await? };
+    Ok(match result {
+        Ok(rescue) => respond(202, json!({ "ok": true, "rescue": rescue })),
+        Err((status, text)) => error(status, text),
+    })
+}
+
 pub async fn terminal_ticket(State(state): State<AppState>, Path(id): Path<String>, req: Req) -> ApiResult {
     let user = auth!(state, req);
     same_origin!(state, req);
@@ -294,9 +322,11 @@ pub async fn terminal_ticket(State(state): State<AppState>, Path(id): Path<Strin
     if billing_blocked(&instance) {
         return Ok(error(409, "Renew or reactivate billing before opening the terminal"));
     }
-    if instance.status() != "running" {
-        return Ok(error(409, "The instance must be running to open a terminal"));
-    }
+    // In rescue mode the terminal opens the temporary system.
+    let container = match crate::rescue::terminal_target(&state, &instance).await? {
+        Ok(name) => name,
+        Err(text) => return Ok(error(409, text)),
+    };
     // No body (or no user) opens the terminal as root.
     let text = req.text();
     let Ok(body) = serde_json::from_str::<Value>(if text.is_empty() { "{}" } else { &text }) else {
@@ -308,7 +338,7 @@ pub async fn terminal_ticket(State(state): State<AppState>, Path(id): Path<Strin
     };
     if linux_user != "root" {
         let host = instance.host(&state.db).await?;
-        match crate::linux_users::list_linux_users(&host, instance.lxd_name()).await {
+        match crate::linux_users::list_linux_users(&host, &container).await {
             Ok(users) if users.iter().any(|u| u == linux_user) => {}
             Ok(_) => return Ok(error(404, "This user does not exist on the server")),
             Err(e) => {
@@ -320,8 +350,7 @@ pub async fn terminal_ticket(State(state): State<AppState>, Path(id): Path<Strin
     let as_user = (linux_user != "root").then_some(linux_user);
     let issued: Result<String, Error> = async {
         let secret = state.config.terminal_secret.as_deref().filter(|s| !s.is_empty());
-        let (token, payload) =
-            crate::terminal_ticket::create_terminal_ticket(secret, &user.id, instance.id(), instance.lxd_name(), as_user).map_err(Error::msg)?;
+        let (token, payload) = crate::terminal_ticket::create_terminal_ticket(secret, &user.id, instance.id(), &container, as_user).map_err(Error::msg)?;
         state
             .db
             .query(
@@ -382,7 +411,7 @@ pub async fn reinstall(State(state): State<AppState>, Path(id): Path<String>, re
         return Ok(error(409, "Renew the instance before reinstalling its operating system"));
     }
     let Some(guard) = state.instance_operation(instance.id()) else {
-        return Ok(error(409, "Another action is already in progress"));
+        return Ok(error(409, state.busy_text(instance.id())));
     };
     if system_images::is_unavailable(&distribution) {
         return Ok(error(409, customer_text::SYSTEM_UNAVAILABLE));
@@ -554,7 +583,7 @@ pub async fn root_password(State(state): State<AppState>, Path(id): Path<String>
         return Ok(error(409, "Renew the server before changing its root password"));
     }
     let Some(_guard) = state.instance_operation(instance.id()) else {
-        return Ok(error(409, "Another action is already in progress"));
+        return Ok(error(409, state.busy_text(instance.id())));
     };
     let result: Result<axum::response::Response, Error> = async {
         let runtime = lxd::get_lxd_instance(&host, instance.lxd_name()).await?;
@@ -601,7 +630,7 @@ pub async fn snapshots_create(State(state): State<AppState>, Path(id): Path<Stri
         return Ok(error(400, "Use 1-48 lowercase letters, numbers, or hyphens"));
     }
     let Some(_guard) = state.instance_operation(instance.id()) else {
-        return Ok(error(409, "Another action is already in progress"));
+        return Ok(error(409, state.busy_text(instance.id())));
     };
     let snapshots = lxd::list_instance_snapshots(&host, instance.lxd_name()).await?;
     if snapshots.iter().any(|s| s.get("name").and_then(Value::as_str) == Some(name.as_str())) {
@@ -635,7 +664,7 @@ pub async fn snapshots_restore(State(state): State<AppState>, Path(id): Path<Str
         return Ok(error(400, "Invalid snapshot name"));
     };
     let Some(guard) = state.instance_operation(instance.id()) else {
-        return Ok(error(409, "Another action is already in progress"));
+        return Ok(error(409, state.busy_text(instance.id())));
     };
     let Ok(snapshots) = lxd::list_instance_snapshots(&host, instance.lxd_name()).await else {
         return Ok(error(502, "Unable to inspect snapshots"));
@@ -684,7 +713,7 @@ pub async fn snapshots_delete(State(state): State<AppState>, Path(id): Path<Stri
         return Ok(error(400, "Invalid snapshot name"));
     };
     let Some(_guard) = state.instance_operation(instance.id()) else {
-        return Ok(error(409, "Another action is already in progress"));
+        return Ok(error(409, state.busy_text(instance.id())));
     };
     let snapshots = lxd::list_instance_snapshots(&host, instance.lxd_name()).await?;
     if !snapshots.iter().any(|s| s.get("name").and_then(Value::as_str) == Some(name.as_str())) {

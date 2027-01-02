@@ -46,6 +46,7 @@ import Renew16 from "@carbon/icons/es/renew/16";
 import Reset16 from "@carbon/icons/es/reset/16";
 import Restart16 from "@carbon/icons/es/restart/16";
 import Terminal16 from "@carbon/icons/es/terminal/16";
+import Tools16 from "@carbon/icons/es/tools/16";
 import TrashCan16 from "@carbon/icons/es/trash-can/16";
 import Upgrade16 from "@carbon/icons/es/upgrade/16";
 import Application16 from "@carbon/icons/es/application/16";
@@ -93,7 +94,7 @@ type Metric = {
 };
 
 type Confirm = {
-  kind: "action" | "snapshot-delete" | "snapshot-restore" | "subscription" | "domain-delete" | "ssh-key-delete" | "app-uninstall";
+  kind: "action" | "rescue" | "snapshot-delete" | "snapshot-restore" | "subscription" | "domain-delete" | "ssh-key-delete" | "app-uninstall";
   value: string;
   title: string;
   description: string;
@@ -159,6 +160,8 @@ export default function InstanceDetails() {
   const [upgradeOpen, setUpgradeOpen] = createSignal(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [storageQuote, setStorageQuote] = createSignal<any>(null);
+  // Two pop-ups: 1 the details, 2 the payment. 0: closed.
+  const [storageStep, setStorageStep] = createSignal<0 | 1 | 2>(0);
   // One key per quote: paying twice for the same quote buys one block.
   let storageKey: string = crypto.randomUUID();
   const [priceChanged, setPriceChanged] = createSignal(false);
@@ -233,9 +236,9 @@ export default function InstanceDetails() {
   // The page now and every 10 seconds (4 while the server is being created), the chart now and
   // when its next sample is due, only while the tab is visible: both catch up when it is shown again.
   createEffect(
-    on([id, () => settingUp()], () => {
+    on([id, () => settingUp() || rescueMoving()], () => {
       void load();
-      onCleanup(repeatWhileVisible(() => load(true), () => (settingUp() ? 4_000 : 10_000)));
+      onCleanup(repeatWhileVisible(() => load(true), () => (settingUp() || rescueMoving() ? 4_000 : 10_000)));
     }),
   );
   createEffect(
@@ -249,11 +252,33 @@ export default function InstanceDetails() {
   // The order is paid or approved and the server is not created yet (2 to 4 minutes). A memo, so
   // that only a change of state restarts the reload timer.
   const settingUp = createMemo(() => ["paid", "provisioning"].includes(instance()?.orderStatus));
+  const rescueMoving = createMemo(() => ["starting", "ending"].includes(payload()?.rescue?.state));
   createEffect(
     on([() => instance()?.id, () => instance()?.billingMonths], ([, months]) => {
       if (months) setRenewalMonths(months);
     }),
   );
+
+  /** Only there when rescue mode is turned on for the portal. */
+  const rescueState = () => payload()?.rescue?.state as "starting" | "active" | "ending" | null | undefined;
+  const rescueEnd = () =>
+    new Date(payload()?.rescue?.endsAt).toLocaleString(locale(), { timeZone: "UTC", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+  const changeRescue = async (start: boolean) => {
+    setPending("rescue");
+    setMessage(null);
+    setError(null);
+    try {
+      const response = await portalFetch(`/api/instances/${id()}/rescue`, { method: start ? "POST" : "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(sayServer(result.error) || say("Action failed"));
+      await load(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : say("Action failed"));
+    } finally {
+      setPending(null);
+      setConfirm(null);
+    }
+  };
 
   const runAction = async (action: string) => {
     setPending(action);
@@ -451,6 +476,7 @@ export default function InstanceDetails() {
       const next = step(micros(Number(storageQuote().amount)));
       if (next === "finish") await purchaseStorageAddon();
       else if (next === "changed") {
+        setStorageStep(1);
         setPriceChanged(true);
         // The storage row is far down the page: say it on top too.
         setError(say("The price has changed. Check the new amount before paying."));
@@ -576,6 +602,7 @@ export default function InstanceDetails() {
     } catch (err) {
       setError(err instanceof Error ? err.message : say("Action failed"));
     } finally {
+      setStorageStep(0);
       setPending(null);
     }
   };
@@ -1794,37 +1821,12 @@ export default function InstanceDetails() {
           <div class="kd-action-row">
             <div>
               <h3>{misc().extraStorage}</h3>
-              <p>{say("Current storage: {{size}} GB. Add 30 GB for $1/month. The first charge is prorated to the current renewal date.", { size: currentStorageGb() })}</p>
-              <Show when={storageQuote()}>
-                {(quote) => (
-                  <p class="kd-muted">
-                    {say("Charge now: {{amount}}. New total: {{size}} GB. Added to the next renewal: {{renewal}}.", {
-                      amount: `$${Number(quote().amount).toFixed(2)}`,
-                      size: quote().totalStorageGb,
-                      renewal: `$${Number(quote().nextRenewalStorageAddonAmount).toFixed(2)}`,
-                    })}
-                  </p>
-                )}
-              </Show>
-              <Show when={storageQuote() && priceChanged()}>
-                <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" title={say("The price has changed. Check the new amount before paying.")} />
-              </Show>
+              <p>{`${say("Current storage")}: ${currentStorageGb()} GB`}</p>
             </div>
             <div class="kd-action-row__controls">
-              <Show
-                when={storageQuote()}
-                fallback={
-                  <Button data-kh-track="instance_details.review_30_gb" kind="tertiary" icon={DataBase16} disabled={busy()} onClick={() => void reviewStorageAddon()}>
-                    {pending() === "storage-quote" ? detailCopy().calculating : say("Review +30 GB")}
-                  </Button>
-                }
-              >
-                {(quote) => (
-                  <Button data-kh-track="instance_details.pay_balance" icon={DataBase16} disabled={busy()} onClick={() => void purchaseStorageAddon()}>
-                    {pending() === "storage-addon" ? detailCopy().working : say("Pay {{amount}} from balance", { amount: `$${Number(quote().amount).toFixed(2)}` })}
-                  </Button>
-                )}
-              </Show>
+              <Button data-kh-track="instance_details.review_30_gb" kind="tertiary" icon={DataBase16} disabled={busy()} onClick={() => void reviewStorageAddon().then(() => storageQuote() && setStorageStep(1))}>
+                {pending() === "storage-quote" ? detailCopy().calculating : say("Review +30 GB")}
+              </Button>
             </div>
           </div>
         </Show>
@@ -1872,31 +1874,72 @@ export default function InstanceDetails() {
     </Show>
   );
 
+  const rescuePanel = () => (
+    <Show when={payload()?.rescue?.available}>
+      <Panel title={say("Rescue mode")}>
+        <div class="kd-action-row kd-action-row--first">
+          <div>
+            <p>{say("If your server does not start or you cannot reach it, rescue mode stops it and opens its disk in a small temporary system. You repair your files in the web terminal. Rescue mode ends by itself after 4 hours and your server starts again.")}</p>
+          </div>
+          <div class="kd-action-row__controls">
+            <Show
+              when={rescueState()}
+              fallback={
+                <Button data-kh-track="instance_details.start_rescue"
+                  kind="tertiary"
+                  icon={Tools16}
+                  disabled={busy() || billingBlocked()}
+                  onClick={() =>
+                    setConfirm({
+                      kind: "rescue",
+                      value: "start",
+                      title: say("Start rescue mode"),
+                      description: say("Your server stops now. Its websites and services stay offline until you leave rescue mode."),
+                    })
+                  }
+                >
+                  {say("Start rescue mode")}
+                </Button>
+              }
+            >
+              <Button data-kh-track="instance_details.leave_rescue" kind="tertiary" icon={Play16} disabled={busy() || rescueMoving()} onClick={() => void changeRescue(false)}>
+                {say("Leave rescue mode")}
+              </Button>
+            </Show>
+          </div>
+        </div>
+      </Panel>
+    </Show>
+  );
+
   const settingsPanel = () => (
-    <Panel title={ui().dangerZone} class="kd-panel--danger">
-      <div class="kd-action-row kd-action-row--first">
-        <div>
-          <h3>{detailCopy().reinstall}</h3>
-          <p>{detailCopy().reinstallHelp}</p>
+    <>
+      {rescuePanel()}
+      <Panel title={ui().dangerZone} class="kd-panel--danger">
+        <div class="kd-action-row kd-action-row--first">
+          <div>
+            <h3>{detailCopy().reinstall}</h3>
+            <p>{detailCopy().reinstallHelp}</p>
+          </div>
+          <div class="kd-action-row__controls">
+            <Button data-kh-track="instance_details.reinstall_os"
+              kind="danger"
+              icon={Reset16}
+              disabled={busy() || status() === "deploying" || billingBlocked()}
+              onClick={() => {
+                const current = distributions.some((distribution) => distribution.name === instance().distribution)
+                  ? instance().distribution
+                  : distributions.find((distribution) => distribution.support === "Recommended")?.name || distributions[0].name;
+                setReinstallDistro(current);
+                setReinstallOpen(true);
+              }}
+            >
+              {detailCopy().reinstallOs}
+            </Button>
+          </div>
         </div>
-        <div class="kd-action-row__controls">
-          <Button data-kh-track="instance_details.reinstall_os"
-            kind="danger"
-            icon={Reset16}
-            disabled={busy() || status() === "deploying" || billingBlocked()}
-            onClick={() => {
-              const current = distributions.some((distribution) => distribution.name === instance().distribution)
-                ? instance().distribution
-                : distributions.find((distribution) => distribution.support === "Recommended")?.name || distributions[0].name;
-              setReinstallDistro(current);
-              setReinstallOpen(true);
-            }}
-          >
-            {detailCopy().reinstallOs}
-          </Button>
-        </div>
-      </div>
-    </Panel>
+      </Panel>
+    </>
   );
 
   const activityPanel = () => (
@@ -1925,6 +1968,7 @@ export default function InstanceDetails() {
   const confirmPrimaryText = () => {
     const kind = confirm()?.kind;
     if (pending()) return detailCopy().working;
+    if (kind === "rescue") return say("Start rescue mode");
     if (kind === "snapshot-restore") return detailCopy().restoreSnapshot;
     if (kind === "subscription") return detailCopy().scheduleCancellation;
     if (kind === "domain-delete") return detailCopy().removeDomain;
@@ -1936,6 +1980,7 @@ export default function InstanceDetails() {
   const confirmSubmit = () => {
     const current = confirm();
     if (current?.kind === "action") void runAction(current.value);
+    else if (current?.kind === "rescue") void changeRescue(true);
     else if (current?.kind === "snapshot-delete") void deleteSnapshot(current.value);
     else if (current?.kind === "snapshot-restore") void restoreSnapshot(current.value);
     else if (current?.kind === "subscription") void updateSubscription("schedule_cancel");
@@ -1962,7 +2007,9 @@ export default function InstanceDetails() {
             title={instance().hostname}
             lead={
               <div class="kd-instance-meta">
-                <StatusTag status={status()} />{" "}
+                <Show when={rescueState()} fallback={<StatusTag status={status()} />}>
+                  <StatusDot tone="caution">{say("Rescue mode")}</StatusDot>
+                </Show>{" "}
                 <span class="kd-meta">
                   <span class="kd-with-logo">
                     <CountryFlag country={instance().hostCountry || instance().region} />
@@ -1979,17 +2026,27 @@ export default function InstanceDetails() {
             }
             actions={
               <div class="kd-toolbar" aria-label={detailCopy().controls} role="group">
-                <Show when={status() === "stopped" || status() === "frozen"}>
+                <Show when={rescueState()}>
+                  <Show when={rescueState() === "active"}>
+                    <Button data-kh-track="instance_details.rescue_terminal" size="md" href={`/dashboard/instances/${id()}/terminal`} icon={Terminal16}>
+                      {detailCopy().terminal}
+                    </Button>
+                  </Show>
+                  <Button data-kh-track="instance_details.leave_rescue_mode" size="md" kind="tertiary" icon={Play16} disabled={busy() || rescueMoving()} onClick={() => void changeRescue(false)}>
+                    {say("Leave rescue mode")}
+                  </Button>
+                </Show>
+                <Show when={!rescueState() && (status() === "stopped" || status() === "frozen")}>
                   <Button data-kh-track="instance_details.unfreeze" size="md" icon={Play16} disabled={busy() || (billingBlocked() && !freeStopped())} onClick={() => void (freeStopped() ? reactivate() : runAction("start"))}>
                     {status() === "frozen" ? detailCopy().unfreeze : detailCopy().start}
                   </Button>
                 </Show>
-                <Show when={status() === "running" && !billingBlocked()}>
+                <Show when={!rescueState() && status() === "running" && !billingBlocked()}>
                   <Button data-kh-track="instance_details.terminal" size="md" href={`/dashboard/instances/${id()}/terminal`} icon={Terminal16}>
                     {detailCopy().terminal}
                   </Button>
                 </Show>
-                <Show when={status() === "running"}>
+                <Show when={!rescueState() && status() === "running"}>
                   <Button data-kh-track="instance_details.restart"
                     size="md"
                     kind="tertiary"
@@ -2003,7 +2060,7 @@ export default function InstanceDetails() {
                     {detailCopy().freeze}
                   </Button>
                 </Show>
-                <Show when={status() === "running" || status() === "frozen"}>
+                <Show when={!rescueState() && (status() === "running" || status() === "frozen")}>
                   <Button data-kh-track="instance_details.stop"
                     size="md"
                     kind="danger--tertiary"
@@ -2027,6 +2084,19 @@ export default function InstanceDetails() {
               lowContrast
               hideCloseButton
               title={interpolateInstance(detailCopy().pastDue, { date: new Date(instance().graceEndsAt).toLocaleString() })}
+            />
+          </Show>
+          <Show when={rescueState()}>
+            <InlineNotification
+              kind="warning"
+              lowContrast
+              hideCloseButton
+              title={rescueState() === "starting" ? say("Rescue mode is starting") : rescueState() === "ending" ? say("Rescue mode is ending") : say("Your server is in rescue mode")}
+              subtitle={
+                rescueMoving()
+                  ? say("This can take a few minutes. This page updates automatically.")
+                  : say("Its disk is in /mnt/server in the web terminal. Rescue mode ends on {{date}} and your server starts again.", { date: rescueEnd() })
+              }
             />
           </Show>
           <Show when={freeStopped()}>
@@ -2305,7 +2375,7 @@ export default function InstanceDetails() {
             {(current) => (
               <Modal data-kh-track="instance_details.description"
                 heading={current().title}
-                danger={current().kind !== "action" || current().value === "stop"}
+                danger={!["action", "rescue"].includes(current().kind) || current().value === "stop"}
                 primaryText={confirmPrimaryText()}
                 secondaryText={detailCopy().cancelButton}
                 primaryDisabled={busy()}
@@ -2321,6 +2391,48 @@ export default function InstanceDetails() {
           </Show>
 
           <purchase.Popups />
+
+          <Show when={storageStep() === 1 && storageQuote()}>
+            {(quote) => (
+              <Modal data-kh-track="instance_details.storage_details"
+                heading={misc().extraStorage}
+                primaryText={say("Continue")}
+                secondaryText={detailCopy().cancelButton}
+                onClose={() => setStorageStep(0)}
+                onPrimary={() => setStorageStep(2)}
+              >
+                <p>{say("Add 30 GB to this server for $1 a month. Today you pay only for the time left until the next renewal.")}</p>
+                <dl class="kd-dl kd-dl--compact kd-modal-fields">
+                  {row(say("Current storage"), `${quote().currentStorageGb} GB`)}
+                  {row(say("New storage"), `${quote().totalStorageGb} GB`)}
+                  {row(detailCopy().proratedCharge, <strong>${Number(quote().amount).toFixed(2)}</strong>)}
+                  {row(say("Next renewal"), new Date(quote().renewsAt).toLocaleDateString(locale(), { dateStyle: "long", timeZone: "UTC" }))}
+                  {row(detailCopy().nextRenewalTotal, `$${(billingTotal(planPrice(), quote().billingMonths, instance().managed) + Number(quote().nextRenewalStorageAddonAmount)).toFixed(2)}`)}
+                </dl>
+                <InlineNotification kind="warning" lowContrast hideCloseButton class="kd-modal-note" title={say("Extra storage renews with the server and cannot be removed later.")} />
+                <Show when={priceChanged()}>
+                  <InlineNotification kind="warning" lowContrast hideCloseButton role="alert" class="kd-modal-note" title={say("The price has changed. Check the new amount before paying.")} />
+                </Show>
+              </Modal>
+            )}
+          </Show>
+
+          <Show when={storageStep() === 2 && storageQuote()}>
+            {(quote) => (
+              <Modal data-kh-track="instance_details.storage_payment"
+                heading={say("Confirm the payment")}
+                primaryText={pending() === "storage-addon" ? detailCopy().working : say("Pay {{amount}} from balance", { amount: `$${Number(quote().amount).toFixed(2)}` })}
+                secondaryText={detailCopy().cancelButton}
+                primaryDisabled={busy()}
+                onClose={() => {
+                  if (!busy()) setStorageStep(0);
+                }}
+                onPrimary={() => void purchaseStorageAddon()}
+              >
+                <p>{say("{{amount}} will be taken from your balance, and 30 GB will be added to {{server}}.", { amount: `$${Number(quote().amount).toFixed(2)}`, server: instance().hostname })}</p>
+              </Modal>
+            )}
+          </Show>
 
           <Show when={upgradeOpen()}>
             <Modal data-kh-track="instance_details.review_upgrade_2"

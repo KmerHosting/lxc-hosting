@@ -127,7 +127,7 @@ pub async fn add_ssh_key(state: &AppState, instance: &Owned, input: Option<&Valu
     assert_writable(instance)?;
     let key = parse_ssh_public_key(input)?;
     let Some(_guard) = state.instance_operation(instance.id()) else {
-        return Err(ssh_key_error("Another action is already in progress", 409, "operation_in_progress"));
+        return Err(ssh_key_error(state.busy_text(instance.id()), 409, "operation_in_progress"));
     };
     let host = instance.host(&state.db).await?;
     let lines = read_lines(&host, instance).await?;
@@ -151,7 +151,7 @@ pub async fn remove_ssh_key(state: &AppState, instance: &Owned, fingerprint: Opt
         return Err(ssh_key_error("Invalid SSH key fingerprint", 400, "invalid_ssh_key"));
     };
     let Some(_guard) = state.instance_operation(instance.id()) else {
-        return Err(ssh_key_error("Another action is already in progress", 409, "operation_in_progress"));
+        return Err(ssh_key_error(state.busy_text(instance.id()), 409, "operation_in_progress"));
     };
     let host = instance.host(&state.db).await?;
     let lines = read_lines(&host, instance).await?;

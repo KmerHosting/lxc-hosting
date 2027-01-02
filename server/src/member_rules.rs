@@ -96,6 +96,8 @@ fn instance(method: &str, rest: &[&str], call: Call) -> Rule {
         ("POST", ["backups"]) => Write(MANAGE, "server backup"),
         // Replaces the files of the server.
         ("PUT", ["backups"]) => Write(DELETE, "backup restore"),
+        ("POST", ["rescue"]) => Write(MANAGE, "rescue mode start"),
+        ("DELETE", ["rescue"]) => Write(MANAGE, "rescue mode end"),
         ("POST", ["reinstall"]) => Write(DELETE, "server reinstall"),
 
         ("POST", ["terminal-ticket"]) => Write(ACCESS, "terminal"),
@@ -184,6 +186,8 @@ mod tests {
             ("GET", "/api/databases/d", everyone),
             ("POST", "/api/instances/i/snapshots", technical),
             ("POST", "/api/instances/i/backups", technical),
+            ("POST", "/api/instances/i/rescue", technical),
+            ("DELETE", "/api/instances/i/rescue", technical),
             ("POST", "/api/instances/i/apps", technical),
             ("PATCH", "/api/instances/i/apps", technical),
             ("POST", "/api/instances/i/domains", technical),
