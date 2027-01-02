@@ -332,7 +332,7 @@
 "menuBilling": "Faturalama ve bakiye",
 "menuProfile": "Profil ayarları",
 "storageTitle": "Daha fazla depolamaya mı ihtiyacınız var?",
-"storageBody": "Dağıtımdan sonra aylık $1 karşılığında 30 GB ekleyin. İlk tahsilat mevcut yenileme tarihinize göre orantılanır, ardından depolama eklentisi sunucuyla birlikte yenilenir.",
+"storageBody": "Sipariş sırasında veya daha sonra aylık $1 karşılığında 30 GB ekleyin. İlk tahsilat mevcut yenileme tarihinize göre orantılanır, ardından depolama eklentisi sunucuyla birlikte yenilenir.",
 "extraStorage": "Ek depolama",
 "notRunning": "Çalışmıyor",
 "certificate": "Sertifika",

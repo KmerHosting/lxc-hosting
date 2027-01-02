@@ -323,7 +323,7 @@
 "menuBilling": "Fatturazione e credito",
 "menuProfile": "Impostazioni del profilo",
 "storageTitle": "Serve più spazio?",
-"storageBody": "Aggiungi 30 GB per $1/mese dopo la distribuzione. Il primo addebito è proporzionale fino alla data di rinnovo attuale, poi lo spazio aggiuntivo si rinnova con il server.",
+"storageBody": "Aggiungi 30 GB per $1/mese al momento dell’ordine o in seguito. Il primo addebito è proporzionale fino alla data di rinnovo attuale, poi lo spazio aggiuntivo si rinnova con il server.",
 "extraStorage": "Spazio aggiuntivo",
 "notRunning": "Non in esecuzione",
 "certificate": "Certificato",

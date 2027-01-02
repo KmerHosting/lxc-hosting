@@ -332,7 +332,7 @@
 "menuBilling": "账单与余额",
 "menuProfile": "个人资料设置",
 "storageTitle": "需要更多存储空间？",
-"storageBody": "部署后每月 $1 可增加 30 GB。首次扣款按当前续费日期按比例计算，之后存储附加项随服务器一起续费。",
+"storageBody": "订购时或之后，每月 $1 可增加 30 GB。首次扣款按当前续费日期按比例计算，之后存储附加项随服务器一起续费。",
 "extraStorage": "额外存储",
 "notRunning": "未运行",
 "certificate": "证书",

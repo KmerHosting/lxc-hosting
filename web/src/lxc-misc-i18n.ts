@@ -41,7 +41,7 @@ export const MISC_EN = {
   menuProfile: "Profile settings",
   storageTitle: "Need more storage?",
   storageBody:
-    "Add 30 GB for $1/month after deployment. The first charge is prorated to your current renewal date, then the storage add-on renews with the server.",
+    "Add 30 GB for $1/month when you order or later. The first charge is prorated to your current renewal date, then the storage add-on renews with the server.",
   extraStorage: "Extra storage",
   notRunning: "Not running",
   sshKeysTitle: "SSH keys",

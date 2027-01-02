@@ -323,7 +323,7 @@
 "menuBilling": "Abrechnung und Guthaben",
 "menuProfile": "Profileinstellungen",
 "storageTitle": "Mehr Speicher nötig?",
-"storageBody": "Fügen Sie nach der Bereitstellung 30 GB für $1/Monat hinzu. Die erste Abbuchung wird anteilig bis zum aktuellen Verlängerungsdatum berechnet, danach verlängert sich der Speicher-Zusatz mit dem Server.",
+"storageBody": "Fügen Sie bei der Bestellung oder später 30 GB für $1/Monat hinzu. Die erste Abbuchung wird anteilig bis zum aktuellen Verlängerungsdatum berechnet, danach verlängert sich der Speicher-Zusatz mit dem Server.",
 "extraStorage": "Zusätzlicher Speicher",
 "notRunning": "Läuft nicht",
 "certificate": "Zertifikat",

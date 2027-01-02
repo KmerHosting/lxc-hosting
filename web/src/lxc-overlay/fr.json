@@ -138,7 +138,7 @@
 "menuBilling": "Facturation et crédit",
 "menuProfile": "Paramètres du profil",
 "storageTitle": "Besoin de plus de stockage ?",
-"storageBody": "Ajoutez 30 Go pour 1 $/mois après le déploiement. Le premier prélèvement est calculé au prorata jusqu’à votre date de renouvellement actuelle, puis le stockage supplémentaire se renouvelle avec le serveur.",
+"storageBody": "Ajoutez 30 Go pour 1 $/mois à la commande ou plus tard. Le premier prélèvement est calculé au prorata jusqu’à votre date de renouvellement actuelle, puis le stockage supplémentaire se renouvelle avec le serveur.",
 "extraStorage": "Stockage supplémentaire",
 "notRunning": "À l’arrêt",
 "certificate": "Certificat",
