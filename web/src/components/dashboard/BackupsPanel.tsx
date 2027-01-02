@@ -183,7 +183,6 @@ export function BackupsPanel(props: {
           description={say("One automatic backup every night, kept for 7 days. {{price}} per month, added to each renewal.", { price: money(shown().monthlyPrice) })}
           aside={state(shown())}
         >
-          <p class="kd-muted">{say("Files are copied while the server runs. If it has a database, also save a database dump on the server.")}</p>
           <Show when={shown().problem}>
             {(problem) => <InlineNotification kind="warning" lowContrast hideCloseButton title={sayServer(problem()) || say("Action failed")} />}
           </Show>

@@ -647,7 +647,6 @@
 "Backup waiting to start": "Резервное копирование ожидает запуска",
 "Restore in progress": "Идёт восстановление",
 "Backup in progress": "Идёт резервное копирование",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Файлы копируются во время работы сервера. Если на нём есть база данных, сохраните на сервере также её дамп.",
 "The backups will be deleted on {{date}}.": "Резервные копии будут удалены {{date}}.",
 "Last backup: {{date}}": "Последняя резервная копия: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "Первая автоматическая резервная копия создаётся между 00:00 и 06:00 UTC.",

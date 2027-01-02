@@ -645,7 +645,6 @@
 "Backup waiting to start": "காப்புப்பிரதி தொடங்கக் காத்திருக்கிறது",
 "Restore in progress": "மீட்டமைப்பு நடைபெறுகிறது",
 "Backup in progress": "காப்புப்பிரதி எடுக்கப்படுகிறது",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "சர்வர் இயங்கும்போதே கோப்புகள் நகலெடுக்கப்படுகின்றன. அதில் தரவுத்தளம் இருந்தால், தரவுத்தள டம்ப் ஒன்றையும் சர்வரில் சேமிக்கவும்.",
 "The backups will be deleted on {{date}}.": "காப்புப்பிரதிகள் {{date}} அன்று நீக்கப்படும்.",
 "Last backup: {{date}}": "கடைசி காப்புப்பிரதி: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "முதல் தானியங்கி காப்புப்பிரதி 00:00 முதல் 06:00 UTC வரை எடுக்கப்படும்.",

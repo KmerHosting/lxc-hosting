@@ -645,7 +645,6 @@
 "Backup waiting to start": "バックアップの開始待ち",
 "Restore in progress": "復元中",
 "Backup in progress": "バックアップ中",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "ファイルはサーバーの稼働中にコピーされます。データベースがある場合は、データベースのダンプもサーバーに保存してください。",
 "The backups will be deleted on {{date}}.": "バックアップは {{date}} に削除されます。",
 "Last backup: {{date}}": "最新のバックアップ：{{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "最初の自動バックアップは 00:00 から 06:00 UTC の間に実行されます。",

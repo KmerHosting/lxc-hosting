@@ -651,7 +651,6 @@
 "Backup waiting to start": "備份等待開始",
 "Restore in progress": "正在還原",
 "Backup in progress": "正在備份",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "檔案會在伺服器執行時複製。如果伺服器上有資料庫，請同時在伺服器上儲存一份資料庫傾印（dump）。",
 "The backups will be deleted on {{date}}.": "備份將於 {{date}} 刪除。",
 "Last backup: {{date}}": "上次備份：{{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "首次自動備份會在 00:00 至 06:00 UTC 之間進行。",

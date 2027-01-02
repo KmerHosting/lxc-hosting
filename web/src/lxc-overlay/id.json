@@ -640,7 +640,6 @@
 "Backup waiting to start": "Backup menunggu dimulai",
 "Restore in progress": "Pemulihan sedang berjalan",
 "Backup in progress": "Backup sedang berjalan",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "File disalin saat server berjalan. Jika ada database, simpan juga dump database di server.",
 "The backups will be deleted on {{date}}.": "Backup akan dihapus pada {{date}}.",
 "Last backup: {{date}}": "Backup terakhir: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "Backup otomatis pertama berjalan antara pukul 00:00 dan 06:00 UTC.",

@@ -643,7 +643,6 @@
 "Backup waiting to start": "Bản sao lưu đang chờ bắt đầu",
 "Restore in progress": "Đang khôi phục",
 "Backup in progress": "Đang sao lưu",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Các tệp được sao chép khi máy chủ đang chạy. Nếu có cơ sở dữ liệu, hãy lưu thêm một bản dump cơ sở dữ liệu trên máy chủ.",
 "The backups will be deleted on {{date}}.": "Các bản sao lưu sẽ bị xóa vào {{date}}.",
 "Last backup: {{date}}": "Bản sao lưu gần nhất: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "Bản sao lưu tự động đầu tiên chạy trong khoảng 00:00 đến 06:00 UTC.",

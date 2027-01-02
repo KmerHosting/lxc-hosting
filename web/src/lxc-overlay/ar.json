@@ -646,7 +646,6 @@
 "Backup waiting to start": "النسخة الاحتياطية بانتظار البدء",
 "Restore in progress": "الاستعادة جارية",
 "Backup in progress": "النسخ الاحتياطي جارٍ",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "تُنسخ الملفات أثناء عمل الخادم. إذا كان يحتوي على قاعدة بيانات، فاحفظ أيضًا تفريغًا (dump) لها على الخادم.",
 "The backups will be deleted on {{date}}.": "ستُحذف النسخ الاحتياطية في {{date}}.",
 "Last backup: {{date}}": "آخر نسخة احتياطية: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "تُنشأ أول نسخة احتياطية تلقائية بين 00:00 و06:00 UTC.",

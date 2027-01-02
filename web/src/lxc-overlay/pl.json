@@ -641,7 +641,6 @@
 "Backup waiting to start": "Kopia zapasowa czeka na rozpoczęcie",
 "Restore in progress": "Trwa przywracanie",
 "Backup in progress": "Trwa tworzenie kopii zapasowej",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Pliki są kopiowane podczas pracy serwera. Jeśli jest na nim baza danych, zapisz na serwerze także jej zrzut (dump).",
 "The backups will be deleted on {{date}}.": "Kopie zapasowe zostaną usunięte {{date}}.",
 "Last backup: {{date}}": "Ostatnia kopia zapasowa: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "Pierwsza automatyczna kopia zapasowa powstanie między 00:00 a 06:00 UTC.",

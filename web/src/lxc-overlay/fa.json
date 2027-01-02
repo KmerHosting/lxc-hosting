@@ -646,7 +646,6 @@
 "Backup waiting to start": "پشتیبان‌گیری در انتظار شروع",
 "Restore in progress": "بازیابی در حال انجام است",
 "Backup in progress": "پشتیبان‌گیری در حال انجام است",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "فایل‌ها در حال کار سرور کپی می‌شوند. اگر پایگاه داده دارد، یک خروجی (dump) از آن را هم روی سرور ذخیره کنید.",
 "The backups will be deleted on {{date}}.": "پشتیبان‌ها در {{date}} حذف می‌شوند.",
 "Last backup: {{date}}": "آخرین پشتیبان: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "نخستین پشتیبان خودکار بین 00:00 تا 06:00 UTC گرفته می‌شود.",

@@ -645,7 +645,6 @@
 "Backup waiting to start": "백업 시작 대기 중",
 "Restore in progress": "복원 진행 중",
 "Backup in progress": "백업 진행 중",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "서버가 실행되는 동안 파일을 복사합니다. 데이터베이스가 있으면 데이터베이스 덤프도 서버에 저장하세요.",
 "The backups will be deleted on {{date}}.": "백업은 {{date}}에 삭제됩니다.",
 "Last backup: {{date}}": "마지막 백업: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "첫 자동 백업은 00:00~06:00 UTC에 실행됩니다.",

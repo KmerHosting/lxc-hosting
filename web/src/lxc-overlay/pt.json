@@ -640,7 +640,6 @@
 "Backup waiting to start": "Backup a aguardar o início",
 "Restore in progress": "Restauro em curso",
 "Backup in progress": "Backup em curso",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Os ficheiros são copiados com o servidor em funcionamento. Se tiver uma base de dados, guarde também um dump da base de dados no servidor.",
 "The backups will be deleted on {{date}}.": "Os backups serão eliminados em {{date}}.",
 "Last backup: {{date}}": "Último backup: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "O primeiro backup automático é feito entre as 00:00 e as 06:00 UTC.",

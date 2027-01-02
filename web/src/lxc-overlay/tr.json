@@ -644,7 +644,6 @@
 "Backup waiting to start": "Yedekleme başlamayı bekliyor",
 "Restore in progress": "Geri yükleme sürüyor",
 "Backup in progress": "Yedekleme sürüyor",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Dosyalar sunucu çalışırken kopyalanır. Sunucuda veritabanı varsa, sunucuya bir veritabanı dökümü (dump) de kaydedin.",
 "The backups will be deleted on {{date}}.": "Yedekler {{date}} tarihinde silinecek.",
 "Last backup: {{date}}": "Son yedek: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "İlk otomatik yedek 00:00 ile 06:00 UTC arasında alınır.",

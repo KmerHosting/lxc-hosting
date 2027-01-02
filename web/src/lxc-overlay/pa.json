@@ -645,7 +645,6 @@
 "Backup waiting to start": "ਬੈਕਅੱਪ ਸ਼ੁਰੂ ਹੋਣ ਦੀ ਉਡੀਕ ਵਿੱਚ",
 "Restore in progress": "ਬਹਾਲੀ ਜਾਰੀ ਹੈ",
 "Backup in progress": "ਬੈਕਅੱਪ ਜਾਰੀ ਹੈ",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "ਫਾਈਲਾਂ ਸਰਵਰ ਦੇ ਚੱਲਦੇ ਹੋਏ ਕਾਪੀ ਹੁੰਦੀਆਂ ਹਨ। ਜੇ ਇਸ ਵਿੱਚ ਡਾਟਾਬੇਸ ਹੈ, ਤਾਂ ਸਰਵਰ ਉੱਤੇ ਡਾਟਾਬੇਸ ਡੰਪ ਵੀ ਸੰਭਾਲੋ।",
 "The backups will be deleted on {{date}}.": "ਬੈਕਅੱਪ {{date}} ਨੂੰ ਮਿਟਾ ਦਿੱਤੇ ਜਾਣਗੇ।",
 "Last backup: {{date}}": "ਆਖਰੀ ਬੈਕਅੱਪ: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "ਪਹਿਲਾ ਆਟੋਮੈਟਿਕ ਬੈਕਅੱਪ 00:00 ਤੋਂ 06:00 UTC ਵਿਚਕਾਰ ਚੱਲਦਾ ਹੈ।",

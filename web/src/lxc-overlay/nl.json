@@ -631,7 +631,6 @@
 "Backup waiting to start": "Back-up wacht op start",
 "Restore in progress": "Terugzetten bezig",
 "Backup in progress": "Back-up bezig",
-"Files are copied while the server runs. If it has a database, also save a database dump on the server.": "Bestanden worden gekopieerd terwijl de server draait. Staat er een database op, sla dan ook een databasedump op de server op.",
 "The backups will be deleted on {{date}}.": "De back-ups worden verwijderd op {{date}}.",
 "Last backup: {{date}}": "Laatste back-up: {{date}}",
 "The first automatic backup runs between 00:00 and 06:00 UTC.": "De eerste automatische back-up wordt gemaakt tussen 00:00 en 06:00 UTC.",
