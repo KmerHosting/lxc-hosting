@@ -516,6 +516,9 @@ async fn insert_request(
             if e.code() == "23505" {
                 return Ok(Some(refuse(409, "free_vps_request_pending", "Your Free VPS request is already in preparation.")));
             }
+            if e.message.contains(crate::routes::orders::ACCOUNT_UNDER_REVIEW) {
+                return Ok(Some(refuse(403, crate::routes::orders::ACCOUNT_UNDER_REVIEW, crate::routes::orders::ACCOUNT_UNDER_REVIEW_TEXT)));
+            }
             Err(e)
         }
     }

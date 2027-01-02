@@ -205,6 +205,9 @@ fn order_error(e: &Error) -> Response {
     if e.is("CapacityError") {
         return respond(409, json!({ "error": e.message, "code": e.code() }));
     }
+    if let Some(answer) = crate::routes::orders::account_under_review(e) {
+        return answer;
+    }
     if e.message == "PLAN_NOT_FOUND" {
         return error(404, "Plan not found");
     }
