@@ -1143,7 +1143,13 @@
 "This server is not in rescue mode.": "এই সার্ভার রেসকিউ মোডে নেই।",
 "Rescue mode is available on paid plans only.": "রেসকিউ মোড শুধু পেইড প্ল্যানে পাওয়া যায়।",
 "Backups at the next renewal": "পরবর্তী নবায়নে ব্যাকআপ",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "আপনার ব্যালেন্স থেকে {{amount}} কাটা হবে এবং {{server}}-এর জন্য ব্যাকআপ চালু হবে।"
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "আপনার ব্যালেন্স থেকে {{amount}} কাটা হবে এবং {{server}}-এর জন্য ব্যাকআপ চালু হবে।",
+"No backups": "ব্যাকআপ ছাড়া",
+"Order without backups?": "ব্যাকআপ ছাড়া অর্ডার করবেন?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "এই অর্ডারে ব্যাকআপ নেই। ব্যাকআপ থাকলে কোনো ভুল বা ব্যর্থ আপডেটের পরে আপনি সার্ভার পুনরুদ্ধার করতে পারবেন।",
+"Add backups": "ব্যাকআপ যোগ করুন",
+"Continue without backups": "ব্যাকআপ ছাড়াই চালিয়ে যান",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "এখন এই অর্ডারে ব্যাকআপ যোগ করা যাচ্ছে না। আপনার কাছ থেকে কোনো অর্থ নেওয়া হয়নি। ব্যাকআপ ছাড়াই সার্ভারটি অর্ডার করতে পারেন।"
 },
 "lxc": {
 "snapshots": "Snapshot",

@@ -1142,7 +1142,13 @@
 "This server is not in rescue mode.": "Bu sunucu kurtarma modunda değil.",
 "Rescue mode is available on paid plans only.": "Kurtarma modu yalnızca ücretli planlarda kullanılabilir.",
 "Backups at the next renewal": "Sonraki yenilemede yedekler",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "Bakiyenizden {{amount}} alınacak ve {{server}} için yedekler açılacak."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "Bakiyenizden {{amount}} alınacak ve {{server}} için yedekler açılacak.",
+"No backups": "Yedekleme yok",
+"Order without backups?": "Yedekleme olmadan sipariş verilsin mi?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "Bu siparişte yedekleme yok. Yedeklemeyle, bir hatadan veya başarısız bir güncellemeden sonra sunucunuzu geri yükleyebilirsiniz.",
+"Add backups": "Yedekleme ekle",
+"Continue without backups": "Yedekleme olmadan devam et",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "Yedekleme şu anda bu siparişe eklenemiyor. Sizden ücret alınmadı. Sunucuyu yedekleme olmadan sipariş edebilirsiniz."
 },
 "lxc": {
 "snapshots": "Snapshot'lar",

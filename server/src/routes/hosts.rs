@@ -37,6 +37,9 @@ pub async fn hosts_payload(state: &AppState) -> crate::error::Result<Value> {
     if crate::storage_addons::checkout_storage_enabled() {
         value["storageAtCheckout"] = Value::Bool(true);
     }
+    if crate::server_backups::enabled() {
+        value["backupsAtCheckout"] = Value::Bool(true);
+    }
     state.caches.lock().unwrap_or_else(|p| p.into_inner()).insert(CACHE_KEY.into(), (value.clone(), Instant::now() + CACHE_TTL));
     Ok(value)
 }

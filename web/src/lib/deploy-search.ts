@@ -78,6 +78,8 @@ export type CheckoutSearch = {
   promo?: string;
   /** Blocks of extra storage; absent for none. */
   storage?: number;
+  /** Backups ordered with the server; absent for none. */
+  backups?: true;
 };
 
 /** The checkout route's zod schema (validateSearch), field by field; an invalid value is a 400. */
@@ -117,6 +119,7 @@ export function parseCheckoutSearch(search: Record<string, unknown>): CheckoutSe
   }
   const storage = storageBlocks(search.storage);
   if (storage === null) throw new SearchError("Invalid storage");
+  const backups = search.backups === true || search.backups === "true" ? true : undefined;
   return {
     plan: text("plan", "t2g"),
     region: text("region", "FR"),
@@ -131,6 +134,7 @@ export function parseCheckoutSearch(search: Record<string, unknown>): CheckoutSe
     hostId: optional("hostId", 64),
     promo: promoCode(search.promo),
     storage,
+    backups,
   };
 }
 

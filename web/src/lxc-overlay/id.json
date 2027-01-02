@@ -1138,7 +1138,13 @@
 "This server is not in rescue mode.": "Server ini tidak dalam mode penyelamatan.",
 "Rescue mode is available on paid plans only.": "Mode penyelamatan hanya tersedia pada paket berbayar.",
 "Backups at the next renewal": "Backup pada perpanjangan berikutnya",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} akan diambil dari saldo Anda, dan backup akan diaktifkan untuk {{server}}."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} akan diambil dari saldo Anda, dan backup akan diaktifkan untuk {{server}}.",
+"No backups": "Tanpa backup",
+"Order without backups?": "Pesan tanpa backup?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "Pesanan ini tidak menyertakan backup. Dengan backup, Anda dapat memulihkan server setelah kesalahan atau pembaruan yang gagal.",
+"Add backups": "Tambahkan backup",
+"Continue without backups": "Lanjutkan tanpa backup",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "Backup tidak dapat ditambahkan ke pesanan ini saat ini. Anda tidak dikenai biaya. Anda dapat memesan server tanpa backup."
 },
 "lxc": {
 "snapshots": "Snapshot",

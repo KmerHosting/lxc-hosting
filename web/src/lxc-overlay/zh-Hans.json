@@ -1117,6 +1117,12 @@
 "This server is not in rescue mode.": "此服务器未处于救援模式。",
 "Rescue mode is available on paid plans only.": "救援模式仅适用于付费套餐。",
 "Backups at the next renewal": "下次续费时的备份费用",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "将从您的余额中扣除 {{amount}}，并为 {{server}} 开启备份。"
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "将从您的余额中扣除 {{amount}}，并为 {{server}} 开启备份。",
+"No backups": "不使用备份",
+"Order without backups?": "不带备份下单？",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "此订单不包含备份。有了备份，您可以在误操作或更新失败后恢复服务器。",
+"Add backups": "添加备份",
+"Continue without backups": "不带备份继续",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "目前无法为此订单添加备份。未向您收费。您可以不带备份订购服务器。"
 }
 }

@@ -1143,7 +1143,13 @@
 "This server is not in rescue mode.": "یہ سرور ریسکیو موڈ میں نہیں ہے۔",
 "Rescue mode is available on paid plans only.": "ریسکیو موڈ صرف بامعاوضہ پلانز پر دستیاب ہے۔",
 "Backups at the next renewal": "اگلی تجدید پر بیک اپ",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "آپ کے بیلنس سے {{amount}} لیے جائیں گے اور {{server}} کے لیے بیک اپ آن ہو جائیں گے۔"
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "آپ کے بیلنس سے {{amount}} لیے جائیں گے اور {{server}} کے لیے بیک اپ آن ہو جائیں گے۔",
+"No backups": "بیک اپ کے بغیر",
+"Order without backups?": "بیک اپ کے بغیر آرڈر کریں؟",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "اس آرڈر میں بیک اپ شامل نہیں۔ بیک اپ کے ساتھ آپ کسی غلطی یا ناکام اپ ڈیٹ کے بعد اپنا سرور بحال کر سکتے ہیں۔",
+"Add backups": "بیک اپ شامل کریں",
+"Continue without backups": "بیک اپ کے بغیر جاری رکھیں",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "ابھی اس آرڈر میں بیک اپ شامل نہیں کیے جا سکتے۔ آپ سے کوئی رقم نہیں لی گئی۔ آپ ان کے بغیر سرور آرڈر کر سکتے ہیں۔"
 },
 "lxc": {
 "newsletter": "نیوز لیٹر",

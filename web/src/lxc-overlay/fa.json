@@ -1144,7 +1144,13 @@
 "This server is not in rescue mode.": "این سرور در حالت نجات نیست.",
 "Rescue mode is available on paid plans only.": "حالت نجات فقط در پلن‌های پولی در دسترس است.",
 "Backups at the next renewal": "پشتیبان‌گیری در تمدید بعدی",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} از موجودی شما کسر و پشتیبان‌گیری برای {{server}} روشن می‌شود."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} از موجودی شما کسر و پشتیبان‌گیری برای {{server}} روشن می‌شود.",
+"No backups": "بدون پشتیبان‌گیری",
+"Order without backups?": "سفارش بدون پشتیبان‌گیری؟",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "این سفارش پشتیبان‌گیری ندارد. با پشتیبان‌گیری می‌توانید پس از یک اشتباه یا به‌روزرسانی ناموفق، سرور خود را بازیابی کنید.",
+"Add backups": "افزودن پشتیبان‌گیری",
+"Continue without backups": "ادامه بدون پشتیبان‌گیری",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "اکنون نمی‌توان پشتیبان‌گیری را به این سفارش افزود. مبلغی از شما کسر نشد. می‌توانید سرور را بدون آن سفارش دهید."
 },
 "lxc": {
 "snapshots": "Snapshot",

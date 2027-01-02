@@ -60,6 +60,36 @@ pub fn renewal_price(on: bool, plan_price: f64, months: i64) -> f64 {
     if on { round_money(monthly_price(plan_price) * months as f64) } else { 0.0 }
 }
 
+/// The backups in the texts of an order; empty without them.
+pub fn order_suffix(on: bool) -> &'static str {
+    if on { " + backups" } else { "" }
+}
+
+/// Turns on the backups paid with the order of a server, in the transaction that makes its record.
+/// Safe to repeat: a new attempt after a failed creation finds them, or starts them again.
+pub async fn start_with_server(client: &Db, instance_id: &str) -> Result<()> {
+    client
+        .query(
+            &format!(
+                "insert into public.yts_backup_services as s (instance_id,user_id,lxd_name,host_id,status,started_at)
+       select i.id,i.user_id,i.lxd_name,{INSTANCE_HOST_SQL},'active',now()
+         from public.yts_instances i left join public.yts_orders o on o.id=i.order_id where i.id=$1
+       on conflict (instance_id) do update set status='active',started_at=excluded.started_at,ends_at=null,purge_at=null,purged_at=null,
+         next_attempt_at=null,missing_reported_at=null,updated_at=now() where s.status='ended'"
+            ),
+            params![instance_id],
+        )
+        .await?;
+    client
+        .query(
+            "update public.yts_instances i set backup_renewal=true,updated_at=now()
+         where i.id=$1 and exists (select 1 from public.yts_backup_services s where s.instance_id=i.id and s.status='active')",
+            params![instance_id],
+        )
+        .await?;
+    Ok(())
+}
+
 /// The months the current period was paid for. Not `billing_months`: the customer may already have
 /// chosen another length for the next renewals.
 fn months_of_period(start: i64, end: i64) -> i64 {

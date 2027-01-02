@@ -1143,7 +1143,13 @@
 "This server is not in rescue mode.": "이 서버는 복구 모드가 아닙니다.",
 "Rescue mode is available on paid plans only.": "복구 모드는 유료 요금제에서만 사용할 수 있습니다.",
 "Backups at the next renewal": "다음 갱신 시 백업 요금",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "잔액에서 {{amount}}이(가) 차감되고 {{server}}의 백업이 켜집니다."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "잔액에서 {{amount}}이(가) 차감되고 {{server}}의 백업이 켜집니다.",
+"No backups": "백업 없음",
+"Order without backups?": "백업 없이 주문할까요?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "이 주문에는 백업이 포함되어 있지 않습니다. 백업이 있으면 실수나 업데이트 실패 후 서버를 복원할 수 있습니다.",
+"Add backups": "백업 추가",
+"Continue without backups": "백업 없이 계속",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "지금은 이 주문에 백업을 추가할 수 없습니다. 요금이 청구되지 않았습니다. 백업 없이 서버를 주문할 수 있습니다."
 },
 "lxc": {
 "snapshots": "snapshot",

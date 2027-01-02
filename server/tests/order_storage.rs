@@ -275,7 +275,72 @@ async fn storage_is_charged_applied_refunded_and_retried_with_the_server() {
     let notes: Vec<Value> = w.documents(&order).await.into_iter().filter(|d| d["kind"] == "credit_note").map(|d| d["amount"].clone()).collect();
     assert_eq!(notes, [json!(11.38), json!(11.38)]);
 
+    ordered_backups(&w, &ledger, bin.path()).await;
     added_places(&w, &plain, &order).await;
+}
+
+/// Backups ordered with a server: paid for the whole period without discount, on from its first
+/// record, and given back with it when it cannot be made.
+async fn ordered_backups(w: &World, ledger: &Central, bin: &std::path::Path) {
+    for sql in [
+        "alter table public.yts_orders add column backups boolean not null default false",
+        "alter table public.yts_instances add column backup_renewal boolean not null default false",
+        "create table public.yts_backup_services (instance_id uuid primary key, user_id uuid, lxd_name text, host_id text, status text, started_at timestamptz,
+           ends_at timestamptz, purge_at timestamptz, purged_at timestamptz, next_attempt_at timestamptz, missing_reported_at timestamptz, updated_at timestamptz)",
+    ] {
+        w.state.db.query(sql, params![]).await.unwrap();
+    }
+    let free = |gb: u64| {
+        let df = bin.join("df");
+        std::fs::write(&df, format!("#!/bin/sh\necho Avail\necho {}\n", gb << 30)).unwrap();
+        std::fs::set_permissions(&df, std::fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    free(200);
+    let before = ledger.balance();
+    // Off: refused before anything is charged, and the order can be sent without them.
+    let (status, body) = w.order("abcde4", json!({ "backups": true })).await;
+    assert_eq!((status, &body["code"]), (409, &json!("backups_unavailable")), "{body}");
+    // SAFETY: no request is running.
+    unsafe { std::env::set_var("YTS_BACKUPS_ENABLED", "1") };
+    for refused in [json!({ "backups": true, "freeGrant": true }), json!({ "backups": true, "plan": "custom-0a1b2c3d" }), json!({ "backups": 1 })] {
+        assert_eq!(w.order("abcde4", refused.clone()).await.0, 400, "{refused}");
+    }
+    // The host would go below its reserve.
+    free(49);
+    assert_eq!(w.order("abcde4", json!({ "backups": true })).await.1["code"], "backups_unavailable");
+    assert_eq!(ledger.balance(), before);
+    free(200);
+
+    // 8.97 for the plan with 4.48 off, 30 GB and backups at $1 x 3 months each.
+    let (status, body) = w.order("abcde4", json!({ "backups": true, "storageBlocks": 1, "promoCode": "half" })).await;
+    assert_eq!(status, 202, "{body}");
+    let order = body["orderId"].as_str().unwrap().to_string();
+    assert_eq!(ledger.of(&order), [-10_490_000]);
+    let invoice = w.documents(&order).await.remove(0);
+    assert_eq!(invoice["description"], "Tiny 2G - abcde4 - 3 months + 30 GB storage + backups - code HALF (-$4.48)");
+    assert_eq!((&invoice["metadata"]["backups"], &invoice["metadata"]["backupMonthlyPrice"]), (&json!(true), &json!(1)));
+    assert_eq!(process_provisioning_jobs(&w.state, 5).await.unwrap(), 1);
+    assert_eq!(ledger.of(&order), [-10_490_000, 10_490_000]);
+    let server = "select i.id,i.backup_renewal as renewal,s.status,s.host_id as host,s.lxd_name=i.lxd_name as named from public.yts_instances i
+      join public.yts_backup_services s on s.instance_id=i.id where i.order_id=$1";
+    let row = w.one(server, &order).await;
+    assert_eq!((&row["renewal"], &row["status"], &row["host"], &row["named"]), (&json!(true), &json!("active"), &json!("h1"), &json!(true)));
+
+    // A new attempt: the same amount, and the backups start again if they had ended meanwhile.
+    w.state.db.query("update public.yts_backup_services set status='ended',ends_at=now(),purge_at=now()", params![]).await.unwrap();
+    let (status, body) = w.post(&format!("/api/instances/{}/retry-provisioning", row["id"].as_str().unwrap()), json!({})).await;
+    assert_eq!(status, 202, "{body}");
+    assert_eq!(w.documents(&order).await.last().unwrap()["description"], "Tiny 2G provisioning retry - abcde4 + 30 GB storage + backups");
+    assert_eq!(process_provisioning_jobs(&w.state, 5).await.unwrap(), 1);
+    assert_eq!(w.one(server, &order).await["status"], "active");
+    assert_eq!(ledger.balance(), before);
+
+    // Without the choice nothing is added.
+    let (_, body) = w.order("abcde5", json!({})).await;
+    let plain = body["orderId"].as_str().unwrap().to_string();
+    assert_eq!(process_provisioning_jobs(&w.state, 5).await.unwrap(), 1);
+    assert_eq!(w.one("select backup_renewal as renewal from public.yts_instances where order_id=$1", &plain).await["renewal"], false);
+    assert_eq!(w.one(server, &plain).await, Value::Null);
 }
 
 /// A host whose first places are all taken: the added ones go to paid servers, with the next ports

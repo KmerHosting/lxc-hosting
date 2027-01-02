@@ -1113,7 +1113,8 @@ async fn prepare_provisioning(state: &AppState, client: &Db, order_id: &str) -> 
         .query(
             "select o.id,o.user_id,o.plan_code,o.hostname,o.distribution,o.region,o.ssh_public_key,p.lxd_profile,o.billing_months,o.managed,
               o.pool_id,o.vcpu,o.ram_mb,o.disk_gb,p.disk_gb as plan_disk_gb,
-              coalesce((to_jsonb(o)->>'storage_addon_blocks')::int,0) as storage_blocks,coalesce(o.host_id,$2) as host_id
+              coalesce((to_jsonb(o)->>'storage_addon_blocks')::int,0) as storage_blocks,coalesce(o.host_id,$2) as host_id,
+              coalesce((to_jsonb(o)->>'backups')::boolean,false) as backups
        from public.yts_orders o join public.yts_plans p on p.code=o.plan_code
        where o.id=$1 and o.status in ('paid','provisioning') for update of o",
             params![order_id, hosts::LEGACY_HOST_ID],
@@ -1191,6 +1192,9 @@ async fn prepare_provisioning(state: &AppState, client: &Db, order_id: &str) -> 
         (inserted.first().map(|r| s(r, "id")).unwrap_or_default(), false)
     };
     crate::capacity::attach_allocation(client, &s(&allocation, "id"), &instance_id).await?;
+    if order.get("backups").is_some_and(crate::util::truthy) {
+        crate::server_backups::start_with_server(client, &instance_id).await?;
+    }
     client.query("update public.yts_orders set status='provisioning',provisioning_error=null,updated_at=now() where id=$1", params![order_id]).await?;
     client.commit().await?;
     Ok(Prepared::Ready { order, allocation, instance_id, existing })

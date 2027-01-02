@@ -1133,7 +1133,13 @@
 "This server is not in rescue mode.": "Dieser Server ist nicht im Rettungsmodus.",
 "Rescue mode is available on paid plans only.": "Der Rettungsmodus ist nur in kostenpflichtigen Tarifen verfügbar.",
 "Backups at the next renewal": "Backups bei der nächsten Verlängerung",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} werden von Ihrem Guthaben abgebucht und Backups für {{server}} aktiviert."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} werden von Ihrem Guthaben abgebucht und Backups für {{server}} aktiviert.",
+"No backups": "Keine Backups",
+"Order without backups?": "Ohne Backups bestellen?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "Diese Bestellung enthält keine Backups. Mit Backups können Sie Ihren Server nach einem Fehler oder einem fehlgeschlagenen Update wiederherstellen.",
+"Add backups": "Backups hinzufügen",
+"Continue without backups": "Ohne Backups fortfahren",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "Backups können dieser Bestellung derzeit nicht hinzugefügt werden. Es wurde nichts berechnet. Sie können den Server ohne Backups bestellen."
 },
 "lxc": {
 "emailAddress": "E-Mail-Adresse",

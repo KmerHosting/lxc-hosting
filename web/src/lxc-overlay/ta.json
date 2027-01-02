@@ -1143,7 +1143,13 @@
 "This server is not in rescue mode.": "இந்த சர்வர் மீட்பு முறையில் இல்லை.",
 "Rescue mode is available on paid plans only.": "மீட்பு முறை கட்டணத் திட்டங்களில் மட்டுமே கிடைக்கும்.",
 "Backups at the next renewal": "அடுத்த புதுப்பித்தலில் காப்புப்பிரதிகள்",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "உங்கள் இருப்பிலிருந்து {{amount}} எடுக்கப்பட்டு, {{server}} க்கு காப்புப்பிரதிகள் இயக்கப்படும்."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "உங்கள் இருப்பிலிருந்து {{amount}} எடுக்கப்பட்டு, {{server}} க்கு காப்புப்பிரதிகள் இயக்கப்படும்.",
+"No backups": "காப்புப்பிரதிகள் இல்லை",
+"Order without backups?": "காப்புப்பிரதிகள் இல்லாமல் ஆர்டர் செய்யவா?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "இந்த ஆர்டரில் காப்புப்பிரதிகள் இல்லை. அவை இருந்தால், ஒரு தவறு அல்லது தோல்வியடைந்த புதுப்பிப்புக்குப் பிறகு உங்கள் சர்வரை மீட்டெடுக்கலாம்.",
+"Add backups": "காப்புப்பிரதிகளைச் சேர்",
+"Continue without backups": "காப்புப்பிரதிகள் இல்லாமல் தொடர்",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "இந்த ஆர்டரில் இப்போது காப்புப்பிரதிகளைச் சேர்க்க முடியாது. உங்களிடம் கட்டணம் வசூலிக்கப்படவில்லை. அவை இல்லாமல் சர்வரை ஆர்டர் செய்யலாம்."
 },
 "lxc": {
 "snapshots": "Snapshot",

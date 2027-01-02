@@ -1144,7 +1144,13 @@
 "This server is not in rescue mode.": "هذا الخادم ليس في وضع الإنقاذ.",
 "Rescue mode is available on paid plans only.": "وضع الإنقاذ متاح في الخطط المدفوعة فقط.",
 "Backups at the next renewal": "النسخ الاحتياطية عند التجديد القادم",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "سيتم خصم {{amount}} من رصيدك وتفعيل النسخ الاحتياطية لـ {{server}}."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "سيتم خصم {{amount}} من رصيدك وتفعيل النسخ الاحتياطية لـ {{server}}.",
+"No backups": "بدون نسخ احتياطي",
+"Order without backups?": "الطلب بدون نسخ احتياطي؟",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "لا يتضمن هذا الطلب نسخًا احتياطيًا. مع النسخ الاحتياطي يمكنك استعادة خادمك بعد خطأ أو تحديث فاشل.",
+"Add backups": "إضافة النسخ الاحتياطي",
+"Continue without backups": "المتابعة بدون نسخ احتياطي",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "لا يمكن إضافة النسخ الاحتياطي إلى هذا الطلب الآن. لم يُخصم منك شيء. يمكنك طلب الخادم بدونه."
 },
 "lxc": {
 "newsletter": "النشرة البريدية",

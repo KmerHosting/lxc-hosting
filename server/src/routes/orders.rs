@@ -57,6 +57,8 @@ pub struct OrderInput {
     pub confirm_duplicate: bool,
     /// Extra storage bought with the server, in blocks of 30 GB (`storageBlocks`); 0: none.
     pub storage_blocks: i64,
+    /// Daily backups bought with the server (`backups`), at the full price of each month.
+    pub backups: bool,
     /// Set only by the Free VPS approval worker (never parsed from a request body).
     pub approved_request: bool,
     /// Set only by the same worker: the account was invited, so the total limit does not apply.
@@ -124,6 +126,7 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
     let promo_code = trimmed_opt("promoCode", 40)?;
     let free_grant = opt_bool(obj, "freeGrant")?;
     let confirm_duplicate = opt_bool(obj, "confirmDuplicate")?;
+    let backups = opt_bool(obj, "backups")?;
     let storage_blocks = match obj.get("storageBlocks") {
         None => 0,
         Some(v) => match v.as_f64() {
@@ -151,6 +154,7 @@ pub fn parse_order(body: &Value) -> Check<OrderInput> {
         host_id,
         confirm_duplicate,
         storage_blocks,
+        backups,
         approved_request: false,
         invited: false,
     })
@@ -167,6 +171,11 @@ pub async fn order_host(state: &AppState, chosen: Option<&str>) -> Result<Option
 
 pub fn host_unavailable() -> axum::response::Response {
     respond(400, json!({ "error": "This server location is not available. Choose another one.", "code": "host_unavailable" }))
+}
+
+/// The order can be sent again without backups.
+fn backups_unavailable() -> axum::response::Response {
+    respond(409, json!({ "error": crate::customer_text::ORDER_WITHOUT_BACKUPS, "code": "backups_unavailable" }))
 }
 
 /// The database refuses new orders of an account that support has to look at first.
@@ -253,6 +262,14 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
             return Ok(error(409, "Extra storage can be added once the server is ready."));
         }
     }
+    if input.backups {
+        if custom || input.free_grant {
+            return Ok(error(400, "Backups can only be ordered with a paid plan of the catalog."));
+        }
+        if !crate::server_backups::enabled() {
+            return Ok(backups_unavailable());
+        }
+    }
     if free_vps {
         // Free VPS: the plan as is, one month, nothing to pay. Its app is chosen in the request.
         if extras {
@@ -273,6 +290,10 @@ pub async fn create(State(state): State<AppState>, req: Req) -> ApiResult {
     let Some(host) = order_host(&state, input.host_id.as_deref()).await? else {
         return Ok(host_unavailable());
     };
+    // Nothing is paid for backups that could not be made.
+    if input.backups && !crate::snapshot_space::has_room_for_new_backups(&host).await {
+        return Ok(backups_unavailable());
+    }
     if input.app.is_some() && input.app_domain.is_none() {
         return Ok(respond(400, json!({ "error": crate::instance_domains::OWN_DOMAIN_REQUIRED, "code": "app_domain_required" })));
     }
@@ -373,10 +394,11 @@ pub async fn place_order(
     let mut billing_months = input.billing_months;
     let mut discount = 0.0;
     let order_amount;
-    // What the promo code applies to: never the storage.
+    // What the promo code applies to: never the storage or the backups.
     let mut plan_amount = 0.0;
     let paid = !free_vps && !custom && !input.free_grant;
     let storage_blocks = if paid { input.storage_blocks } else { 0 };
+    let backups = paid && input.backups;
     let promo_code = if input.free_grant { None } else { input.promo_code.as_deref().map(str::to_uppercase).filter(|p| !p.is_empty()) };
     if free_vps {
         // One Free VPS per account at a time (a stopped one counts until it is deleted).
@@ -461,7 +483,9 @@ pub async fn place_order(
             amount = js_round((amount - discount) * 100.0) / 100.0;
         }
         plan_amount = amount;
-        order_amount = order_total(plan_amount, storage_blocks, billing_months)?;
+        let with_storage = order_total(plan_amount, storage_blocks, billing_months)?;
+        let backup_amount = crate::server_backups::renewal_price(backups, price, billing_months);
+        order_amount = if backups { crate::billing_events::round_money(with_storage + backup_amount) } else { with_storage };
     }
     let hostname = allocate_short_instance_name(client, Some(&input.hostname)).await?;
     let mut snapshot = input.billing.clone().and_then(|b| b.as_object().cloned()).unwrap_or_default();
@@ -503,6 +527,10 @@ pub async fn place_order(
     if storage_blocks > 0 {
         client.query("update public.yts_orders set storage_addon_blocks=$1 where id=$2", params![storage_blocks, &order_id]).await?;
     }
+    // The server gets them when its record is made (crate::server_backups::start_with_server).
+    if backups {
+        client.query("update public.yts_orders set backups=true where id=$1", params![&order_id]).await?;
+    }
     if let Some(domain) = app_domain {
         client.query("update public.yts_orders set app_domain=$1 where id=$2", params![domain, &order_id]).await?;
     }
@@ -524,7 +552,7 @@ pub async fn place_order(
         save_billing_profile(client, user_id, billing, "checkout").await?;
     }
     reserve_allocation(client, &order_id, plan_code, host_id).await?;
-    let storage = storage_suffix(storage_blocks);
+    let storage = format!("{}{}", storage_suffix(storage_blocks), crate::server_backups::order_suffix(backups));
     let managed_label = if input.managed { "Managed LXC " } else { "" };
     let code_text = applied_code.as_deref().unwrap_or("");
     // Central billing refuses a 0 amount: a free grant has nothing to charge.
@@ -563,6 +591,10 @@ pub async fn place_order(
         // The keys of a renewal document.
         metadata["storageAddonBlocks"] = json!(storage_blocks);
         metadata["storageAddonGb"] = json!(storage_blocks * STORAGE_ADDON_GB_PER_BLOCK);
+    }
+    if backups {
+        metadata["backups"] = json!(true);
+        metadata["backupMonthlyPrice"] = crate::util::num(crate::server_backups::monthly_price(price));
     }
     create_billing_documents(
         state,
@@ -651,6 +683,16 @@ mod tests {
         for bad in [json!(11), json!(-1), json!(1.5), json!("2"), Value::Null, json!(true)] {
             assert!(with(bad.clone()).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn backups_are_optional() {
+        assert!(!parse_order(&base()).unwrap().backups);
+        let mut b = base();
+        b["backups"] = json!(true);
+        assert!(parse_order(&b).unwrap().backups);
+        b["backups"] = json!("yes");
+        assert!(parse_order(&b).is_err());
     }
 
     #[tokio::test]

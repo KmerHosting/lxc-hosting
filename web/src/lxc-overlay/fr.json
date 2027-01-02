@@ -923,7 +923,13 @@
 "This server is not in rescue mode.": "Ce serveur n’est pas en mode de secours.",
 "Rescue mode is available on paid plans only.": "Le mode de secours est disponible uniquement avec les offres payantes.",
 "Backups at the next renewal": "Backups au prochain renouvellement",
-"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} seront prélevés sur votre solde et les backups seront activés pour {{server}}."
+"{{amount}} will be taken from your balance, and backups will be turned on for {{server}}.": "{{amount}} seront prélevés sur votre solde et les backups seront activés pour {{server}}.",
+"No backups": "Sans sauvegardes",
+"Order without backups?": "Commander sans sauvegardes ?",
+"This order has no backups. With backups, you can restore your server after a mistake or a failed update.": "Cette commande ne comprend pas de sauvegardes. Avec elles, vous pouvez restaurer votre serveur après une erreur ou une mise à jour ratée.",
+"Add backups": "Ajouter les sauvegardes",
+"Continue without backups": "Continuer sans sauvegardes",
+"Backups cannot be added to this order right now. You were not charged. You can order the server without them.": "Les sauvegardes ne peuvent pas être ajoutées à cette commande pour le moment. Rien n’a été débité. Vous pouvez commander le serveur sans elles."
 },
 "dashc": {
 "support": "Assistance",
