@@ -1083,7 +1083,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "کوڈ {{code}} موجود نہیں، یا اس پروڈکٹ کے لیے نہیں ہے۔",
 "Code {{code}} has ended.": "کوڈ {{code}} ختم ہو چکا ہے۔",
 "Code {{code}} is not active yet.": "کوڈ {{code}} ابھی فعال نہیں ہے۔",
-"Code {{code}} is not for this product.": "کوڈ {{code}} اس پروڈکٹ کے لیے نہیں ہے۔"
+"Code {{code}} is not for this product.": "کوڈ {{code}} اس پروڈکٹ کے لیے نہیں ہے۔",
+"No extra storage": "کوئی اضافی اسٹوریج نہیں",
+"{{size}} GB for {{amount}}/month": "{{size}} GB، {{amount}} ماہانہ",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "شروع سے ہی آپ کے پلان کی ڈسک میں شامل ہوتی ہے۔ یہ سرور کے ساتھ تجدید ہوتی ہے اور بعد میں ہٹائی نہیں جا سکتی۔",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "اتنی اضافی اسٹوریج کے ساتھ اس سرور کے لیے جگہ نہیں ہے۔ کم اضافی اسٹوریج منتخب کریں، یا بالکل نہیں۔"
 },
 "lxc": {
 "newsletter": "نیوز لیٹر",

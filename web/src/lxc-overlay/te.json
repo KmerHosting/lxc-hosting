@@ -1083,7 +1083,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "{{code}} కోడ్ లేదు, లేదా ఈ ఉత్పత్తికి వర్తించదు.",
 "Code {{code}} has ended.": "{{code}} కోడ్ ముగిసింది.",
 "Code {{code}} is not active yet.": "{{code}} కోడ్ ఇంకా యాక్టివ్ కాలేదు.",
-"Code {{code}} is not for this product.": "{{code}} కోడ్ ఈ ఉత్పత్తికి వర్తించదు."
+"Code {{code}} is not for this product.": "{{code}} కోడ్ ఈ ఉత్పత్తికి వర్తించదు.",
+"No extra storage": "అదనపు స్టోరేజ్ వద్దు",
+"{{size}} GB for {{amount}}/month": "{{size}} GB, {{amount}}/నెల",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "మొదటి నుంచే మీ ప్లాన్ డిస్క్‌కు జోడించబడుతుంది. ఇది సర్వర్‌తో పాటు పునరుద్ధరించబడుతుంది, తర్వాత తీసివేయలేరు.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "ఇంత అదనపు స్టోరేజ్‌తో ఈ సర్వర్‌కు స్థలం లేదు. తక్కువ అదనపు స్టోరేజ్ ఎంచుకోండి, లేదా అసలు వద్దు."
 },
 "lxc": {
 "snapshots": "Snapshot",

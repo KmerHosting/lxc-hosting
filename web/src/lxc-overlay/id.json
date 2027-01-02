@@ -1078,7 +1078,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "Kode {{code}} tidak ada, atau bukan untuk produk ini.",
 "Code {{code}} has ended.": "Kode {{code}} sudah berakhir.",
 "Code {{code}} is not active yet.": "Kode {{code}} belum aktif.",
-"Code {{code}} is not for this product.": "Kode {{code}} bukan untuk produk ini."
+"Code {{code}} is not for this product.": "Kode {{code}} bukan untuk produk ini.",
+"No extra storage": "Tanpa penyimpanan tambahan",
+"{{size}} GB for {{amount}}/month": "{{size}} GB seharga {{amount}}/bulan",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Ditambahkan ke disk paket Anda sejak awal. Diperpanjang bersama server dan tidak dapat dihapus nanti.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Tidak ada ruang untuk server ini dengan penyimpanan tambahan sebanyak ini. Pilih penyimpanan tambahan yang lebih kecil, atau tidak sama sekali."
 },
 "lxc": {
 "snapshots": "Snapshot",

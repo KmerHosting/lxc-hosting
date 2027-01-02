@@ -1081,7 +1081,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "Mã {{code}} không tồn tại hoặc không dùng cho sản phẩm này.",
 "Code {{code}} has ended.": "Mã {{code}} đã kết thúc.",
 "Code {{code}} is not active yet.": "Mã {{code}} chưa có hiệu lực.",
-"Code {{code}} is not for this product.": "Mã {{code}} không dùng cho sản phẩm này."
+"Code {{code}} is not for this product.": "Mã {{code}} không dùng cho sản phẩm này.",
+"No extra storage": "Không thêm lưu trữ",
+"{{size}} GB for {{amount}}/month": "{{size}} GB với giá {{amount}}/tháng",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Được cộng vào ổ đĩa của gói ngay từ đầu. Dung lượng này gia hạn cùng máy chủ và không thể gỡ bỏ sau đó.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Không đủ chỗ cho máy chủ này với dung lượng bổ sung như vậy. Hãy chọn ít dung lượng bổ sung hơn hoặc không chọn."
 },
 "lxc": {
 "snapshots": "Snapshot",

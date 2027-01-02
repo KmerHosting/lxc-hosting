@@ -1079,7 +1079,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "Kod {{code}} nie istnieje albo nie dotyczy tego produktu.",
 "Code {{code}} has ended.": "Kod {{code}} wygasł.",
 "Code {{code}} is not active yet.": "Kod {{code}} nie jest jeszcze aktywny.",
-"Code {{code}} is not for this product.": "Kod {{code}} nie dotyczy tego produktu."
+"Code {{code}} is not for this product.": "Kod {{code}} nie dotyczy tego produktu.",
+"No extra storage": "Bez dodatkowej pamięci",
+"{{size}} GB for {{amount}}/month": "{{size}} GB za {{amount}}/miesiąc",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Dodawana do dysku planu od samego początku. Odnawia się razem z serwerem i nie można jej później usunąć.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Nie ma miejsca na ten serwer z tak dużą dodatkową pamięcią. Wybierz mniej dodatkowej pamięci lub żadnej."
 },
 "lxc": {
 "snapshots": "Snapshoty",

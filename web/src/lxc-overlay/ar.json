@@ -1084,7 +1084,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "الرمز {{code}} غير موجود، أو لا يخص هذا المنتج.",
 "Code {{code}} has ended.": "انتهت مدة الرمز {{code}}.",
 "Code {{code}} is not active yet.": "الرمز {{code}} غير مفعّل بعد.",
-"Code {{code}} is not for this product.": "الرمز {{code}} لا يخص هذا المنتج."
+"Code {{code}} is not for this product.": "الرمز {{code}} لا يخص هذا المنتج.",
+"No extra storage": "بدون تخزين إضافي",
+"{{size}} GB for {{amount}}/month": "{{size}} GB مقابل {{amount}} شهريًا",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "يُضاف إلى قرص باقتك منذ البداية. يتجدد مع الخادم ولا يمكن إزالته لاحقًا.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "لا توجد مساحة كافية لهذا الخادم مع هذا القدر من التخزين الإضافي. اختر تخزينًا إضافيًا أقل أو لا تختر أيًا منه."
 },
 "lxc": {
 "newsletter": "النشرة البريدية",

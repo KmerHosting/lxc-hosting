@@ -1069,7 +1069,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "Code {{code}} bestaat niet of is niet voor dit product.",
 "Code {{code}} has ended.": "Code {{code}} is verlopen.",
 "Code {{code}} is not active yet.": "Code {{code}} is nog niet actief.",
-"Code {{code}} is not for this product.": "Code {{code}} is niet voor dit product."
+"Code {{code}} is not for this product.": "Code {{code}} is niet voor dit product.",
+"No extra storage": "Geen extra opslag",
+"{{size}} GB for {{amount}}/month": "{{size}} GB voor {{amount}}/maand",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Vanaf het begin toegevoegd aan de schijf van uw pakket. Het wordt samen met de server verlengd en kan later niet worden verwijderd.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Er is geen plaats voor deze server met zoveel extra opslag. Kies minder extra opslag, of geen."
 },
 "lxc": {
 "newsletter": "Nieuwsbrief",

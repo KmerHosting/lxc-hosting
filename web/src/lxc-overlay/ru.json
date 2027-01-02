@@ -1085,7 +1085,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "Код {{code}} не существует или не подходит для этого продукта.",
 "Code {{code}} has ended.": "Срок действия кода {{code}} истёк.",
 "Code {{code}} is not active yet.": "Код {{code}} ещё не активен.",
-"Code {{code}} is not for this product.": "Код {{code}} не подходит для этого продукта."
+"Code {{code}} is not for this product.": "Код {{code}} не подходит для этого продукта.",
+"No extra storage": "Без дополнительного хранилища",
+"{{size}} GB for {{amount}}/month": "{{size}} ГБ за {{amount}}/месяц",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "Добавляется к диску вашего тарифа с самого начала. Продлевается вместе с сервером, убрать его позже нельзя.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "Для этого сервера с таким объёмом дополнительного хранилища нет места. Выберите меньший объём или откажитесь от него."
 },
 "lxc": {
 "snapshots": "Snapshot",

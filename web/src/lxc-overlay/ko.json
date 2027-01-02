@@ -1083,7 +1083,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "코드 {{code}}이(가) 없거나 이 상품에는 사용할 수 없습니다.",
 "Code {{code}} has ended.": "코드 {{code}}은(는) 종료되었습니다.",
 "Code {{code}} is not active yet.": "코드 {{code}}은(는) 아직 활성화되지 않았습니다.",
-"Code {{code}} is not for this product.": "코드 {{code}}은(는) 이 상품에 사용할 수 없습니다."
+"Code {{code}} is not for this product.": "코드 {{code}}은(는) 이 상품에 사용할 수 없습니다.",
+"No extra storage": "추가 스토리지 없음",
+"{{size}} GB for {{amount}}/month": "{{size}} GB, 월 {{amount}}",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "처음부터 요금제의 디스크에 추가됩니다. 서버와 함께 갱신되며 나중에 제거할 수 없습니다.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "이만큼의 추가 스토리지로는 이 서버를 만들 공간이 없습니다. 추가 스토리지를 줄이거나 선택하지 마세요."
 },
 "lxc": {
 "snapshots": "snapshot",

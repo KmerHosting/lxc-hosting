@@ -1083,7 +1083,11 @@
 "Code {{code}} does not exist, or it is not for this product.": "{{code}} குறியீடு இல்லை, அல்லது இந்தத் தயாரிப்புக்கானது அல்ல.",
 "Code {{code}} has ended.": "{{code}} குறியீடு முடிந்துவிட்டது.",
 "Code {{code}} is not active yet.": "{{code}} குறியீடு இன்னும் செயலில் இல்லை.",
-"Code {{code}} is not for this product.": "{{code}} குறியீடு இந்தத் தயாரிப்புக்கானது அல்ல."
+"Code {{code}} is not for this product.": "{{code}} குறியீடு இந்தத் தயாரிப்புக்கானது அல்ல.",
+"No extra storage": "கூடுதல் சேமிப்பகம் இல்லை",
+"{{size}} GB for {{amount}}/month": "{{size}} GB, {{amount}}/மாதம்",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "தொடக்கத்திலிருந்தே உங்கள் திட்டத்தின் வட்டில் சேர்க்கப்படும். இது சேவையகத்துடன் புதுப்பிக்கப்படும், பின்னர் நீக்க முடியாது.",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "இவ்வளவு கூடுதல் சேமிப்பகத்துடன் இந்தச் சேவையகத்திற்கு இடமில்லை. குறைவான கூடுதல் சேமிப்பகத்தைத் தேர்ந்தெடுக்கவும், அல்லது எதுவும் வேண்டாம்."
 },
 "lxc": {
 "snapshots": "Snapshot",

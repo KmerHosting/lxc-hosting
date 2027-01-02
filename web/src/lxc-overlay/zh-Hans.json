@@ -1057,6 +1057,10 @@
 "Code {{code}} does not exist, or it is not for this product.": "优惠码 {{code}} 不存在，或不适用于此产品。",
 "Code {{code}} has ended.": "优惠码 {{code}} 已结束。",
 "Code {{code}} is not active yet.": "优惠码 {{code}} 尚未生效。",
-"Code {{code}} is not for this product.": "优惠码 {{code}} 不适用于此产品。"
+"Code {{code}} is not for this product.": "优惠码 {{code}} 不适用于此产品。",
+"No extra storage": "不需要额外存储",
+"{{size}} GB for {{amount}}/month": "{{size}} GB，每月 {{amount}}",
+"Added to the disk of your plan from the start. It renews with the server and cannot be removed later.": "从一开始就添加到套餐的磁盘中。它会随服务器一起续费，之后无法移除。",
+"There is no room for this server with this much extra storage. Choose less extra storage, or none.": "选择这么多额外存储时，没有空间创建此服务器。请减少额外存储，或不选择。"
 }
 }
